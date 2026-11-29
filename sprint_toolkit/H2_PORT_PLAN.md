@@ -950,6 +950,48 @@ COMMON DONE: as "Step 5", "B5: what the Concussion Rifle taught" last.
 > (5) the 6-round reload (Reach reloads all six at once, 100 frames) and its keyframe.
 > Then the COMMON DONE of "Step 6", "B5: what the Concussion Rifle taught" last.
 
+### Step 7: B6 Plasma Launcher ALONE (prepared 2026-11-29)
+
+User, 2026-11-29: "Start the next one." ONE session, as in Steps 4-6, with no other port session on the H2 kit. Done before
+it: wave A (7) and B1-B5 (12 ports). The 13-level rebuild has still NOT run (v0.7.4 is out; the H2 ports need it).
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | B6 Plasma Launcher | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 6", plus "B5: what the Concussion Rifle taught" (its six points apply from the start: above all
+THE AI ARC IS REVERSED, Halo 2's ballistic bounds = 1 - the source's; effect sizes live in functions; the Arbiter's Jackal
+/ Brute / Bugger squads do not spawn), H1_PORT_PLAN "B6: what the Plasma Launcher taught" and PORTING "Halo 1: the Plasma
+Launcher, wave B6", memory hub-h2-ports and h2-ai-ballistic-arc. COMMON DONE: as "Step 6", "B6: what the Plasma Launcher
+taught" last.
+
+### The Plasma Launcher (B6), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the PLASMA LAUNCHER into Halo 2 (H2_PORT_PLAN.md wave B, #B6, "Step 7"). Source: Halo Reach,
+> `objects\weapons\support_high\plasma_launcher\plasma_launcher` (HREK), on the DMR's Reach route (`b1_reach_route.md` in
+> the shared notes folder, PORTING "Halo 2: the DMR, wave B1").
+> Your config: ports_h2/plasma_launcher.py (a stub). Reserved: prefix `pl2`, glyph U+E148 (DECIMAL 57672),
+> `objects\weapons\support_high\plasma_launcher`, effects `effects\objects\weapons\support_high\plasma_launcher`, FP graph
+> `weapons\support_high\fp_plasma_launcher\fp_plasma_launcher`, HUD `ui\hud\plasma_launcher` + `plasma_launcher_*`,
+> sounds `sound\weapons\plasma_launcher_port`, catalog name `Plasma Launcher`.
+> STEP 4a WITH ME first: candidates in the config (provisional the Plasma Grenade with the Rocket Launcher for the holes;
+> alternatives the Flak Cannon and the Rocket Launcher; peers Rocket Launcher, Flak Cannon, Brute Shot). Halo 1's
+> decisions are in its "B6" (yardstick by FAMILY, the plasma grenade; a charge no yardstick has keeps the source's times;
+> an autoaim angle that drives homing is not zeroed by a ratio's zero).
+> NEW for this port: (1) THE MULTI-BOLT CHARGE: Reach charges up to four bolts over 3 s and fires the volley on release;
+> Halo 2 has a Charge trigger (the Spartan Laser's) and the plasma pistol's CHARGED PAIR (the Grenade Launcher's). Read
+> both against the volley first; approximate, never skip, and record each loss in `lacks`; MEASURE the charge timing in
+> game, as Halo 1 had to; (2) THE HOMING VOLLEY: the bolts track a locked target (Halo 2's plasma pistol overcharge and the
+> needler home; Halo 2 has no lock-on, so guidance approximates); (3) THE STICKY BOLT: Halo 2's plasma grenade sticks
+> natively, so read its projectile flags and its attached detonation; (4) donor the Plasma Pistol (charge trigger, two
+> barrels, heat / battery HUD, 0 magazines, dual wield cleared, two-handed); the AI arc by rule 1 of B5 if the bolt is
+> ballistic; (5) Reach's hex SCOPE with coloured glyphs (the Needle Rifle's flash-shader glyphs, h2_port_scope
+> `ring_quarter`), the charge cue (B6's function STEP, not a ramp threshold), and the looping charge sound (check every
+> Reach loop's RMS: one may decode silent).
+> Then the COMMON DONE of "Step 7", "B6: what the Plasma Launcher taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
