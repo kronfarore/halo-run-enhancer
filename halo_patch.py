@@ -4275,6 +4275,94 @@ _ODST_CELL_WEAPONS = (0x20, 0x2C)
 _ODST_CELL_IDX_AT = 0xC
 
 
+# Halo 3 zone tag + scenario layout for the start-residency test (the same reading as
+# sprint_toolkit/h3_map_audit.py's START check, which shows all nine rebuilt maps carry
+# every Halo 3 weapon from the start).
+_H3_ZONE_DESIGNER_SETS, _H3_ZONE_GLOBAL_SET, _H3_ZONE_SET_ELEM = 0x70, 0x7C, 0x78
+_H3_ZONE_SET_NAME, _H3_ZONE_REQ_POOL, _H3_ZONE_OPT_POOL = 0x44, 0x54, 0x60
+_H3_SCNR_DESIGNER_ZONES = (0x6E4, 0xBC)
+_H3_SCNR_ZONE_SETS = (0x58, 0x28)
+_H3_ZS_LOADED_DZ = 0x10
+
+
+def map_start_weapons(m, game, paths):
+    """Which of `paths` (weap tag paths) this level can hand a player from its start.
+
+    Halo 1 and Halo 2 load everything their cache file holds, so a weapon whose tag is
+    in the map can be placed or given (Halo 2: a palette entry alone is enough). Halo 3
+    streams by zone set: the tag (and a render model in its folder) must be in the zone
+    tag's GLOBAL set, or in the dz_enhancer designer zone with every zone set loading
+    it -- the rebuilt maps' arrangement. A Halo 3 map without a live dz_enhancer has not
+    been rebuilt: None, so the caller keeps the level's own list (a stock Halo 3 map can
+    hold a weapon it still refuses to spawn -- the 010 Shotgun, halo3-weapon-residency).
+    Returns a set of the given paths, lower case."""
+    game = str(game).strip()
+    if game in ('Halo 1', 'Halo 2'):
+        return {p.lower() for p in paths if m.find_tags('weap', p)}
+    if game != 'Halo 3':
+        return None
+    rows = {}
+    for t in m.tags:
+        if t.get('name'):
+            rows.setdefault((t.get('class'), str(t['name']).lower()), t.get('index'))
+    scnr = _scnr_base(m)
+    zb = next((t['base'] for t in m.tags if t.get('class') == 'zone'), None)
+    if scnr is None or zb is None:
+        return None
+    # dz_enhancer: which designer zone it is, and does every zone set load it?
+    off, es = _H3_SCNR_DESIGNER_ZONES
+    base, n = _block_base(m, scnr + off), max(0, m.i32(scnr + off))
+    names = []
+    for i in range(n) if base else []:
+        try:
+            names.append(m.resolve_stringid(m.u32(base + i * es)))
+        except Exception:
+            names.append(None)
+    if 'dz_enhancer' not in names:
+        return None
+    dz = names.index('dz_enhancer')
+    off, es = _H3_SCNR_ZONE_SETS
+    base, n = _block_base(m, scnr + off), max(0, m.i32(scnr + off))
+    if not base or not n or any(not (m.u32(base + i * es + _H3_ZS_LOADED_DZ) >> dz & 1)
+                                for i in range(n)):
+        return None
+
+    def pool(elem, po):
+        cnt, b = m.i32(elem + po), _block_base(m, elem + po)
+        return [m.u32(b + i * 4) for i in range(cnt)] if (b and cnt > 0) else []
+
+    sets = []                                   # (required, optional) of GLOBAL + dz
+    for blk, want in ((_H3_ZONE_DESIGNER_SETS, 'dz_enhancer'), (_H3_ZONE_GLOBAL_SET, None)):
+        b, cnt = _block_base(m, zb + blk), max(0, m.i32(zb + blk))
+        for i in range(cnt) if b else []:
+            e = b + i * _H3_ZONE_SET_ELEM
+            if want is not None:
+                try:
+                    if m.resolve_stringid(m.u32(e + _H3_ZONE_SET_NAME)) != want:
+                        continue
+                except Exception:
+                    continue
+            sets.append((pool(e, _H3_ZONE_REQ_POOL), pool(e, _H3_ZONE_OPT_POOL)))
+            break
+
+    def resident(row):                          # required OR optional bit, either set
+        if row is None:
+            return False
+        w, b = divmod(row, 32)
+        return any(w < len(p) and (p[w] >> b) & 1 for pair in sets for p in pair)
+    out = set()
+    for p in paths:
+        lp = p.lower()
+        if not resident(rows.get(('weap', lp))):
+            continue
+        folder = lp.rsplit(chr(92), 1)[0] + chr(92)
+        models = [r for (c, nm), r in rows.items() if c == 'mode' and nm.startswith(folder)]
+        if models and not any(resident(r) for r in models):
+            continue
+        out.add(lp)
+    return out
+
+
 ODST_WEAP_FIRST_PERSON = 0x40C      # block; a player weapon has an fp model here
 
 

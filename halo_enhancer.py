@@ -414,6 +414,7 @@ OPTION_KEYS = ('target_difficulty', 'remove_single_game_mods', 'remove_boss_mods
                'keep_title_hud', 'clear_profile_equipment', 'clear_profile_grenades',
                'spawn_starting_grenades', 'step_strength',
                'reach_pools_from_map', 'h4_pools_from_map',
+               'h1_pools_from_map', 'h2_pools_from_map', 'h3_pools_from_map',
                'reach_spawn_starting_weapons', 'reach_spawn_all_weapons',
                'reach_placement_radius',
                'reach_equipment_drop', 'h4_equipment_drop', 'h4_hostile_sentinels',
@@ -1224,6 +1225,12 @@ CONFIG = {
     # on in zone set 0), and with this on that zone IS the level's pool. A map without it
     # keeps its own halo.json list.
     "h4_pools_from_map": False,
+    # Halo 1 / 2 / 3 counterparts (2026-11-29): every weapon the GAME offers on any of
+    # its levels, wherever this level's map can hand it out from the start
+    # (classic_map_pool; Halo 3 only on maps rebuilt with dz_enhancer).
+    "h1_pools_from_map": False,
+    "h2_pools_from_map": False,
+    "h3_pools_from_map": False,
     "reach_spawn_starting_weapons": True,
     "reach_spawn_all_weapons": True,
     "reach_placement_radius": 0.25,
@@ -3603,6 +3610,7 @@ class ModifierDatabase:
         self.equipment_mods = {}    # equipment name -> [mods], offered once it's owned
         self.mission_boss = {}      # mission_id -> list of boss names (#4)
         self._odst_pool_cache = {}  # mission_id -> offer names derived from the map
+        self._classic_pool_cache = {}  # Halo 1/2/3 mission_id -> the same (classic_map_pool)
         self._reach_pool_cache = {}  # (mission, kind) -> names the Reach map can grant
         self._reach_name_table = {}  # (game, kind) -> {tag basename: offer name}
         self._h4_pool_cache = {}     # (mission, kind) -> what dz_enhancer offers
@@ -4229,7 +4237,10 @@ class ModifierDatabase:
         folder = (CONFIG.get('map_game_folder', {}) or {}).get(game)
         if not folder:
             return None
-        return baseline_source(Path(mcc_root()) / folder / (mission_id + '.map'), game)
+        import halo_patch
+        # Halo 2 / Halo 3 files carry a suffix ('01b_spacestation', '010_jungle')
+        live = halo_patch.default_map_path(mcc_root(), folder, mission_id)
+        return baseline_source(live or Path(mcc_root()) / folder / (mission_id + '.map'), game)
 
     def map_pool_kinds(self, mission_id):
         """(game, kinds) whose pools this mission reads from its map, honouring the
@@ -4241,6 +4252,8 @@ class ModifierDatabase:
             return game, ('weapons',)
         if game == 'Halo 4' and CONFIG.get('h4_pools_from_map'):
             return game, ('weapons', 'equipment')
+        if game in self.CLASSIC_POOL_KEYS and CONFIG.get(self.CLASSIC_POOL_KEYS[game]):
+            return game, ('weapons',)
         return game, ()
 
     def map_pools_ready(self, mission_id):
@@ -4264,7 +4277,8 @@ class ModifierDatabase:
                 mk, dk = self._h4_pool_keys(mission_id, kind)   # the keys h4_map_pool uses
                 if mk in self._h4_pool_cache:
                     continue
-            elif mission_id in self._odst_pool_cache:
+            elif (mission_id in self._odst_pool_cache
+                  or mission_id in self._classic_pool_cache):
                 continue
             if src is None:
                 return False
@@ -4308,6 +4322,8 @@ class ModifierDatabase:
                     continue
             if game == 'Halo 3: ODST' and mission_id in self._odst_pool_cache:
                 continue
+            if game in self.CLASSIC_POOL_KEYS and mission_id in self._classic_pool_cache:
+                continue
             src = src or self._pool_src(game, mission_id)
             stamp = pool_stamp_known(src) if src else None
             ent = _pool_disk().get(dk)
@@ -4331,6 +4347,8 @@ class ModifierDatabase:
                 self.reach_map_pool(mission_id, kind)
             elif game == 'Halo 4':
                 self.h4_map_pool(mission_id, kind)
+            elif game in self.CLASSIC_POOL_KEYS:
+                self.classic_map_pool(mission_id)
             else:
                 self.odst_map_pool(mission_id)
 
@@ -4364,6 +4382,65 @@ class ModifierDatabase:
             print(f"ODST pool from map failed for {mission_id}: {e}")
             names = []
         self._odst_pool_cache[mission_id] = names
+        return names
+
+    #: Halo 1 / 2 / 3 'every weapon the level can hand out' switches (user, 2026-11-29:
+    #: the weapon pools option in every game that lacked one)
+    CLASSIC_POOL_KEYS = {'Halo 1': 'h1_pools_from_map', 'Halo 2': 'h2_pools_from_map',
+                         'Halo 3': 'h3_pools_from_map'}
+
+    def classic_map_pool(self, mission_id):
+        """Halo 1 / 2 / 3: every weapon THIS GAME offers on any of its levels that this
+        level's map can hand a player from the start (halo_patch.map_start_weapons).
+
+        Widens a level to the whole game's weapons where the map holds them (all nine
+        rebuilt Halo 3 maps carry all of them), and never offers one the map lacks.
+        Ported weapons keep their own switch (Weapon ports page) and are left out here.
+        [] when the map cannot be read, or is a Halo 3 map that was never rebuilt --
+        the caller then keeps the level's halo.json list."""
+        if mission_id in self._classic_pool_cache:
+            return self._classic_pool_cache[mission_id]
+        game = self.mission_games.get(mission_id)
+        names = []
+        try:
+            import halo_patch
+            # the game's own weapons: every level's list, by canonical name
+            cands = []
+            for mid, g in self.mission_games.items():
+                if g != game:
+                    continue
+                for w in self.mission_weapons.get(mid) or []:
+                    w = self.resolve_weapon(w) or w
+                    if (w in cands or w not in self.weapon_mods or self.is_grenade(w)
+                            or self.is_equipment(w) or is_sprint_item(w)
+                            or self._is_port(w, game)):
+                        continue
+                    cands.append(w)
+            path_of = {}
+            for w in cands:
+                tag = self.weap_tag_for(w, game)
+                if tag and ' ' in tag:
+                    path_of[w] = tag.split(' ', 1)[1].split('&')[0].strip()
+            src = self._pool_src(game, mission_id)
+            ck = '%s|%s|weapons' % (game, mission_id)
+            remembered = pool_cache_get(ck, src)
+            if remembered is not None:
+                self._classic_pool_cache[mission_id] = remembered
+                return remembered
+            m = halo_patch.open_map(src, game)
+            have = halo_patch.map_start_weapons(m, game, list(path_of.values()))
+            if have is None:
+                print(f"{game} weapon pool for {mission_id}: map not rebuilt with "
+                      f"dz_enhancer -- keeping the level's own list")
+            else:
+                offered = {w for w, p in path_of.items() if p.lower() in have}
+                declared = list(self.mission_weapons.get(mission_id) or [])
+                names = self._order_like_declared(declared, offered, 'weapons')
+            pool_cache_put(ck, src, names)
+        except Exception as e:
+            print(f"{game} weapon pool from map failed for {mission_id}: {e}")
+            names = []
+        self._classic_pool_cache[mission_id] = names
         return names
 
     def _reach_offer_names(self, kind, game='Halo Reach'):
@@ -4575,13 +4652,18 @@ class ModifierDatabase:
         wl = list(self.mission_weapons.get(mission_id) or [])
         if (CONFIG.get('odst_pools_from_map')
                 and self.mission_games.get(mission_id) == 'Halo 3: ODST'):
-            wl = self.odst_map_pool(mission_id) or wl
+            # a COPY: the grenade / turret / port folds below extend `wl` in place, and
+            # extending the cached pool itself grew it on every call (2026-11-29)
+            wl = list(self.odst_map_pool(mission_id) or wl)
         if (CONFIG.get('reach_pools_from_map')
                 and self.mission_games.get(mission_id) == 'Halo Reach'):
-            wl = self.reach_map_pool(mission_id, 'weapons') or wl
+            wl = list(self.reach_map_pool(mission_id, 'weapons') or wl)
         if (CONFIG.get('h4_pools_from_map')
                 and self.mission_games.get(mission_id) == 'Halo 4'):
-            wl = self.h4_map_pool(mission_id, 'weapons') or wl
+            wl = list(self.h4_map_pool(mission_id, 'weapons') or wl)
+        _ck = self.CLASSIC_POOL_KEYS.get(self.mission_games.get(mission_id))
+        if _ck and CONFIG.get(_ck):
+            wl = list(self.classic_map_pool(mission_id) or wl)
         if self.mission_games.get(mission_id) == 'Halo 4':
             # Held out of Halo 4 offers for now (user, 2026-09-15): the Sentinel Beam
             # (the Sentinels' built-in gun, no world model) and the Target Locator
@@ -10787,6 +10869,9 @@ class MagnitudeEditorDialog(QDialog):
             onmap += list(db.reach_map_pool(mid, 'weapons') or ())
         if CONFIG.get('h4_pools_from_map') and db.mission_games.get(mid) == 'Halo 4':
             onmap += list(db.h4_map_pool(mid, 'weapons') or ())
+        _ck = db.CLASSIC_POOL_KEYS.get(db.mission_games.get(mid))
+        if _ck and CONFIG.get(_ck):
+            onmap += list(db.classic_map_pool(mid) or ())
         try:
             scoped = set(self._hp.scoped_weapons(m, self.game))
         except Exception:
@@ -13943,6 +14028,20 @@ class OptionsDialog(QDialog):
         self.h3_armed_all_cb.setEnabled(self.h3_armed_cards_cb.isChecked())
         form.addRow("", self.h3_armed_all_cb)
 
+        # Weapon pools (user, 2026-11-29: in every game, in plain words)
+        self.h3_pools_cb = QCheckBox("Offer every weapon this level's map can hand out")
+        self.h3_pools_cb.setChecked(bool(CONFIG.get('h3_pools_from_map')))
+        self.h3_pools_cb.setToolTip(
+            "Off (default): each level offers only the weapons it has in the original "
+            "game, so the levels feel different from each other." "\n\n"
+            "On: each level offers every Halo 3 weapon its map can give you from the "
+            "start. On the rebuilt maps that is all 21 on every level, so any of them "
+            "can turn up anywhere." "\n\n"
+            "A level that was not rebuilt keeps its own list: the original maps can "
+            "refuse weapons they contain. Ported weapons have their own switch on the "
+            "Weapon ports page.")
+        form.addRow("Weapon pools:", self.h3_pools_cb)
+
         self.cutscenes_cb = QCheckBox("Remove Cortana / Gravemind cutscenes (Halo 3)")
         self.cutscenes_cb.setChecked(bool(CONFIG.get('remove_h3_cutscenes', True)))
         self.cutscenes_cb.setToolTip("Halo 3 only: on patch, strip the flood Cortana-flicker and Gravemind "
@@ -14191,18 +14290,17 @@ class OptionsDialog(QDialog):
         _sync_odst_variants()
         odform.addRow("", self.odst_downgrade_cb)
 
-        self.odst_pools_cb = QCheckBox("ODST: offer every weapon the prepared map supports")
+        self.odst_pools_cb = QCheckBox("Offer every weapon this level's map can hand out")
         self.odst_pools_cb.setChecked(bool(CONFIG.get('odst_pools_from_map')))
         self.odst_pools_cb.setToolTip(
-            "Off: each ODST level offers its own weapon list, close to what that level "
-            "actually stocks — so the levels differ from each other and Kikowani stays "
-            "a thin level with a short pool.\n\nOn: the pool is rebuilt from what the "
-            "map file can really hand a player, which on a PREPARED map is all ~27 "
-            "weapons. That is what the map preparation bought, and it also widens the "
-            "zoom-donor pool.\n\nRead from the map rather than a fixed list, so a level "
-            "that was never prepared offers less instead of offering weapons that would "
+            "Off (default): each level offers only the weapons it has in the original "
+            "game, so the levels feel different from each other." "\n\n"
+            "On: each level offers every ODST weapon its map can give you -- on the "
+            "prepared maps the same 21 on every level, including the Halo 3 weapons "
+            "ODST left out." "\n\n"
+            "A level that was not prepared offers less instead of weapons that would "
             "never appear.")
-        odform.addRow("ODST weapon pools:", self.odst_pools_cb)
+        odform.addRow("Weapon pools:", self.odst_pools_cb)
 
         # The PROFILE ROUTE options, TO BE REMOVED (user, 2026-11-27): 'Starting
         # weapons' at the top of this box places the weapons instead, and the two
@@ -14470,6 +14568,20 @@ class OptionsDialog(QDialog):
         _sync_h1_spawn()
         h1form.addRow("", self.h1_spawn_all_cb)
 
+        # Weapon pools (user, 2026-11-29: in every game, in plain words)
+        self.h1_pools_cb = QCheckBox("Offer every weapon this level's map can hand out")
+        self.h1_pools_cb.setChecked(bool(CONFIG.get('h1_pools_from_map')))
+        self.h1_pools_cb.setToolTip(
+            "Off (default): each level offers only the weapons it has in the original "
+            "game, so the levels feel different from each other." "\n\n"
+            "On: each level offers every Halo 1 weapon its map file contains. On your "
+            "current maps that is all 11 on every level, so any of them can turn up "
+            "anywhere." "\n\n"
+            "A weapon the level's map cannot hand out is never offered, so you are "
+            "never given something that will not appear. Ported weapons have their own "
+            "switch on the Weapon ports page.")
+        h1form.addRow("Weapon pools:", self.h1_pools_cb)
+
         # Enemy weapons (h1_enemy_weapons.py). Needs the level rebuilt with the 20
         # enhancer variant slots whenever a weapon has to be TAUGHT.
         # Armed first, as in every game's tab; the Halo 1-only rows follow.
@@ -14652,23 +14764,17 @@ class OptionsDialog(QDialog):
         h1form.addRow("Flashlight recharge:", self.h1_flash_rc_sp)
 
         self.reach_pools_cb = QCheckBox(
-            "Reach: offer every weapon and ability the prepared map supports")
+            "Offer every weapon and armor ability this level's map can hand out")
         self.reach_pools_cb.setChecked(bool(CONFIG.get('reach_pools_from_map')))
         self.reach_pools_cb.setToolTip(
-            "Off: each Reach level offers its own weapon and ability list, which "
-            "is roughly what that level stocks in the shipped game -- so the levels "
-            "stay distinct, and a player on unmodified maps is never offered "
-            "something the run cannot deliver."
-            "\n\n"
-            "On: the pool is rebuilt from what the map file can really hand a "
-            "player, which on a PREPARED map is all 23 Reach weapons and all six "
-            "armour abilities, on every mission. That is what rebuilding the maps "
-            "bought."
-            "\n\n"
-            "Read from the map, and only from a map carrying enhancer markers, so "
-            "a level that was never rebuilt keeps its own list instead of offering "
-            "weapons that would never appear.")
-        rcform.addRow("Reach pools:", self.reach_pools_cb)
+            "Off (default): each level offers only the weapons and armor abilities it "
+            "has in the original game, so the levels feel different from each other." "\n\n"
+            "On: each level offers every Reach weapon and armor ability its map can "
+            "give you. On the rebuilt maps that is all 23 weapons and all six abilities "
+            "on every level." "\n\n"
+            "Only maps rebuilt with the enhancer markers are read; any other level "
+            "keeps its own list, so you are never given something that will not appear.")
+        rcform.addRow("Weapon pools:", self.reach_pools_cb)
 
         self.reach_spawn_weapons_cb = QCheckBox(
             "Reach: place the starting weapons at the markers instead")
@@ -14810,19 +14916,16 @@ class OptionsDialog(QDialog):
         h4form.addRow("Sprint:", self.h4_sprint_combo)
 
         self.h4_pools_cb = QCheckBox(
-            "Halo 4: offer what each map's dz_enhancer zone holds")
+            "Offer every weapon and armor ability this level's map can hand out")
         self.h4_pools_cb.setChecked(bool(CONFIG.get('h4_pools_from_map')))
         self.h4_pools_cb.setToolTip(
-            "Off: each Halo 4 level offers its own weapon and ability list."
-            "\n\n"
-            "On: the pool is what the rebuilt map's dz_enhancer designer zone holds -- "
-            "the zone built in the Editing Kit to carry everything that mission should "
-            "offer, switched on in zone set 0 so all of it is loaded at the start."
-            "\n\n"
-            "A level without that zone -- not rebuilt yet, or with the zone left out of "
-            "zone set 0 -- keeps its own list, so nothing is offered that would not "
-            "spawn.")
-        h4form.addRow("Halo 4 pools:", self.h4_pools_cb)
+            "Off (default): each level offers only the weapons and armor abilities it "
+            "has in the original game, so the levels feel different from each other." "\n\n"
+            "On: each level offers everything its rebuilt map loads for the enhancer -- "
+            "28 to 30 weapons, plus the armor abilities." "\n\n"
+            "A level that was not rebuilt that way keeps its own list, so you are never "
+            "given something that will not appear.")
+        h4form.addRow("Weapon pools:", self.h4_pools_cb)
 
         # The same marker hand-over Reach has. Its own switch, because the markers are
         # placed per game in Sapien -- turning it on for Reach says nothing about
@@ -15169,6 +15272,20 @@ class OptionsDialog(QDialog):
         self.h2_spawn_weapons_cb.toggled.connect(_sync_h2_spawn)
         _sync_h2_spawn()
         h2form.addRow("", self.h2_spawn_all_cb)
+
+        # Weapon pools (user, 2026-11-29: in every game, in plain words)
+        self.h2_pools_cb = QCheckBox("Offer every weapon this level's map can hand out")
+        self.h2_pools_cb.setChecked(bool(CONFIG.get('h2_pools_from_map')))
+        self.h2_pools_cb.setToolTip(
+            "Off (default): each level offers only the weapons it has in the original "
+            "game, so the levels feel different from each other." "\n\n"
+            "On: each level offers every Halo 2 weapon its map file contains. On your "
+            "current maps that is all 18 on every level, so any of them can turn up "
+            "anywhere." "\n\n"
+            "A weapon the level's map cannot hand out is never offered, so you are "
+            "never given something that will not appear. Ported weapons have their own "
+            "switch on the Weapon ports page.")
+        h2form.addRow("Weapon pools:", self.h2_pools_cb)
 
         self.h2_armed_cards_cb = QCheckBox("Offer 'Armed: <weapon>' enemy cards")
         self.h2_armed_cards_cb.setChecked(bool(CONFIG.get('h2_enemy_weapon_cards', True)))
@@ -16443,6 +16560,9 @@ class OptionsDialog(QDialog):
             'odst_pools_from_map': self.odst_pools_cb.isChecked(),
             'reach_pools_from_map': self.reach_pools_cb.isChecked(),
             'h4_pools_from_map': self.h4_pools_cb.isChecked(),
+            'h1_pools_from_map': self.h1_pools_cb.isChecked(),
+            'h2_pools_from_map': self.h2_pools_cb.isChecked(),
+            'h3_pools_from_map': self.h3_pools_cb.isChecked(),
             'reach_spawn_starting_weapons': self.reach_spawn_weapons_cb.isChecked(),
             'reach_spawn_all_weapons': self.reach_spawn_all_cb.isChecked(),
             'reach_placement_radius': float(self.reach_radius.value()),
