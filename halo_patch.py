@@ -4636,6 +4636,27 @@ _CUTSCENE_FLAGS = (0x468, 0x1C)
 _TELEPORT_FLAG_RE = re.compile(r'^fl_(\w+?)_teleport_(\d+)$')
 
 
+_CAMPAIGN_METAGAME_ODST = (0x76C, 0x1C)      # ODSTMCC scnr; +0x10 Survival block (0x8)
+
+
+def odst_survival_insertions(m):
+    """The insertion points ODST's scenario marks as FIREFIGHT ones: Campaign Metagame
+    -> Survival -> Insertion Index (ODSTMCC plugin). Every level's non-zero insertion
+    points are these (Mombasa Streets' 7 and 8 too); sc150 has none."""
+    scnr = _scnr_base(m)
+    if scnr is None:
+        return set()
+    off, es = _CAMPAIGN_METAGAME_ODST
+    base = _block_base(m, scnr + off)
+    out = set()
+    for i in range(max(0, min(8, m.i32(scnr + off)))) if base else []:
+        e = base + i * es
+        sb = _block_base(m, e + 0x10)
+        for j in range(max(0, min(64, m.i32(e + 0x10)))) if sb else []:
+            out.add(struct.unpack_from('<h', m.data, sb + j * 8)[0])
+    return out
+
+
 def _odst_teleport_points(m):
     """Where the HUB actually puts the player, read from its own scripts.
 
@@ -5467,8 +5488,15 @@ def _odst_shared_drops(m, game, covered, all_insertions=False):
     """
     tp = list(_odst_teleport_points(m))
     if all_insertions:
+        # Never a Firefight insertion point. Measured 2026-11-29 on all nine levels:
+        # EVERY insertion point other than 0 is one the scenario lists under Campaign
+        # Metagame -> Survival (odst_survival_insertions) -- Firefight's spawn sets of
+        # 16-26 locations, which campaign never starts a player at. Each became a
+        # shared drop with both players' whole loadout: the duplicates seen on ONI
+        # Alpha Site (four sets at its Firefight spawns) and Data Hive (eight).
+        survival = odst_survival_insertions(m)
         for ip, locs in sorted(odst_player_starts(m, game).items()):
-            if ip != ODST_START_INSERTION:
+            if ip != ODST_START_INSERTION and ip not in survival:
                 tp += list(locs)
     seen_pts = list(covered)
     shared = []
@@ -7316,8 +7344,9 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
         if starts:
             tp = _odst_teleport_points(m)
             if odst_all_insertions:
+                survival = odst_survival_insertions(m)     # Firefight's: never
                 for ip, locs in sorted(by_ip.items()):
-                    if ip != ODST_START_INSERTION:
+                    if ip != ODST_START_INSERTION and ip not in survival:
                         tp = tp + list(locs)
             # de-duplicate against the starts and each other, so a teleport point that
             # lands on a start does not double the drop there
@@ -7506,6 +7535,16 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
         struct.pack_into('<h', m.data, e + _EQ_NAME, -1)
         fl = struct.unpack_from('<I', m.data, e + _EQ_FLAGS)[0] & ~(
             _PLACE_NOT_AUTO | (1 << eqo['never_bit']))
+        if str(game).strip() in ('Halo 3', 'Halo 3: ODST'):
+            # AT REST, as the placed weapons already are and as the games place their
+            # own grenades (0x20 on every vanilla grenade of sc100/sc140/l200/010/030).
+            # The template is whatever the level offers first, and on some levels it
+            # is awake (sc140's first auto pickup: flags 0): a pile of seven grenades
+            # stacked on one marker then spawned inside each other and burst apart,
+            # and the Pistol beside them on player 1's marker never showed up on any
+            # ODST level of the 2026-11-28 run (player 2's marker, no grenades, was
+            # complete).
+            fl |= _H3_PLACE_AT_REST
         struct.pack_into('<I', m.data, e + _EQ_FLAGS, fl)
         struct.pack_into('<fff', m.data, e + _EQ_POS, pos[0], pos[1], pos[2])
         struct.pack_into('<ii', m.data, e + _EQ_NODES, 0, 0)     # own no Node Orientations

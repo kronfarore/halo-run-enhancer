@@ -1532,10 +1532,10 @@ CONFIG = {
     # cards are mirrored onto them. See ESCORT_BUFF_TAGS for the measured numbers.
     "odst_escort_buff": False,
     # ODST equipment normally drops at the mission START only (insertion point 0, one
-    # location per player). On, it ALSO drops at every mid-mission insertion point the
-    # level declares — the checkpoint places you revert to. That is what the old
-    # cluster-everything behaviour did implicitly, and it is why a single Invincibility
-    # pick turned into five pickups across ONI Alpha Site.
+    # location per player). On, it ALSO dropped at the level's other insertion points --
+    # which turned out (2026-11-29) to be Firefight's spawn sets on every level
+    # (Campaign Metagame -> Survival), never a campaign start. The placers now skip
+    # those, so this has nothing left to add and its Options row is gone.
     "odst_equipment_all_insertions": False,
     # ODST's placed-weapon mode (2026-11-26): the picks go to every enhancer marker the
     # player owns plus the hub's re-entry points, the profile slots are emptied. Off
@@ -2359,6 +2359,13 @@ def _is_absent_flood_mod(mod, game):
     if str(game).strip() not in FLOOD_FREE_GAMES:
         return False
     if mod.get('name') in FLOOD_GENERAL_CARDS:
+        return True
+    # A damage-table card about the Flood ('Effective: Fire vs Flood', 'Hardened: Flood
+    # vs Fire'): no `enemy` key either, and 'Fire vs Flood' was offered in ODST in the
+    # 2026-11-28 run because its halo.json game list named ODST.
+    if any(isinstance(t, dict) and isinstance(t.get('damage_row'), dict)
+           and t['damage_row'].get('armour') == 'flood'
+           for t in (mod.get('targets') or [])):
         return True
     who = mod.get('enemy') or mod.get('boss') or ''
     return isinstance(who, str) and who in FLOOD_ENEMIES
@@ -11972,6 +11979,155 @@ class _OptPage:
         self._layout.insertWidget(i, w)
 
 
+class PositionReaderDialog(QDialog):
+    """Debug: read the player's live position from a running MCC (position_reader.py)
+    and record it, to find where a level really puts the player -- Mombasa Streets'
+    level-select entries first (user, 2026-11-29: the markers get wired up once every
+    point has a coordinate). Non-modal, driven by global hotkeys so the game keeps
+    focus: F8 walked, F7 standing still, F9 record, F10 start over."""
+
+    KEYS = {0x77: 'moved', 0x76: 'still', 0x78: 'record', 0x79: 'reset'}
+
+    def __init__(self, parent=None, level=''):
+        super().__init__(parent)
+        import position_reader
+        self._pr = position_reader
+        self.hunt = position_reader.PositionHunt()
+        self.log_path = str(Path(__file__).resolve().parent / 'reports' / 'live_positions.jsonl')
+        self.setWindowTitle("📍 Position reader (debug)")
+        self.setModal(False)
+        self.setMinimumWidth(560)
+        self.setStyleSheet(
+            "QDialog { background-color:#141414; } QLabel { color:#e0e0e0; font-size:13px; } "
+            "QLineEdit { background-color:#1a1a1a; color:#e0e0e0; border:1px solid #3a3a3a; "
+            "padding:4px; border-radius:3px; } "
+            "QListWidget { background-color:#1a1a1a; color:#e0e0e0; border:1px solid #3a3a3a; } "
+            "QPushButton { background-color:#2a2a2a; color:#e0e0e0; border:1px solid #3a3a3a; "
+            "border-radius:3px; padding:5px 10px; } QPushButton:hover { background-color:#343434; }")
+        v = QVBoxLayout(self)
+        how = QLabel(
+            "Finds where you really are, without knowing the game's memory layout. "
+            "Works with MCC focused; read-only.\n\n"
+            "1. In the level, start WALKING and press F8. Keep walking until the second "
+            "beep (it reads MCC's memory twice).\n"
+            "2. Stand still, press F7.  3. Walk somewhere, stop, press F8.\n"
+            "Repeat 2-3 until the position below follows you (usually two rounds).\n"
+            "4. At each point you want, press F9: the position is recorded with the "
+            "level and note below.  F10 starts over (after a level reload, if nothing "
+            "follows you any more).")
+        how.setWordWrap(True)
+        v.addWidget(how)
+        form = QFormLayout()
+        self.level_edit = QLineEdit(level)
+        self.level_edit.setPlaceholderText("e.g. h100 Mombasa Streets")
+        self.where_edit = QLineEdit()
+        self.where_edit.setPlaceholderText("e.g. level select 3 (after Uplift Reserve)")
+        form.addRow("Level:", self.level_edit)
+        form.addRow("Note for F9:", self.where_edit)
+        v.addLayout(form)
+        self.status_lbl = QLabel(self.hunt.status)
+        self.status_lbl.setWordWrap(True)
+        self.status_lbl.setStyleSheet("color:#c8d4e8;")
+        v.addWidget(self.status_lbl)
+        self.pos_lbl = QLabel("Position: —")
+        self.pos_lbl.setStyleSheet("color:#ffffff; font-size:16px; font-weight:bold;")
+        v.addWidget(self.pos_lbl)
+        row = QHBoxLayout()
+        for text, act in (("F8  I walked", 'moved'), ("F7  Standing still", 'still'),
+                          ("F9  Record", 'record'), ("F10  Start over", 'reset')):
+            b = QPushButton(text)
+            b.clicked.connect(lambda _=False, a=act: self._act(a))
+            row.addWidget(b)
+        v.addLayout(row)
+        v.addWidget(QLabel("Recorded (also in reports\\live_positions.jsonl):"))
+        self.rec_list = QListWidget()
+        v.addWidget(self.rec_list, 1)
+        bot = QHBoxLayout()
+        copy_btn = QPushButton("Copy list")
+        copy_btn.clicked.connect(lambda: QApplication.clipboard().setText(
+            "\n".join(self.rec_list.item(i).text() for i in range(self.rec_list.count()))))
+        bot.addWidget(copy_btn)
+        bot.addStretch(1)
+        close_btn = QPushButton("Close")
+        close_btn.clicked.connect(self.close)
+        bot.addWidget(close_btn)
+        v.addLayout(bot)
+        self._busy = None               # the worker thread of a running step
+        self._down = set()
+        import ctypes
+        self._user32 = ctypes.WinDLL('user32') if sys.platform == 'win32' else None
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self._tick)
+        self._timer.start(60)
+        self._ticks = 0
+
+    def _act(self, what):
+        if self._busy is not None and self._busy.is_alive():
+            return                      # one step at a time; the beeps say when done
+        if what == 'reset':
+            self.hunt.reset()
+            return
+        if what == 'record':
+            self._record()
+            return
+        fn = self.hunt.moved if what == 'moved' else self.hunt.still
+        self._busy = threading.Thread(target=fn, daemon=True)
+        self._busy.start()
+
+    def _record(self):
+        pos, near, total = self.hunt.current()
+        if pos is None:
+            self.hunt.status = ('Nothing to record yet: narrow it first (F8 / F7 until '
+                                'the position follows you).')
+            return
+        n = self.rec_list.count() + 1
+        where = self.where_edit.text().strip() or 'point %d' % n
+        entry = {'time': time.strftime('%Y-%m-%dT%H:%M:%S'),
+                 'level': self.level_edit.text().strip(), 'where': where,
+                 'pos': [round(c, 3) for c in pos], 'near': near, 'candidates': total,
+                 'condition': 'median of the surviving candidates after %d step(s); '
+                              '%d of %d within a unit of it' % (self.hunt.steps, near, total),
+                 'tool_version': VERSION}
+        try:
+            self._pr.record(self.log_path, entry)
+        except OSError as e:
+            self.hunt.status = 'Could not write %s: %s' % (self.log_path, e)
+            return
+        self.rec_list.addItem('%s  |  %s  |  (%.2f, %.2f, %.2f)'
+                              % ((entry['level'], where) + tuple(pos)))
+        self.hunt.status = 'Recorded %s: (%.2f, %.2f, %.2f)' % ((where,) + tuple(pos))
+        try:
+            import winsound
+            winsound.Beep(1600, 150)
+        except Exception:
+            pass
+
+    def _tick(self):
+        if self._user32 is not None:
+            for vk, act in self.KEYS.items():
+                pressed = bool(self._user32.GetAsyncKeyState(vk) & 0x8000)
+                if pressed and vk not in self._down:
+                    self._down.add(vk)
+                    self._act(act)
+                elif not pressed:
+                    self._down.discard(vk)
+        self.status_lbl.setText(self.hunt.status)
+        self._ticks += 1
+        if self._ticks % 5 == 0 and not (self._busy is not None and self._busy.is_alive()):
+            pos, near, total = self.hunt.current()
+            if pos is not None:
+                self.pos_lbl.setText("Position: (%.2f, %.2f, %.2f)   %d of %d candidates "
+                                     "within a unit" % (pos[0], pos[1], pos[2], near, total))
+            else:
+                self.pos_lbl.setText("Position: —" if not total
+                                     else "Position: — (%d candidates, keep narrowing)" % total)
+
+    def closeEvent(self, ev):
+        self._timer.stop()
+        self.hunt.close()
+        super().closeEvent(ev)
+
+
 class OptionsDialog(QDialog):
     """Edits the run options in OPTION_KEYS. Reads current values from CONFIG;
     values() returns the edited set. The caller persists them (global + per-run).
@@ -12150,6 +12306,96 @@ class OptionsDialog(QDialog):
                 self._opt_nav.setCurrentRow(0)
         return _OptPage(page, self._opt_order.setdefault(name, []))
 
+    #: Options -> Patching, one tab each (the game tabs use the short names)
+    PATCH_TABS = ('General', 'Halo 1', 'Halo 2', 'Halo 3', 'ODST', 'Reach', 'Halo 4')
+
+    def _opt_tab(self, tab):
+        """One tab of Options -> Patching, as an _OptPage (scrolls on its own)."""
+        lay = self._opt_tabs.get(tab)
+        if lay is None:
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setFrameShape(QFrame.NoFrame)
+            cont = QWidget()
+            lay = QVBoxLayout(cont)
+            lay.addStretch(1)
+            scroll.setWidget(cont)
+            self._patch_tabs.addTab(scroll, tab)
+            self._opt_tabs[tab] = lay
+        return _OptPage(lay, self._opt_order.setdefault('Patching/' + tab, []))
+
+    # Every game tab follows ONE row order, by label (user, 2026-11-29: "sort the options
+    # within the tabs to follow the same layout as much as possible"). A row without a
+    # label, or whose label starts with '↳', belongs to the labelled row above it and
+    # moves with it. Labels lose the game prefix the old single page needed ('ODST
+    # hub:' -> 'Hub:'); a label not listed keeps its place among the unlisted, before
+    # the engine rows.
+    _PATCH_ROW_ORDER = (
+        'Starting weapons', 'Profiles', 'Weapon pools', 'Variants', 'Red plasma rifle',
+        'Sprint', 'Ability drop', 'Ability visibility',
+        'Enemy weapons', 'Allies', 'Elites', 'Sentinels', 'AI drops', 'Escorts',
+        'Health', 'Shields', 'Arbiter',
+        'Travel sections', 'Space section', 'Opening flight', 'Cutscenes', 'Tutorial', 'Hub',
+        None,                               # everything not listed
+        'Next level', 'Engine', 'Dropped items', 'Drop protection', 'Flashlight on',
+        'Flashlight recharge', 'halo2.dll',
+    )
+    _PATCH_LABEL_RENAMES = {
+        'Halo 3 cutscenes': 'Cutscenes', 'Halo 3 profiles': 'Profiles',
+        'Halo 3 Elites': 'Elites', 'ODST variants': 'Variants',
+        'ODST weapon pools': 'Weapon pools', 'ODST profiles': 'Profiles',
+        'ODST AI drops': 'AI drops', 'ODST tutorial': 'Tutorial', 'ODST health': 'Health',
+        'ODST escorts': 'Escorts', 'ODST shields': 'Shields', 'ODST hub': 'Hub',
+        'Reach pools': 'Weapon pools', 'Halo 4 pools': 'Weapon pools',
+    }
+    _PATCH_TEXT_PREFIXES = ('ODST: ', 'Reach: ', 'Halo 4: ')
+
+    def _sort_patch_form(self, form):
+        """Re-lay one game box's QFormLayout in _PATCH_ROW_ORDER (see there)."""
+        groups = []                    # [label, [(label item, field item, spanning)]]
+        while form.rowCount():
+            # addRow("", w) makes NO label (Qt skips an empty one) but keeps w in the
+            # field column; only a one-argument addRow(w) spans the row
+            span = form.itemAt(0, QFormLayout.SpanningRole) is not None
+            r = form.takeRow(0)
+            li, fi = r.labelItem, r.fieldItem
+            lw = li.widget() if li is not None else None
+            text = (lw.text() if isinstance(lw, QLabel) else '').strip().rstrip(':').strip()
+            if not groups or (text and not text.startswith('↳')):
+                groups.append([text, []])
+            groups[-1][1].append((li, fi, span))
+        order = list(self._PATCH_ROW_ORDER)
+        unlisted = order.index(None)
+
+        def rank(g):
+            name = self._PATCH_LABEL_RENAMES.get(g[0], g[0])
+            return order.index(name) if name in order else unlisted
+        for g in sorted(groups, key=rank):       # stable: unlisted keep their order
+            for li, fi, span in g[1]:
+                lw = li.widget() if li is not None else None
+                if isinstance(lw, QLabel):
+                    t = lw.text().strip().rstrip(':').strip()
+                    if t in self._PATCH_LABEL_RENAMES:
+                        lw.setText(self._PATCH_LABEL_RENAMES[t] + ':')
+                fw = fi.widget() if fi is not None else None
+                if isinstance(fw, QCheckBox):
+                    for p in self._PATCH_TEXT_PREFIXES:
+                        if fw.text().startswith(p):
+                            t = fw.text()[len(p):]
+                            fw.setText(t[:1].upper() + t[1:])
+                    if fw.text().endswith(' (Halo 3)'):
+                        fw.setText(fw.text()[:-len(' (Halo 3)')])
+                field = fw if fw is not None else (fi.layout() if fi is not None else None)
+                if lw is not None and field is not None:
+                    form.addRow(lw, field)
+                elif field is not None:
+                    if span:
+                        form.addRow(field)
+                    else:
+                        form.addRow("", field)
+                elif lw is not None:
+                    form.addRow(lw)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("⚙ Options")
@@ -12217,6 +12463,14 @@ class OptionsDialog(QDialog):
                                    border: 1px solid #3a3a3a; padding: 3px 6px; }
             QTableCornerButton::section { background-color: #222222;
                                           border: 1px solid #3a3a3a; }
+            /* Options -> Patching tabs (General + one per game) */
+            QTabWidget::pane { border: none; border-top: 1px solid #3a3a3a; }
+            QTabBar::tab { background-color: #1e1e1e; color: #c8c8c8;
+                           border: 1px solid #3a3a3a; border-bottom: none;
+                           border-top-left-radius: 4px; border-top-right-radius: 4px;
+                           padding: 6px 14px; margin-right: 2px; font-size: 13px; }
+            QTabBar::tab:selected { background-color: #3a4a6a; color: #ffffff; }
+            QTabBar::tab:hover:!selected { background-color: #2a2a2a; color: #ffffff; }
         """)
         outer = QVBoxLayout(self)
         # #6: a category list on the left driving a stack on the right. The dialog had
@@ -12247,8 +12501,24 @@ class OptionsDialog(QDialog):
 
         # Pre-create the pages so the nav order is the designed one rather than
         # whichever group happens to be built first.
+        # Patching is TABBED (user, 2026-11-29): General, then one tab per game, each
+        # tab laid out in the same row order (_sort_patch_form). The Armed rows of
+        # Halo 2 and Halo 3 could not be found in the one long page of boxes. The tab
+        # widget IS the page (each tab scrolls on its own); _opt_page('Patching') would
+        # hand back the General tab.
+        self._opt_tabs = {}
         for _name in ['Run rules', 'Skulls', 'Loadout', 'Equipment lines', 'Co-op',
                       'Abilities', 'Patching', 'Bugfixes', 'Interface', 'Housekeeping']:
+            if _name == 'Patching':
+                self._patch_tabs = QTabWidget()
+                self._patch_tabs.setDocumentMode(True)
+                self._opt_stack.addWidget(self._patch_tabs)
+                self._opt_nav.addItem(_name)
+                for _tab in self.PATCH_TABS:
+                    self._opt_tab(_tab)
+                self._opt_pages[_name] = self._opt_tabs['General']
+                self._opt_order[_name] = self._opt_order['Patching/General']
+                continue
             self._opt_page(_name)
 
         # ---- Map archive: first, because it is about protecting what everything
@@ -12307,7 +12577,7 @@ class OptionsDialog(QDialog):
             "The Assembly/HCEEK Plugins folder holding the per-game tag definitions "
             "(Halo1MCC, Halo2MCC, Halo3MCC, ODSTMCC). Without it no field can be "
             "resolved and nothing patches. The same setting as the patcher's box.")
-        self._opt_page("Patching").addWidget(folders_g, 10)
+        self._opt_tab("General").addWidget(folders_g, 10)
 
         vault_g = QGroupBox("Map archive")
         vform = QFormLayout(vault_g)
@@ -13847,8 +14117,7 @@ class OptionsDialog(QDialog):
             "the level holding them.\n\nOn: they are PLACED on the floor to be picked up "
             "-- player 1's at enhancer_marker1, player 2's at enhancer_marker2, and at any "
             "more markers that player owns (Mombasa Streets: 10/11 and 20/21) -- plus the "
-            "hub's re-entry points, and the mission's other insertion points when "
-            "'ODST equipment' drops there too.\n\nEVERY player profile is emptied so "
+            "hub's re-entry points.\n\nEVERY player profile is emptied so "
             "nothing arrives twice, and the ODST profile options (to be removed) are "
             "greyed out and ignored; only the profiles a level's scripts give allied "
             "squads keep their weapons. A level "
@@ -14063,24 +14332,13 @@ class OptionsDialog(QDialog):
             "as a skip.")
         odform.addRow("ODST escorts:", self.odst_escort_cb)
 
-        self.odst_all_ins_cb = QCheckBox(
-            "ODST: also drop starting equipment at mid-mission insertion points")
-        self.odst_all_ins_cb.setChecked(bool(CONFIG.get('odst_equipment_all_insertions')))
-        self.odst_all_ins_cb.setToolTip(
-            "Off (default): each player's equipment drops at their own enhancer marker "
-            "— enhancer_marker1 for player 1, enhancer_marker2 for player 2, plus any "
-            "more that player owns (Mombasa Streets: 10/11 and 20/21 at its other "
-            "starts). A level without markers drops it at insertion point 0, which every "
-            "ODST level declares with exactly one location per co-op player."
-            "\n\nOn: it also drops at the level's other "
-            "insertion points, the places a mission reverts you to as it progresses. "
-            "Useful if you keep dying past a checkpoint and want the gear waiting "
-            "there too, but it multiplies every pickup: ONI Alpha Site declares three "
-            "insertion points, so one Invincibility becomes three.\n\nMombasa Streets' "
-            "scripted level-select destinations are handled either way — the hub really "
-            "does drop you at them.\n\nPlaced starting weapons ('Starting weapons', at "
-            "the top) drop at the same points.")
-        odform.addRow("ODST equipment:", self.odst_all_ins_cb)
+        # 'ODST: also drop starting equipment at mid-mission insertion points' is GONE
+        # (2026-11-29): every ODST insertion point other than 0 is a FIREFIGHT one
+        # (scnr Campaign Metagame -> Survival, on all nine levels), which campaign never
+        # starts a player at, so the option only ever added duplicate sets there (ONI
+        # Alpha Site and Data Hive in the 2026-11-28 run). The key stays in CONFIG and
+        # values() passes it through; the placers skip Firefight's points either way
+        # (halo_patch.odst_survival_insertions).
 
         self.odst_shield_health_cb = QCheckBox("ODST: Starting Shield cards raise Starting Health instead")
         self.odst_shield_health_cb.setChecked(bool(CONFIG.get('odst_shield_into_health', True)))
@@ -14214,6 +14472,26 @@ class OptionsDialog(QDialog):
 
         # Enemy weapons (h1_enemy_weapons.py). Needs the level rebuilt with the 20
         # enhancer variant slots whenever a weapon has to be TAUGHT.
+        # Armed first, as in every game's tab; the Halo 1-only rows follow.
+        self.h1_armed_cards_cb = QCheckBox("Offer 'Armed: <weapon>' enemy cards")
+        self.h1_armed_cards_cb.setChecked(bool(CONFIG.get('h1_enemy_weapon_cards', True)))
+        self.h1_armed_cards_cb.setToolTip(
+            "For every weapon the players hold, each armed enemy on the level gets a card "
+            "that moves 10% more of them onto that weapon per pick. Marines get the same "
+            "cards through the Ally slot, at the lowest priority.")
+        h1form.addRow("Enemy weapons:", self.h1_armed_cards_cb)
+        self.h1_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
+        self.h1_armed_all_cb.setChecked(bool(CONFIG.get('h1_armed_all_weapons')))
+        self.h1_armed_all_cb.setToolTip(
+            "On: Armed cards are also offered for every other Halo 1 weapon some character "
+            "spawns with (ported weapons while they are offered on the level), as ordinary "
+            "cards.\nA weapon you or your partner HOLD always counts more: 2x an ordinary "
+            "card, 4x while this is on, one less each time its card is offered, never below "
+            "2x (Marine Armed cards the same, on their low Ally weight).\n"
+            "Off (default): only the weapons the players hold.")
+        self.h1_armed_cards_cb.toggled.connect(self.h1_armed_all_cb.setEnabled)
+        self.h1_armed_all_cb.setEnabled(self.h1_armed_cards_cb.isChecked())
+        h1form.addRow("", self.h1_armed_all_cb)
         self.h1_replace_first_cb = QCheckBox(
             "Enemies never carry the players' starting weapons")
         self.h1_replace_first_cb.setChecked(bool(CONFIG.get('h1_replace_first_weapons')))
@@ -14224,7 +14502,7 @@ class OptionsDialog(QDialog):
             "the enemy is taught. 'Armed' cards still win: they are applied after this."
             "\n\nTeaching needs the level rebuilt with the enhancer variant slots "
             "(characters\\enhancer\\slot 01-20 in its Actor Palette).")
-        h1form.addRow("Enemy weapons:", self.h1_replace_first_cb)
+        h1form.addRow("", self.h1_replace_first_cb)
         self.h1_enemy_rows = {}
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
@@ -14265,25 +14543,6 @@ class OptionsDialog(QDialog):
             cb.toggled.connect(_sync_h1_enemies)
         _sync_h1_enemies()
 
-        self.h1_armed_cards_cb = QCheckBox("Offer 'Armed: <weapon>' enemy cards")
-        self.h1_armed_cards_cb.setChecked(bool(CONFIG.get('h1_enemy_weapon_cards', True)))
-        self.h1_armed_cards_cb.setToolTip(
-            "For every weapon the players hold, each armed enemy on the level gets a card "
-            "that moves 10% more of them onto that weapon per pick. Marines get the same "
-            "cards through the Ally slot, at the lowest priority.")
-        h1form.addRow("", self.h1_armed_cards_cb)
-        self.h1_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
-        self.h1_armed_all_cb.setChecked(bool(CONFIG.get('h1_armed_all_weapons')))
-        self.h1_armed_all_cb.setToolTip(
-            "On: Armed cards are also offered for every other Halo 1 weapon some character "
-            "spawns with (ported weapons while they are offered on the level), as ordinary "
-            "cards.\nA weapon you or your partner HOLD always counts more: 2x an ordinary "
-            "card, 4x while this is on, one less each time its card is offered, never below "
-            "2x (Marine Armed cards the same, on their low Ally weight).\n"
-            "Off (default): only the weapons the players hold.")
-        self.h1_armed_cards_cb.toggled.connect(self.h1_armed_all_cb.setEnabled)
-        self.h1_armed_all_cb.setEnabled(self.h1_armed_cards_cb.isChecked())
-        h1form.addRow("", self.h1_armed_all_cb)
         self.h1_covenant_ff_cb = QCheckBox("Covenant avoid friendly fire")
         self.h1_covenant_ff_cb.setChecked(bool(CONFIG.get('h1_covenant_avoid_ff')))
         self.h1_covenant_ff_cb.setToolTip(
@@ -14675,7 +14934,7 @@ class OptionsDialog(QDialog):
             "self-lit light-strip material, so the pickup glows.")
         h4form.addRow("Ability visibility:", self.h4_ability_vis_cb)
 
-        self._opt_page("Patching").addWidget(patch_all_g, 45)   # above the Halo 2 box
+        self._opt_tab("General").addWidget(patch_all_g, 45)
 
         # ---- Bugfixes: corrections to Bungie's own data, each with its full impact ----
         bugfix_g = QGroupBox("Bugfixes")
@@ -14717,11 +14976,15 @@ class OptionsDialog(QDialog):
             "Shared with a co-op partner through the run (it changes the patch).")
         bugfix_form.addRow("", self.bugfix_dead_grenades_cb)
         self._opt_page("Bugfixes").addWidget(bugfix_g)
-        self._opt_page("Patching").addWidget(patch_h1_g, 50)
-        self._opt_page("Patching").addWidget(patchg, 60)
-        self._opt_page("Patching").addWidget(patch_odst_g, 70)
-        self._opt_page("Patching").addWidget(patch_reach_g, 80)
-        self._opt_page("Patching").addWidget(patch_h4_g, 90)
+        # One tab per game; the tab names the game, so the boxes go untitled.
+        for _tab, _box, _form in (("Halo 1", patch_h1_g, h1form),
+                                  ("Halo 3", patchg, form),
+                                  ("ODST", patch_odst_g, odform),
+                                  ("Reach", patch_reach_g, rcform),
+                                  ("Halo 4", patch_h4_g, h4form)):
+            self._sort_patch_form(_form)
+            _box.setTitle("")
+            self._opt_tab(_tab).addWidget(_box, 50)
         self._build_enemy_colors()
         self._build_weapon_ports()
 
@@ -14867,7 +15130,7 @@ class OptionsDialog(QDialog):
         self.death_pen_cb.toggled.connect(_sync_death)
         _sync_death()
 
-        self._opt_page("Patching").addWidget(scoreg, 30)
+        self._opt_tab("General").addWidget(scoreg, 30)
 
         # ---- Halo 2 engine patches ----
         # These edit halo2.dll, not a map, so they do NOT ride on the dialog's OK the
@@ -14958,11 +15221,13 @@ class OptionsDialog(QDialog):
             "level script lights a dark area. halo2.dll.")
         h2form.addRow("Flashlight on:", self.h2_flash_sp)
 
-        for label, keys, tip in H2_PATCH_SETS:
+        for _n, (label, keys, tip) in enumerate(H2_PATCH_SETS):
             cb = QCheckBox(label)
             cb.setToolTip(tip)
             self.h2_patch_boxes[label] = (cb, keys)
-            h2form.addRow("", cb)
+            # labelled, so the tab sort keeps the dll patches and their Apply button
+            # together as one group (_sort_patch_form)
+            h2form.addRow("halo2.dll:" if _n == 0 else "", cb)
 
         self.h2_patch_status = QLabel("")
         self.h2_patch_status.setWordWrap(True)
@@ -14976,7 +15241,9 @@ class OptionsDialog(QDialog):
         h2_btn.clicked.connect(self._apply_h2_patches)
         h2form.addRow("", h2_btn)
         self._refresh_h2_patches()
-        self._opt_page("Patching").addWidget(h2g, 50)
+        self._sort_patch_form(h2form)
+        h2g.setTitle("")
+        self._opt_tab("Halo 2").addWidget(h2g, 50)
 
         # ---- Advanced ----
         adv = QGroupBox("Advanced")
@@ -16189,7 +16456,7 @@ class OptionsDialog(QDialog):
             'odst_body_recharge_time': self.odst_body_recharge_time.value(),
             'odst_body_recharge_pct': self.odst_body_recharge_pct.value(),
             'odst_escort_buff': self.odst_escort_cb.isChecked(),
-            'odst_equipment_all_insertions': self.odst_all_ins_cb.isChecked(),
+            'odst_equipment_all_insertions': bool(CONFIG.get('odst_equipment_all_insertions')),
             'odst_spawn_starting_weapons': self.odst_spawn_weapons_cb.isChecked(),
             'odst_spawn_all_weapons': self.odst_spawn_all_cb.isChecked(),
             'odst_profiles_by_insertion': self.odst_prof_ins_cb.isChecked(),
@@ -18898,6 +19165,15 @@ class HaloGUI(QMainWindow):
         self.add_mod_btn.clicked.connect(self.on_add_mod_debug)
         self.add_mod_btn.setVisible(bool(CONFIG.get('debug_mode')))
         button_layout.addWidget(self.add_mod_btn)
+        # Debug: where is the player right now? (position_reader.py; to find the real
+        # starts of Mombasa Streets' level-select entries -- user, 2026-11-29)
+        self.position_btn = QPushButton("📍 POSITION")
+        self.position_btn.setToolTip("Debug: read your live position from a running MCC "
+                                     "and record it (F7 / F8 / F9 hotkeys in the game)")
+        self.position_btn.setStyleSheet(self.add_mod_btn.styleSheet())
+        self.position_btn.clicked.connect(self.on_position_reader)
+        self.position_btn.setVisible(bool(CONFIG.get('debug_mode')))
+        button_layout.addWidget(self.position_btn)
         main_layout.addLayout(button_layout)
 
         self.pairs_scroll = QScrollArea()
@@ -20000,6 +20276,20 @@ class HaloGUI(QMainWindow):
         return out
 
     # ---- Save ----
+    def on_position_reader(self):
+        """Debug: the live position reader (PositionReaderDialog), one window kept."""
+        dlg = getattr(self, '_position_dlg', None)
+        if dlg is None or not dlg.isVisible():
+            level = ''
+            try:
+                level = '%s %s' % (self.run_state.mission_id or '',
+                                   self.mission_combo.currentText() or '')
+            except Exception:
+                pass
+            dlg = self._position_dlg = PositionReaderDialog(self, level.strip())
+        dlg.show()
+        dlg.raise_()
+
     def on_add_mod_debug(self):
         """Debug helper: search every effect in halo.json and inject the picked one
         into the run as its own round, so it shows up in the patcher."""
@@ -20145,6 +20435,8 @@ class HaloGUI(QMainWindow):
             self._ensure_port_levels()
             if hasattr(self, 'add_mod_btn'):        # debug tools show/hide live
                 self.add_mod_btn.setVisible(bool(CONFIG.get('debug_mode')))
+            if hasattr(self, 'position_btn'):
+                self.position_btn.setVisible(bool(CONFIG.get('debug_mode')))
             if hasattr(self, 'mission_combo'):      # ...and the level ids with them
                 self._fill_mission_combo(self.game_combo.currentData(),
                                          select_mid=self.run_state.mission_id)
@@ -20169,6 +20461,8 @@ class HaloGUI(QMainWindow):
                 print('!! after settings import: %s' % e)
         if hasattr(self, 'add_mod_btn'):
             self.add_mod_btn.setVisible(bool(CONFIG.get('debug_mode')))
+        if hasattr(self, 'position_btn'):
+            self.position_btn.setVisible(bool(CONFIG.get('debug_mode')))
         try:
             if hasattr(self, 'mission_combo'):
                 self._fill_mission_combo(self.game_combo.currentData(),

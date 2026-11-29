@@ -1053,7 +1053,8 @@
 				"desc": "Fire does more damage to the Flood.",
 				"debug_desc": "Player card: x1.2 per pick, or +0.2 per pick for the (+) card (each non-zero row; never pushed below 0.1). Fire = burning: Flamethrower and Firebomb grenade (Halo 1 flamethrower). Flood = soft_floodflesh + tough_floodflesh + hard_floodflesh (+ brittle_flood in H3, worn by nothing). Halo 1: the Flood Combat Form and Flood Carrier Form columns. Each pick multiplies, linearly stacked, every existing row of these damage groups against these armour rows in every matg Damage Table element ([0] normal play, [1] the native Tilt-skull table from Halo 3 on); general damage groups only -- specific groups (sniper, anti_flood, kill_flood) multiply on top and are left alone. Immunities (rows at 0) stay at 0; a pair with no row stays at the engine's x1 (no row is added). Runs after the skulls, so Tilt's values are scaled. From Halo 2 on the player wears the same rows (Chief / Arbiter shields = Elite shields, the ODST body = Brute hide, Reach / Halo 4 Spartans = Elite rows), so the change reaches you too -- unless Options -> Patching 'Give the player its own armour rows' is on (player_armour.py). Halo 1's Cyborg columns are never touched. Allies share these rows: Marines with Grunts/Jackals (Flesh), H3 allied Elites and Reach/H4 AI Spartans with Elites. Halo 1 has no table: the card scales the Flood Combat Form, Flood Carrier Form column(s) on every jpt! of the type (Fire jpt!s: flamethrower impact + explosion). Rows on the test maps (b30, 03a, 010, sc100, m10, m10_crash): H1 4 value(s) on 2 jpt!, H3 8 (4 in [0]), ODST 8 (4 in [0]). Halo 2: the burning rows exist (2 on 03a), but nothing in the campaign burns yet (only the cut gravity rifle) -- offered for the coming Flamethrower port. damage_rows.py; test: sprint_toolkit/damage_rows_selftest.py.",
 				"easier_when": "increased",
-				"game": ["Halo 1", "Halo 2", "Halo 3", "Halo 3: ODST"],
+				"game": ["Halo 1", "Halo 2", "Halo 3"],
+				"skip_games": ["Halo 3: ODST"],
 				"tag": {"Halo 1": "jpt! *", "Halo 2": "matg globals\\globals"},
 				"targets": [
 					{ "step": "*1.2", "add_step": "+0.2", "row_floor": 0.1, "field": "Fire vs Flood", "damage_row": {"damage": "fire", "armour": "flood"}, "easier_when": "increased" }
@@ -7030,7 +7031,7 @@
 					"desc": "Maximum amount of Grenade by Type",
 					"tag": {"default": "matg globals\\globals", "Halo 4": "gggl globals\\grenade_list"},
 					"targets": [
-						{ "min": 1, "step": "*1.2", "field": "Maximum Count", "block": "Grenades", "index": 0, "easier_when": "increased" }
+						{ "min": 1, "step": "+1", "field": "Maximum Count", "block": "Grenades", "index": 0, "easier_when": "increased" }
 					]
 				},
 				"Radius": {
@@ -7240,7 +7241,7 @@
 					"desc": "Maximum amount of Grenade by Type",
 					"tag": {"default": "matg globals\\globals", "Halo 4": "gggl globals\\grenade_list"},
 					"targets": [
-						{ "min": 1, "step": "*1.2", "field": "Maximum Count", "block": "Grenades", "index": 1, "easier_when": "increased" }
+						{ "min": 1, "step": "+1", "field": "Maximum Count", "block": "Grenades", "index": 1, "easier_when": "increased" }
 					]
 				},
 				"Radius": {
@@ -9800,7 +9801,7 @@
 					"game": "Halo 3",
 					"tag": "matg globals\\globals",
 					"targets": [
-						{ "min": 1, "step": "*1.2", "field": "Maximum Count", "block": "Grenades", "index": 2, "easier_when": "increased" }
+						{ "min": 1, "step": "+1", "field": "Maximum Count", "block": "Grenades", "index": 2, "easier_when": "increased" }
 					]
 				},
 				"Grenade Supply": {
@@ -10607,7 +10608,7 @@
 					"game": "Halo 3",
 					"tag": "matg globals\\globals",
 					"targets": [
-						{ "min": 1, "step": "*1.2", "field": "Maximum Count", "block": "Grenades", "index": 3, "easier_when": "increased" }
+						{ "min": 1, "step": "+1", "field": "Maximum Count", "block": "Grenades", "index": 3, "easier_when": "increased" }
 					]
 				}
 			},
@@ -16196,7 +16197,7 @@
 					"game": ["Halo 4"],
 					"tag": "gggl globals\\grenade_list",
 					"targets": [
-						{ "min": 1, "step": "*1.2","field": "Maximum Count", "block": "Grenades", "index": 2, "easier_when": "increased"}
+						{ "min": 1, "step": "+1","field": "Maximum Count", "block": "Grenades", "index": 2, "easier_when": "increased"}
 					]
 				},
 				"Radius": {
@@ -18608,7 +18609,8 @@
 				"desc": "The Flood takes less damage from fire.",
 				"debug_desc": "Enemy-general card (x0.8 per pick, or -0.2 per pick for the (-) card, never below 0.1; scores as durability in scoredb). Allies sharing the rows get tougher too, and so do you (from Halo 2 on) unless the player has its own armour rows (Options -> Patching). Fire = burning: Flamethrower and Firebomb grenade (Halo 1 flamethrower). Flood = soft_floodflesh + tough_floodflesh + hard_floodflesh (+ brittle_flood in H3, worn by nothing). Halo 1: the Flood Combat Form and Flood Carrier Form columns. Each pick multiplies, linearly stacked, every existing row of these damage groups against these armour rows in every matg Damage Table element ([0] normal play, [1] the native Tilt-skull table from Halo 3 on); general damage groups only -- specific groups (sniper, anti_flood, kill_flood) multiply on top and are left alone. Immunities (rows at 0) stay at 0; a pair with no row stays at the engine's x1 (no row is added). Runs after the skulls, so Tilt's values are scaled. From Halo 2 on the player wears the same rows (Chief / Arbiter shields = Elite shields, the ODST body = Brute hide, Reach / Halo 4 Spartans = Elite rows), so the change reaches you too -- unless Options -> Patching 'Give the player its own armour rows' is on (player_armour.py). Halo 1's Cyborg columns are never touched. Allies share these rows: Marines with Grunts/Jackals (Flesh), H3 allied Elites and Reach/H4 AI Spartans with Elites. Halo 1 has no table: the card scales the Flood Combat Form, Flood Carrier Form column(s) on every jpt! of the type (Fire jpt!s: flamethrower impact + explosion). Rows on the test maps (b30, 03a, 010, sc100, m10, m10_crash): H1 4 value(s) on 2 jpt!, H3 8 (4 in [0]), ODST 8 (4 in [0]). Halo 2: the burning rows exist (2 on 03a), but nothing in the campaign burns yet (only the cut gravity rifle) -- offered for the coming Flamethrower port. damage_rows.py; test: sprint_toolkit/damage_rows_selftest.py.",
 				"harder_when": "decreased",
-				"game": ["Halo 1", "Halo 2", "Halo 3", "Halo 3: ODST"],
+				"game": ["Halo 1", "Halo 2", "Halo 3"],
+				"skip_games": ["Halo 3: ODST"],
 				"tag": {"Halo 1": "jpt! *", "Halo 2": "matg globals\\globals"},
 				"targets": [
 					{ "step": "*0.8", "add_step": "-0.2", "row_floor": 0.1, "field": "Flood vs Fire", "damage_row": {"damage": "fire", "armour": "flood"}, "harder_when": "decreased" }
