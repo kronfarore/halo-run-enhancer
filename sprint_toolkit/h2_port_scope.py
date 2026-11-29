@@ -20,7 +20,8 @@ The config's `scope` section:
                        'picture_size' px at 'px_per_unit' a chud unit; 'glyphs', 'shaders': a sprite on
                        its own widget in its own colour (the Needle Rifle); 'ring_quarter' (w, h): the
                        ring at the picture's scale instead of stretched; 'rgb': the picture's and
-                       glyphs' flat colour (for widget_simple_flash shaders)}
+                       glyphs' flat colour (for widget_simple_flash shaders); 'picture' optional (the ring
+                       alone), 'ring_widget' the ring widget's own per_widget decision (the Plasma Launcher)}
 
     python h2_port_scope.py <key> [--write]
 """
@@ -134,9 +135,14 @@ def art_images():
     data = os.path.join(H2EK, 'data', REL)
     os.makedirs(data, exist_ok=True)
     ring_w, ring_h2, ring_name = a['ring']
-    pic_h2, pic_name = a['picture']
+    # `picture` is optional (the Plasma Launcher, B6: the beam rifle HUD has no second scope widget): the ring alone
+    pic_h2, pic_name = a.get('picture') or (None, None)
     names = [n for n, _w in h1_h3_scope.widgets(a['chud'])]
     only_ring = {n: {'drop': True} for n in names if n != ring_w}
+    if a.get('ring_widget'):
+        # `ring_widget` (the Plasma Launcher, B6): the ring widget's own h1_h3_scope decision -- Reach's PL chud state
+        # data does not decode (its zoom reads 0) and its lens is animated at scale 0 (Halo 1's B6)
+        only_ring[ring_w] = a['ring_widget']
     if a.get('ring_quarter'):
         # `ring_quarter` (w, h) px (the Needle Rifle, boot 1: the stretch flag left a 512 square at the
         # picture's 1.117 screen px a bitmap px -- the ring tall and narrow): the quarter at the picture's
@@ -153,9 +159,12 @@ def art_images():
     # tints the shape in the alpha (Halo 2's reticle convention: flat blue); the ring stays black
     rgb = a.get('rgb')
     per = dict(a.get('per_widget', {}), **{ring_w: {'drop': True}})
-    s = a['picture_size']
-    pic, used2 = h1_h3_scope.bake(a['chud'], s, s / float(a['px_per_unit']), 1.0, per)
-    for name, img in ((ring_name, ring), (pic_name, pic)):
+    images, used2 = [(ring_name, ring)], []
+    if pic_name:
+        s = a['picture_size']
+        pic, used2 = h1_h3_scope.bake(a['chud'], s, s / float(a['px_per_unit']), 1.0, per)
+        images.append((pic_name, pic))
+    for name, img in images:
         px = np.zeros(img.shape + (4,), np.uint8)
         if rgb and name == pic_name:
             px[:, :, :3] = rgb
@@ -166,7 +175,9 @@ def art_images():
             shutil.copy(os.path.join(TAGS, DONOR + '.bitmap'), dest)
     print('   ring:', [u for u in used if 'DROPPED' not in u])
     print('   picture:', [u for u in used2 if 'DROPPED' not in u])
-    own = {ring_h2: B.join([REL, ring_name]), pic_h2: B.join([REL, pic_name])}
+    own = {ring_h2: B.join([REL, ring_name])}
+    if pic_name:
+        own[pic_h2] = B.join([REL, pic_name])
     # `glyphs` [(H2 widget, bitmap name, (sheet, sequence), (w, h), alpha, gamma)] (the Needle Rifle): a
     # source sprite on its own widget, the shape alone: its colour is the widget's shader (`shaders`)
     for widget, name, (sheet, seq), size, alpha, gamma in a.get('glyphs', ()):
