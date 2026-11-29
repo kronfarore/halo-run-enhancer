@@ -203,6 +203,8 @@ PORT = {
                    (PP + r'\damage_effects\plasma_pistol_bolt.damage_effect', DM + r'\plasma_launcher_impact.damage_effect'),
                    (PP + r'\damage_effects\plasma_pistol_trigger.damage_effect', DM + r'\plasma_launcher_trigger.damage_effect'),
                    (PP + r'\damage_effects\plasma_pistol_charge_trigger.damage_effect', DM + r'\plasma_launcher_volley_trigger.damage_effect'),
+                   # the trigger's charging feedback (rumble + a blue screen lighten: no damage; port_refs_audit, boot 1 build)
+                   (PP + r'\damage_effects\plasma_pistol_overcharged.damage_effect', DM + r'\plasma_launcher_charging.damage_effect'),
                    # the weapon's looks: both firing effects, the muzzle lights, the charge cue (lights, their flares,
                    # the charging loop, the charging glow at the bore), the pistol's muzzle flare, the drop sounds
                    (PPFX + r'\fire_bolt.effect', FX + r'\plasma_launcher_fire.effect'),
@@ -239,7 +241,11 @@ PORT = {
         'string_id_renames': [(DM + r'\plasma_launcher_impact.damage_effect', {'plasma_slow': 'collision'}),
                               # the stuck burst by Reach's group (4a, user: Hunter armour x0.25, not Halo 2's immune)
                               (DM + r'\plasma_launcher_attached_explosion.damage_effect', {'explosion_attached': 'explosion_small'}),
-                              (WP, {'secondary_trigger_flare1': 'primary_trigger', 'secondary_trigger': 'primary_trigger'})],
+                              (WP, {'secondary_trigger_flare1': 'primary_trigger', 'secondary_trigger': 'primary_trigger'}),
+                              # check 10: the pistol's flash and charging glow sit on ITS model's `secondary_trigger` (the
+                              # port's model has primary_trigger only: drawn at the grip otherwise)
+                              (FX + r'\plasma_launcher_fire.effect', {'secondary_trigger': 'primary_trigger'}),
+                              (FX + r'\pl_charging_glow.effect', {'secondary_trigger': 'primary_trigger'})],
         'wiring': [
             (WP, 'hlmt', PP + r'\plasma_pistol', PL + r'\plasma_launcher', 'world model', {'nth': 0}),
             (PL + r'\plasma_launcher.model', 'mode', CC + r'\covenant_carbine', PL + r'\plasma_launcher', 'the world render model', {'nth': 0}),
@@ -268,6 +274,7 @@ PORT = {
             (WP, 'proj', PP + r'\projectiles\plasma_pistol_charged_bolt', PJV[:-len('.projectile')], 'barrel 1: the volley bolt (guided)'),
             (WP, 'effe', PPFX + r'\charged_bolt_fire', FX + r'\plasma_launcher_volley_fire', 'firing effect, barrel 1'),
             (WP, 'jpt!', PP + r'\damage_effects\plasma_pistol_charge_trigger', DM + r'\plasma_launcher_volley_trigger', 'firing damage, barrel 1'),
+            (WP, 'jpt!', PP + r'\damage_effects\plasma_pistol_overcharged', DM + r'\plasma_launcher_charging', "the trigger's charging feedback"),
             # the charge cue's own parts: the lights' flares, the loop's tracks (step 10)
             (FX + r'\pl_charge.light', 'lens', PPFX + r'\overcharge', FX + r'\pl_charge_flare', "the charge light's own flare"),
             (FX + r'\pl_charge_fp.light', 'lens', PPFX + r'\overcharge_fp', FX + r'\pl_charge_flare_fp', "the FP charge light's own flare"),
