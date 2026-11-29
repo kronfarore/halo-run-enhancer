@@ -9,7 +9,7 @@ PORT = {
     'wave': 'B6',
     'name': 'Plasma Launcher',
     'source': 'Halo Reach',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher',
     'reservations': {
         'message_prefix': 'pl2',
