@@ -12725,6 +12725,590 @@
    "anims": {
     "reload": 1.6668
    }
+  },
+  {
+   "weapon": "Plasma Launcher",
+   "source": "Halo Reach",
+   "donor": "Rocket Launcher",
+   "default_on": true,
+   "desc": "Halo Reach's Plasma Launcher carried into Halo 2 with its own model, textures, sounds and its own Reach first-person animations for both species: tap for a single sticky plasma bolt, or hold three seconds and release for a homing volley of four. Bolts stick to whatever they hit and burst a moment later. Balanced through Halo 2's Plasma Grenade, the Rocket Launcher for the rest.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 22.5,
+     "card": "Autoaim",
+     "original": 30.0,
+     "note": "the RL ratio: 30 x 45 / 60"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Autoaim Angle",
+     "block": null,
+     "value": 3.0,
+     "card": "Autoaim",
+     "original": 3.0,
+     "note": "the RL ratio x1 (5 / 5); kept for the homing (Halo 1: user)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Magnetism Angle",
+     "block": null,
+     "value": 6.0,
+     "card": "Autoaim",
+     "original": 6.0,
+     "nth": 1,
+     "note": "the RL ratio x1 (10 / 10)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 30.0,
+     "card": "Autoaim",
+     "original": 30.0,
+     "nth": 1,
+     "note": "the RL ratio x1 (25 / 25)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Magnification Levels",
+     "block": null,
+     "value": 1,
+     "card": "Zoom",
+     "original": 1,
+     "note": "Reach's one level"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Magnification Range",
+     "block": null,
+     "value": 3.0,
+     "card": "Zoom",
+     "original": 3.0,
+     "note": "the RL ratio x1 (1.8 / 1.8)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Magnification Range Max",
+     "block": null,
+     "value": 3.0,
+     "card": "Zoom",
+     "original": 3.0,
+     "note": "the RL ratio x1"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Fire Recovery Time",
+     "block": "Barrels",
+     "value": 0.95,
+     "card": "Rate of Fire",
+     "original": 0.95,
+     "index": 0,
+     "note": "the TAP: Reach's single-bolt cycle 0.75 s hold + 0.2 s, the RL ratio x1 (0.8 / 0.8)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Fire Recovery Time",
+     "block": "Barrels",
+     "value": 0.2,
+     "card": "Rate of Fire",
+     "original": 0.2,
+     "index": 1,
+     "note": "the VOLLEY's recovery, the RL ratio x1"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Rounds Per Second",
+     "block": "Barrels",
+     "value": 4.75,
+     "card": "Rate of Fire",
+     "original": 4.75,
+     "index": 1,
+     "note": "the volley's spacing, the RL ratio x1"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Rounds Per Second Max",
+     "block": "Barrels",
+     "value": 4.75,
+     "card": "Rate of Fire",
+     "original": 4.75,
+     "index": 1,
+     "note": "the volley's spacing"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Shots Per Fire",
+     "block": "Barrels",
+     "value": 4,
+     "card": "Rate of Fire",
+     "original": 4,
+     "index": 1,
+     "note": "the volley: 4 bolts (the charged pair, 4a)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Shots Per Fire Max",
+     "block": "Barrels",
+     "value": 4,
+     "card": "Rate of Fire",
+     "original": 4,
+     "index": 1,
+     "note": "the volley: 4 bolts"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Heat Generated Per Round",
+     "block": "Barrels",
+     "value": 0.4,
+     "card": "Heat",
+     "original": 0.4,
+     "index": "all",
+     "note": "no yardstick heats: Reach's own"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Age Generated Per Round",
+     "block": "Barrels",
+     "value": 0.0833333,
+     "card": "Battery",
+     "original": 0.0833333,
+     "index": "all",
+     "note": "no yardstick ages: Reach's 12 bolts"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Heat Loss Per Second",
+     "block": null,
+     "value": 0.85,
+     "card": "Heat",
+     "original": 0.85,
+     "note": "Reach's own"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Overheated Heat Loss Per Second",
+     "block": null,
+     "value": 0.85,
+     "card": "Heat",
+     "original": 0.85,
+     "note": "Reach's own"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Heat Recovery Threshold",
+     "block": null,
+     "value": 0.1,
+     "card": "Heat",
+     "original": 0.1,
+     "note": "Reach's own"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Error Angle",
+     "block": "Barrels",
+     "value": 0.3,
+     "card": "Accuracy",
+     "original": 0.3,
+     "nth": 1,
+     "index": "all",
+     "note": "the RL's 0 / 0 is degenerate: Reach's own"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
+     "field": "Error Angle Max",
+     "block": "Barrels",
+     "value": 0.8,
+     "card": "Accuracy",
+     "original": 0.8,
+     "nth": 1,
+     "index": "all",
+     "note": "the RL's 0 / 0 is degenerate: Reach's own"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 11.0,
+     "card": "Projectile Velocity",
+     "original": 11.0,
+     "note": "the RL ratio x1 (8 / 8)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 8.75,
+     "card": "Projectile Velocity",
+     "original": 7.0,
+     "note": "the RL ratio: 7 x 20 / 16"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Air Gravity Scale",
+     "block": null,
+     "value": 0.111,
+     "card": "Projectile Gravity",
+     "original": 0.1,
+     "note": "the plasma grenade ratio: 0.1 x 1.0 / 0.9"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Water Gravity Scale",
+     "block": null,
+     "value": 0.667,
+     "card": "Projectile Gravity",
+     "original": 0.5,
+     "note": "the plasma grenade ratio: 0.5 x 1.0 / 0.75"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Maximum Range",
+     "block": null,
+     "value": 180.0,
+     "card": "Projectile Range",
+     "original": 180.0,
+     "note": "the RL ratio x1 (175 / 175)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Air Damage Range Max",
+     "block": null,
+     "value": 180.0,
+     "card": "Projectile Range",
+     "original": 180.0,
+     "note": "the range (Reach 0 = unset)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Arming Time",
+     "block": null,
+     "value": 1.071,
+     "card": "Fuse",
+     "original": 1.0,
+     "note": "the plasma grenade ratio: 1 x 1.5 / 1.4"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Timer",
+     "block": null,
+     "value": 0.417,
+     "card": "Fuse",
+     "original": 0.25,
+     "note": "the plasma grenade ratio: 0.25 x 1.5 / 0.9 (at rest = stuck)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt",
+     "field": "Timer Max",
+     "block": null,
+     "value": 3.947,
+     "card": "Fuse",
+     "original": 2.5,
+     "note": "the plasma grenade ratio: 2.5 x 1.5 / 0.95"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 11.0,
+     "card": "Projectile Velocity",
+     "original": 11.0,
+     "note": "the RL ratio x1 (8 / 8)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 8.75,
+     "card": "Projectile Velocity",
+     "original": 7.0,
+     "note": "the RL ratio: 7 x 20 / 16"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Air Gravity Scale",
+     "block": null,
+     "value": 0.111,
+     "card": "Projectile Gravity",
+     "original": 0.1,
+     "note": "the plasma grenade ratio: 0.1 x 1.0 / 0.9"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Water Gravity Scale",
+     "block": null,
+     "value": 0.667,
+     "card": "Projectile Gravity",
+     "original": 0.5,
+     "note": "the plasma grenade ratio: 0.5 x 1.0 / 0.75"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Maximum Range",
+     "block": null,
+     "value": 180.0,
+     "card": "Projectile Range",
+     "original": 180.0,
+     "note": "the RL ratio x1 (175 / 175)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Air Damage Range Max",
+     "block": null,
+     "value": 180.0,
+     "card": "Projectile Range",
+     "original": 180.0,
+     "note": "the range (Reach 0 = unset)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Arming Time",
+     "block": null,
+     "value": 1.071,
+     "card": "Fuse",
+     "original": 1.0,
+     "note": "the plasma grenade ratio: 1 x 1.5 / 1.4"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Timer",
+     "block": null,
+     "value": 0.417,
+     "card": "Fuse",
+     "original": 0.25,
+     "note": "the plasma grenade ratio: 0.25 x 1.5 / 0.9 (at rest = stuck)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Timer Max",
+     "block": null,
+     "value": 3.947,
+     "card": "Fuse",
+     "original": 2.5,
+     "note": "the plasma grenade ratio: 2.5 x 1.5 / 0.95"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Guided Angular Velocity Lower",
+     "block": null,
+     "value": 40.5,
+     "card": "Homing",
+     "original": 45.0,
+     "note": "the volley's homing, the RL ratio: 45 x Halo 2's 45 / Reach's 50"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+     "field": "Guided Angular Velocity Upper",
+     "block": null,
+     "value": 40.5,
+     "card": "Homing",
+     "original": 45.0,
+     "note": "the volley's homing, the RL ratio: 45 x Halo 2's 45 / Reach's 50"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 35.0,
+     "card": "Explosion Damage",
+     "original": 17.5,
+     "note": "the plasma grenade ratio: 17.5 x 50 / 25"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 84.0,
+     "card": "Explosion Damage",
+     "original": 175.0,
+     "note": "the plasma grenade ratio: 175 x 120 / 250"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 84.0,
+     "card": "Explosion Damage",
+     "original": 175.0,
+     "note": "the plasma grenade ratio"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+     "field": "Radius",
+     "block": null,
+     "value": 0.833,
+     "card": "Radius",
+     "original": 0.6,
+     "note": "the plasma grenade ratio: 0.6 x 0.75 / 0.54"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+     "field": "Radius Max",
+     "block": null,
+     "value": 1.5,
+     "card": "Radius",
+     "original": 1.8,
+     "note": "the plasma grenade ratio: 1.8 x 1.5 / 1.8"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+     "field": "Area Of Effect Core Radius",
+     "block": null,
+     "value": 0.833,
+     "card": "Radius",
+     "original": 0.48,
+     "note": "the plasma grenade ratio: 0.48 x 0.75 / 0.432"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+     "field": "Instantaneous Acceleration",
+     "block": null,
+     "value": 1.75,
+     "card": "Knockback",
+     "original": 1.75,
+     "note": "the plasma grenade ratio x1 (2 / 2)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 36.17,
+     "card": "Explosion Damage",
+     "original": 12.5,
+     "note": "the sibling rule: 361.7 x 12.5 / 125"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 361.7,
+     "card": "Explosion Damage",
+     "original": 125.0,
+     "note": "the stuck victim: 300 x 520 / 350 - the free 84 (Original: Reach 300 - 175)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 361.7,
+     "card": "Explosion Damage",
+     "original": 125.0,
+     "note": "the stuck victim"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+     "field": "Radius",
+     "block": null,
+     "value": 0.833,
+     "card": "Radius",
+     "original": 0.6,
+     "note": "the free burst's ratio"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+     "field": "Radius Max",
+     "block": null,
+     "value": 1.5,
+     "card": "Radius",
+     "original": 1.8,
+     "note": "the free burst's ratio"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+     "field": "Area Of Effect Core Radius",
+     "block": null,
+     "value": 0.833,
+     "card": "Radius",
+     "original": 0.48,
+     "note": "the free burst's ratio"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_impact",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 0.0,
+     "card": "Impact Damage",
+     "original": 2.0,
+     "note": "the grenade has no impact (a zero on one side)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_impact",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 0.0,
+     "card": "Impact Damage",
+     "original": 2.0,
+     "note": "the grenade has no impact"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_impact",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 0.0,
+     "card": "Impact Damage",
+     "original": 2.0,
+     "note": "the grenade has no impact"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher"
   }
  ],
  "Halo 3: ODST": [

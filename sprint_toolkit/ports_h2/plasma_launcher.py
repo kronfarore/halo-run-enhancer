@@ -226,7 +226,10 @@ PORT = {
                    (PGFX + r'\detonation_start.effect', FX + r'\bolt_stuck.effect'),
                    (r'effects\impact\explosion_small\plasma_grenade\airborne_detonation.effect', FX + r'\detonation_airborne.effect'),
                    (r'effects\impact\explosion_small\plasma_grenade\detonation.effect', FX + r'\detonation.effect'),
-                   (MAT + r'\plasma_grenade.material_effects', FX + r'\bolt.material_effects')],
+                   (MAT + r'\plasma_grenade.material_effects', FX + r'\bolt.material_effects'),
+                   # step 7: the BEAM RIFLE's HUD (battery text, heat meter, the zoomed battery + heat meters, the scope
+                   # widget: the Spartan Laser's, A2) -- the pistol's has no scope widget for Reach's 3x hex scope
+                   (r'ui\hud\beam_rifle.new_hud_definition', r'ui\hud\plasma_launcher.new_hud_definition')],
         # THE 3P LABEL: the pistol's pistol / pp (one-handed) -> missile / rl (the Spartan Laser's: Reach files the
         # launcher as weapon class `missile`, a shoulder-held heavy; Marines and the Armed CLASS_DONORS took it on the Laser)
         'string_ids': {'pistol': 'missile', 'pp': 'rl'},
@@ -234,6 +237,8 @@ PORT = {
         # the impact by Reach's group name (4a: `collision`); the charge cue's markers -> the bore (the port's model has
         # one firing marker: the pistol's secondary_trigger / _flare1 name its charged-shot muzzle)
         'string_id_renames': [(DM + r'\plasma_launcher_impact.damage_effect', {'plasma_slow': 'collision'}),
+                              # the stuck burst by Reach's group (4a, user: Hunter armour x0.25, not Halo 2's immune)
+                              (DM + r'\plasma_launcher_attached_explosion.damage_effect', {'explosion_attached': 'explosion_small'}),
                               (WP, {'secondary_trigger_flare1': 'primary_trigger', 'secondary_trigger': 'primary_trigger'})],
         'wiring': [
             (WP, 'hlmt', PP + r'\plasma_pistol', PL + r'\plasma_launcher', 'world model', {'nth': 0}),
@@ -266,6 +271,8 @@ PORT = {
             # the charge cue's own parts: the lights' flares, the loop's tracks (step 10)
             (FX + r'\pl_charge.light', 'lens', PPFX + r'\overcharge', FX + r'\pl_charge_flare', "the charge light's own flare"),
             (FX + r'\pl_charge_fp.light', 'lens', PPFX + r'\overcharge_fp', FX + r'\pl_charge_flare_fp', "the FP charge light's own flare"),
+            (FX + r'\pl_charging.sound_looping', 'lsnd', r'sound_remastered\weapons\plasma_pistol\charging',
+             FX + r'\pl_charging', 'its remastered twin: itself (no plasma pistol sound left, the GL\'s)'),
         ] + [row for pj in (PJ, PJV) for row in (
             # the two bolts: the grenade's model and look, the port's bursts / impact / sounds
             (pj, 'foot', MAT + r'\plasma_grenade', FX + r'\bolt', 'impact material effects'),
@@ -382,6 +389,26 @@ PORT = {
             (DM + r'\plasma_launcher_attached_explosion.damage_effect', 'aoe core radius', '', 0, 0, 0.48,
              {'anchor': ('damage lower bound', -4)}),
             (DM + r'\plasma_launcher_attached_explosion.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.25),
+            # step 4b (port_field_audit --port h2:plasma_launcher, 2026-11-29), lists 2 / 3 / 4: Reach's own
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.5),
+            (WP, 'illumination recovery time', 'barrels', 1, 0, 0.5),
+            (WP, 'ai scariness', '', 0, 0, 5.0),
+            (WP, 'firing noise', 'barrels', 0, 0, 3),                   # Reach's shout (the pistol's loud)
+            (WP, 'firing noise', 'barrels', 1, 0, 3),
+            (WP, 'deviation angle', '', 0, 0, 3.0, {'anchor': ('autoaim angle', 16)}),   # autoaim x2, magnetism' x2
+            (WP, 'active camo ding', '', 0, 0, 1.0, {'anchor': ('age misfire start', 56)}),   # misfire x2, 3 sound refs
+            # THE LOOK, the colours that are plain fields (the colour FUNCTIONS are `--recolour`'s): the pistol's green
+            # lights (0.08 / 1 / 0.06) -> Reach's projectile-light blue (42 / 83 / 255); its pale-green heat glow -> a
+            # pale blue; the muzzle flare's reflection -> Reach's bolt blue
+            (FX + r'\plasma_launcher_muzzle_flash.light', 'diffuse upper bound', '', 0, 0, list(BLUE_LIGHT)),
+            (FX + r'\plasma_launcher_muzzle_flash.light', 'specular upper bound', '', 0, 0, list(BLUE_LIGHT)),
+            (FX + r'\pl_charge.light', 'diffuse upper bound', '', 0, 0, list(BLUE_LIGHT)),
+            (FX + r'\pl_charge.light', 'specular upper bound', '', 0, 0, list(BLUE_LIGHT)),
+            (FX + r'\pl_charge_fp.light', 'diffuse upper bound', '', 0, 0, list(BLUE_LIGHT)),
+            (FX + r'\pl_charge_fp.light', 'specular upper bound', '', 0, 0, list(BLUE_LIGHT)),
+            (FX + r'\plasma_launcher_heat.light', 'diffuse upper bound', '', 0, 0, [0.55, 0.75, 1.0]),
+            (FX + r'\plasma_launcher_heat.light', 'specular upper bound', '', 0, 0, [0.5, 0.7, 1.0]),
+            (FX + r'\plasma_launcher_muzzle.lens_flare', 'color', 'reflections', 0, 0, list(BLUE)),
         ],
         'skipped': [
             ("Reach's fire fractions 0.25 / 0.5 / 0.75 / 1 (a bolt more every 0.75 s)", '4a (user): the charged pair -- a tap = 1 bolt, a full charge = 4'),
@@ -459,7 +486,260 @@ PORT = {
                                    'first_person:ready': [('pl_ready', 0)]}},
     },
 
-    'firing_profile': {'from_game': 'Halo Reach', 'from_map': 'haloreach\\maps\\m10.map', 'from_weapon': 'objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher', 'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
+    # step 10 -- h2_port_sounds.py: Reach's OWN sounds from MCC's haloreach sfx.fsb (the DMR's `bank`), layered as Reach's
+    # effects layer them (Halo 1's B6 reading): FIRE = plas_launcher_fire + rocket_launcher_tails_ext (Reach's firing
+    # effect), the far layer pl_lod_far in fire_lod (every remastered sweetener on it: the Mauler's / Laser's rule); the
+    # volley's bolts the same fire; the BURST = pl_proj_expl + expl_tail_outdoor (Reach's detonation effect); the STICK
+    # = pl_proj_stick_beep in the fuse-start effect (Halo 1's boot 2: the bolt at rest = stuck); the flight loop
+    # pl_proj_loop; THE CHARGE = plas_launcher_charge `in` (a 5 s rise over the whole charge + hold) as the loop's start,
+    # its full-charge sustain (3.0 - 4.5 s, Halo 1's slice) as the loop -- Reach's own loop decodes SILENT in Halo 1:
+    # its RMS checked on this run; DROPS Reach's fuel rod's (no launcher drop: Halo 1's). One Spartan FP set for both
+    # species (Reach's plaslauncher_elite_fp unused, as the DMR's)
+    'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\plasma_launcher_fire.effect',
+        'bank': 'haloreach',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'plasma_launcher'),
+        'audio_key': 'Plasma Launcher',
+        'h3_bank': {'pl_fire': [RS + r'\plasma_launcher\plas_launcher_fire', RS + r'\rocket_launcher\rocket_launcher_tails_ext'],
+                    'pl_fire_lod': [RS + r'\plasma_launcher\pl_lod_far'],
+                    'pl_ready': [RS + r'\plasma_launcher\plaslauncher_fp\plaslauncher_ready'],
+                    'pl_melee': [RS + r'\plasma_launcher\plaslauncher_fp\plaslauncher_melee'],
+                    'pl_pose1': [RS + r'\plasma_launcher\plaslauncher_fp\plaslauncher_pose1'],
+                    'pl_pose2': [RS + r'\plasma_launcher\plaslauncher_fp\plaslauncher_pose2'],
+                    'pl_expl': [RS + r'\plasma_launcher\pl_proj_expl', RS + r'\surround_tails\outdoor\expl_tail_outdoor'],
+                    'pl_expl_far': [RS + r'\plasma_launcher\pl_proj_expl'],
+                    'pl_stick': [RS + r'\plasma_launcher\pl_proj_stick_beep'],
+                    'pl_proj': [RS + r'\plasma_launcher\plas_launcher_proj_loop\pl_proj_loop\loop'],
+                    'pl_charge_in': [RS + r'\plasma_launcher\plas_launcher_charge\plas_launcher_charge\in'],
+                    'pl_charge_reach_loop': [RS + r'\plasma_launcher\plas_launcher_charge\plas_launcher_charge\loop'],
+                    'pl_drop': [RS + r'\flak_cannon\flak_cannon_drop'],
+                    'pl_drop_soft': [RS + r'\flak_cannon\flak_cannon_drop_soft']},
+        # the charge loop = the `in`'s full-charge sustain (Halo 1's slice 3.0 - 4.5 s)
+        'split': {'pl_charge_loop': ('pl_charge_in', 3.0, 4.5)},
+        'sounds': {'pl_fire': ('pl_fire', 'weapon_fire'), 'pl_fire_lod': ('pl_fire_lod', 'weapon_fire'),
+                   'pl_ready': ('pl_ready', 'weapon_ready'), 'pl_melee': ('pl_melee', 'weapon_melee'),
+                   'pl_pose1': ('pl_pose1', 'weapon_animation'), 'pl_pose2': ('pl_pose2', 'weapon_animation'),
+                   'pl_expl': ('pl_expl', 'projectile_detonation'), 'pl_expl_far': ('pl_expl_far', 'projectile_detonation'),
+                   'pl_stick': ('pl_stick', 'projectile_impact'), 'pl_proj': ('pl_proj', 'projectile_flyby'),
+                   'pl_charge': ('pl_charge_in', 'weapon_charge'), 'pl_charge_loop': ('pl_charge_loop', 'weapon_charge'),
+                   'pl_drop': ('pl_drop', 'object_impacts'), 'pl_drop_soft': ('pl_drop_soft', 'object_impacts')},
+        'repoint_fx': [(r'sound\weapons\plasma_pistol\fire', 'pl_fire'),
+                       (r'sound_remastered\weapons\plasma_pistol\fire_lod', 'pl_fire_lod')],
+        'repoint_tags': [
+            (FX + r'\plasma_launcher_volley_fire.effect', r'sound\weapons\plasma_pistol\chargefire', 'pl_fire'),
+            (FX + r'\detonation.effect', r'sound\weapons\plasma_grenade\plasma_expl', 'pl_expl'),
+            (FX + r'\detonation.effect', r'sound_remastered\weapons\plasma_grenade\plasma_expl_lod', 'pl_expl_far'),
+            (FX + r'\detonation.effect', r'sound_remastered\weapons\plasma_grenade\plasma_expl_lfe\lfe', 'pl_expl_far'),
+            (FX + r'\detonation_airborne.effect', r'sound\weapons\plasma_grenade\plasma_expl', 'pl_expl'),
+            (FX + r'\detonation_airborne.effect', r'sound_remastered\weapons\plasma_grenade\plasma_expl_lod', 'pl_expl_far'),
+            (FX + r'\detonation_airborne.effect', r'sound_remastered\weapons\plasma_grenade\plasma_expl_lfe\lfe', 'pl_expl_far'),
+            (FX + r'\bolt_stuck.effect', r'sound_remastered\weapons\plasma_grenade\plasma_grenade_charge', 'pl_stick'),
+            (FX + r'\pl_projectile.sound_looping', r'sound\weapons\plasma_grenade\plasma_proj2', 'pl_proj'),
+            (FX + r'\pl_charging.sound_looping', r'sound\weapons\plasma_pistol\startcharge', 'pl_charge'),
+            (FX + r'\pl_charging.sound_looping', r'sound\weapons\plasma_pistol\charge', 'pl_charge_loop'),
+            (FX + r'\plasma_launcher.material_effects', r'sound\weapons\plasma_pistol\plasma_pistol_drop', 'pl_drop'),
+            (FX + r'\plasma_launcher.material_effects', r'sound\weapons\plasma_pistol\plasma_pistol_drop_soft', 'pl_drop_soft')],
+        # the SMG seed's 17 references, all repointed; unused dual / reload slots point at the ready
+        'graph_sounds': (('smg_melee1', 'pl_melee'), ('smg_ready', 'pl_ready'), ('smg_reload', 'pl_ready'),
+                         ('smg_reload_full', 'pl_ready'), ('smg_dual_ready', 'pl_ready'),
+                         ('smg_posing_var0', 'pl_pose1'), ('smg_posing_var1', 'pl_pose2'),
+                         ('smg_dual_reload_left', 'pl_ready'), ('smg_dual_reload_right', 'pl_ready'),
+                         ('smg_dual_posing_0_l', 'pl_ready'), ('smg_dual_posing_0_r', 'pl_ready'),
+                         ('smg_dual_posing_1_l', 'pl_ready'), ('smg_dual_posing_1_r', 'pl_ready'),
+                         ('smg_dual_posing_2_l', 'pl_ready'), ('smg_dual_posing_2_r', 'pl_ready'),
+                         ('smg_dual_posing_3_l', 'pl_ready'), ('smg_dual_posing_3_r', 'pl_ready')),
+        'graph_sound_dir': r'sound\weapons\smg' + '\\',
+        'gain': {},
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_plasma_launcher_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_plasma_launcher_graphs_before_sounds',
+    },
+
+    # step 7 -- the HUD: the BEAM RIFLE's clone (`weapon` clones: the battery percentage text, the heat meter, the zoomed
+    # battery + heat meters, the scope widget -- the Spartan Laser's, A2). No ammo meter (a battery): h2_port_meter
+    # `backpack_only` draws just the stowed icon
+    'meter': {
+        'backpack_only': True,
+        'port_hud': r'ui\hud\plasma_launcher',
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\plasma_launcher_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': PL_JMS,
+        'model_skip': PL_GLOW,
+    },
+    # the beam rifle plate: 12 images -- 0-3 the bright plates, 4-7 the ZOOM ARCS (no symbol, kept as Bungie's), 8-11 their
+    # dim twins; the box / ramp / rim the Spartan Laser's measured ones (its boots 2-6 on the same plate)
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\beam_rifle_bkd',
+        'other': NEW_HUD + r'\backgrounds\sniper_rifle_bkd',
+        'name': 'plasma_launcher_bkd',
+        'hud': r'ui\hud\plasma_launcher',
+        'model_3p': PL_JMS,
+        'model_skip': PL_GLOW,
+        'fallback_box': (80, 196, 2, 33),
+        'ramp': ((0, 196, 223), (0, 9, 209)),
+        'rim_safe': True,
+        'stretch': 1.4,
+        'all_images': {'dim': {8: 0, 9: 1, 10: 2, 11: 3}, 'skip': [4, 5, 6, 7]},
+    },
+    # Reach's crosshair (its chud `plasma_launcher`: hud_reticles #31 at (1.2, 1.25), 'mirror horizontal, mirror vertical')
+    # -- the sprite is ONE QUADRANT (a corner bracket + a tick pointing at the centre, the top-left one), drawn four times
+    # about the centre at Reach's widget origin 0.945 (Halo 1's B6 RQ: the copies overlap 5.5 %): the centre at sprite
+    # (47 / 2 + 22.2, 44 / 2 + 20.8) = (45.7, 42.8) (h2_port_reticle `quad`). SIZE: Halo 1's provisional ~127 px at
+    # 1080p (no Reach screenshot yet) / 1.117 (Halo 2's px a bitmap px) = ink 114
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 19,                # the beam rifle's (the cloned HUD's crosshair)
+        'name': 'plasma_launcher_reticle',
+        'hud': r'ui\hud\plasma_launcher',
+        'footprint': 1.0,
+        'h3_art': {'sheet': R + r'ui\chud\bitmaps\hud_reticles', 'sequence': 31, 'yardstick': 31,
+                   'quad': (45.7, 42.8, 1.0), 'target_ink': 114},
+        'preview': 'plasma_launcher_reticle_preview.png',
+    },
+    # THE 3x SCOPE (Reach's chud `plasma_launcher`, collection `scope`): its central LENS `scope_mask` = a hex QUARTER
+    # (mirrored both ways, the outside dim) on the beam rifle's one scope widget, at the Needle Rifle's / DMR's
+    # `ring_quarter`. Reach's chud state data does not decode (Halo 1's B6: every widget's zoom reads 0) -> `zoom` named;
+    # the lens is animated (scale 0) -> scale 1. Span: Halo 1's screenshot-fitted 931 units. NOT YET (no centred spare
+    # widget in the beam rifle HUD): the top / side hex cells, the blue rings, the bolt pips, the charge bar -- boot 1
+    'scope': {
+        'rel': NEW_HUD + r'\scope_masks',
+        'donor': NEW_HUD + r'\scope_masks\beam_rifle_scope_mask',
+        'name': 'plasma_launcher_scope_blank',
+        'hud': r'ui\hud\plasma_launcher.new_hud_definition',
+        'widgets': ('scope_mask',),
+        'size': (8, 8),
+        'art': {'chud': R + r'ui\chud\plasma_launcher',
+                'ring': ('scope_mask', 'scope_mask', 'plasma_launcher_scope_mask'), 'ring_size': 512,
+                'span': 931.1, 'aspect': 16.0 / 9.0,
+                'ring_quarter': (860, 484),
+                'px_per_unit': 1080.0 / 931.1 / 1.117,
+                'ring_widget': {'zoom': True, 'scale': (1.0, 1.0)}},
+    },
+    # step 8 -- the pickup icon at the reserved U+E148, untinted (the H2 ICON RULE); pp_* -> pl2_*
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': PL_JMS,
+        'model_skip': PL_GLOW,
+        'tif': 'plasma_launcher_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's (Reach's dense mesh)
+    },
+    'messages': {
+        'donor_prefix': 'pp', 'donor_icon': '&plasma_pistol',
+        'donor_name': 'Plasma Pistol', 'port_name': 'Plasma Launcher',
+        'names': [('a Plasma Pistol', 'a Plasma Launcher')],
+        'weapon': WP,
+    },
+
+    # step 4b -- port_field_audit.py --port h2:plasma_launcher: the source pair (Reach's launcher vs Reach's yardstick: the
+    # RL weapon for the holes, the PLASMA GRENADE's projectile and burst) against the target pair (the port vs Halo 2's)
+    'field_audit': {
+        'source_kit': 'HREK',
+        'source': {'weapon': (PL + r'\plasma_launcher.weapon', r'objects\weapons\support_high\rocket_launcher\rocket_launcher.weapon'),
+                   'projectile': (PL + r'\projectiles\plasma_launcher_grenade.projectile', PG + r'\plasma_grenade.projectile'),
+                   'damage_effect': (PL + r'\projectiles\damage_effects\plasma_launcher_grenade_detonation.damage_effect',
+                                     PG + r'\damage_effects\plasma_grenade_explosion.damage_effect')},
+        'target': {'weapon': (WP, r'objects\weapons\support_high\rocket_launcher\rocket_launcher.weapon'),
+                   'projectile': (PJ, PG + r'\plasma_grenade.projectile'),
+                   'damage_effect': (DM + r'\plasma_launcher_explosion.damage_effect',
+                                     PG + r'\damage_effects\plasma_grenade_explosion.damage_effect')},
+        'decisions': {},
+    },
+
+    # step 11 -- `python ai_firing_profile.py --h2-port plasma_launcher`: Reach's ai\generic entry (m10) over the H2 FUEL
+    # ROD's (the Concussion Rifle's donor; Halo 1's B6 carrier: a Covenant heavy the Grunts carry). Reach's bolt carries
+    # NO 'AI must use ballistic aiming' (B5 rule 1 does not apply: no arc fields set). The AI only taps a charged pair
+    # (the GL's: special fire none) -- single unguided bolts, as Reach's AI bolts are (AI guidance x0.0001)
+    'firing_profile': {'from_game': 'Halo Reach', 'from_map': r'haloreach\maps\m10.map',
+                       'from_weapon': PL + r'\plasma_launcher',
+                       'donor_weapon': r'objects\weapons\support_high\flak_cannon\flak_cannon',
+                       'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
+    # BALANCED (step 4a, user 2026-11-29: reports/h2_plasma_launcher_4a.md, the PLASMA GRENADE ratio, its holes by the
+    # ROCKET ratio, Reach's charge / heat / battery kept). The table (balance_port.py "Plasma Launcher" "Rocket Launcher"
+    # "Halo Reach" "Halo 2": the plain RL ratio, the 4a alternative, metadata) has its rows all dropped (no port_tags);
+    # every row is written here from the yardstick's `balanced`, `original` = the kit's (Reach's own). The weapon row
+    # FIRST (weapon_ports.weap_path reads it). Melee: the shared smash_melee, no row. No reload (a battery)
+    'catalog': {
+        'table': 'balance_Plasma_Launcher_HaloReach_to_Halo2.json',
+        'weapon_tag': PL + r'\plasma_launcher',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\smash_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': PL + r'\plasma_launcher', 'field': f, 'block': blk, 'value': v, 'card': card,
+              'original': o, **({'nth': nth} if nth else {}), **({'index': idx} if blk == 'Barrels' else {}),
+              'note': note}
+             for f, blk, nth, idx, v, o, card, note in (
+                ('Autoaim Range', None, 0, None, 22.5, 30.0, 'Autoaim', 'the RL ratio: 30 x 45 / 60'),
+                ('Autoaim Angle', None, 0, None, 3.0, 3.0, 'Autoaim', 'the RL ratio x1 (5 / 5); kept for the homing (Halo 1: user)'),
+                ('Magnetism Angle', None, 1, None, 6.0, 6.0, 'Autoaim', 'the RL ratio x1 (10 / 10)'),
+                ('Magnetism Range', None, 1, None, 30.0, 30.0, 'Autoaim', 'the RL ratio x1 (25 / 25)'),
+                ('Magnification Levels', None, 0, None, 1, 1, 'Zoom', "Reach's one level"),
+                ('Magnification Range', None, 0, None, 3.0, 3.0, 'Zoom', 'the RL ratio x1 (1.8 / 1.8)'),
+                ('Magnification Range Max', None, 0, None, 3.0, 3.0, 'Zoom', 'the RL ratio x1'),
+                ('Fire Recovery Time', 'Barrels', 0, 0, 0.95, 0.95, 'Rate of Fire',
+                 "the TAP: Reach's single-bolt cycle 0.75 s hold + 0.2 s, the RL ratio x1 (0.8 / 0.8)"),
+                ('Fire Recovery Time', 'Barrels', 0, 1, 0.2, 0.2, 'Rate of Fire', "the VOLLEY's recovery, the RL ratio x1"),
+                ('Rounds Per Second', 'Barrels', 0, 1, 4.75, 4.75, 'Rate of Fire', "the volley's spacing, the RL ratio x1"),
+                ('Rounds Per Second Max', 'Barrels', 0, 1, 4.75, 4.75, 'Rate of Fire', "the volley's spacing"),
+                ('Shots Per Fire', 'Barrels', 0, 1, 4, 4, 'Rate of Fire', 'the volley: 4 bolts (the charged pair, 4a)'),
+                ('Shots Per Fire Max', 'Barrels', 0, 1, 4, 4, 'Rate of Fire', 'the volley: 4 bolts'),
+                ('Heat Generated Per Round', 'Barrels', 0, 'all', 0.4, 0.4, 'Heat', "no yardstick heats: Reach's own"),
+                ('Age Generated Per Round', 'Barrels', 0, 'all', 0.0833333, 0.0833333, 'Battery', "no yardstick ages: Reach's 12 bolts"),
+                ('Heat Loss Per Second', None, 0, None, 0.85, 0.85, 'Heat', "Reach's own"),
+                ('Overheated Heat Loss Per Second', None, 0, None, 0.85, 0.85, 'Heat', "Reach's own"),
+                ('Heat Recovery Threshold', None, 0, None, 0.1, 0.1, 'Heat', "Reach's own"),
+                ('Error Angle', 'Barrels', 1, 'all', 0.3, 0.3, 'Accuracy', "the RL's 0 / 0 is degenerate: Reach's own"),
+                ('Error Angle Max', 'Barrels', 1, 'all', 0.8, 0.8, 'Accuracy', "the RL's 0 / 0 is degenerate: Reach's own"))]
+            + [{'class': 'proj', 'tag': PL + '\\projectiles\\' + pj, 'field': f, 'block': None, 'value': v, 'card': card,
+                'original': o, 'note': note}
+               for pj in ('plasma_launcher_bolt', 'plasma_launcher_bolt_guided')
+               for f, v, o, card, note in (
+                ('Initial Velocity', 11.0, 11.0, 'Projectile Velocity', 'the RL ratio x1 (8 / 8)'),
+                ('Final Velocity', 8.75, 7.0, 'Projectile Velocity', 'the RL ratio: 7 x 20 / 16'),
+                ('Air Gravity Scale', 0.111, 0.1, 'Projectile Gravity', 'the plasma grenade ratio: 0.1 x 1.0 / 0.9'),
+                ('Water Gravity Scale', 0.667, 0.5, 'Projectile Gravity', 'the plasma grenade ratio: 0.5 x 1.0 / 0.75'),
+                ('Maximum Range', 180.0, 180.0, 'Projectile Range', 'the RL ratio x1 (175 / 175)'),
+                ('Air Damage Range Max', 180.0, 180.0, 'Projectile Range', 'the range (Reach 0 = unset)'),
+                ('Arming Time', 1.071, 1.0, 'Fuse', 'the plasma grenade ratio: 1 x 1.5 / 1.4'),
+                ('Timer', 0.417, 0.25, 'Fuse', 'the plasma grenade ratio: 0.25 x 1.5 / 0.9 (at rest = stuck)'),
+                ('Timer Max', 3.947, 2.5, 'Fuse', 'the plasma grenade ratio: 2.5 x 1.5 / 0.95'))]
+            + [{'class': 'proj', 'tag': PL + r'\projectiles\plasma_launcher_bolt_guided', 'field': f, 'block': None,
+                'value': 40.5, 'card': 'Homing', 'original': 45.0,
+                'note': "the volley's homing, the RL ratio: 45 x Halo 2's 45 / Reach's 50"}
+               for f in ('Guided Angular Velocity Lower', 'Guided Angular Velocity Upper')]
+            + [{'class': 'jpt!', 'tag': DM + '\\' + dm, 'field': f, 'block': None, 'value': v, 'card': card,
+                'original': o, 'note': note}
+               for dm, f, v, o, card, note in (
+                ('plasma_launcher_explosion', 'Damage Lower Bound', 35.0, 17.5, 'Explosion Damage', 'the plasma grenade ratio: 17.5 x 50 / 25'),
+                ('plasma_launcher_explosion', 'Damage Upper Bound', 84.0, 175.0, 'Explosion Damage', 'the plasma grenade ratio: 175 x 120 / 250'),
+                ('plasma_launcher_explosion', 'Damage Upper Bound Max', 84.0, 175.0, 'Explosion Damage', 'the plasma grenade ratio'),
+                ('plasma_launcher_explosion', 'Radius', 0.833, 0.6, 'Radius', 'the plasma grenade ratio: 0.6 x 0.75 / 0.54'),
+                ('plasma_launcher_explosion', 'Radius Max', 1.5, 1.8, 'Radius', 'the plasma grenade ratio: 1.8 x 1.5 / 1.8'),
+                ('plasma_launcher_explosion', 'Area Of Effect Core Radius', 0.833, 0.48, 'Radius', 'the plasma grenade ratio: 0.48 x 0.75 / 0.432'),
+                ('plasma_launcher_explosion', 'Instantaneous Acceleration', 1.75, 1.75, 'Knockback', 'the plasma grenade ratio x1 (2 / 2)'),
+                # THE STUCK BURST beside the free one (Halo 2 applies both): the victim's total by the grenade ratio --
+                # Reach 300 x Halo 2's stuck 520 (400 + 120) / Reach's 350 = 445.7, less the free 84
+                ('plasma_launcher_attached_explosion', 'Damage Lower Bound', 36.17, 12.5, 'Explosion Damage', 'the sibling rule: 361.7 x 12.5 / 125'),
+                ('plasma_launcher_attached_explosion', 'Damage Upper Bound', 361.7, 125.0, 'Explosion Damage',
+                 'the stuck victim: 300 x 520 / 350 - the free 84 (Original: Reach 300 - 175)'),
+                ('plasma_launcher_attached_explosion', 'Damage Upper Bound Max', 361.7, 125.0, 'Explosion Damage', 'the stuck victim'),
+                ('plasma_launcher_attached_explosion', 'Radius', 0.833, 0.6, 'Radius', "the free burst's ratio"),
+                ('plasma_launcher_attached_explosion', 'Radius Max', 1.5, 1.8, 'Radius', "the free burst's ratio"),
+                ('plasma_launcher_attached_explosion', 'Area Of Effect Core Radius', 0.833, 0.48, 'Radius', "the free burst's ratio"),
+                ('plasma_launcher_impact', 'Damage Lower Bound', 0.0, 2.0, 'Impact Damage', "the grenade has no impact (a zero on one side)"),
+                ('plasma_launcher_impact', 'Damage Upper Bound', 0.0, 2.0, 'Impact Damage', 'the grenade has no impact'),
+                ('plasma_launcher_impact', 'Damage Upper Bound Max', 0.0, 2.0, 'Impact Damage', 'the grenade has no impact'))]),
+        'fp_animations': r'objects\characters\*\fp\weapons\support_high\fp_plasma_launcher\fp_plasma_launcher',
+        'reload_mult': None,
+        'desc': ("Halo Reach's Plasma Launcher carried into Halo 2 with its own model, textures, sounds and its own "
+                 "Reach first-person animations for both species: tap for a single sticky plasma bolt, or hold three "
+                 "seconds and release for a homing volley of four. Bolts stick to whatever they hit and burst a moment "
+                 "later. Balanced through Halo 2's Plasma Grenade, the Rocket Launcher for the rest."),
+    },
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant'},
     'residency': {'levels': 'all', 'placements': False},
 }
