@@ -759,9 +759,13 @@ PORT = {
                        # the charged volley at all (3.2-3.6: about half, 3.4-4.0: none). Halo 2's own AI charge weapons
                        # (Hunter cannon, gravity cannon, the Spartan Laser port) never release: charged time 0 + DISCHARGE
                        # fires by itself when full. The player's 2.0 s window kept -> the AI holds 5.3-5.7 s, past full
-                       # (3.0) + the window (2.0): the DISCHARGE fires the volley
-                       'set': ['Burst Duration#0=5.3', 'Burst Duration Max#0=5.7',
-                               'Burst Duration#1=5.3', 'Burst Duration Max#1=5.7',
+                       # (3.0) + the window (2.0): the DISCHARGE fires the volley.
+                       # ARMED BOOT 4d (user: 'still misfires sometimes; the charge finishes visibly but no bolt comes out',
+                       # standing still, first volleys too; the PLAYER's late release fires): the AI's press starts the
+                       # charge late by an unmeasured amount and some releases still fell between full and the discharge
+                       # -> the hold 6.5-7.0 s, >= 1.5 s past the 5.0 s discharge
+                       'set': ['Burst Duration#0=6.5', 'Burst Duration Max#0=7.0',
+                               'Burst Duration#1=6.5', 'Burst Duration Max#1=7.0',
                                'Burst Separation#0=2.0', 'Burst Separation Max#0=2.5',
                                'Burst Separation#1=2.0', 'Burst Separation Max#1=2.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
