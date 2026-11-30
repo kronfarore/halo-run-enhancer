@@ -23,7 +23,9 @@ The config's `scope` section:
                        glyphs' flat colour (for widget_simple_flash shaders); 'picture' optional (the ring
                        alone), 'ring_widget' the ring widget's own per_widget decision, 'pictures' more centred
                        pictures [{'widget', 'name', 'per_widget', 'rgb'}], 'stretch_x' the art wider by that factor,
-                       'carriers': True moves listed widgets that name another bitmap (the Plasma Launcher)}
+                       'carriers': True moves listed widgets that name another bitmap (the Plasma Launcher),
+                       'meters' [{'widget', 'name', 'size', 'screen_px', 'quad', 'fill'}] a drawn live meter on a
+                       zoom widget that keeps its meter shader and input (the Plasma Launcher's battery bar)}
 
     python h2_port_scope.py <key> [--write]
 """
@@ -198,6 +200,18 @@ def art_images():
         own[pic_h2] = B.join([REL, pic_name])
     for widget, name in extra:
         own[widget] = B.join([REL, name])
+    # `meters` (opt-in; the Plasma Launcher, B6 boot 2: Reach's diagonal bar drawn as the BATTERY): a centred picture for a
+    # zoom widget that KEEPS its own meter shader and input (the beam rifle's battery_meter_zoomed: ammo_meter, WEAPON
+    # battery fraction) -- {'widget', 'name', 'size' px (square), 'screen_px' screen px a bitmap px, 'quad' [(x, y)] the
+    # shape in screen px from the crosshair, 'fill' ((x, y) lit last, (x, y) lit first)}. Green + alpha = the shape, blue
+    # = the threshold over every texel (Halo 2's meter convention, h2_port_meter: 254 goes dark first, 4 last)
+    for m in a.get('meters', ()):
+        own[m['widget']] = B.join([REL, m['name']])
+        Image.fromarray(meter_image(m), 'RGBA').save(os.path.join(data, m['name'] + '.tif'), compression=None)
+        dest = os.path.join(TAGS, REL, m['name'] + '.bitmap')
+        if not os.path.exists(dest):
+            shutil.copy(os.path.join(TAGS, DONOR + '.bitmap'), dest)
+        print('   meter %s on %s' % (m['name'], m['widget']))
     # `glyphs` [(H2 widget, bitmap name, (sheet, sequence), (w, h), alpha, gamma)] (the Needle Rifle): a
     # source sprite on its own widget, the shape alone: its colour is the widget's shader (`shaders`)
     for widget, name, (sheet, seq), size, alpha, gamma in a.get('glyphs', ()):
@@ -214,6 +228,27 @@ def art_images():
             shutil.copy(os.path.join(TAGS, DONOR + '.bitmap'), dest)
         own[widget] = B.join([REL, name])
     return own
+
+
+def meter_image(m):
+    """`meters` entry -> RGBA uint8 (size x size): the quad's coverage (4x supersampled) in green + alpha, the threshold
+    along `fill` in blue (4 at the lit-last end .. 254 at the lit-first end), the picture centred on the crosshair."""
+    import numpy as np
+    from PIL import ImageDraw
+    s, k, ss = int(m['size']), float(m['screen_px']), 4
+    c = s / 2.0
+    big = Image.new('L', (s * ss, s * ss), 0)
+    ImageDraw.Draw(big).polygon([((c + x / k) * ss, (c + y / k) * ss) for x, y in m['quad']], fill=255)
+    cover = np.asarray(big.resize((s, s), Image.BOX)).astype(np.uint8)
+    (x0, y0), (x1, y1) = [(c + x / k, c + y / k) for x, y in m['fill']]
+    yy, xx = np.mgrid[0:s, 0:s] + 0.5
+    dx, dy = x1 - x0, y1 - y0
+    t = np.clip(((xx - x0) * dx + (yy - y0) * dy) / (dx * dx + dy * dy), 0.0, 1.0)
+    px = np.zeros((s, s, 4), np.uint8)
+    px[:, :, 1] = cover
+    px[:, :, 2] = np.round(4 + 250 * t).astype(np.uint8)
+    px[:, :, 3] = cover
+    return px
 
 
 def widget_shaders():

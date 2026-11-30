@@ -235,13 +235,10 @@ PORT = {
                    # BOOT 1 ('13 bolts'): the certain misfire from 0.9999 stops the 13th bolt (step 4) -- its effect (a smoke
                    # puff + plasma sparks, recoloured) and its rumble own, the Spartan Laser's
                    (PPFX + r'\misfire.effect', FX + r'\plasma_launcher_misfire.effect'),
-                   (PP + r'\damage_effects\plasma_pistol_trigger_misfire.damage_effect', DM + r'\plasma_launcher_misfire.damage_effect'),
-                   # the zoom's blue art (boot 1): widget_simple_flash_red with its normal colour edited (the Needle Rifle's)
-                   (r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\plasma_launcher_scope_blue.shader')],
-        # widget_simple_flash_red's normal_color (the HUD blue, Chief / Elite by hud_elite, B G R bytes) -> Reach's scope
-        # blue 110, 190, 245 for both species (the Needle Rifle's NORMAL recipe)
-        'function_edits': [(r'ui\hud\plasma_launcher_scope_blue.shader',
-                            '00200000ffba75000000000000000000ffa6ed00', '00200000f5be6e000000000000000000f5be6e00')],
+                   (PP + r'\damage_effects\plasma_pistol_trigger_misfire.damage_effect', DM + r'\plasma_launcher_misfire.damage_effect')],
+        # (boot 1 cloned widget_simple_flash_red as plasma_launcher_scope_blue, both hud_elite colours Reach's blue; BOOT 2,
+        # user: 'the reticle is Arbiter pink, the other parts Spartan blue' -> the zoom's rings / pips take the RETICLE's
+        # own shader, widget_simple_flash_green: Chief blue 117/186/255, Elite violet 237/166/255, as the whole HUD)
         # THE 3P LABEL: the pistol's pistol / pp (one-handed) -> missile / rl (the Spartan Laser's: Reach files the
         # launcher as weapon class `missile`, a shoulder-held heavy; Marines and the Armed CLASS_DONORS took it on the Laser)
         'string_ids': {'pistol': 'missile', 'pp': 'rl'},
@@ -432,6 +429,11 @@ PORT = {
             (r'ui\hud\plasma_launcher.new_hud_definition', 'fullscreen offset', 'bitmap widgets', i, 0, [0, 0]),
             (r'ui\hud\plasma_launcher.new_hud_definition', 'flags', 'bitmap widgets', i, 0, 0),
             (r'ui\hud\plasma_launcher.new_hud_definition', 'input 1', 'bitmap widgets', i, 0, 0))] + [
+            # BOOT 2: the battery bar's widget (10, battery_meter_zoomed) centred the same way; its input (WEAPON battery
+            # fraction) and its flags (0) kept
+            (r'ui\hud\plasma_launcher.new_hud_definition', 'fullscreen registration point', 'bitmap widgets', 10, 0,
+             [0.5, 0.5], {'anchor': ('fullscreen offset', 12)}),
+            (r'ui\hud\plasma_launcher.new_hud_definition', 'fullscreen offset', 'bitmap widgets', 10, 0, [0, 0]),
             # THE LOOK, the colours that are plain fields (the colour FUNCTIONS are `--recolour`'s): the pistol's green
             # lights (0.08 / 1 / 0.06) -> Reach's projectile-light blue (42 / 83 / 255); its pale-green heat glow -> a
             # pale blue; the muzzle flare's reflection -> Reach's bolt blue
@@ -667,8 +669,9 @@ PORT = {
                 # Reach's chud: the cells are ONE placement turned +-120 deg by its animation (`rotate`), the small cells
                 # mirror about their own offset (`mirror_local`); the rings are animated at scale 0 -> Reach's 1.09,
                 # turned 180 deg (a negative scale: Halo 1's boot 3 'mirrored rings'); the pips x0.93 (the screenshot's
-                # 274 / 167 px, unscaled by the cluster's fit). NOT drawn: meter_new -- Reach's live CHARGE meter (the
-                # diagonal bar: a meter shader on the charge; Halo 2's HUD has no charge input), lowbatt_flash_scope
+                # 274 / 167 px, unscaled by the cluster's fit). meter_new = Reach's live CHARGE meter (the diagonal bar;
+                # Halo 2's HUD has no charge input) -> BOOT 2 (user: 'draw it as the battery'): `meters` below.
+                # lowbatt_flash_scope not drawn
                 'carriers': True,
                 'pictures': [
                     {'widget': 'heat_border_zoomed', 'name': 'plasma_launcher_scope_cells',
@@ -682,17 +685,28 @@ PORT = {
                          ('scope_mask_sm_bottom', {'zoom': True, 'mirror_local': True}),
                          ('scope_mask_sm_left', {'zoom': True, 'mirror_local': True}),
                          ('scope_mask_sm_right', {'zoom': True, 'mirror_local': True})])},
-                    {'widget': 'battery_border_zoomed', 'name': 'plasma_launcher_scope_bits', 'rgb': (110, 190, 245),
+                    # BOOT 2: flat blue art (Halo 2's reticle convention, the reticle's own 0/0/201) under the RETICLE's
+                    # shader; the two rings see-through ('somewhat transparent': 0.35, the screenshot's ring over the
+                    # lens: 95/124/145 on 80/85/88 against the bar's 114/212/254), the pips solid
+                    {'widget': 'battery_border_zoomed', 'name': 'plasma_launcher_scope_bits', 'rgb': (0, 0, 201),
                      'per_widget': dict([(n, {'drop': True}) for n in (
                          'crosshair', 'charging_meter', 'locking_outer_ring', 'locking_inner_ring', 'locked_outer_ring',
                          'locked_inner_ring', 'scope_mask', 'scope_mask_top', 'scope_mask_left', 'scope_mask_right',
                          'scope_mask_sm_bottom', 'scope_mask_sm_left', 'scope_mask_sm_right', 'meter_new',
                          'lowbatt_flash_scope', 'meter', 'red_flash')] + [
-                         ('outer_crosshair', {'zoom': True, 'scale': (-1.09, -1.09)}),
-                         ('inner_crosshair', {'zoom': True, 'scale': (-1.09, -1.09)}),
+                         ('outer_crosshair', {'zoom': True, 'scale': (-1.09, -1.09), 'alpha': 0.35}),
+                         ('inner_crosshair', {'zoom': True, 'scale': (-1.09, -1.09), 'alpha': 0.35}),
                          ('outer_pips', {'zoom': True, 'scale': (0.93, 0.93)})])}],
+                # BOOT 2, THE DIAGONAL BAR as the BATTERY: the beam rifle's zoomed battery meter (battery_meter_zoomed:
+                # ammo_meter shader, WEAPON battery fraction, its colours by species) given the bar's shape, measured on
+                # the user's screenshot (screen px from the crosshair at 955.5 / 540): a strip along the right hex edge,
+                # cut level at the top and along the other hex direction at the bottom; it empties from the top down
+                'meters': [{'widget': 'battery_meter_zoomed', 'name': 'plasma_launcher_scope_bar', 'size': 512,
+                            'screen_px': 1.117,
+                            'quad': [(261.7, 11.5), (275.6, 11.5), (140.4, 233.4), (133.5, 221.9)],
+                            'fill': ((137.0, 227.6), (268.6, 11.5))}],
                 'shaders': {'heat_border_zoomed': r'ui\hud\shaders\scope_masks',
-                            'battery_border_zoomed': r'ui\hud\plasma_launcher_scope_blue'}},
+                            'battery_border_zoomed': r'ui\hud\shaders\widget_simple_flash_green'}},
     },
     # step 8 -- the pickup icon at the reserved U+E148, untinted (the H2 ICON RULE); pp_* -> pl2_*
     'glyph': {

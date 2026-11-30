@@ -172,6 +172,10 @@ def bake_maps(chud, size=512, span=640.0, aspect=1.0, per_widget=None):
             W, H = img.size
             img = img.crop((round(l * W), round(t * H), round(r * W), round(b * H)))
         a = np.array(img)[..., 3].astype(np.float64) / 255.0 * (o.get('blur') or 1.0)
+        # `alpha` (opt-in; Halo 2's Plasma Launcher, B6 boot 2: Reach's two rings round the crosshair are see-through,
+        # ~0.35 measured on the user's screenshot, the pips beside them solid): the sprite's coverage x this
+        if 'alpha' in o:
+            a = a * float(o['alpha'])
         wu, hu = img.width * w['scale'][0], img.height * w['scale'][1]        # units
         if 'px_per_unit' in w:           # Reach: a 'double sized' sprite is 2 px a unit
             wu, hu = wu / w['px_per_unit'], hu / w['px_per_unit']
