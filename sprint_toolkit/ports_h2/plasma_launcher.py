@@ -231,7 +231,17 @@ PORT = {
                    (MAT + r'\plasma_grenade.material_effects', FX + r'\bolt.material_effects'),
                    # step 7: the BEAM RIFLE's HUD (battery text, heat meter, the zoomed battery + heat meters, the scope
                    # widget: the Spartan Laser's, A2) -- the pistol's has no scope widget for Reach's 3x hex scope
-                   (r'ui\hud\beam_rifle.new_hud_definition', r'ui\hud\plasma_launcher.new_hud_definition')],
+                   (r'ui\hud\beam_rifle.new_hud_definition', r'ui\hud\plasma_launcher.new_hud_definition'),
+                   # BOOT 1 ('13 bolts'): the certain misfire from 0.9999 stops the 13th bolt (step 4) -- its effect (a smoke
+                   # puff + plasma sparks, recoloured) and its rumble own, the Spartan Laser's
+                   (PPFX + r'\misfire.effect', FX + r'\plasma_launcher_misfire.effect'),
+                   (PP + r'\damage_effects\plasma_pistol_trigger_misfire.damage_effect', DM + r'\plasma_launcher_misfire.damage_effect'),
+                   # the zoom's blue art (boot 1): widget_simple_flash_red with its normal colour edited (the Needle Rifle's)
+                   (r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\plasma_launcher_scope_blue.shader')],
+        # widget_simple_flash_red's normal_color (the HUD blue, Chief / Elite by hud_elite, B G R bytes) -> Reach's scope
+        # blue 110, 190, 245 for both species (the Needle Rifle's NORMAL recipe)
+        'function_edits': [(r'ui\hud\plasma_launcher_scope_blue.shader',
+                            '00200000ffba75000000000000000000ffa6ed00', '00200000f5be6e000000000000000000f5be6e00')],
         # THE 3P LABEL: the pistol's pistol / pp (one-handed) -> missile / rl (the Spartan Laser's: Reach files the
         # launcher as weapon class `missile`, a shoulder-held heavy; Marines and the Armed CLASS_DONORS took it on the Laser)
         'string_ids': {'pistol': 'missile', 'pp': 'rl'},
@@ -245,7 +255,10 @@ PORT = {
                               # check 10: the pistol's flash and charging glow sit on ITS model's `secondary_trigger` (the
                               # port's model has primary_trigger only: drawn at the grip otherwise)
                               (FX + r'\plasma_launcher_fire.effect', {'secondary_trigger': 'primary_trigger'}),
-                              (FX + r'\pl_charging_glow.effect', {'secondary_trigger': 'primary_trigger'})],
+                              (FX + r'\pl_charging_glow.effect', {'secondary_trigger': 'primary_trigger'}),
+                              # the misfire puff sits on the pistol's three vent markers (none on the port's model)
+                              (FX + r'\plasma_launcher_misfire.effect', {'vent_front': 'primary_trigger', 'vent_mid': 'primary_trigger',
+                                                                         'vent_rear': 'primary_trigger'})],
         'wiring': [
             (WP, 'hlmt', PP + r'\plasma_pistol', PL + r'\plasma_launcher', 'world model', {'nth': 0}),
             (PL + r'\plasma_launcher.model', 'mode', CC + r'\covenant_carbine', PL + r'\plasma_launcher', 'the world render model', {'nth': 0}),
@@ -270,6 +283,8 @@ PORT = {
             (WP, 'proj', PP + r'\projectiles\plasma_pistol_bolt', PJ[:-len('.projectile')], 'barrel 0: the tap bolt (unguided)'),
             (WP, 'effe', PPFX + r'\fire_bolt', FX + r'\plasma_launcher_fire', 'firing effect, barrel 0'),
             (WP, 'jpt!', PP + r'\damage_effects\plasma_pistol_trigger', DM + r'\plasma_launcher_trigger', 'firing damage, barrel 0'),
+            (WP, 'effe', PPFX + r'\misfire', FX + r'\plasma_launcher_misfire', 'misfire effect, barrel 0 (the 13th bolt)'),
+            (WP, 'jpt!', PP + r'\damage_effects\plasma_pistol_trigger_misfire', DM + r'\plasma_launcher_misfire', 'misfire rumble, barrel 0'),
             # barrel 1: the volley
             (WP, 'proj', PP + r'\projectiles\plasma_pistol_charged_bolt', PJV[:-len('.projectile')], 'barrel 1: the volley bolt (guided)'),
             (WP, 'effe', PPFX + r'\charged_bolt_fire', FX + r'\plasma_launcher_volley_fire', 'firing effect, barrel 1'),
@@ -302,7 +317,7 @@ PORT = {
                    (PG + r'\damage_effects\plasma_grenade_boarding_explosion', "the boarding bursts (a vehicle boarder's grenade: unused by a launcher bolt)"),
                    (r'effects\impact\explosion_small\plasma_grenade\bounce', "the bounce (Reach's bolt attaches everywhere: the Jackal shield only)"),
                    (PPFX + r'\overheated', "the overheat vent (Reach's launcher has none of its own: 4b)"),
-                   (PPFX + r'\misfire / plasma_pistol_trigger_misfire', 'the misfire (never: misfire chance 0, step 4)')],
+                   ],
     },
 
     # step 4 -- h2_port_numbers.py: REACH's OWN values (DEFAULT = Original, boot 1); the balanced rows are the catalog's.
@@ -346,8 +361,12 @@ PORT = {
             (WP, 'heat loss per second', '', 0, 0, 0.85),
             (WP, 'overheated heat loss per second', '', 0, 0, 0.85),
             # the battery: no misfire (Reach has none; 'cannot fire at maximum age' stops the 13th bolt)
-            (WP, 'age misfire start', '', 0, 0, 1.0),
-            (WP, 'age misfire chance', '', 0, 0, 0.0),
+            # BOOT 1 (user): 'it's 13 bolts' -- 0.0833333 accumulates in float32 to 0.9999996 after 12 bolts, under the
+            # 1.0 'cannot fire at maximum age' needs, so a 13th fires (0.08333336 would reach 1.0, but tool's export prints
+            # the field to 6 decimals: no row or byte edit can be verified). The Spartan Laser's fix (A2): a certain
+            # MISFIRE from 0.9999 stops the 13th bolt
+            (WP, 'age misfire start', '', 0, 0, 0.9999),
+            (WP, 'age misfire chance', '', 0, 0, 1.0),
             # flags'': `can be dual wielded` (bit 22) cleared -- Reach's launcher is two-handed; `cannot fire at maximum
             # age` kept (4196352 -> 2048)
             (WP, 'flags', '', 0, 2, 2048),
@@ -404,6 +423,15 @@ PORT = {
             (WP, 'firing noise', 'barrels', 1, 0, 3),
             (WP, 'deviation angle', '', 0, 0, 3.0, {'anchor': ('autoaim angle', 16)}),   # autoaim x2, magnetism' x2
             (WP, 'active camo ding', '', 0, 0, 1.0, {'anchor': ('age misfire start', 56)}),   # misfire x2, 3 sound refs
+            # BOOT 1, THE ZOOM (the `scope` section): the two carriers (beam rifle side-meter borders) centred on the
+            # crosshair -- registration 0.5 / 0.5 (placed from the offset before the offset is zeroed), offset 0, no
+            # mirror / flip flags, input 1 BASIC zero (was 'time on overheat': the flash-pulse input)
+            ] + [row for i in (9, 11) for row in (
+            (r'ui\hud\plasma_launcher.new_hud_definition', 'fullscreen registration point', 'bitmap widgets', i, 0,
+             [0.5, 0.5], {'anchor': ('fullscreen offset', 12)}),
+            (r'ui\hud\plasma_launcher.new_hud_definition', 'fullscreen offset', 'bitmap widgets', i, 0, [0, 0]),
+            (r'ui\hud\plasma_launcher.new_hud_definition', 'flags', 'bitmap widgets', i, 0, 0),
+            (r'ui\hud\plasma_launcher.new_hud_definition', 'input 1', 'bitmap widgets', i, 0, 0))] + [
             # THE LOOK, the colours that are plain fields (the colour FUNCTIONS are `--recolour`'s): the pistol's green
             # lights (0.08 / 1 / 0.06) -> Reach's projectile-light blue (42 / 83 / 255); its pale-green heat glow -> a
             # pale blue; the muzzle flare's reflection -> Reach's bolt blue
@@ -617,14 +645,54 @@ PORT = {
         'donor': NEW_HUD + r'\scope_masks\beam_rifle_scope_mask',
         'name': 'plasma_launcher_scope_blank',
         'hud': r'ui\hud\plasma_launcher.new_hud_definition',
-        'widgets': ('scope_mask',),
+        # BOOT 1 (user: 'the zoom HUD needs work', with Reach's zoom screenshot): the WHOLE mask. Reach's is 3-fold (big
+        # cells top / lower left / lower right, small cells between), so only the central lens can be a mirrored quarter;
+        # the rest is two centred pictures on the beam rifle's zoom-only side-meter widgets (Reach's zoom shows no side
+        # meters): heat_border_zoomed = the dark cells (the scope_masks shader: it darkens), battery_border_zoomed = the
+        # blue rings + pips (a widget_simple_flash clone in Reach's blue). The other four zoomed meter widgets blank.
+        # heat_background_zoomed is NOT a carrier: its clip / total cutoff 60 / 10 hides it on a low battery
+        'widgets': ('scope_mask', 'heat_background_zoomed', 'heat_meter_zoomed', 'heat_border_zoomed',
+                    'battery_meter_zoomed', 'battery_border_zoomed', 'battery_background_zoomed'),
         'size': (8, 8),
         'art': {'chud': R + r'ui\chud\plasma_launcher',
                 'ring': ('scope_mask', 'scope_mask', 'plasma_launcher_scope_mask'), 'ring_size': 512,
-                'span': 931.1, 'aspect': 16.0 / 9.0,
+                # FITTED to the user's Reach screenshot offline (scratch scope_fit.py: the composite at 1.117 screen px
+                # a bitmap px laid over the screenshot): the cluster 3 % larger (span 931.1 -> 903) and 7 % wider than
+                # Reach's regular hexes (`stretch_x`); hex edges and the outer ring then coincide
+                'span': 903.0, 'aspect': 16.0 / 9.0, 'stretch_x': 1.07,
                 'ring_quarter': (860, 484),
-                'px_per_unit': 1080.0 / 931.1 / 1.117,
-                'ring_widget': {'zoom': True, 'scale': (1.0, 1.0)}},
+                'px_per_unit': 1080.0 / 903.0 / 1.117,
+                'picture_size': 1024,
+                'ring_widget': {'zoom': True, 'scale': (1.0, 1.0)},
+                # Reach's chud: the cells are ONE placement turned +-120 deg by its animation (`rotate`), the small cells
+                # mirror about their own offset (`mirror_local`); the rings are animated at scale 0 -> Reach's 1.09,
+                # turned 180 deg (a negative scale: Halo 1's boot 3 'mirrored rings'); the pips x0.93 (the screenshot's
+                # 274 / 167 px, unscaled by the cluster's fit). NOT drawn: meter_new -- Reach's live CHARGE meter (the
+                # diagonal bar: a meter shader on the charge; Halo 2's HUD has no charge input), lowbatt_flash_scope
+                'carriers': True,
+                'pictures': [
+                    {'widget': 'heat_border_zoomed', 'name': 'plasma_launcher_scope_cells',
+                     'per_widget': dict([(n, {'drop': True}) for n in (
+                         'crosshair', 'charging_meter', 'locking_outer_ring', 'locking_inner_ring', 'locked_outer_ring',
+                         'locked_inner_ring', 'scope_mask', 'outer_crosshair', 'inner_crosshair', 'meter_new',
+                         'outer_pips', 'lowbatt_flash_scope', 'meter', 'red_flash')] + [
+                         ('scope_mask_top', {'zoom': True}),
+                         ('scope_mask_left', {'zoom': True, 'rotate': 120.0}),
+                         ('scope_mask_right', {'zoom': True, 'rotate': -120.0}),
+                         ('scope_mask_sm_bottom', {'zoom': True, 'mirror_local': True}),
+                         ('scope_mask_sm_left', {'zoom': True, 'mirror_local': True}),
+                         ('scope_mask_sm_right', {'zoom': True, 'mirror_local': True})])},
+                    {'widget': 'battery_border_zoomed', 'name': 'plasma_launcher_scope_bits', 'rgb': (110, 190, 245),
+                     'per_widget': dict([(n, {'drop': True}) for n in (
+                         'crosshair', 'charging_meter', 'locking_outer_ring', 'locking_inner_ring', 'locked_outer_ring',
+                         'locked_inner_ring', 'scope_mask', 'scope_mask_top', 'scope_mask_left', 'scope_mask_right',
+                         'scope_mask_sm_bottom', 'scope_mask_sm_left', 'scope_mask_sm_right', 'meter_new',
+                         'lowbatt_flash_scope', 'meter', 'red_flash')] + [
+                         ('outer_crosshair', {'zoom': True, 'scale': (-1.09, -1.09)}),
+                         ('inner_crosshair', {'zoom': True, 'scale': (-1.09, -1.09)}),
+                         ('outer_pips', {'zoom': True, 'scale': (0.93, 0.93)})])}],
+                'shaders': {'heat_border_zoomed': r'ui\hud\shaders\scope_masks',
+                            'battery_border_zoomed': r'ui\hud\plasma_launcher_scope_blue'}},
     },
     # step 8 -- the pickup icon at the reserved U+E148, untinted (the H2 ICON RULE); pp_* -> pl2_*
     'glyph': {
@@ -695,7 +763,7 @@ PORT = {
                 ('Shots Per Fire', 'Barrels', 0, 1, 4, 4, 'Rate of Fire', 'the volley: 4 bolts (the charged pair, 4a)'),
                 ('Shots Per Fire Max', 'Barrels', 0, 1, 4, 4, 'Rate of Fire', 'the volley: 4 bolts'),
                 ('Heat Generated Per Round', 'Barrels', 0, 'all', 0.4, 0.4, 'Heat', "no yardstick heats: Reach's own"),
-                ('Age Generated Per Round', 'Barrels', 0, 'all', 0.0833333, 0.0833333, 'Battery', "no yardstick ages: Reach's 12 bolts"),
+                ('Age Generated Per Round', 'Barrels', 0, 'all', 0.0833333, 0.0833333, 'Battery', "no yardstick ages: Reach's 12 bolts (the 13th stopped by a certain misfire from 0.9999, boot 1)"),
                 ('Heat Loss Per Second', None, 0, None, 0.85, 0.85, 'Heat', "Reach's own"),
                 ('Overheated Heat Loss Per Second', None, 0, None, 0.85, 0.85, 'Heat', "Reach's own"),
                 ('Heat Recovery Threshold', None, 0, None, 0.1, 0.1, 'Heat', "Reach's own"),
@@ -769,7 +837,8 @@ RECOLOUR_TAGS = {FX + r'\plasma_launcher_fire.effect': REACH_BLUE_HUE,
                  FX + r'\pl_charge_fp.light': REACH_BLUE_HUE,
                  FX + r'\pl_charge_flare.lens_flare': REACH_BLUE_HUE,
                  FX + r'\pl_charge_flare_fp.lens_flare': REACH_BLUE_HUE,
-                 FX + r'\plasma_launcher_muzzle.lens_flare': REACH_BLUE_HUE}
+                 FX + r'\plasma_launcher_muzzle.lens_flare': REACH_BLUE_HUE,
+                 FX + r'\plasma_launcher_misfire.effect': REACH_BLUE_HUE}
 
 
 def _hue(b, g, r, hue):
