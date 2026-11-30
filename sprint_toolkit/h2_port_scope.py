@@ -21,7 +21,9 @@ The config's `scope` section:
                        its own widget in its own colour (the Needle Rifle); 'ring_quarter' (w, h): the
                        ring at the picture's scale instead of stretched; 'rgb': the picture's and
                        glyphs' flat colour (for widget_simple_flash shaders); 'picture' optional (the ring
-                       alone), 'ring_widget' the ring widget's own per_widget decision (the Plasma Launcher)}
+                       alone), 'ring_widget' the ring widget's own per_widget decision, 'pictures' more centred
+                       pictures [{'widget', 'name', 'per_widget', 'rgb'}], 'stretch_x' the art wider by that factor,
+                       'carriers': True moves listed widgets that name another bitmap (the Plasma Launcher)}
 
     python h2_port_scope.py <key> [--write]
 """
@@ -50,6 +52,7 @@ SCOPE = ()
 SIZE = None
 DISC = None
 ART = None
+XASPECT = 1.0
 
 
 def setup(key):
@@ -132,6 +135,10 @@ def art_images():
     import numpy as np
     import h1_h3_scope
     a = ART
+    # `stretch_x` (the Plasma Launcher, B6 boot 1: the user's Reach screenshot draws the hex art 6 % wider than tall
+    # again): the ring_quarter and the pictures baked that much wider (h1_h3_scope's aspect = 1 / stretch_x)
+    global XASPECT
+    XASPECT = 1.0 / float(a.get('stretch_x', 1.0))
     data = os.path.join(H2EK, 'data', REL)
     os.makedirs(data, exist_ok=True)
     ring_w, ring_h2, ring_name = a['ring']
@@ -149,7 +156,7 @@ def art_images():
         # scale, as big as the screen quarter
         w, h = a['ring_quarter']
         n = 2 * max(w, h)
-        dark, used = h1_h3_scope.bake(a['chud'], n, n / float(a['px_per_unit']), 1.0, only_ring)
+        dark, used = h1_h3_scope.bake(a['chud'], n, n / float(a['px_per_unit']), XASPECT, only_ring)
         ring = dark[n // 2 - h:n // 2, n // 2 - w:n // 2]
     else:
         q = a['ring_size']
@@ -162,12 +169,23 @@ def art_images():
     images, used2 = [(ring_name, ring)], []
     if pic_name:
         s = a['picture_size']
-        pic, used2 = h1_h3_scope.bake(a['chud'], s, s / float(a['px_per_unit']), 1.0, per)
+        pic, used2 = h1_h3_scope.bake(a['chud'], s, s / float(a['px_per_unit']), XASPECT, per)
         images.append((pic_name, pic))
+    # `pictures` (the Plasma Launcher, B6): MORE centred pictures, each {'widget', 'name', 'per_widget', 'rgb'} on its own
+    # carrier widget -- Reach's dark hex cells and its blue rings / pips / bar can share no shader
+    colours = {pic_name: rgb} if pic_name else {}
+    extra = []
+    for p in a.get('pictures', ()):
+        s = a['picture_size']
+        img, u = h1_h3_scope.bake(a['chud'], s, s / float(a['px_per_unit']), XASPECT, dict(p['per_widget']))
+        images.append((p['name'], img))
+        colours[p['name']] = p.get('rgb')
+        extra.append((p['widget'], p['name']))
+        print('   picture %s:' % p['name'], [x for x in u if 'DROPPED' not in x])
     for name, img in images:
         px = np.zeros(img.shape + (4,), np.uint8)
-        if rgb and name == pic_name:
-            px[:, :, :3] = rgb
+        if colours.get(name):
+            px[:, :, :3] = colours[name]
         px[:, :, 3] = np.clip(img * 255.0, 0, 255).astype(np.uint8)
         Image.fromarray(px, 'RGBA').save(os.path.join(data, name + '.tif'), compression=None)
         dest = os.path.join(TAGS, REL, name + '.bitmap')
@@ -178,6 +196,8 @@ def art_images():
     own = {ring_h2: B.join([REL, ring_name])}
     if pic_name:
         own[pic_h2] = B.join([REL, pic_name])
+    for widget, name in extra:
+        own[widget] = B.join([REL, name])
     # `glyphs` [(H2 widget, bitmap name, (sheet, sequence), (w, h), alpha, gamma)] (the Needle Rifle): a
     # source sprite on its own widget, the shape alone: its colour is the widget's shader (`shaders`)
     for widget, name, (sheet, seq), size, alpha, gamma in a.get('glyphs', ()):
@@ -244,6 +264,15 @@ def main(argv=None):
     else:
         print('   the HUD already names no donor scope mask')
 
+    if ART and ART.get('carriers'):
+        # `carriers` (the Plasma Launcher, B6): scope widgets that name ANOTHER bitmap than the donor mask (the beam rifle
+        # HUD's zoom-only side meters: its plate, its plasma meter) -- each moved onto its art (or the blank) by path, the
+        # k-th copy in widget order, the last first so the earlier copies keep their places
+        for idx, name, ref, _sq in reversed(widgets(HUD)):
+            if name not in SCOPE or ref in (PORT, DONOR) or ref == own.get(name):
+                continue
+            nth = sum(1 for i, _n, r, _s in widgets(HUD) if r == ref and i < idx)
+            h2_tagref.set_reference(HUD, 'bitm', ref, own.get(name, PORT), nth=nth)
     # `art`: the two widgets off the blank, the k-th copy of its path in widget order
     k = 0
     for idx, name, ref, _sq in widgets(HUD):
