@@ -754,9 +754,14 @@ PORT = {
                        # ARMED BOOT 4b (user: 'about every second one misfires'): a volley = 4 x 0.4 heat = 1.6 > the
                        # 1.0 overheat; the vent (0.85 / s down to 0.1) takes 1.1-1.8 s, Reach's burst separation 0.25-0.75
                        # pressed again INSIDE it and the charge started late -> separation 2.0-2.5 s (past the vent) and
-                       # the hold 3.4-4.0 s (0.4 s margin, still under the 5.0 s discharge)
-                       'set': ['Burst Duration#0=3.4', 'Burst Duration Max#0=4.0',
-                               'Burst Duration#1=3.4', 'Burst Duration Max#1=4.0',
+                       # the hold 3.4-4.0 s (0.4 s margin, still under the 5.0 s discharge).
+                       # ARMED BOOT 4c (user: 'nothing fires now'; the first shot failed too): an AI RELEASE does not fire
+                       # the charged volley at all (3.2-3.6: about half, 3.4-4.0: none). Halo 2's own AI charge weapons
+                       # (Hunter cannon, gravity cannon, the Spartan Laser port) never release: charged time 0 + DISCHARGE
+                       # fires by itself when full. The player's 2.0 s window kept -> the AI holds 5.3-5.7 s, past full
+                       # (3.0) + the window (2.0): the DISCHARGE fires the volley
+                       'set': ['Burst Duration#0=5.3', 'Burst Duration Max#0=5.7',
+                               'Burst Duration#1=5.3', 'Burst Duration Max#1=5.7',
                                'Burst Separation#0=2.0', 'Burst Separation Max#0=2.5',
                                'Burst Separation#1=2.0', 'Burst Separation Max#1=2.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
