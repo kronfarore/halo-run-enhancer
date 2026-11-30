@@ -750,9 +750,15 @@ PORT = {
                        # trigger its burst duration (1.0-1.5 / 2.5-3.5 s, rate of fire 0) and Reach releases a bolt per
                        # charge step; Halo 2's charged pair is all-or-nothing at 3.0 s and a release before it fires
                        # NOTHING -> both patterns hold 3.2-3.6 s (past the charge, inside the 2.0 s discharge window):
-                       # the 4-bolt guided volley, Reach's multi-bolt AI charge
-                       'set': ['Burst Duration#0=3.2', 'Burst Duration Max#0=3.6',
-                               'Burst Duration#1=3.2', 'Burst Duration Max#1=3.6'],
+                       # the 4-bolt guided volley, Reach's multi-bolt AI charge.
+                       # ARMED BOOT 4b (user: 'about every second one misfires'): a volley = 4 x 0.4 heat = 1.6 > the
+                       # 1.0 overheat; the vent (0.85 / s down to 0.1) takes 1.1-1.8 s, Reach's burst separation 0.25-0.75
+                       # pressed again INSIDE it and the charge started late -> separation 2.0-2.5 s (past the vent) and
+                       # the hold 3.4-4.0 s (0.4 s margin, still under the 5.0 s discharge)
+                       'set': ['Burst Duration#0=3.4', 'Burst Duration Max#0=4.0',
+                               'Burst Duration#1=3.4', 'Burst Duration Max#1=4.0',
+                               'Burst Separation#0=2.0', 'Burst Separation Max#0=2.5',
+                               'Burst Separation#1=2.0', 'Burst Separation Max#1=2.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     # BALANCED (step 4a, user 2026-11-29: reports/h2_plasma_launcher_4a.md, the PLASMA GRENADE ratio, its holes by the
     # ROCKET ratio, Reach's charge / heat / battery kept). The table (balance_port.py "Plasma Launcher" "Rocket Launcher"
