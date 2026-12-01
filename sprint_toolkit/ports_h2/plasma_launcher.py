@@ -774,7 +774,15 @@ PORT = {
                        'set': ['Burst Duration#0=4.0', 'Burst Duration Max#0=4.5',
                                'Burst Duration#1=4.0', 'Burst Duration Max#1=4.5',
                                'Burst Separation#0=2.0', 'Burst Separation Max#0=2.5',
-                               'Burst Separation#1=2.0', 'Burst Separation Max#1=2.5'],
+                               'Burst Separation#1=2.0', 'Burst Separation Max#1=2.5',
+                               # boot 4g (Hunter setup): better; the misfires left are mostly the FIRST charge (a timed
+                               # burst whose clock runs while the AI is still turning onto its new target). Boot 4h:
+                               # Halo 2's own charge-AI -- the Jackal's plasma pistol OVERCHARGE special fire (the
+                               # trigger held until the weapon is charged, not for a timed burst), on every burst at a
+                               # visible enemy (the Jackal: 'enemy out of sight', chance 0.2, delay 10); the timed hold
+                               # above stays the fallback. Enums: mode 1 = overcharge, situation 1 = enemy visible
+                               'Special-Fire Mode=1', 'Special-Fire Situation=1',
+                               'Special-Fire Chance=1.0', 'Special-Fire Delay=0.0'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     # BALANCED (step 4a, user 2026-11-29: reports/h2_plasma_launcher_4a.md, the PLASMA GRENADE ratio, its holes by the
     # ROCKET ratio, Reach's charge / heat / battery kept). The table (balance_port.py "Plasma Launcher" "Rocket Launcher"
