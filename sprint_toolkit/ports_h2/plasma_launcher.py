@@ -793,8 +793,13 @@ PORT = {
                                # graph's 'missile' class has NO melee action (Elites melee in pistol / rifle / support /
                                # dual; no Elite carries the Rocket Launcher) -> h2_enemy_weapons ACTION_TEACH (the
                                # support set's melee). Boot 4j: the aggressive range back to the scaled 4-6.7, the
-                               # minimum 3 (outside the 1.8 wu blast, a small gap to melee reach)
-                               'Minimum Firing Range=3.0'],
+                               # minimum 3 (outside the 1.8 wu blast, a small gap to melee reach). Boot 4j (user): Elites
+                               # melee now, rarely; close enemies still 'stumped'; the animation is fine. CAUSE: the
+                               # melee consider range is 1.15 wu on Elites (chance 0.5, 4 s apart), 1.5 in ai\generic
+                               # (Grunts / Jackals / Drones), 2.0 on Brutes -> between it and the minimum firing range
+                               # an enemy may neither melee nor fire. Boot 4k: minimum 1.0 (the Concussion Rifle
+                               # port's): no dead zone; up close they fire and may catch themselves in the blast
+                               'Minimum Firing Range=1.0'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     # BALANCED (step 4a, user 2026-11-29: reports/h2_plasma_launcher_4a.md, the PLASMA GRENADE ratio, its holes by the
     # ROCKET ratio, Reach's charge / heat / battery kept). The table (balance_port.py "Plasma Launcher" "Rocket Launcher"
