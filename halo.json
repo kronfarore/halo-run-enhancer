@@ -29041,6 +29041,14 @@
 			"tag": {"Halo 1": "actv", "Halo 2": "char"},
 			"targets": []
 		},
+		"Artillery": {
+			"desc": "Enemies lob their shots: everything they fire leaves the barrel slower, and anything with weight arcs on its way to you.",
+			"debug_desc": "AI-ONLY fields; the player's shots are never touched, so it stacks with the projectile cards (spec: artillery_skull_concept.md FINAL CARD SPEC, user 2026-12-01; halo_patch._apply_lob). Every projectile with a launch speed between 0 and 1000 wu/s gets the flag 'AI Must Use Ballistic Aiming' (proj Flags bit 1). Halo 3 / ODST / Reach / Halo 4: AI Normal / [Heroic] / Legendary Velocity Scale written ABSOLUTE per projectile, never above that difficulty's stock (a stored 0 = 1.0) -- tested: H3 Spiker 0.5, Brute Shot 0.2, Fuel Rod 0.15; Reach Concussion Rifle 0.25, Spike Rifle 0.25, Fuel Rod 0.15, Grenade Launcher 0.35; H4 Fuel Rod 0.15, Concussion Rifle 0.25, Sticky Detonator 0.25 (ODST uses the H3 values, unbooted). Untested: 0.25 with air gravity (it arcs), 0.5 without (it only slows). Halo 2 has no AI speed field: every character Weapons Properties entry gets Ballistic Fraction Bounds 0 / 0 (high, slow), after the Armed pass -- only gravity projectiles lob (Brute Shot, Fuel Rod, Spike Rifle, the GL / CR ports). Halo 1: not built (Super-Ballistic Range fires gravity shots straight up). Allies are AI too: their shots slow the same way.",
+			"skull": "artillery", "score_points": 2, "duration": 3,
+			"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
+			"tag": "proj",
+			"targets": []
+		},
 		"Assassins: Elite": {
 			"desc": "Elites spawn cloaked.",
 			"debug_desc": "Assassins for one enemy type: its characters spawn cloaked. Halo 1: actor variant Flags bit 4 'Active Camouflage' (how the stealth Elites ship). Halo 2: no character field -- bit 6 'Active Camo' on the INITIAL order of every squad fielding this enemy (scnr Orders); orders are shared, so another species on the same order cloaks too, and a script order change or order ending drops it. Halo 3 on: the character's model (char -> Unit -> Model), hlmt Flags 'Active Camo Always On' -- per model, so every rank and anyone wearing that model; no shipped model sets it, UNTESTED in game. Any value switches it on.",

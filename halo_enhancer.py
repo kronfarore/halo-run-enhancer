@@ -12239,13 +12239,14 @@ class OptionsDialog(QDialog):
     # Options -> Skulls: one row per skull CATEGORY (the halo.json `skull` key); the
     # per-enemy ones (Assassins / Thunderstorm / Downpour) are one row each.
     _SKULL_LABELS = {'eyepatch': 'Eyepatch', 'betrayal': 'Betrayal', 'schism': 'Schism',
-                     'tilt': 'Tilt', 'fog': 'Fog', 'iron': 'Iron', 'famine': 'Famine',
+                     'tilt': 'Tilt', 'fog': 'Fog', 'iron': 'Iron', 'famine': 'Famine', 'artillery': 'Artillery',
                      'assassins': 'Assassins (per enemy)',
                      'thunderstorm': 'Thunderstorm (per enemy)',
                      'downpour': 'Downpour (per enemy)'}
     # games a skull deliberately skips, and why
     _SKULL_NOT_IN = {'schism': {'Halo Reach': 'no non-human allies'},
-                     'fog': {'Halo 3: ODST': 'no motion tracker'}}
+                     'fog': {'Halo 3: ODST': 'no motion tracker'},
+                     'artillery': {'Halo 1': 'no AI field makes shots lob'}}
     _SKULL_PER_ENEMY = {
         'assassins': "One card per enemy type: that enemy spawns cloaked.",
         'thunderstorm': "One card per enemy type: that enemy is promoted one species up "

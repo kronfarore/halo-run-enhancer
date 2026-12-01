@@ -2608,6 +2608,117 @@ def _apply_eyepatch(m, game, registry):
              'new': f'zeroed on {len(touched)} weapon(s), {zeroed} field write(s)'}]
 
 
+# "Artillery" (enemies lob their shots; spec: the shared note artillery_skull_concept.md,
+# FINAL CARD SPEC, user decisions 2026-12-01). AI-ONLY fields, never one the player's
+# shots share (initial / final velocity, gravity), so it stacks with the projectile cards:
+#  - every projectile: the flag 'AI Must Use Ballistic Aiming' (proj Flags bit 1);
+#  - Halo 3 / ODST / Reach / Halo 4: the AI velocity scale (Normal / [Heroic] /
+#    Legendary) -- it scales the INITIAL velocity only, the projectile then goes to its
+#    final velocity over its acceleration range, and its own gravity makes the arc;
+#  - Halo 2 (no AI speed field): every character's Weapons Properties Ballistic Fraction
+#    Bounds 0 / 0 ("0 = high, slow"), AFTER the Armed pass (its Balanced AI rows write
+#    that field). Only gravity projectiles lob there (Brute Shot, Fuel Rod, Spike Rifle).
+# Halo 1 has no such lever (Super-Ballistic Range fires gravity shots straight up): skipped.
+# Values are ABSOLUTE per projectile (a stored 0 means 1.0, so never 0 x k) and never
+# above the stock value of that difficulty: the card only ever slows a shot.
+_LOB_PROVEN = {          # tested in game 2026-12-01 (h3/reach/h4_arc_test.jsonl)
+    'Halo 3': {r'objects\weapons\rifle\spike_rifle\projectiles\spike_shard\spike_shard': 0.5,
+               r'objects\weapons\support_low\brute_shot\projectiles\grenade\grenade': 0.2,
+               r'objects\weapons\support_high\flak_cannon\projectiles\flak_bolt\flak_bolt': 0.15},
+    'Halo Reach': {
+        r'objects\weapons\rifle\concussion_rifle\projectiles\concussion_rifle_grenade': 0.25,
+        r'objects\weapons\rifle\spike_rifle\projectiles\spike_rifle_shard': 0.25,
+        r'objects\weapons\support_high\flak_cannon\projectiles\flak_bolt': 0.15,
+        r'objects\weapons\rifle\grenade_launcher\projectiles\grenade_launcher_grenade': 0.35},
+    'Halo 4': {
+        r'objects\weapons\support_high\storm_fuel_rod_cannon\projectiles\flak_bolt': 0.15,
+        r'objects\weapons\rifle\storm_concussion_rifle\projectiles\storm_concussion_rifle_grenade': 0.25,
+        r'objects\weapons\pistol\storm_sticky_detonator\projectiles\storm_sticky_detonator_grenade_pve': 0.25},
+}
+_LOB_PROVEN['Halo 3: ODST'] = _LOB_PROVEN['Halo 3']     # the same projectile data (unbooted)
+#: the rule for every projectile not tested: with air gravity it can arc -> the proven
+#: median; without, it only gets slower -> the mildest proven value (and Bungie's most
+#: common stock Normal scale). Not touched: a launch speed of 0 (thrown grenades, effect
+#: projectiles -- nothing to scale) or >= 1000 wu/s (beams, near-hitscan rounds and the
+#: scripted capital-ship guns: slower is invisible there).
+_LOB_GRAVITY, _LOB_FLAT, _LOB_MAX_SPEED = 0.25, 0.5, 1000.0
+_LOB_FLAG = 'ai must use ballistic aiming'
+_LOB_SCALES = ('AI Normal Velocity Scale', 'AI Heroic Velocity Scale', 'AI Legendary Velocity Scale')
+
+
+def _lob_flag_field(plugin):
+    for nth in range(8):
+        fld = plugin.find('Flags', nth=nth)
+        if not fld:
+            return None
+        if not fld['block_chain'] and _LOB_FLAG in (fld.get('bits') or {}):
+            return fld
+    return None
+
+
+def _apply_lob(m, game, registry):
+    ref = {'effect': 'Artillery'}
+    g = str(game).strip()
+    plugin = registry.get('proj')
+    flag = _lob_flag_field(plugin) if plugin else None
+    if flag is None:
+        return [{**ref, 'ok': False, 'reason': 'no projectile Flags field with the ballistic bit'}]
+    ffmt, _ = hm.TYPE_FMT[flag['type']]
+    bit = 1 << flag['bits'][_LOB_FLAG]
+    iv_f = plugin.find('Initial Velocity')
+    grav_f = plugin.find('Air Gravity Scale')
+    scales = [f for f in (plugin.find(n) for n in _LOB_SCALES) if f and not f['block_chain']]
+    proven = _LOB_PROVEN.get(g, {})
+    flagged = slowed = proven_hit = 0
+    for name, base in m.find_tags('proj', '*'):
+        iv = struct.unpack_from('<f', m.data, base + iv_f['offset'])[0] if iv_f else 0.0
+        if not (0.0 < iv < _LOB_MAX_SPEED):
+            continue
+        cur = struct.unpack_from(ffmt, m.data, base + flag['offset'])[0]
+        if not cur & bit:
+            struct.pack_into(ffmt, m.data, base + flag['offset'], cur | bit)
+            flagged += 1
+        if not scales:                                   # Halo 2: no AI speed field
+            continue
+        key = name.lower()
+        want = next((v for p, v in proven.items() if p.lower() == key), None)
+        if want is not None:
+            proven_hit += 1
+        else:
+            grav = struct.unpack_from('<f', m.data, base + grav_f['offset'])[0] if grav_f else 0.0
+            want = _LOB_GRAVITY if grav > 0 else _LOB_FLAT
+        hit = False
+        for f in scales:
+            stock = struct.unpack_from('<f', m.data, base + f['offset'])[0]
+            stock = stock if stock > 0 else 1.0          # a stored 0 means 1.0
+            if want < stock:
+                struct.pack_into('<f', m.data, base + f['offset'], want)
+                hit = True
+        slowed += hit
+    out = [{**ref, 'ok': True, 'tag': 'proj *', 'field': 'AI Must Use Ballistic Aiming',
+            'old': 'as the map defines', 'new': 'on for %d more projectile(s)' % flagged}]
+    if scales:
+        out.append({**ref, 'ok': True, 'tag': 'proj *', 'field': 'AI velocity scale',
+                    'old': 'as the map defines',
+                    'new': '%d projectile(s) slowed (%d tested values, others %g with gravity '
+                           '/ %g without)' % (slowed, proven_hit, _LOB_GRAVITY, _LOB_FLAT)})
+    if g == 'Halo 2':
+        cp = registry.get('char')
+        fld = cp.find('Ballistic Fraction Bounds', 'Weapons Properties') if cp else None
+        if fld is None:
+            out.append({**ref, 'ok': False, 'reason': 'no char Ballistic Fraction Bounds'})
+        else:
+            n = 0
+            for _name, base in m.find_tags('char', '*'):
+                for leaf in m.follow_all(base, fld['block_offsets'], fld['block_sizes'],
+                                         ['all'] * len(fld['block_offsets'])):
+                    struct.pack_into('<ff', m.data, leaf + fld['offset'], 0.0, 0.0)
+                    n += 1
+            out.append({**ref, 'ok': True, 'tag': 'char *', 'field': 'Ballistic Fraction Bounds',
+                        'old': 'as the map defines', 'new': '0 / 0 (high, slow) on %d weapon entries' % n})
+    return out
+
+
 # "Tilt": every damage weakness and resistance becomes more extreme. A modifier of 1 is
 # neutral, above 1 a weakness, below 1 a resistance and 0 an immunity, so the skull
 # pushes each one away from 1 by a factor: a weakness multiplies, a resistance divides,
@@ -11069,7 +11180,7 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
     # A skull is a name ('tilt'), or a dict for a per-enemy one: {'skull', 'enemy', 'tag',
     # 'name'} (Assassins / Thunderstorm / Downpour name the enemy type they act on).
     ladder_up, ladder_down, camo_specs, sides, factions = set(), set(), [], [], []
-    famine_on = False
+    famine_on = lob_on = False
     for skull in (skulls or ()):
         spec = skull if isinstance(skull, dict) else {'skull': skull}
         s = str(spec.get('skull')).strip().lower()
@@ -11085,6 +11196,8 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
             results.extend(_apply_tilt(m, g, registry))
         elif s == 'fog':
             results.extend(_apply_fog(m, g, registry))
+        elif s == 'artillery':
+            lob_on = True                 # applied after the Armed passes, below
         elif s == 'famine':
             famine_on = True
             results.extend(_apply_famine(m, g, registry))
@@ -11166,6 +11279,10 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         import h3_enemy_weapons as _ew3
         results.extend(_ew3.apply(m, _sys.modules[__name__], h3_enemy_weapons, registry,
                                   game=str(game).strip()))
+    if lob_on and str(game).strip() != 'Halo 1':
+        # The Artillery skull (enemies lob their shots): AFTER the Armed passes -- Halo 2's
+        # Balanced AI rows write the very Ballistic Fraction Bounds it sets to 0 / 0.
+        results.extend(_apply_lob(m, str(game).strip(), registry))
     if h2_arbiter_flashlight is not None and str(game).strip() == 'Halo 2':
         # Options -> Halo 2 'Arbiter flashlight': rebuilt Arbiter levels carry the Chief's
         # light + toggle on dervish.biped, built ON; OFF lowers the attachment count and
