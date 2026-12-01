@@ -4341,7 +4341,7 @@
    "props": {
     "Weapons Flags": 1,
     "Maximum Firing Range": 50.0,
-    "Minimum Firing Range": 2.0,
+    "Minimum Firing Range": 0.5,
     "Normal Combat Range": 10.0,
     "Normal Combat Range Max": 30.0,
     "Bombardment Range": 0.0,
@@ -4425,7 +4425,9 @@
      "Maximum Error Angle": 0.01745329238474369
     }
    ],
-   "set": [],
+   "set": [
+    "Minimum Firing Range=0.5"
+   ],
    "donor_only": [],
    "not_copied": [],
    "scaled_by_normal_range": [],
