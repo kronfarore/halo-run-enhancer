@@ -385,8 +385,9 @@ PORT = {
             (pj, 'collision radius', '', 0, 0, 0.02, {'anchor': ('arming time', -4)}),
             (pj, 'arming time', '', 0, 0, 1.0),
             # danger radius (AI-only, no card): Reach's 2.0 kept every wielder from firing up close (boot 4k: min
-            # firing range 1.0 and still no shot inside ~2-3 wu) -- boot 4l: 0.5, the Concussion Rifle port's (Reach's own there)
-            (pj, 'danger radius', '', 0, 0, 0.5),
+            # firing range 1.0 and still no shot inside ~2-3 wu) -- boot 4l: 0.5, the Concussion Rifle port's (Reach's own there):
+            # "the right direction", still a delay before acting up close -- boot 4m: 0 (user: enemies are expendable)
+            (pj, 'danger radius', '', 0, 0, 0.0),
             (pj, 'timer', '', 0, 0, [0.25, 2.5]),
             (pj, 'maximum range', '', 0, 0, 180.0, {'anchor': ('timer', 12)}),
             (pj, 'air gravity scale', '', 0, 0, 0.1),
@@ -801,7 +802,8 @@ PORT = {
                                # (Grunts / Jackals / Drones), 2.0 on Brutes -> between it and the minimum firing range
                                # an enemy may neither melee nor fire. Boot 4k: minimum 1.0 (the Concussion Rifle
                                # port's): no dead zone; up close they fire and may catch themselves in the blast
-                               'Minimum Firing Range=1.0'],
+                               # boot 4m (user: self-kills beat not firing): 0.5, Halo 2's own for most weapons
+                               'Minimum Firing Range=0.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     # BALANCED (step 4a, user 2026-11-29: reports/h2_plasma_launcher_4a.md, the PLASMA GRENADE ratio, its holes by the
     # ROCKET ratio, Reach's charge / heat / battery kept). The table (balance_port.py "Plasma Launcher" "Rocket Launcher"
