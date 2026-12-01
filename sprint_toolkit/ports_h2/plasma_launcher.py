@@ -782,7 +782,15 @@ PORT = {
                                # visible enemy (the Jackal: 'enemy out of sight', chance 0.2, delay 10); the timed hold
                                # above stays the fallback. Enums: mode 1 = overcharge, situation 1 = enemy visible
                                'Special-Fire Mode=1', 'Special-Fire Situation=1',
-                               'Special-Fire Chance=1.0', 'Special-Fire Delay=0.0'],
+                               'Special-Fire Chance=1.0', 'Special-Fire Delay=0.0',
+                               # boot 4h (user): they fire acceptably now; but a close enemy just STANDS (charging at
+                               # point blank) instead of meleeing or backing off. Reach's minimum firing range 2.0 is
+                               # inside the bolt's own 1.8 wu blast; Halo 2's explosives keep the AI off with it
+                               # (rocket launcher 6, flak cannon 5, grenade launcher port 4) and an aggressive range
+                               # at/above it (rocket 8-15, flak 5-10). Boot 4i: minimum 2 -> 5, aggressive 4-6.7 ->
+                               # 6-8 (normal 8-10, timid 12-13.3 kept)
+                               'Minimum Firing Range=5.0',
+                               'Aggressive Combat Range=6.0', 'Aggressive Combat Range Max=8.0'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     # BALANCED (step 4a, user 2026-11-29: reports/h2_plasma_launcher_4a.md, the PLASMA GRENADE ratio, its holes by the
     # ROCKET ratio, Reach's charge / heat / battery kept). The table (balance_port.py "Plasma Launcher" "Rocket Launcher"
