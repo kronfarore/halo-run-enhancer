@@ -5120,13 +5120,11 @@
    "weapon": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
    "props": {
     "Maximum Firing Range": 20.0,
-    "Minimum Firing Range": 5.0,
+    "Minimum Firing Range": 3.0,
     "Normal Combat Range": 8.0,
     "Normal Combat Range Max": 10.0,
     "Bombardment Range": 0.0,
     "Maximum Special Target Distance": 7.0,
-    "Aggressive Combat Range": 6.0,
-    "Aggressive Combat Range Max": 8.0,
     "Super-Ballistic Range": 0.0,
     "Ballistic Firing Bounds": 0.0,
     "Ballistic Firing Bounds Max": 0.0,
@@ -5164,7 +5162,9 @@
     "Legendary Accuracy Bounds Max": 1.0,
     "Legendary Accuracy Time": 3.0,
     "Timid Combat Range": 12.0,
-    "Timid Combat Range Max": 13.333333015441895
+    "Timid Combat Range Max": 13.333333015441895,
+    "Aggressive Combat Range": 4.0,
+    "Aggressive Combat Range Max": 6.666666507720947
    },
    "patterns": [
     {
@@ -5217,9 +5217,7 @@
     "Special-Fire Situation=1",
     "Special-Fire Chance=1.0",
     "Special-Fire Delay=0.0",
-    "Minimum Firing Range=5.0",
-    "Aggressive Combat Range=6.0",
-    "Aggressive Combat Range Max=8.0"
+    "Minimum Firing Range=3.0"
    ],
    "donor_only": [],
    "not_copied": [
@@ -5229,7 +5227,9 @@
    ],
    "scaled_by_normal_range": [
     "Timid Combat Range",
-    "Timid Combat Range Max"
+    "Timid Combat Range Max",
+    "Aggressive Combat Range",
+    "Aggressive Combat Range Max"
    ],
    "balanced_patterns": [
     {
