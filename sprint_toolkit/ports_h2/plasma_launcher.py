@@ -665,7 +665,7 @@ PORT = {
         'size': (8, 8),
         'art': {'chud': R + r'ui\chud\plasma_launcher',
                 'ring': ('scope_mask', 'scope_mask', 'plasma_launcher_scope_mask'), 'ring_size': 512,
-                # FITTED to the user's Reach screenshot offline (scratch scope_fit.py: the composite at 1.117 screen px
+                # FITTED to the user's Reach screenshot offline (h2_pl_scope_fit.py, promoted: the composite at 1.117 screen px
                 # a bitmap px laid over the screenshot): the cluster 3 % larger (span 931.1 -> 903) and 7 % wider than
                 # Reach's regular hexes (`stretch_x`); hex edges and the outer ring then coincide
                 'span': 903.0, 'aspect': 16.0 / 9.0, 'stretch_x': 1.07,
@@ -743,7 +743,72 @@ PORT = {
                    'projectile': (PJ, PG + r'\plasma_grenade.projectile'),
                    'damage_effect': (DM + r'\plasma_launcher_explosion.damage_effect',
                                      PG + r'\damage_effects\plasma_grenade_explosion.damage_effect')},
-        'decisions': {},
+        # the close-out re-check (2026-12-01, user: 'every ported step, especially 4b'): every row of lists 2-5 and the
+        # decidable list-3 rows, read against the BUILT port's values (h2_tag_dump.py). The '-- no such field in Halo 2'
+        # rows of list 3 are Reach-only fields (campaign age, perpendicular friction, ...): nothing to write
+        'decisions': {
+            # weapon, list 2: 0 to port; the 5 'already written' are step 4b's first run (illumination recovery 0.5,
+            # movement / turning acceleration + velocity)
+            # weapon, list 4 (the source pair agrees, the port differs from the target donor)
+            'bounding radius 0.2 (source 0, donor 0.2875)': "the plasma pistol clone's; Reach's 0 is unset",
+            'ai scariness 5': "Reach's own (written at step 4b)",
+            'age misfire start 0.9999 / chance 1': "the 13th bolt (boot 1): 1/12 x 12 stays under 1.0 in float32; the "
+                                                   "Spartan Laser's misfire stops it",
+            'trigger autofire time 0.0667 / throw 0.5': "the plasma pistol's charged pair (latch-autofire); Reach's charge "
+                                                       "trigger has none",
+            'trigger secondary action charge': 'the charged pair: the hold charges barrel 1 (step 4a, user)',
+            'barrel 0 rounds per shot 0': 'a battery weapon (no magazine): the pistol clone draws age, not rounds',
+            'first person weapon offset 0': "the position lives in fp_anims model_offset (the CR's / DMR's)",
+            # weapon, list 5 (no source counterpart)
+            'acceleration scale 1.25 / old message index 6 / sort order 2 / on-ground scales 1.5':
+                "the plasma pistol clone's (pickup and HUD bookkeeping; the pickup message is the port's own pl2)",
+            "flags'' 2048 cannot fire at maximum age": "Reach's own flag that exists in Halo 2 (the battery stops at empty)",
+            'barrel 0 soft recovery fraction 1': "the plasma pistol clone's",
+            'barrels first person offset 0': "the plasma pistol clone's; the bore is the model's primary_trigger",
+            'barrel 1 flags 5 (can fire with partial ammo)': 'step 4a (user): a volley fires from 1 bolt left',
+            'barrel 1 rounds per shot 0': 'a battery weapon',
+            'barrel 1 firing noise shout / illumination recovery 0.5': "Reach's own (step 4b)",
+            'magazines (missing; the RL yardstick has one)': 'a battery weapon: the plasma pistol has no magazine block',
+            # weapon, list 3 (decide by hand)
+            'bounding offset 0': "Reach's 0 (the RL's 0.07 is its own model)",
+            'attachments 7 (Reach 4)': "the plasma pistol clone's charge / overheat / misfire attachments, recoloured "
+                                       "Reach blue, plus the charge loop (pl_charging)",
+            'flags 4 (unused bit)': "the plasma pistol clone's",
+            'overheated threshold 1 / heat illumination 1 / deviation angle 3 / charged illumination 0.5':
+                "Reach's own (written at step 4)",
+            'weapon type plasma pistol (Reach plasma launcher, RL rocket launcher)':
+                "the donor's: Halo 2 has no plasma launcher type; left as the pistol's through every Armed boot (the "
+                "overcharge special fire is the pistol's AI path)",
+            'trigger flags 0 / behavior latch-autofire / prediction charge':
+                "the plasma pistol's charged pair (step 4a): Reach's 'charge' behavior has no Halo 2 twin",
+            'charging time 3 / charged time 0 / overcharged action discharge':
+                "Reach's 3 s charge; charged time 0 = the Hunter cannon's (Armed boot 4g: the AI fires the volley when "
+                "the charge completes; the player's too, user OK)",
+            "barrel 0 flags 2048 (don't clear fire bit after recovering)": "the plasma pistol clone's",
+            'barrel 0 damage effect reporting type': "the donor's (the plugin's enum name 'teh guardians' is a label "
+                                                     "slip: Bungie's rocket launcher holds the same index)",
+            # projectile, list 2
+            'boarding detonation time 1.5 (Reach 0)': "the plasma grenade's: Reach's 0 is unset; the boarding damage is "
+                                                      "the grenade's (port_refs_audit: feedback field, ok)",
+            'air damage range 0,180 (Reach 0,0)': "Reach's 0,0 is unset: the range (a catalog row)",
+            'water damage range 0,10 (Reach 0,0)': "Reach's 0,0 is unset: the plasma grenade's 0..10 kept (the CR's rule)",
+            # projectile, list 4
+            'danger radius 0 (source 2)': "the B6 close-range AI fix (Armed boot 4m, user): with 2.0 no wielder fired "
+                                          "at a target inside it",
+            # projectile, list 5
+            "flags' 1 oriented along velocity (donor 6: + AI must use ballistic aiming)":
+                "Reach's flags that exist in Halo 2; Reach's bolt is not ballistic, so no arc fix (B5 rule 1)",
+            'material response 0 flags 0 (donor: only against units)': "cleared: Reach's bolt sticks to walls too (step 4a)",
+            # projectile, list 3
+            'attachments 4 (Reach 7)': "the plasma grenade clone's (light, trail, glow) + Reach's pl_projectile, recoloured",
+            'flags 0': "the plasma grenade clone's first flags word",
+            'collision radius 0.02 / acceleration range 1..20 / targeted leading fraction 1': "Reach's own (step 4)",
+            'damage reporting type plasma grenade': "the donor's: Halo 2 has no plasma launcher kill type",
+            'guided angular velocity 0 (tap bolt; Reach 45)': "the TAP bolt is unguided in Halo 2 (step 4a); the volley's "
+                                                              "guided bolt carries the homing (40.5 Balanced / 45 Original)",
+            # damage effect, list 2
+            'aoe core radius 0.48 (ratio 0.833)': "Reach's own (Original); the ratio is the catalog's Balanced row",
+        },
     },
 
     # step 11 -- `python ai_firing_profile.py --h2-port plasma_launcher`: Reach's ai\generic entry (m10) over the H2 FUEL
