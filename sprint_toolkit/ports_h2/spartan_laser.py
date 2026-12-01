@@ -856,6 +856,9 @@ PORT = {
     # longer than the charge (Halo 3's profile bursts 2.6 s for its 2.5 s)
     'firing_profile': {'from_game': 'Halo 3', 'from_map': 'halo3\\maps\\010_jungle.map', 'from_weapon': 'objects\\weapons\\support_high\\spartan_laser\\spartan_laser',
                        'donor_weapon': r'objects\weapons\support_high\rocket_launcher\rocket_launcher',
+                       # CLOSE RANGE (user 2026-12-01, the Plasma Launcher's B6 finding; Outskirts test: Elites froze
+                       # up close): minimum firing range 2 -> 0.5 (the beam's danger radius is 0 already)
+                       'set': ['Minimum Firing Range=0.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     'test': {'level': '03b_newmombasa', 'dervish_level': '04a_gasgiant'},   # parallel step 2
     'residency': {'levels': 'all', 'placements': False},

@@ -4236,6 +4236,7 @@ Arbiter (Balanced), Quarantine Zone (Armed Flood / Sentinel / Elite).
      range;
   3. the PROJECTILE's AI `danger radius`: the wielder holds fire while its target stands inside it (Reach's 2.0 here).
      Danger radius 0 + minimum firing range 0.5: they fire up close, melee and move (and may catch their own blast).
+     Applied to the Grenade Launcher, Concussion Rifle and Spartan Laser ports too (user, 2026-12-01).
   Halo 2 has NO per-weapon retreat: retreat is the character's impulses (low shield, danger, scary target, proximity
   1.5 wu, dead leader); combat ranges only score the zone's placed firing positions.
 * Config changes reach the test map only through `h2_port_numbers.py` (tag rows) and `ai_firing_profile.py --h2-port`

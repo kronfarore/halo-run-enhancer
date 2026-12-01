@@ -1638,5 +1638,7 @@ per-widget `alpha` / `meters`; h2_role_compare survives a battery that runs out 
 **Closed:** 5b report (reports/h2_plasma_launcher_5b.txt: impact-only, the TTK is 4a's), port_backup
 (F:\HaloPortBackups\2026-12-01_plasma-launcher-h2), glyph U+E148 captured, enhancer hand-off in the shared notes
 (`b6_plasma_launcher_progress.md`).
-**Open (the user's call):** the same close-range review for the Grenade Launcher (minimum firing range 4, Reach danger
-radius) and the Concussion Rifle (danger radius 0.5, minimum 1).
+**Applied to the other explosives (user 2026-12-01, after a three-weapon Armed test on Outskirts: 'about the same problems
+with everyone, although less bad'; no further test):** Grenade Launcher (both grenades' danger radius 2.5 -> 0, minimum
+firing range 4 -> 0.5), Concussion Rifle (danger radius 0.5 -> 0, minimum 1 -> 0.5), Spartan Laser (minimum 2 -> 0.5; the
+beam's danger radius was 0). Not rebuilt into the 13 levels.

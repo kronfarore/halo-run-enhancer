@@ -298,7 +298,9 @@ PORT = {
             (PJ, 'guided angular velocity (lower)', '', 0, 0, 0.0),
             (PJ, 'guided angular velocity (upper)', '', 0, 0, 0.0),
             (PJ, 'collision radius', '', 0, 0, 0.1),
-            (PJ, 'danger radius', '', 0, 0, 0.5),
+            # danger radius 0.5 -> 0 (user 2026-12-01, the Plasma Launcher's B6 finding: the wielder holds fire while
+            # its target stands inside it; Outskirts test: enemies froze up close)
+            (PJ, 'danger radius', '', 0, 0, 0.0),
             (PJ, 'flags', '', 0, 1, 3),
             (PJ, 'detonation noise', '', 0, 0, 2),
             (PJ, 'material effect radius', '', 0, 0, 0.5),
@@ -590,7 +592,8 @@ PORT = {
                                                            "Reach's 8 / 15 went into the live pair (nth 1)",
             'reload time 0 (target 5)': "Reach's animation drives the reload (100 frames), the DMR's",
             'fire recovery / error / magnetism (list 5)': "Reach's own (Original); the ratio is the catalog's",
-            'danger radius 0.5 (ratio 0.29)': "Reach's own (Original); an AI-only field with no card",
+            'danger radius 0.5 (ratio 0.29)': "Reach's own (Original); an AI-only field with no card -- 0 since "
+                                              "2026-12-01 (the B6 close-range fix)",
             'air damage range 0,150 (Reach 0,0)': "Reach's 0,0 is unset: the fuel rod's 0..150 kept (Halo 1's B5 reading)",
             'detonation timer starts immediately / collision radius 0.1': "Reach's (written at step 4)",
             'projectile flags 3 (AI ballistic, oriented along velocity)': "Reach's flags that exist in Halo 2; the fuel rod's "
@@ -636,7 +639,9 @@ PORT = {
                        # 0 / 0 was Halo 2's steepest lob -> 1 / 1 (Halo 2's Scarab gun and gun-tower mortar; its Brute
                        # Shot 0.7 -> 0.9). Reach's AI velocity scales (normal 0.7 / heroic 0.9 / legendary 1.1 x the
                        # bolt's speed) have no Halo 2 field
-                       'set': ['Ballistic Fraction Bounds=1.0', 'Ballistic Fraction Bounds Max=1.0'],
+                       # CLOSE RANGE (user 2026-12-01, the Plasma Launcher's B6 finding): minimum firing range 1 -> 0.5
+                       'set': ['Ballistic Fraction Bounds=1.0', 'Ballistic Fraction Bounds Max=1.0',
+                               'Minimum Firing Range=0.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     # BALANCED (step 4a, user 2026-11-26: reports/h2_concussion_rifle_4a.md, the FUEL ROD ratio). The table
     # (balance_port.py "Concussion Rifle" "Flak Cannon" "Halo Reach" "Halo 2") reads the maps' values (rate 30, the
