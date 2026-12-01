@@ -788,9 +788,13 @@ PORT = {
                                # inside the bolt's own 1.8 wu blast; Halo 2's explosives keep the AI off with it
                                # (rocket launcher 6, flak cannon 5, grenade launcher port 4) and an aggressive range
                                # at/above it (rocket 8-15, flak 5-10). Boot 4i: minimum 2 -> 5, aggressive 4-6.7 ->
-                               # 6-8 (normal 8-10, timid 12-13.3 kept)
-                               'Minimum Firing Range=5.0',
-                               'Aggressive Combat Range=6.0', 'Aggressive Combat Range Max=8.0'],
+                               # 6-8 (normal 8-10, timid 12-13.3 kept). Boot 4i (user): no change -- inside 5 wu they
+                               # 'refuse to do anything until they die' (they move, never away). CAUSE: the Elite
+                               # graph's 'missile' class has NO melee action (Elites melee in pistol / rifle / support /
+                               # dual; no Elite carries the Rocket Launcher) -> h2_enemy_weapons ACTION_TEACH (the
+                               # support set's melee). Boot 4j: the aggressive range back to the scaled 4-6.7, the
+                               # minimum 3 (outside the 1.8 wu blast, a small gap to melee reach)
+                               'Minimum Firing Range=3.0'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     # BALANCED (step 4a, user 2026-11-29: reports/h2_plasma_launcher_4a.md, the PLASMA GRENADE ratio, its holes by the
     # ROCKET ratio, Reach's charge / heat / battery kept). The table (balance_port.py "Plasma Launcher" "Rocket Launcher"

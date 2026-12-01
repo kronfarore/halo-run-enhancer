@@ -502,6 +502,70 @@ def teach_type(m, hp, enemy, weapons):
     return rows
 
 
+#: THE ACTION TEACH (Plasma Launcher B6 Armed test 4i, 2026-12-01; user: close enemies 'refuse
+#: to do anything until they die' -- no melee): the Elite graph's 'missile' class (stock Halo 2:
+#: the Rocket Launcher, which no Elite carries) is a full combat set with NO 'melee' -- Elites melee
+#: in pistol / rifle / support / dual. A unit without the action cannot melee. Every mode where the
+#: weapon's class type 'any' lacks one of the labels gets the donor class's 'any' entry for it (the
+#: support set first: the two-handed heavy stance), pointing at the donor's animation in the same
+#: graph. Brutes need none (their missile IS the support copy); Grunts / Jackals / Drones melee
+#: only in their 'melee' class in stock Halo 2 either.
+ACTION_TEACH = {('Elite', 'missile'): (_G + 'elite' + chr(92) + 'elite', ('support', 'rifle'), ('melee',))}
+TYPE_ACTIONS, ACTION_ES = 0x4, 0x8                      # Weapon Type > Actions (label sid, graph, animation)
+
+
+def teach_actions(m, hp, enemy, weapons):
+    """The action teach (ACTION_TEACH) for the weapons handed to `enemy`."""
+    rows = []
+    for w in weapons:
+        i = weapon_info(m, hp, w)
+        if not i:
+            continue
+        spec = ACTION_TEACH.get((enemy, i['class']))
+        if not spec or any(r.get('_class') == i['class'] for r in rows):
+            continue
+        gname, donors, labels = spec
+        t = dict(m.find_tags('jmad', gname)).get(gname)
+        if t is None:
+            continue
+        jobs, added = [], set()
+        for md in m.follow_all(t, [JMAD_MODES], [JMAD_MODE_ES], 'all'):
+            cls = {m.resolve_stringid(m.u32(c)): c for c in m.follow_all(md, [MODE_CLASSES], [CLASS_ES], 'all')}
+
+            def any_type(c):
+                return next((x for x in m.follow_all(c, [CLASS_TYPES], [TYPE_ES], 'all')
+                             if m.resolve_stringid(m.u32(x)) == 'any'), None)
+            target = any_type(cls[i['class']]) if i['class'] in cls else None
+            if target is None:
+                continue
+            have = {m.resolve_stringid(m.u32(a)) for a in m.follow_all(target, [TYPE_ACTIONS], [ACTION_ES], 'all')}
+            new = []
+            for lab in labels:
+                if lab in have:
+                    continue
+                for d in donors:
+                    dt = any_type(cls[d]) if d in cls else None
+                    src = next((a for a in (m.follow_all(dt, [TYPE_ACTIONS], [ACTION_ES], 'all') if dt else ())
+                                if m.resolve_stringid(m.u32(a)) == lab), None)
+                    if src is not None:
+                        new.append(bytes(m.data[src:src + ACTION_ES]))
+                        added.add('%s:%s<-%s' % (m.resolve_stringid(m.u32(md)), lab, d))
+                        break
+            if new:
+                jobs.append((target, TYPE_ACTIONS, ACTION_ES, new))
+        if not jobs:
+            continue
+        offs = m.grow_blocks(jobs)
+        for (tb, bo, es, _n), off in zip(jobs, offs):
+            _sorted_block(m, off, m.i32(tb + bo), es, lambda b: struct.unpack_from('<I', b, 0)[0])
+        rows.append({'tag': 'jmad ' + gname, 'field': '%s action teach: %s' % (enemy, i['class']),
+                     'ok': True, '_class': i['class'],
+                     'reason': '%d modes: %s' % (len(jobs), ', '.join(sorted(added)))})
+    for r in rows:
+        r.pop('_class', None)
+    return rows
+
+
 def grunt_rates(m, hp, weapons):
     """THE GRUNT HALF RATE (user rule): every Grunt character in the map gets its OWN Firing
     Pattern Properties entry for each two-handed, non-heavy weapon handed to Grunts -- ai\\generic's
@@ -795,6 +859,9 @@ def apply(m, hp, spec, registry=None, salt=None):
     for enemy in sorted(TEACH_TYPE):
         if done.get(enemy):
             rows += teach_type(m, hp, enemy, sorted(done[enemy]))
+    for enemy in sorted({e for e, _c in ACTION_TEACH}):
+        if done.get(enemy):
+            rows += teach_actions(m, hp, enemy, sorted(done[enemy]))
     if done.get('Grunt'):
         rows += grunt_rates(m, hp, sorted(done['Grunt']))
     rows += species_skill(m, hp, done)
