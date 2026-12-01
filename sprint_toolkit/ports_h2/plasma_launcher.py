@@ -339,7 +339,9 @@ PORT = {
         'numbers': [
             # the trigger: the charged pair's times
             (WP, 'charging time', 'new triggers', 0, 0, 3.0),
-            (WP, 'charged time', 'new triggers', 0, 0, 2.0, {'anchor': ('secondary barrel', 22)}),
+            # ARMED A/B (user 2026-12-01, after boot 4e's occasional AI misfires: an AI that stops pressing before the
+            # discharge loses the charge): Reach's 2.0 s hold window at full -> 0.5 s (option 2; next the Hunter's 0)
+            (WP, 'charged time', 'new triggers', 0, 0, 0.5, {'anchor': ('secondary barrel', 22)}),
             (WP, 'overcharged action', 'new triggers', 0, 0, 2, {'anchor': ('secondary barrel', 26)}),   # none -> discharge
             (WP, 'charged illumination', 'new triggers', 0, 0, 0.5),          # Reach's 0.5 (Halo 1's 4b)
             # barrel 0: the tap
@@ -764,8 +766,9 @@ PORT = {
                        # standing still, first volleys too; the PLAYER's late release fires): the AI's press starts the
                        # charge late by an unmeasured amount and some releases still fell between full and the discharge
                        # -> the hold 6.5-7.0 s, >= 1.5 s past the 5.0 s discharge
-                       'set': ['Burst Duration#0=6.5', 'Burst Duration Max#0=7.0',
-                               'Burst Duration#1=6.5', 'Burst Duration Max#1=7.0',
+                       # ARMED A/B option 2 (charged time 0.5: the discharge at 3.5 s) -> the hold 4.5-5.0 s (>= 1.0 past)
+                       'set': ['Burst Duration#0=4.5', 'Burst Duration Max#0=5.0',
+                               'Burst Duration#1=4.5', 'Burst Duration Max#1=5.0',
                                'Burst Separation#0=2.0', 'Burst Separation Max#0=2.5',
                                'Burst Separation#1=2.0', 'Burst Separation Max#1=2.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
