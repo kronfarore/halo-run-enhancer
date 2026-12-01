@@ -5120,7 +5120,7 @@
    "weapon": "objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
    "props": {
     "Maximum Firing Range": 20.0,
-    "Minimum Firing Range": 3.0,
+    "Minimum Firing Range": 1.0,
     "Normal Combat Range": 8.0,
     "Normal Combat Range Max": 10.0,
     "Bombardment Range": 0.0,
@@ -5217,7 +5217,7 @@
     "Special-Fire Situation=1",
     "Special-Fire Chance=1.0",
     "Special-Fire Delay=0.0",
-    "Minimum Firing Range=3.0"
+    "Minimum Firing Range=1.0"
    ],
    "donor_only": [],
    "not_copied": [
