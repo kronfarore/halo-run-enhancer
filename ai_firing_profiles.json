@@ -4892,7 +4892,7 @@
    "weapon": "objects\\weapons\\rifle\\grenade_launcher\\grenade_launcher",
    "props": {
     "Maximum Firing Range": 12.0,
-    "Minimum Firing Range": 4.0,
+    "Minimum Firing Range": 0.5,
     "Normal Combat Range": 6.0,
     "Normal Combat Range Max": 10.0,
     "Bombardment Range": 0.0,
@@ -4976,7 +4976,8 @@
    ],
    "set": [
     "Ballistic Fraction Bounds=1.0",
-    "Ballistic Fraction Bounds Max=1.0"
+    "Ballistic Fraction Bounds Max=1.0",
+    "Minimum Firing Range=0.5"
    ],
    "donor_only": [],
    "not_copied": [
