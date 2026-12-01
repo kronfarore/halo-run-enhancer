@@ -1636,7 +1636,7 @@ per-widget `alpha` / `meters`; h2_role_compare survives a battery that runs out 
 'Plasma Launcher' 0.13.
 
 **Closed:** 5b report (reports/h2_plasma_launcher_5b.txt: impact-only, the TTK is 4a's), port_backup
-(F:\HaloPortBackups\2026-12-01_plasma-launcher-h2), glyph U+E148 captured, enhancer hand-off in the shared notes
+(F:\HaloPortBackups\2026-12-01_plasma-launcher-h2-final), glyph U+E148 captured, enhancer hand-off in the shared notes
 (`b6_plasma_launcher_progress.md`).
 **Applied to the other explosives (user 2026-12-01, after a three-weapon Armed test on Outskirts: 'about the same problems
 with everyone, although less bad'; no further test):** Grenade Launcher (both grenades' danger radius 2.5 -> 0, minimum

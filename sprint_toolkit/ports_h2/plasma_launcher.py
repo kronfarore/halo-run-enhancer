@@ -983,7 +983,8 @@ PORT = {
 #   (U+E148, eight fonts byte for byte). 4b re-run: list 2 = Reach's own zeros (boarding time, damage ranges: Halo 2
 #   fields with no Reach value, kept) and the core radius (catalog row); list 4 = the danger radius 0 (the AI fix).
 #   5b: reports/h2_plasma_launcher_5b.txt (impact-only tool: the TTK is 4a's). Fire rule: rate set by hand, no k.
-#   port_backup: F:\HaloPortBackups\2026-12-01_plasma-launcher-h2.
+#   port_backup: F:\HaloPortBackups\2026-12-01_plasma-launcher-h2, and -h2-final after the 4b re-check and the other
+#   explosives' close-range fix.
 # Not rebuilt into the 13 levels (the batched rebuild is the user's go); residency entries are in all 13 kit resources.
 
 
