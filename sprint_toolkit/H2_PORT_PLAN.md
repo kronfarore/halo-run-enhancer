@@ -1598,3 +1598,45 @@ table), port_backup (F:\HaloPortBackups\2026-11-28_concussion-rifle-h2), glyph U
 shared notes (`b5_concussion_rifle_progress.md`).
 **Open (the user's call):** native Halo 2 weapons at arc 0 / 0, a separate test (session h2-arc-test-00); automating rule 1
 in ai_firing_profile; rof_balance_check's placeholder misread (a read-only report, k 1 recorded in the config).
+
+## B6: what the Plasma Launcher taught (2026-11-29 / 12-01, Step 7 alone, DONE)
+
+Reach's Plasma Launcher is a complete Halo 2 port: `ports_h2/plasma_launcher.py`. Tested in game, CLASSIC: Outskirts
+(Chief, Original, boot 1; Armed Elite / Grunt / Jackal / Brute / Drone + Marine trade, boots 4-4m), The Arbiter (Balanced,
+boots 2-3), Quarantine Zone (Armed Flood / Sentinel / Elite, boot 5), drops, trades, world model. Every item confirmed by
+the user. Residency: palette entry in all 13 levels; ships with the batched rebuild. PORTING "Halo 2: the Plasma Launcher,
+wave B6" is the recipe.
+
+**Step 4a (user):** the Plasma Grenade (the bolt's family) with the Rocket Launcher for the holes; Reach's charge, heat
+and battery kept; the plasma pistol's charged pair (tap = one bolt, 3 s held = a 4-bolt guided burst); stuck group
+Reach's explosion_small; a volley fires from 1 bolt left.
+
+**For every port after it (observations of one port):**
+1. **AN AI CANNOT FIRE A CHARGE TRIGGER ON A TIMED BURST.** Seven hold timings (3.2 .. 7.0 s) and three charged times all
+   misfired: an AI release after a full charge fires nothing. Halo 2's own path is the character's special fire
+   OVERCHARGE (`firing_profile` 'set': Special-Fire Mode 1, Situation 1, Chance 1, Delay 0), with charged time 0 (the
+   Hunter cannon's). Read the stock AI users of a trigger type (here: every AI charge weapon has primary barrel -1,
+   charged time 0, discharge) before tuning timings.
+2. **AN EXPLOSIVE'S AI FREEZES AT CLOSE RANGE FOR THREE REASONS.** The projectile's AI `danger radius` (the wielder holds
+   fire while its target is inside it: the main one), a dead zone between the species' melee consider range (Elite 1.15,
+   Brute 2.0, ai\generic 1.5) and the minimum firing range, and a graph class without melee (the Elite's `missile`:
+   h2_enemy_weapons `ACTION_TEACH`). Minimum firing range and combat ranges alone changed nothing. The user accepts
+   self-kills over a frozen enemy ("enemies are expendable"): danger radius 0, minimum firing range 0.5.
+3. Halo 2 has NO per-weapon retreat: retreat is the character's impulses (low shield, danger, scary target, proximity,
+   dead leader), species-wide. Say so instead of tuning ranges for it.
+4. **A CONFIG EDIT IS NOT IN THE TEST MAP UNTIL IT IS APPLIED:** `h2_port_numbers.py <key>` (tag rows), then
+   `ai_firing_profile.py --h2-port <key> --commit` (the AI entry), then `h2_port_test_map.py`. One boot was lost to a map
+   built without the change: dump the field from the kit before calling a boot ready.
+5. A float32 battery: age 1/12 x 12 stays under 1.0, so a 13th shot fires; the Spartan Laser's misfire at 0.9999 stops it.
+6. Halo 2's HUD inputs carry no CHARGE: charge pips cannot be drawn. Widgets in the reticle's own shader take the species
+   colours; a live bar can borrow a battery meter in another shape (h2_port_scope `meters`).
+
+**New to the kit:** h2_enemy_weapons `ACTION_TEACH`; h2_port_scope opt-ins `pictures` / `stretch_x` / `carriers` /
+per-widget `alpha` / `meters`; h2_role_compare survives a battery that runs out (no TTK instead of a crash); port_volume
+'Plasma Launcher' 0.13.
+
+**Closed:** 5b report (reports/h2_plasma_launcher_5b.txt: impact-only, the TTK is 4a's), port_backup
+(F:\HaloPortBackups\2026-12-01_plasma-launcher-h2), glyph U+E148 captured, enhancer hand-off in the shared notes
+(`b6_plasma_launcher_progress.md`).
+**Open (the user's call):** the same close-range review for the Grenade Launcher (minimum firing range 4, Reach danger
+radius) and the Concussion Rifle (danger radius 0.5, minimum 1).

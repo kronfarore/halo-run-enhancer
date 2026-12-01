@@ -1755,6 +1755,87 @@
   "k": 0.08333333333333333
  },
  {
+  "game": "Halo 2",
+  "port": "Plasma Launcher",
+  "source": "Halo Reach",
+  "balanced": {
+   "Fire Recovery Time": 0.2,
+   "Rounds Per Second": 4.75,
+   "Rounds Per Second Max": 4.75,
+   "Shots Per Fire": 4
+  },
+  "damage rows": [
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+    "field": "Damage Upper Bound",
+    "block": null,
+    "value": 84.0,
+    "card": "Explosion Damage",
+    "original": 175.0,
+    "note": "the plasma grenade ratio: 175 x 120 / 250"
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion",
+    "field": "Damage Upper Bound Max",
+    "block": null,
+    "value": 84.0,
+    "card": "Explosion Damage",
+    "original": 175.0,
+    "note": "the plasma grenade ratio"
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+    "field": "Damage Upper Bound",
+    "block": null,
+    "value": 361.7,
+    "card": "Explosion Damage",
+    "original": 125.0,
+    "note": "the stuck victim: 300 x 520 / 350 - the free 84 (Original: Reach 300 - 175)"
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+    "field": "Damage Upper Bound Max",
+    "block": null,
+    "value": 361.7,
+    "card": "Explosion Damage",
+    "original": 125.0,
+    "note": "the stuck victim"
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_impact",
+    "field": "Damage Upper Bound",
+    "block": null,
+    "value": 0.0,
+    "card": "Impact Damage",
+    "original": 2.0,
+    "note": "the grenade has no impact"
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_impact",
+    "field": "Damage Upper Bound Max",
+    "block": null,
+    "value": 0.0,
+    "card": "Impact Damage",
+    "original": 2.0,
+    "note": "the grenade has no impact"
+   }
+  ],
+  "notes": [
+   "rate SET BY HAND (catalog 4.75, ratio rule 0.0 / recovery 0.20000000298023224): tested as it fires, no correction"
+  ],
+  "port fires": [
+   4.75,
+   4.285714285714286
+  ],
+  "chain": "balance_Plasma_Launcher_HaloReach_to_Halo2.json"
+ },
+ {
   "game": "Halo 3: ODST",
   "port": "SAW",
   "source": "Halo 4",

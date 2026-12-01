@@ -4207,6 +4207,40 @@ Flood / Sentinel / Elite). Balanced: the fuel rod ratio -- Reach's handling kept
 * THE FIRE RULE: rof_balance_check's k 0.083 is a misread of the balance file's placeholder 30 for the Reach fuel rod's
   rate 0 (both fuel rods fire 2.5/s by their 0.4 s recovery): k = 1.
 
+### Halo 2: the Plasma Launcher, wave B6 (2026-11-29 / 12-01) -- a charged volley, sticky bolts, an AI that holds the charge
+
+Reach's Plasma Launcher (`ports_h2/plasma_launcher.py`) on the Reach route, alone. Weapon donor Halo 2's PLASMA PISTOL
+(the charged pair: latch-autofire, the charge onto barrel 1; heat + battery, no magazine; dual wield cleared), both bolts
+on its PLASMA GRENADE (sticks, fuse at rest, an attached damage slot), the Carbine's graph-less `.model`; Reach's model,
+textures, Spartan + Elite FP animations and sounds; the Beam Rifle's HUD. Yardstick the Plasma Grenade, the Rocket
+Launcher for the holes. Tested: Outskirts (Original; Armed Elite / Grunt / Jackal / Brute / Drone + Marine trade), The
+Arbiter (Balanced), Quarantine Zone (Armed Flood / Sentinel / Elite).
+
+* THE CHARGE: tap = barrel 0, one unguided bolt at once (paced 0.95 s = Reach's 0.75 s hold + 0.2); held 3.0 s = barrel 1,
+  a BURST of 4 guided bolts at 4.75/s (shots per fire 4). Charged time 0 (the Hunter cannon's): the volley fires the
+  moment the charge completes. Lost: Reach's 2- and 3-bolt levels, the lock time and lock rings (`lacks`).
+* THE 13TH BOLT: age 0.0833333 x 12 stays under 1.0 in float32, so a 13th fires; Halo 2 stops it with the Spartan
+  Laser's misfire (age misfire start 0.9999, chance 1).
+* THE ZOOM: Halo 2's HUD inputs carry no CHARGE (charge pips are not reproducible). The hex mask is fitted offline to a
+  Reach screenshot (h2_port_scope opt-ins `pictures` / `stretch_x` / `carriers` / per-widget `alpha` / `meters`);
+  widgets drawn in the reticle's own shader take the species colours (Chief blue, Arbiter pink). Reach's diagonal bar =
+  the Beam Rifle's battery meter in the bar's shape.
+* THE AI CHARGE: an AI holding a charge trigger on a TIMED burst does not fire reliably (a release after full charge
+  fires nothing; seven timings tried). Halo 2's own path for a charged pair is the character's **special fire
+  OVERCHARGE** (Special-Fire Mode 1, Situation 1 = enemy visible, Chance 1, Delay 0; the stock Jackal's plasma pistol
+  uses it): with charged time 0 the volleys fire.
+* THE AI AT CLOSE RANGE (three causes, in the order found):
+  1. the Elite graph's `missile` class (no Elite carries a rocket in stock Halo 2) has NO melee: h2_enemy_weapons
+     `ACTION_TEACH` copies the support class's combat:melee into it (any missile-class port: the Spartan Laser too);
+  2. a dead zone between the melee consider range (Elite 1.15, Brute 2.0, ai\generic 1.5 wu) and the minimum firing
+     range;
+  3. the PROJECTILE's AI `danger radius`: the wielder holds fire while its target stands inside it (Reach's 2.0 here).
+     Danger radius 0 + minimum firing range 0.5: they fire up close, melee and move (and may catch their own blast).
+  Halo 2 has NO per-weapon retreat: retreat is the character's impulses (low shield, danger, scary target, proximity
+  1.5 wu, dead leader); combat ranges only score the zone's placed firing positions.
+* Config changes reach the test map only through `h2_port_numbers.py` (tag rows) and `ai_firing_profile.py --h2-port`
+  (the AI entry): h2_port_test_map builds from the kit as it is.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

@@ -224,7 +224,8 @@ def ttk(g, targets, w):
         msh = g.multiplier(groups, shm)[0] if esh > 0 else 0
         n, _ = tc.shots_to_kill(esh, ebo, per * msh, per * g.multiplier(groups, bom)[0])
         t, _ = t2.sim_player(n, w)
-        out.append((label, n, t + w.get('charge', 0.0)))
+        # None: the battery / heat runs out before the n-th shot (the Plasma Launcher's 12 bolts) -- no fire TTK
+        out.append((label, n, None if t is None else t + w.get('charge', 0.0)))
     return out
 
 

@@ -1,4 +1,4 @@
-r"""Plasma Launcher into Halo 2 (H2_PORT_PLAN.md wave B (Reach), #B6, "Step 7", alone) -- IN PROGRESS (2026-11-29).
+r"""Plasma Launcher into Halo 2 (H2_PORT_PLAN.md wave B (Reach), #B6, "Step 7", alone) -- DONE (2026-11-29 .. 12-01).
 
 The port: Reach's model, textures, Spartan + Elite FP animations and sounds on a clone of Halo 2's PLASMA PISTOL (the
 charged pair: latch-autofire, secondary action charge, secondary barrel 1; heat + battery, no magazine; dual wield
@@ -53,7 +53,7 @@ PORT = {
     'wave': 'B6',
     'name': 'Plasma Launcher',
     'source': 'Halo Reach',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': 'objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher',
     'reservations': {
         'message_prefix': 'pl2',
@@ -887,9 +887,39 @@ PORT = {
                  "seconds and release for a homing volley of four. Bolts stick to whatever they hit and burst a moment "
                  "later. Balanced through Halo 2's Plasma Grenade, the Rocket Launcher for the rest."),
     },
+    # port_sound_refs on the built Quarantine Zone test map (2026-12-01): every weapon / graph / firing sound OWN. Keeps:
+    'sound_keeps': {FX + r'\pl_charging': "the port's own charge-loop lsnd (its tracks Reach's pl_charge / pl_charge_loop), "
+                                          "listed BORROW only because it sits in the effects folder (the Grenade Launcher's case)"},
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant'},
     'residency': {'levels': 'all', 'placements': False},
 }
+
+# BOOT LOG (CLASSIC; the full record: b6_plasma_launcher_progress.md in the shared notes)
+#   boot 1 Outskirts ORIGINAL (2026-11-29/30, user): pickup icon / text, HUD, tap, hold + release, stuck bolt, look,
+#     Marine trade good; the 13th bolt (0.0833333 x 12 < 1.0 in float32) -> the Laser's misfire 0.9999; the zoom mask
+#     fitted to the user's Reach screenshot. Charge pips: Halo 2's HUD inputs carry no charge -> not reproducible.
+#   boots 2-3 The Arbiter BALANCED (user): Arbiter FP, damage, battery, trades good; rings / pips take the reticle's
+#     species shader, rings alpha 0.35, Reach's diagonal bar = the beam rifle's battery meter in the bar's shape.
+#   boots 4-4m Outskirts BALANCED, Armed Elite / Grunt / Jackal / Brute / Drone (user):
+#     * THE AI CHARGE: a timed hold never released the volley reliably (an AI release after full charge fires nothing;
+#       timings 3.2 .. 7.0 s, charged time 2.0 / 0.5 / 0) -> Halo 2's own charge AI: special fire OVERCHARGE (mode 1,
+#       situation 1 = enemy visible, chance 1, delay 0; the stock Jackal plasma pistol's path), charged time 0 (the
+#       Hunter's: the volley fires when the charge completes, for the player too), the timed hold 4.0-4.5 s / 2.0-2.5 s
+#       apart kept as the fallback. User: 'a lot better, they fire acceptably'.
+#     * CLOSE RANGE: enemies stood still. Three causes: the Elite graph's missile class had no melee (h2_enemy_weapons
+#       ACTION_TEACH: combat:melee <- support); a dead zone between the melee consider range (Elite 1.15, Brute 2.0,
+#       generic 1.5) and the minimum firing range; the bolt's AI DANGER RADIUS (Reach's 2.0): the wielder holds fire
+#       while its target is inside it. Danger radius 0 + minimum firing range 0.5 (user: 'enemies are expendable'):
+#       'acceptable -- now they attack even in melee range and actually move'. Halo 2 has no per-weapon retreat.
+#   boot 5 Quarantine Zone BALANCED, Armed Flood / Sentinel / Elite (user, 2026-12-01): 'Everything passes'.
+# CLOSE-OUT (2026-12-01, DONE). Closing checks on the built Quarantine Zone test map: port_refs_audit 0 problems;
+#   port_sound_refs every sound OWN (keep above); port_volume one own entry, headroom 3.13 dB; check 10 (the plasma
+#   pistol's 2 FP flash systems on primary_trigger, recoloured; Reach's 4 are FP-only); port_glyphs --capture --game halo2
+#   (U+E148, eight fonts byte for byte). 4b re-run: list 2 = Reach's own zeros (boarding time, damage ranges: Halo 2
+#   fields with no Reach value, kept) and the core radius (catalog row); list 4 = the danger radius 0 (the AI fix).
+#   5b: reports/h2_plasma_launcher_5b.txt (impact-only tool: the TTK is 4a's). Fire rule: rate set by hand, no k.
+#   port_backup: F:\HaloPortBackups\2026-12-01_plasma-launcher-h2.
+# Not rebuilt into the 13 levels (the batched rebuild is the user's go); residency entries are in all 13 kit resources.
 
 
 # ------------------------------------------------------------------------------------------------- the recolour

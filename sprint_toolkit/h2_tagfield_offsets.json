@@ -158,6 +158,14 @@
  "damage_effect@objects\\weapons\\rifle\\plasma_repeater\\damage_effects\\plasma_repeater_bolt": {
   "instantaneous acceleration": 144
  },
+ "damage_effect@objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion": {
+  "aoe core radius": 104,
+  "instantaneous acceleration": 144,
+  "radius": 80
+ },
+ "damage_effect@objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion": {
+  "instantaneous acceleration": 144
+ },
  "damage_effect@objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_splash": {
   "AI stun bounds": 172,
   "damage lower bound": 108,
@@ -268,6 +276,10 @@
   "specular upper bound": 232
  },
  "light@effects\\objects\\weapons\\rifle\\grenade_launcher\\gl_charge_fp": {
+  "diffuse upper bound": 260,
+  "specular upper bound": 232
+ },
+ "light@effects\\objects\\weapons\\support_high\\plasma_launcher\\pl_charge_fp": {
   "diffuse upper bound": 260,
   "specular upper bound": 232
  },
@@ -437,6 +449,22 @@
   "sound references[8].flags": 1965,
   "sound references[9].flags": 1985
  },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
+  "animations[11].production flags": 4883,
+  "animations[14].production flags": 5255,
+  "animations[15].production flags": 5379,
+  "animations[5].production flags": 4139,
+  "sound references[10].flags": 2677,
+  "sound references[11].flags": 2697,
+  "sound references[12].flags": 2717,
+  "sound references[13].flags": 2737,
+  "sound references[14].flags": 2757,
+  "sound references[5].flags": 2577,
+  "sound references[6].flags": 2597,
+  "sound references[7].flags": 2617,
+  "sound references[8].flags": 2637,
+  "sound references[9].flags": 2657
+ },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_spartan_laser\\fp_spartan_laser": {
   "animations[0].production flags": 2500,
   "animations[12].production flags": 3988,
@@ -588,6 +616,22 @@
   "sound references[8].flags": 2229,
   "sound references[9].flags": 2249
  },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
+  "animations[11].production flags": 5147,
+  "animations[14].production flags": 5519,
+  "animations[15].production flags": 5643,
+  "animations[5].production flags": 4403,
+  "sound references[10].flags": 2941,
+  "sound references[11].flags": 2961,
+  "sound references[12].flags": 2981,
+  "sound references[13].flags": 3001,
+  "sound references[14].flags": 3021,
+  "sound references[5].flags": 2841,
+  "sound references[6].flags": 2861,
+  "sound references[7].flags": 2881,
+  "sound references[8].flags": 2901,
+  "sound references[9].flags": 2921
+ },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_spartan_laser\\fp_spartan_laser": {
   "animations[0].production flags": 2764,
   "animations[12].production flags": 4252,
@@ -609,13 +653,18 @@
   "bitmap widgets[0].quarterscreen sequence index": 222,
   "bitmap widgets[10].anchor": 1384,
   "bitmap widgets[10].fullscreen offset": 1424,
+  "bitmap widgets[10].fullscreen registration point": 1436,
+  "bitmap widgets[10].fullscreen sequence index": 1420,
   "bitmap widgets[10].halfscreen offset": 1428,
+  "bitmap widgets[10].halfscreen sequence index": 1421,
   "bitmap widgets[10].input 1": 1360,
+  "bitmap widgets[10].quarterscreen sequence index": 1422,
   "bitmap widgets[11].flags": 1506,
   "bitmap widgets[11].fullscreen offset": 1544,
   "bitmap widgets[11].fullscreen sequence index": 1540,
   "bitmap widgets[11].halfscreen offset": 1548,
   "bitmap widgets[11].halfscreen sequence index": 1541,
+  "bitmap widgets[11].input 1": 1480,
   "bitmap widgets[11].quarterscreen sequence index": 1542,
   "bitmap widgets[12].[Y] extra flags": 1606,
   "bitmap widgets[12].flags": 1626,
@@ -681,6 +730,7 @@
   "bitmap widgets[9].fullscreen sequence index": 1300,
   "bitmap widgets[9].halfscreen offset": 1308,
   "bitmap widgets[9].halfscreen sequence index": 1301,
+  "bitmap widgets[9].input 1": 1240,
   "bitmap widgets[9].quarterscreen offset": 1312,
   "bitmap widgets[9].quarterscreen sequence index": 1302,
   "low clip cutoff": 120
@@ -732,6 +782,16 @@
   "bitmap widgets[5].flags": 786,
   "bitmap widgets[5].fullscreen offset": 824
  },
+ "new_hud_definition@ui\\hud\\plasma_launcher": {
+  "bitmap widgets[10].fullscreen registration point": 1436,
+  "bitmap widgets[10].fullscreen sequence index": 1420,
+  "bitmap widgets[10].halfscreen sequence index": 1421,
+  "bitmap widgets[10].quarterscreen sequence index": 1422,
+  "bitmap widgets[11].fullscreen registration point": 1556,
+  "bitmap widgets[11].input 1": 1480,
+  "bitmap widgets[9].fullscreen registration point": 1316,
+  "bitmap widgets[9].input 1": 1240
+ },
  "new_hud_definition@ui\\hud\\saw": {
   "bitmap widgets[12].[N] extra flags": 1614
  },
@@ -761,6 +821,8 @@
   "acceleration range": 656,
   "air damage range": 820,
   "air gravity scale": 616,
+  "arming time": 352,
+  "boarding detonation time": 580,
   "bounding radius": 84,
   "collision radius": 348,
   "danger radius": 356,
@@ -1032,6 +1094,34 @@
   "water damage range": 832,
   "water gravity scale": 828
  },
+ "projectile@objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt": {
+  "acceleration range": 656,
+  "air damage range": 620,
+  "arming time": 352,
+  "boarding detonation time": 580,
+  "collision radius": 348,
+  "final velocity": 644,
+  "flags#1": 336,
+  "initial velocity": 640,
+  "material responses[0].flags#1": 1906,
+  "maximum range": 372,
+  "targeted leading fraction": 668,
+  "water gravity scale": 628
+ },
+ "projectile@objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided": {
+  "acceleration range": 656,
+  "air damage range": 620,
+  "collision radius": 348,
+  "final velocity": 644,
+  "flags#1": 336,
+  "guided angular velocity (lower)": 648,
+  "guided angular velocity (upper)": 652,
+  "initial velocity": 640,
+  "material responses[0].flags#1": 1906,
+  "maximum range": 372,
+  "targeted leading fraction": 668,
+  "water gravity scale": 628
+ },
  "projectile@objects\\weapons\\support_high\\spartan_laser\\projectiles\\spartan_laser_beam": {
   "collision radius": 480
  },
@@ -1078,6 +1168,8 @@
   "Apply collision damage scale": 236,
   "acceleration scale": 100,
   "active camo ding": 996,
+  "age misfire chance": 944,
+  "age misfire start": 940,
   "ai scariness": 1268,
   "autoaim angle": 840,
   "autoaim range": 844,
@@ -1106,12 +1198,17 @@
   "barrels[0].rounds per shot": 3127,
   "barrels[0].shots per fire": 3054,
   "barrels[0].soft recovery fraction": 3062,
+  "barrels[1].age generated per round": 4113,
   "barrels[1].error angle#1": 3076,
   "barrels[1].fire recovery time": 2992,
+  "barrels[1].firing noise": 3983,
+  "barrels[1].flags": 3929,
+  "barrels[1].heat generated per round": 4109,
   "barrels[1].illumination recovery time": 3506,
   "barrels[1].minimum error#1": 3434,
   "barrels[1].projectiles per shot": 3066,
   "barrels[1].rounds per second": 2964,
+  "barrels[1].shots per fire": 3957,
   "bounding offset": 88,
   "bounding radius": 84,
   "damage pyramid depth": 696,
@@ -1134,6 +1231,7 @@
   "new triggers[0].autofire time": 2954,
   "new triggers[0].behavior": 2905,
   "new triggers[0].charged illumination": 3015,
+  "new triggers[0].charged time": 3415,
   "new triggers[0].charging time": 3003,
   "new triggers[0].flags": 2576,
   "new triggers[0].overcharged action": 3011,
@@ -1319,6 +1417,37 @@
   "magazines[0].rounds reloaded": 2732,
   "magazines[0].rounds total initial": 2718,
   "magazines[0].rounds total maximum": 2720
+ },
+ "weapon@objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher": {
+  "active camo ding": 996,
+  "age misfire chance": 944,
+  "age misfire start": 940,
+  "ai scariness": 888,
+  "barrels[0].age generated per round": 3872,
+  "barrels[0].error angle#1": 3804,
+  "barrels[0].fire recovery time": 3720,
+  "barrels[0].firing noise": 3742,
+  "barrels[0].heat generated per round": 3868,
+  "barrels[0].illumination recovery time": 3864,
+  "barrels[0].projectiles per shot": 3779,
+  "barrels[1].age generated per round": 4128,
+  "barrels[1].error angle#1": 4060,
+  "barrels[1].fire recovery time": 3976,
+  "barrels[1].firing noise": 3998,
+  "barrels[1].flags": 3929,
+  "barrels[1].heat generated per round": 4124,
+  "barrels[1].illumination recovery time": 4120,
+  "barrels[1].projectiles per shot": 4035,
+  "barrels[1].rounds per second": 3948,
+  "barrels[1].shots per fire": 3972,
+  "deviation angle": 856,
+  "magnification levels": 830,
+  "magnification range": 832,
+  "new triggers[0].charged illumination": 3423,
+  "new triggers[0].charged time": 3415,
+  "new triggers[0].charging time": 3411,
+  "new triggers[0].overcharged action": 3419,
+  "new triggers[0].secondary barrel": 3393
  },
  "weapon@objects\\weapons\\support_high\\rocket_launcher\\rocket_launcher": {
   "barrels[0].fire recovery time": 2798
