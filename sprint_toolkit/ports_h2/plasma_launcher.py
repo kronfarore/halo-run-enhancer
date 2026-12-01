@@ -384,7 +384,9 @@ PORT = {
             (pj, 'flags', '', 0, 1, 1),                                   # oriented along velocity only
             (pj, 'collision radius', '', 0, 0, 0.02, {'anchor': ('arming time', -4)}),
             (pj, 'arming time', '', 0, 0, 1.0),
-            (pj, 'danger radius', '', 0, 0, 2.0),
+            # danger radius (AI-only, no card): Reach's 2.0 kept every wielder from firing up close (boot 4k: min
+            # firing range 1.0 and still no shot inside ~2-3 wu) -- boot 4l: 0.5, the Concussion Rifle port's (Reach's own there)
+            (pj, 'danger radius', '', 0, 0, 0.5),
             (pj, 'timer', '', 0, 0, [0.25, 2.5]),
             (pj, 'maximum range', '', 0, 0, 180.0, {'anchor': ('timer', 12)}),
             (pj, 'air gravity scale', '', 0, 0, 0.1),
