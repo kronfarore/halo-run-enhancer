@@ -188,6 +188,9 @@ PORT = {
                    (SBFX + r'\sentinel_gun_impact.effect', FX + r'\focus_rifle_impact.effect'),
                    (SBFX + r'\sentinel_beam.liquid', FX + r'\focus_rifle_beam.liquid'),
                    (SBFX + r'\sentinel_beam_projectile.liquid', FX + r'\focus_rifle_beam_projectile.liquid'),
+                   # BOOT 1 (user): 'a solid start, would need the second blue/violet layer Reach draws' -- a second
+                   # liquid arc (the same arc, both cores violet and wider), the weapon's second widget (append_widgets)
+                   (SBFX + r'\sentinel_beam.liquid', FX + r'\focus_rifle_haze.liquid'),
                    (MAT + r'\sentinel_beam.material_effects', FX + r'\focus_rifle.material_effects'),
                    (MAT + r'\sentinel_beam.material_effects', FX + r'\focus_rifle_beam.material_effects'),
                    (r'ui\hud\beam_rifle.new_hud_definition', r'ui\hud\focus_rifle.new_hud_definition'),
@@ -203,6 +206,18 @@ PORT = {
         # 4a (user): plasma_fast alone -- the Sentinel Beam's specific `anti_flood` (Flood flesh x6) cleared to none
         # (Reach's beam has no specific group; Halo 2's Plasma Rifle has none either). The overheat steam onto Reach's
         # two vents (its overheated effect sits on fx_vent; the Sentinel Beam's on primary_trigger)
+        # THE VIOLET HAZE (boot 1): Halo 1's B7 settled Reach's look with the user (boot 12): a white-orange centre and
+        # blue-violet bands outside it, (70, 40, 255) -> (110, 80, 255). Halo 2's liquid core = thickness (a constant,
+        # wu) + colour (function type 0x0a, first colour B G R 0): the beam's cores are 0.08 dark orange (84, 38, 7)
+        # and 0.02 white. The haze's: 0.18 (40, 25, 140) outside, 0.11 (72, 48, 204) inside -- additive, over the
+        # beam's orange edge and white centre
+        'append_widgets': [(WP, 'tdtl', FX + r'\focus_rifle_haze', 'tdtl')],
+        'byte_edits': [
+            (FX + r'\focus_rifle_haze.liquid', '010004040ad7a33d0ad7a33d', '01000404ec51383eec51383e'),   # core 0: 0.08 -> 0.18
+            (FX + r'\focus_rifle_haze.liquid', '010004040ad7a33c0ad7a33c', '01000404ae47e13dae47e13d'),   # core 1: 0.02 -> 0.11
+            (FX + r'\focus_rifle_haze.liquid', '0a20040407265400', '0a2004048c192800'),                   # core 0: (40, 25, 140)
+            (FX + r'\focus_rifle_haze.liquid', '0a200404ffffff00', '0a200404cc304800'),                   # core 1: (72, 48, 204)
+        ],
         'string_id_renames': [(DM + r'\focus_rifle_beam.damage_effect', {'anti_flood': ''}),
                               (FX + r'\focus_rifle_overheat.effect', {'primary_trigger': 'vent'})],
         'wiring': [
@@ -230,6 +245,7 @@ PORT = {
             (PJ, 'tdtl', SBFX + r'\sentinel_beam_projectile', FX + r'\focus_rifle_beam_projectile', "the projectile's liquid end"),
             (PJ, 'jpt!', SBW + r'\damage_effects\sentinel_aggressor_beam', DM + r'\focus_rifle_beam', 'impact damage'),
             (FX + r'\focus_rifle_beam.liquid', 'foot', MAT + r'\sentinel_beam', FX + r'\focus_rifle_beam', "the arc's material effects"),
+            (FX + r'\focus_rifle_haze.liquid', 'foot', MAT + r'\sentinel_beam', FX + r'\focus_rifle_beam', "the haze arc's material effects"),
             (FX + r'\focus_rifle_beam.material_effects', 'effe', SBFX + r'\sentinel_gun_impact', FX + r'\focus_rifle_impact', 'the hit effect'),
             (WP, 'lsnd', r'sound\characters\sentinel\sentinel_gun\sentinel_gun', FX + r'\fo_firing', "the firing loop (Reach's, step 10)"),
             (WP, 'lsnd', r'sound\characters\sentinel\sentinel_beam_overheat\sentinel_beam_overheat', FX + r'\fo_overheat',
@@ -282,6 +298,11 @@ PORT = {
             (WP, 'magnification levels', '', 0, 0, 2, {'anchor': ('autoaim angle', -10)}),
             (WP, 'magnification range', '', 0, 0, [3.5, 9.5], {'anchor': ('autoaim angle', -8)}),
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # BOOT 1 (user): 'the laser doesn't start at the muzzle, a bit below it' -- the barrel's first-person offset
+            # was the Sentinel Beam's (0.45, -0.145, -0.11: an AI weapon's, never seen). The beam starts at camera + this
+            # (the H2 Spartan Laser's boot 2; H4's Focus Rifle): primary_trigger in the posed FP view, the idle pose,
+            # frame 0, both species (h2_fp_hand_check's pose; one Reach model = world + FP): 0.492 / -0.066 / -0.067 wu
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.067]),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
             (PJ, 'final velocity', '', 0, 0, 4000.0),
             (PJ, 'maximum range', '', 0, 0, 120.0),
@@ -387,9 +408,14 @@ PORT = {
         'bank': 'haloreach',
         'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'focus_rifle'),
         'audio_key': 'Focus Rifle',
-        'h3_bank': {'fo_fire_in': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\in'],
-                    'fo_fire_loop': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\loop'],
-                    'fo_fire_out': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\out'],
+        # boot 1 (user): 'a start sound, no loop' -- Reach's 1p firing loop's `loop` decodes SILENT (0.5 s, peak 0.0001;
+        # the Plasma Launcher's charge loop too): its sustain is the 3p focus_rifle_fire loop (3.0 s, full level), which
+        # Reach plays in first person beside it. in / out = the 1p track's mixed with focus_rifle_fire's; loop = fire's
+        'h3_bank': {'fo_fire_in': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\in',
+                                   RS + r'\focus_rifle\focus_rifle_fire\focus_rifle_fire\in'],
+                    'fo_fire_loop': [RS + r'\focus_rifle\focus_rifle_fire\focus_rifle_fire\loop'],
+                    'fo_fire_out': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\out',
+                                    RS + r'\focus_rifle\focus_rifle_fire\focus_rifle_fire\out'],
                     'fo_overheat_in': [RS + r'\focus_rifle\fr_overheat\fr_overheat\in'],
                     'fo_overheat_loop': [RS + r'\focus_rifle\fr_overheat\fr_overheat\loop'],
                     'fo_overheating': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_overheating'],

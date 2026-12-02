@@ -342,6 +342,60 @@ def append_attachment(tag_path, cls, new_path, marker, like_cls, primary_scale=N
     raise ValueError('no count field gave the intended result; %s restored' % os.path.basename(tag_path))
 
 
+def append_widget(tag_path, cls, new_path, like_cls):
+    """APPEND a WIDGET to an object whose `widgets` block already has elements (the Focus Rifle, B7 boot 1:
+    'needs the second blue/violet layer Reach draws' -- a second liquid arc beside the beam's). A widget
+    element is ONE tag reference (16 bytes: class, 0, path length, NULL); the new one goes after the last
+    element whose class is `like_cls`, its path pooled after the old ones. The chunk's count and the root
+    struct's block count go up by one (the latter found by trial). Kept only when tool.exe reports the
+    old references plus this one and every old row as before. Else restored."""
+    import h2_tagfield as tf
+    original = open(tag_path, 'rb').read()
+    want_cls = like_cls.encode('latin-1')[::-1]
+    before = references(tag_path)
+    rows_before = tf.read_all(tf.export(tag_path))
+    chunk = None
+    i = original.find(SIG)
+    while i >= 0:
+        _v, n, sz = struct.unpack_from('<III', original, i + 4)
+        if 0 < n < 8 and sz == 16 and all(
+                original[i + CHUNK + k * 16:i + CHUNK + k * 16 + 4] == want_cls
+                and struct.unpack_from('<I', original, i + CHUNK + k * 16 + 12)[0] == NULL for k in range(n)):
+            chunk = (i, n, sz)
+            break
+        i = original.find(SIG, i + 4)
+    if chunk is None:
+        raise ValueError('%s: no widgets block of %s references' % (tag_path, like_cls))
+    at, n, sz = chunk
+    arr = at + CHUNK
+    pool_end = arr + n * sz + sum(
+        (lambda p: p + 1 if p else 0)(struct.unpack_from('<I', original, arr + k * sz + 8)[0]) for k in range(n))
+    elem = bytearray(original[arr:arr + sz])
+    elem[0:4] = cls.encode('latin-1')[::-1]
+    struct.pack_into('<III', elem, 4, 0, len(new_path), NULL)
+    body = bytearray(original)
+    body[pool_end:pool_end] = new_path.encode('latin-1') + b'\0'
+    body[arr + n * sz:arr + n * sz] = elem
+    struct.pack_into('<I', body, at + 8, n + 1)
+    rs, re_ = _arrays(original)[0]
+    counts = [o for o in range(rs, min(re_, at) - 3, 4) if struct.unpack_from('<I', original, o)[0] == n]
+    for c in counts:
+        out = bytearray(body)
+        struct.pack_into('<I', out, c, n + 1)
+        open(tag_path, 'wb').write(bytes(out))
+        if sorted(references(tag_path)) != sorted(before + [(cls, new_path)]):
+            continue
+        x = tf.export(tag_path)
+        rows = tf.read_all(x) if x else []
+        if [r[4] for r in rows if not (r[0] == 'widgets' and int(r[1]) == n)] != [r[4] for r in rows_before]:
+            continue
+        print('%s: + widget %d %s %s (block count at 0x%X; every old field as before)'
+              % (os.path.basename(tag_path), n, cls, new_path, c))
+        return
+    open(tag_path, 'wb').write(original)
+    raise ValueError('no count field gave the intended result; %s restored' % os.path.basename(tag_path))
+
+
 def add_attachment(tag_path, donor_path, cls, element=0, tries=400, count_at=None, after=None):
     """Give an object tag with NO attachments the `element`th ATTACHMENT of a donor object of the
     same group whose type is a `cls` reference (the Spike Rifle, boot 1: the needle's light volume

@@ -262,6 +262,14 @@ def main(argv=None):
             continue
         h2_tagref.append_attachment(path, cls, new, marker, like,
                                     primary_scale=row[5] if len(row) > 5 else None)
+    for tag, cls, new, like in w.get('append_widgets', ()):
+        # a widget APPENDED beside the clone's own (the Focus Rifle, B7 boot 1: a violet haze arc beside
+        # the beam's liquid); h2_tagref.append_widget, tool-verified
+        path = os.path.join(TAGS, tag)
+        if (cls, new) in h2_tagref.references(path):
+            print('   %-34s already has %s' % (os.path.basename(tag), new.split('\\')[-1]))
+            continue
+        h2_tagref.append_widget(path, cls, new, like)
     if w.get('byte_edits'):
         print('byte edits in the clones:')
         byte_edits(w)
