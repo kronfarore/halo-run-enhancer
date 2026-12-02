@@ -1603,8 +1603,8 @@ in ai_firing_profile; rof_balance_check's placeholder misread (a read-only repor
 
 Reach's Plasma Launcher is a complete Halo 2 port: `ports_h2/plasma_launcher.py`. Tested in game, CLASSIC: Outskirts
 (Chief, Original, boot 1; Armed Elite / Grunt / Jackal / Brute / Drone + Marine trade, boots 4-4m), The Arbiter (Balanced,
-boots 2-3), Quarantine Zone (Armed Flood / Sentinel / Elite, boot 5), drops, trades, world model. Every item confirmed by
-the user. Residency: palette entry in all 13 levels; ships with the batched rebuild. PORTING "Halo 2: the Plasma Launcher,
+boots 2-3), Quarantine Zone (Armed Flood / Sentinel / Elite, boot 5), drops, trades, world model (ground + third person, user 2026-12-02). Every item
+confirmed by the user. Residency: palette entry in all 13 levels; ships with the batched rebuild. PORTING "Halo 2: the Plasma Launcher,
 wave B6" is the recipe.
 
 **Step 4a (user):** the Plasma Grenade (the bolt's family) with the Rocket Launcher for the holes; Reach's charge, heat

@@ -977,6 +977,7 @@ PORT = {
 #       while its target is inside it. Danger radius 0 + minimum firing range 0.5 (user: 'enemies are expendable'):
 #       'acceptable -- now they attack even in melee range and actually move'. Halo 2 has no per-weapon retreat.
 #   boot 5 Quarantine Zone BALANCED, Armed Flood / Sentinel / Elite (user, 2026-12-01): 'Everything passes'.
+# WORLD MODEL (user 2026-12-02): on the ground (boot 1) and held / fired in third person (every Armed boot) -- CONFIRMED.
 # CLOSE-OUT (2026-12-01, DONE). Closing checks on the built Quarantine Zone test map: port_refs_audit 0 problems;
 #   port_sound_refs every sound OWN (keep above); port_volume one own entry, headroom 3.13 dB; check 10 (the plasma
 #   pistol's 2 FP flash systems on primary_trigger, recoloured; Reach's 4 are FP-only); port_glyphs --capture --game halo2
