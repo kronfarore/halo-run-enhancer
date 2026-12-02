@@ -992,6 +992,51 @@ taught" last.
 > Reach loop's RMS: one may decode silent).
 > Then the COMMON DONE of "Step 7", "B6: what the Plasma Launcher taught" last.
 
+### Step 8: B7 Focus Rifle ALONE -- the last Reach port (prepared 2026-12-02)
+
+User, 2026-12-02: "Plasma Launcher is done. Start the next port." ONE session, as in Steps 4-7, with no other port session
+on the H2 kit. Done before it: wave A (7) and B1-B6 (13 ports). The 13-level rebuild has still NOT run; it now also carries
+the danger-radius / minimum-range change B6 applied to the Grenade Launcher, Concussion Rifle and Spartan Laser. B7 closes
+wave B.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | B7 Focus Rifle | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 7", plus "B6: what the Plasma Launcher taught" (its six points apply from the start: above all
+A CONFIG EDIT IS NOT IN THE TEST MAP UNTIL IT IS APPLIED, the AI's close-range freeze, no per-weapon retreat), H1_PORT_PLAN
+"B7: what the Focus Rifle taught" and PORTING "Halo 1: the Focus Rifle, wave B7", memory h4-port-kit (the Focus Rifle was
+ported INTO Halo 4 as well: its heat revisit, Reach cools while firing). COMMON DONE: as "Step 7", "B7: what the Focus Rifle
+taught" last, and with it a short "Wave B: DONE" note (what the wave leaves for wave C).
+
+### The Focus Rifle (B7), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the FOCUS RIFLE into Halo 2 (H2_PORT_PLAN.md wave B, #B7, "Step 8"). Source: Halo Reach,
+> `objects\weapons\rifle\focus_rifle\focus_rifle` (HREK), on the DMR's Reach route (`b1_reach_route.md` in the shared
+> notes folder, PORTING "Halo 2: the DMR, wave B1").
+> Your config: ports_h2/focus_rifle.py (a stub). Reserved: prefix `fo2`, glyph U+E149 (DECIMAL 57673),
+> `objects\weapons\rifle\focus_rifle`, effects `effects\objects\weapons\rifle\focus_rifle`, FP graph
+> `weapons\rifle\fp_focus_rifle\fp_focus_rifle`, HUD `ui\hud\focus_rifle` + `focus_rifle_*`, sounds
+> `sound\weapons\focus_rifle_port`, catalog name `Focus Rifle`.
+> STEP 4a WITH ME first: candidates in the config (provisional the Plasma Rifle, Halo 1's pick; alternatives the Sentinel
+> Beam via Halo 4, the Sniper Rifle, the Plasma Pistol; peers Sentinel Beam, Beam Rifle, Sniper Rifle). Halo 2 has a
+> pickable Sentinel Beam, the same mechanism (continuous instant beam, heat + battery), which Reach lacks: say what that
+> changes about Halo 1's pick.
+> NEW for this port: (1) THE CONTINUOUS BEAM AT 30/s: Halo 2 fires by the reset rule (B3), and 30/s fires 30/s (memory
+> halo-ttk-legendary). MEASURE the rate in game anyway, as Halo 1 had to (its Sentinel Beam fired 15/s on the same tag);
+> per-round values follow the measured rate; (2) HEAT + BATTERY, no magazine, Reach cools WHILE firing (Halo 1's
+> stopwatch, the Halo 4 port's heat revisit): fit the heat under the reset rule and check it for heat x0.93 / x1.07 (B3);
+> (3) donor the Sentinel Aggressor Beam (spew 30/s instant beam, heat + battery, 0 magazines, beam HUD) with the Beam
+> Rifle's TWO zoom levels added (Reach 3.5x / 9.5x); the Beam Rifle is the alternative donor. Read the Spartan Laser's
+> beam (A2) for Halo 2's beam / contrail machinery; (4) THE BEAM LOOK: Halo 1's beam recipe ('the best beam we have
+> produced so far': the source's beam profile x its palette baked, one contrail whose texture sums the colour layers,
+> motion by a secondary map) is an observation of Halo 1, read what Halo 2's contrails do first; (5) the glow that
+> follows heat, Reach's scope with its two levels (h2_port_scope), and the AI: a sniper-class beam, so read the stock AI
+> users of the Sentinel Beam and Beam Rifle before the firing profile (B6 rule 1).
+> Then the COMMON DONE of "Step 8", "B7: what the Focus Rifle taught" and "Wave B: DONE" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
