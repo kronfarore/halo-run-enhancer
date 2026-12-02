@@ -25,6 +25,7 @@ WP = RF + r'\focus_rifle.weapon'
 PJ = RF + r'\projectiles\focus_rifle_beam.projectile'
 DM = RF + r'\damage_effects'
 MAT = r'effects\materials\objects\weapons'
+SND = r'sound\weapons\focus_rifle_port' + '\\'             # the port's own sound tags (step 10)
 RS = r'data\sound\weapons'                                 # source folders in MCC's haloreach sfx.fsb (.info)
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
 H2EK = r'F:\SteamLibrary\steamapps\common\H2EK'
@@ -207,6 +208,9 @@ PORT = {
         'wiring': [
             (WP, 'hlmt', SBG + r'\sentinel_gun', RF + r'\focus_rifle', 'world model', {'nth': 0}),
             (RF + r'\focus_rifle.model', 'mode', CC + r'\covenant_carbine', RF + r'\focus_rifle', 'the world render model', {'nth': 0}),
+            # the hull (step 5 wires it too; here so a `--force` re-clone of the .model keeps it -- boot 1's build log:
+            # 'collision model node counts don't match' after the re-clone put the Carbine's hull back)
+            (RF + r'\focus_rifle.model', 'coll', CC + r'\covenant_carbine', RF + r'\focus_rifle', 'the hull (step 5)'),
             (WP, 'mode', SBG + r'\fp_sentinel_gun\fp_sentinel_gun', RF + r'\fp_focus_rifle\fp_focus_rifle', 'first person models, both species (one model)', {'every': True}),
             (WP, 'jmad', r'objects\characters\masterchief\fp\weapons\support_low\fp_sentinel_beam\fp_sentinel_beam',
              r'objects\characters\masterchief\fp\weapons\rifle\fp_focus_rifle\fp_focus_rifle', "Master Chief FP graph: Reach's own animations"),
@@ -239,11 +243,13 @@ PORT = {
             # each record PLACED from `ai scariness` (4.0; the Laser's record_from: the clone holds dozens of empty
             # references, and trying 400 spots for each took hours): power-on / off time +4 / +8, their effects +12 /
             # +28, the four age floats +44..+56, pickup sound +60, zoom-in +76, zoom-out +92
-            (WP, 'snd!', '', r'sound\weapons\beam_rifle\beam_rifle_zoom_in', 'the zoom-in sound',
+            # (a fill names its FINAL path, so a re-run reads 'already filled': boot 1's rebuild found a fill of the Beam
+            # Rifle's sound, repointed by step 10 afterwards, was not idempotent)
+            (WP, 'snd!', '', SND + 'fo_zoom_in', "the zoom-in sound (Reach's beam_rifle_zoom_in, step 10)",
              {'field': 'zoom-in sound', 'record_from': ('ai scariness', '', 0, 76)}),
-            (WP, 'snd!', '', r'sound\weapons\beam_rifle\beam_rifle_zoom_out', 'the zoom-out sound',
+            (WP, 'snd!', '', SND + 'fo_zoom_out', "the zoom-out sound (Reach's, step 10)",
              {'field': 'zoom-out sound', 'record_from': ('ai scariness', '', 0, 92)}),
-            (WP, 'snd!', '', r'sound\weapons\sniper_rifle\sniper_ammo', 'the pickup sound',
+            (WP, 'snd!', '', SND + 'fo_pickup', "the pickup sound (Reach's sniper_ammo, step 10)",
              {'field': 'pickup sound', 'record_from': ('ai scariness', '', 0, 60)}),
         ],
         'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "Halo 2's own (4a: the Plasma Rifle's), shared by every weapon"),
@@ -410,10 +416,8 @@ PORT = {
                    'fo_dryfire': ('fo_dryfire', 'weapon_empty'), 'fo_drop': ('fo_drop', 'object_impacts'),
                    'fo_drop_soft': ('fo_drop_soft', 'object_impacts')},
         'repoint_fx': [],
-        'repoint_weapon': [(r'sound\characters\sentinel\sentinel_gun\sent_gun\out', 'fo_dryfire'),
-                           (r'sound\weapons\beam_rifle\beam_rifle_zoom_in', 'fo_zoom_in'),
-                           (r'sound\weapons\beam_rifle\beam_rifle_zoom_out', 'fo_zoom_out'),
-                           (r'sound\weapons\sniper_rifle\sniper_ammo', 'fo_pickup')],
+        # zoom-in / zoom-out / pickup: filled with the port's own sounds in step 3 (empty in the Sentinel Beam)
+        'repoint_weapon': [(r'sound\characters\sentinel\sentinel_gun\sent_gun\out', 'fo_dryfire')],
         'repoint_tags': [
             (FX + r'\fo_firing.sound_looping', r'sound\characters\sentinel\sentinel_gun\sent_gun\in', 'fo_fire_in'),
             (FX + r'\fo_firing.sound_looping', r'sound\characters\sentinel\sentinel_gun\sent_gun\loop', 'fo_fire_loop'),
