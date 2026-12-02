@@ -9,7 +9,7 @@ PORT = {
     'wave': 'B7',
     'name': 'Focus Rifle',
     'source': 'Halo Reach',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\rifle\\focus_rifle\\focus_rifle',
     'reservations': {
         'message_prefix': 'fo2',
