@@ -550,6 +550,29 @@ def build(key, species, only=None, write=True):
                     cq, ct = f[par[i]]
                     d = qrot(cq, lt)
                     f[i] = (qnorm(qmul(cq, lq)), tuple(a + b for a, b in zip(ct, d)))
+        into = (cfg.get('end_into') or {}).get(h3name)
+        if into and typ != 'overlay':
+            # `end_into` {animation: (target animation, frame, n)} (the Focus Rifle, B7 boot 5 on 04a, user: 'the whole
+            # weapon jerks right when resetting to idle'): Reach's o_h_exit ends 1.0 deg / 0.002 wu off the idle's first
+            # frame -- Reach blends state changes, Halo 2 cuts, so the gun ticks ~1 cm at the muzzle. The last n frames
+            # take a smoothstep share of (target - last frame), every node in model space: the end lands ON the target
+            ta, tfi, n = into
+            tfr = base_frames(nodes, anims[ta][1], ta in cfg.get('looping', ()))
+            if len(kept) != len(nodes):
+                tfr = [[f[i] for i in kept] for f in tfr]
+            tgt, last = tfr[tfi], fr[-1]
+            fr = [list(f) for f in fr]
+            n = min(n, len(fr))
+            for k in range(n):
+                w = (k + 1) / float(n)
+                w = w * w * (3 - 2 * w)
+                f = fr[len(fr) - n + k]
+                for i, ((q, t), (lq, lt), (gq, gt)) in enumerate(zip(f, last, tgt)):
+                    dq = qnorm(qmul(gq, (lq[0], -lq[1], -lq[2], -lq[3])))
+                    if dq[0] < 0:
+                        dq = tuple(-c for c in dq)
+                    f[i] = (qnorm(qmul(slerp((1.0, 0.0, 0.0, 0.0), dq, w), q)),
+                            tuple(a + w * (b - c) for a, b, c in zip(t, gt, lt)))
         offs = (cfg.get('left_arm_offset') or {}).get(species)
         if offs and typ != 'overlay':
             # `left_arm_offset` {species: {'*' | animation: (x, y, z) wu}} (the DMR, B1 boot 2: 'the left hand

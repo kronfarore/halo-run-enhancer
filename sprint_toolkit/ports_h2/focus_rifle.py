@@ -310,7 +310,8 @@ PORT = {
             # BOOT 2 (user): 'move the beam start slightly further up' -> +0.01 (1 unit) up
             # BOOT 3 (user): 'try moving the beam 0.5 up' (half a unit) -> +0.005
             # BOOT 4 (04a, user): 'further up, let's say 0.015 again' -> +0.015
-            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.037]),
+            # BOOT 5 (04a, user): 'another 0.015 units up' -> +0.015
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.022]),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
             (PJ, 'final velocity', '', 0, 0, 4000.0),
             (PJ, 'maximum range', '', 0, 0, 120.0),
@@ -393,6 +394,10 @@ PORT = {
         # ~80 deg off the hand in these four only (overheating ends with it on the hand, overheated starts 80 deg off,
         # o-h-exit starts back on it: two snaps; the ready's end -> idle a third). The Chief's thumb follows the hand
         # everywhere. Held at the idle's frame 0 (h2_port_fp_anims `hold_nodes`)
+        # BOOT 5 (04a, user): 'the jerk is not the thumb alone, it's the whole weapon right when resetting to idle' --
+        # o_h_exit's last frame is 1.0 deg / 0.002 wu off the idle's frame 0 (both species; Reach blends, Halo 2 cuts):
+        # its last 8 frames eased onto idle f0 (h2_port_fp_anims `end_into`)
+        'end_into': {'first_person:o_h_exit': ('first_person:idle', 0, 8)},
         'hold_nodes': {'dervish': {'nodes': ['r_thumb'], 'pose': ('first_person:idle', 0),
                                    'anims': ['first_person:overheated', 'first_person:ready', 'first_person:ready_overheated',
                                              'first_person:throw_overheated']}},
@@ -485,7 +490,8 @@ PORT = {
         # BOOT 2 (user): 'reduce the volume on the firing sound and loop' -- -6 dB (default -3 -> -9) on the start and
         # the loop, and on the stop with them (a release at the old level would jump out)
         # BOOT 4 (04a, user): 'sound on firing can be further lowered' -> another -4 dB (-13)
-        'gain': {'fo_fire_in': -13.0, 'fo_fire_loop': -13.0, 'fo_fire_out': -13.0},
+        # BOOT 5 (04a, user): 'still louder than the vanilla weapons I test against' -> another -5 dB (-18)
+        'gain': {'fo_fire_in': -18.0, 'fo_fire_loop': -18.0, 'fo_fire_out': -18.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_focus_rifle_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_focus_rifle_graphs_before_sounds',
