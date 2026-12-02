@@ -309,7 +309,8 @@ PORT = {
             # frame 0, both species (h2_fp_hand_check's pose; one Reach model = world + FP): 0.492 / -0.066 / -0.067 wu
             # BOOT 2 (user): 'move the beam start slightly further up' -> +0.01 (1 unit) up
             # BOOT 3 (user): 'try moving the beam 0.5 up' (half a unit) -> +0.005
-            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.052]),
+            # BOOT 4 (04a, user): 'further up, let's say 0.015 again' -> +0.015
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.037]),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
             (PJ, 'final velocity', '', 0, 0, 4000.0),
             (PJ, 'maximum range', '', 0, 0, 120.0),
@@ -388,6 +389,13 @@ PORT = {
         'overlay_reference': 'first_person:idle',
         'weights': {'first_person:posing:var1': 0.5, 'first_person:posing:var2': 0.5},
         'drop_ik': ['masterchief'],
+        # BOOT 4 (04a, user): 'a jerky movement at the end of the overheat' -- Reach's Elite set turns the RIGHT THUMB
+        # ~80 deg off the hand in these four only (overheating ends with it on the hand, overheated starts 80 deg off,
+        # o-h-exit starts back on it: two snaps; the ready's end -> idle a third). The Chief's thumb follows the hand
+        # everywhere. Held at the idle's frame 0 (h2_port_fp_anims `hold_nodes`)
+        'hold_nodes': {'dervish': {'nodes': ['r_thumb'], 'pose': ('first_person:idle', 0),
+                                   'anims': ['first_person:overheated', 'first_person:ready', 'first_person:ready_overheated',
+                                             'first_person:throw_overheated']}},
         'clear_sound_ref_flags': True,
         'clear_verify': True,
         # Reach's graph cues one sound an animation at frame 0 (the DMR's measurement); its FP bank folder names them
@@ -476,7 +484,8 @@ PORT = {
         'graph_sound_dir': r'sound\weapons\smg' + '\\',
         # BOOT 2 (user): 'reduce the volume on the firing sound and loop' -- -6 dB (default -3 -> -9) on the start and
         # the loop, and on the stop with them (a release at the old level would jump out)
-        'gain': {'fo_fire_in': -9.0, 'fo_fire_loop': -9.0, 'fo_fire_out': -9.0},
+        # BOOT 4 (04a, user): 'sound on firing can be further lowered' -> another -4 dB (-13)
+        'gain': {'fo_fire_in': -13.0, 'fo_fire_loop': -13.0, 'fo_fire_out': -13.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_focus_rifle_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_focus_rifle_graphs_before_sounds',

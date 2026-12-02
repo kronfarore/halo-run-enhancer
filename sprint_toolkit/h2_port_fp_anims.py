@@ -526,6 +526,30 @@ def build(key, species, only=None, write=True):
             fr, ext = base_frames(nodes, frames, h3name in cfg.get('looping', ())), '.jmm'
         if len(kept) != len(nodes):
             fr = [[f[i] for i in kept] for f in fr]
+        hold = (cfg.get('hold_nodes') or {}).get(species)
+        if hold and h3name in hold['anims'] and typ != 'overlay':
+            # `hold_nodes` {species: {'nodes': [substrings], 'anims': [...], 'pose': (animation, frame)}} (the Focus
+            # Rifle, B7 boot 4 on 04a, user: 'a jerky movement at the end of the overheat'): Reach's Elite set turns
+            # the RIGHT THUMB ~80 deg off the hand in overheated / ready / ready_overheated / throw_overheated only --
+            # every other animation (and the Chief's every one) keeps it with the hand, so Halo 2 snaps it at each
+            # switch. The matched nodes keep their LOCAL transform (relative to the parent) from the pose frame; the
+            # hand still moves as the animation does
+            pa, pf = hold['pose']
+            pfr = base_frames(nodes, anims[pa][1], pa in cfg.get('looping', ()))
+            if len(kept) != len(nodes):
+                pfr = [[f[i] for i in kept] for f in pfr]
+            ref = pfr[pf]
+            par = [p for _n, p in kept_nodes]
+            sel = [i for i, (n, _p) in enumerate(kept_nodes) if any(s in n for s in hold['nodes'])]
+            fr = [list(f) for f in fr]
+            for f in fr:
+                for i in sel:                       # kept_nodes is parent-first: a held parent is done already
+                    (pq, pt), (q, t) = ref[par[i]], ref[i]
+                    inv = (pq[0], -pq[1], -pq[2], -pq[3])
+                    lq, lt = qmul(inv, q), qrot(inv, tuple(a - b for a, b in zip(t, pt)))
+                    cq, ct = f[par[i]]
+                    d = qrot(cq, lt)
+                    f[i] = (qnorm(qmul(cq, lq)), tuple(a + b for a, b in zip(ct, d)))
         offs = (cfg.get('left_arm_offset') or {}).get(species)
         if offs and typ != 'overlay':
             # `left_arm_offset` {species: {'*' | animation: (x, y, z) wu}} (the DMR, B1 boot 2: 'the left hand
