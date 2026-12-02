@@ -189,7 +189,12 @@ PORT = {
                    (SBFX + r'\sentinel_beam_projectile.liquid', FX + r'\focus_rifle_beam_projectile.liquid'),
                    (MAT + r'\sentinel_beam.material_effects', FX + r'\focus_rifle.material_effects'),
                    (MAT + r'\sentinel_beam.material_effects', FX + r'\focus_rifle_beam.material_effects'),
-                   (r'ui\hud\beam_rifle.new_hud_definition', r'ui\hud\focus_rifle.new_hud_definition')],
+                   (r'ui\hud\beam_rifle.new_hud_definition', r'ui\hud\focus_rifle.new_hud_definition'),
+                   # the two looping attachments (the firing hum scaled by audio_firing, the overheat loop): own copies,
+                   # their tracks Reach's sounds in step 10 (the PL's charging loop)
+                   (r'sound\characters\sentinel\sentinel_gun\sentinel_gun.sound_looping', FX + r'\fo_firing.sound_looping'),
+                   (r'sound\characters\sentinel\sentinel_beam_overheat\sentinel_beam_overheat.sound_looping',
+                    FX + r'\fo_overheat.sound_looping')],
         # THE 3P LABEL: the Sentinel Beam's support / ds -> the BEAM RIFLE's rifle / csr (the Covenant sniper's two-handed
         # long-rifle hold; Chief, Dervish and Elite graphs carry it -- the Beam Rifle is theirs; Armed teaches the rest)
         'string_ids': {'support': 'rifle', 'ds': 'csr'},
@@ -222,6 +227,24 @@ PORT = {
             (PJ, 'jpt!', SBW + r'\damage_effects\sentinel_aggressor_beam', DM + r'\focus_rifle_beam', 'impact damage'),
             (FX + r'\focus_rifle_beam.liquid', 'foot', MAT + r'\sentinel_beam', FX + r'\focus_rifle_beam', "the arc's material effects"),
             (FX + r'\focus_rifle_beam.material_effects', 'effe', SBFX + r'\sentinel_gun_impact', FX + r'\focus_rifle_impact', 'the hit effect'),
+            (WP, 'lsnd', r'sound\characters\sentinel\sentinel_gun\sentinel_gun', FX + r'\fo_firing', "the firing loop (Reach's, step 10)"),
+            (WP, 'lsnd', r'sound\characters\sentinel\sentinel_beam_overheat\sentinel_beam_overheat', FX + r'\fo_overheat',
+             "the overheat loop (Reach's, step 10)"),
+            (FX + r'\fo_firing.sound_looping', 'lsnd', r'sound_remastered\characters\sentinel\sentinel_gun\sentinel_gun',
+             FX + r'\fo_firing', "its remastered twin: itself (no Sentinel sound left, the PL's)"),
+            (FX + r'\fo_overheat.sound_looping', 'lsnd', r'sound_remastered\characters\sentinel\sentinel_beam_overheat\sentinel_beam_overheat',
+             FX + r'\fo_overheat', 'its remastered twin: itself'),
+            # the Sentinel Beam has no zoom / pickup sounds: filled with the Beam Rifle's / sniper's (Reach's FR names the
+            # same three: beam_rifle_zoom_in / _out, sniper_ammo), repointed to the port's own in step 10
+            # each record PLACED from `ai scariness` (4.0; the Laser's record_from: the clone holds dozens of empty
+            # references, and trying 400 spots for each took hours): power-on / off time +4 / +8, their effects +12 /
+            # +28, the four age floats +44..+56, pickup sound +60, zoom-in +76, zoom-out +92
+            (WP, 'snd!', '', r'sound\weapons\beam_rifle\beam_rifle_zoom_in', 'the zoom-in sound',
+             {'field': 'zoom-in sound', 'record_from': ('ai scariness', '', 0, 76)}),
+            (WP, 'snd!', '', r'sound\weapons\beam_rifle\beam_rifle_zoom_out', 'the zoom-out sound',
+             {'field': 'zoom-out sound', 'record_from': ('ai scariness', '', 0, 92)}),
+            (WP, 'snd!', '', r'sound\weapons\sniper_rifle\sniper_ammo', 'the pickup sound',
+             {'field': 'pickup sound', 'record_from': ('ai scariness', '', 0, 60)}),
         ],
         'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "Halo 2's own (4a: the Plasma Rifle's), shared by every weapon"),
                    (r'effects\generic\flares\flare_large', "the firing effect's two muzzle flares (Bungie's particles)"),
@@ -284,7 +307,270 @@ PORT = {
         'nodes_from_render': True,
     },
 
-    'firing_profile': {'from_game': 'Halo Reach', 'from_map': 'haloreach\\maps\\m10.map', 'from_weapon': 'objects\\weapons\\rifle\\focus_rifle\\focus_rifle', 'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
+    # step 9 -- h2_port_fp_anims.py kind 'reach' (the DMR's route): Reach's OWN FP animations for BOTH species (Spartan ->
+    # masterchief, Elite -> dervish), helpers dropped. THE OVERHEAT: Reach's overheating 56 / overheated 59 / o_h_exit 37-38
+    # ARE Halo 2's names (the Plasma Rifle's three states; the Sentinel Beam's graph has none). fire_1:var1 (19 frames)
+    # loops while the trigger is held (the weapon's 'loop fp firing animation'). Not reproduced: the overlays barrel /
+    # barrel_vibration / fire_vibration / fire_buildup / fire_push_back / acceleration_screens (driven by weapon functions
+    # Halo 2's graph has no slot for), crouch / jump / fall / land, sprint, ready_initial, hero_ready, throw_equipment,
+    # melee_strike_overheated (no Halo 2 overheated melee)
+    'fp_anims': {
+        'kind': 'reach',
+        'species': {
+            'masterchief': {
+                'graph': R + r'objects\characters\spartans\fp\weapons\rifle\fp_focus_rifle\fp_focus_rifle.model_animation_graph',
+                'arms_rm': R + r'objects\characters\spartans\fp\fp.render_model',
+                'arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+                'source': r'objects\characters\masterchief\fp\weapons\rifle\fp_focus_rifle',
+                # the SMG for its 17 sound slots (the DMR's reason)
+                'seed': r'objects\characters\masterchief\fp\weapons\rifle\fp_smg\fp_smg'},
+            'dervish': {
+                'graph': R + r'objects\characters\elite\fp\weapons\rifle\fp_focus_rifle\fp_focus_rifle.model_animation_graph',
+                'arms_rm': R + r'objects\characters\elite\fp\fp.render_model',
+                'arms': H2EK + r'\data\!extracted\fp_arms_dervish\dervish_fp_arms.jms',
+                'source': r'objects\characters\dervish\fp\weapons\rifle\fp_focus_rifle',
+                'seed': r'objects\characters\dervish\fp\weapons\rifle\fp_smg\fp_smg'},
+        },
+        'weapon_dir': RF + r'\fp_focus_rifle',
+        'weapon_rm': RM,
+        'weapon_nodes': sorted(NODES.values()),
+        'node_names': NODES,
+        'drop_nodes': ('pedestal', 'aim_pitch', 'aim_yaw', 'l_humerus', 'r_humerus', 'l_radius', 'r_radius',
+                       'l_handguard', 'r_handguard'),
+        'aliases': {'first_person:look': ['first_person:overlays', 'first_person:pitch_and_turn']},
+        # the FP position: the CR's / PL's tested placement to start (the weapon field 0: the gun-only rule)
+        'model_offset': (-0.005, -0.002, -0.041),
+        'skip': ['first_person:look', 'first_person:acceleration_screens', 'first_person:barrel',
+                 'first_person:barrel_vibration', 'first_person:fire_vibration', 'first_person:fire_buildup',
+                 'first_person:fire_push_back', 'first_person:crouch', 'first_person:fall', 'first_person:jump',
+                 'first_person:land_hard', 'first_person:land_soft', 'first_person:ready_initial', 'first_person:hero_ready',
+                 'first_person:throw_equipment', 'first_person:melee_strike_overheated',
+                 'first_person:sprint_enter', 'first_person:sprint_exit', 'first_person:sprint_loop',
+                 'first_person:sprint_loop_airborne', 'first_person:sprint_enter_overheated',
+                 'first_person:sprint_exit_overheated', 'first_person:sprint_loop_overheated',
+                 'first_person:sprint_loop_airborne_overheated'],
+        'looping': ['first_person:idle', 'first_person:posing:var1', 'first_person:posing:var2', 'first_person:overheated',
+                    'first_person:fire_1:var1'],
+        'overlay_reference': 'first_person:idle',
+        'weights': {'first_person:posing:var1': 0.5, 'first_person:posing:var2': 0.5},
+        'drop_ik': ['masterchief'],
+        'clear_sound_ref_flags': True,
+        'clear_verify': True,
+        # Reach's graph cues one sound an animation at frame 0 (the DMR's measurement); its FP bank folder names them
+        'source_events': {'cues': {'first_person:melee_strike_1': [('fo_melee', 0)],
+                                   'first_person:posing:var1': [('fo_pose1', 0)],
+                                   'first_person:posing:var2': [('fo_pose2', 0)],
+                                   'first_person:ready': [('fo_ready', 0)],
+                                   'first_person:ready_overheated': [('fo_ready', 0)],
+                                   # the vent's exit is the overheat loop's `out` track (step 10: heard in third
+                                   # person too) -- no FP cue, or it doubles
+                                   'first_person:overheating': [('fo_overheating', 0)]}},
+    },
+
+    # step 10 -- h2_port_sounds.py: Reach's OWN sounds from MCC's haloreach sfx.fsb (the DMR's `bank`). Reach's weapon
+    # attaches its firing as LOOPS (focus_rifle_fire 3p, focus_rifle_firing_loop 1p, tails ext / int, lod_far, all
+    # in / loop / out) and its overheat as fr_overheat (in / loop); the Sentinel Beam's two looping attachments carry them
+    # (the hum on audio_firing, the overheat on `overheated`): the 1p firing loop's tracks (Halo 2 has one listener
+    # position), Reach's overheat in / loop with the FP oh_exit as its out. FP cues by animation (Reach's focus_rifle_fp
+    # folder; one Spartan set for both species: Reach's _elite set unused, as the DMR's). Zoom = Reach's beam_rifle_zoom
+    # (the FR names it), pickup sniper_ammo (the FR's), drops the plasma rifle's (the Repeater's), dry fire the plasma
+    # pistol's (the Repeater's), the beam's impact focus_beam_impact
+    'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\focus_rifle_firing.effect',
+        'bank': 'haloreach',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'focus_rifle'),
+        'audio_key': 'Focus Rifle',
+        'h3_bank': {'fo_fire_in': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\in'],
+                    'fo_fire_loop': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\loop'],
+                    'fo_fire_out': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_firing_loop\track1\out'],
+                    'fo_overheat_in': [RS + r'\focus_rifle\fr_overheat\fr_overheat\in'],
+                    'fo_overheat_loop': [RS + r'\focus_rifle\fr_overheat\fr_overheat\loop'],
+                    'fo_overheating': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_overheating'],
+                    'fo_oh_exit': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_oh_exit'],
+                    'fo_melee': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_melee'],
+                    'fo_pose1': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_posing1'],
+                    'fo_pose2': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_posing2'],
+                    'fo_ready': [RS + r'\focus_rifle\focus_rifle_fp\focus_rifle_ready'],
+                    'fo_impact': [RS + r'\focus_rifle\focus_beam_impact'],
+                    'fo_zoom_in': [RS + r'\beam_rifle\beam_rifle_zoom_in'],
+                    'fo_zoom_out': [RS + r'\beam_rifle\beam_rifle_zoom_out'],
+                    'fo_pickup': [RS + r'\sniper_rifle\sniper_ammo'],
+                    'fo_dryfire': [RS + r'\plasma_pistol\plasma_dryfire'],
+                    'fo_drop': [RS + r'\plasma_rifle\plasma_rifle_drop'],
+                    'fo_drop_soft': [RS + r'\plasma_rifle\plasma_rifle_drop_soft']},
+        'sounds': {'fo_fire_in': ('fo_fire_in', 'weapon_fire'), 'fo_fire_loop': ('fo_fire_loop', 'weapon_fire'),
+                   'fo_fire_out': ('fo_fire_out', 'weapon_fire'),
+                   'fo_overheat_in': ('fo_overheat_in', 'weapon_overheat'), 'fo_overheat_loop': ('fo_overheat_loop', 'weapon_overheat'),
+                   'fo_overheating': ('fo_overheating', 'weapon_overheat'), 'fo_oh_exit': ('fo_oh_exit', 'weapon_overheat'),
+                   'fo_melee': ('fo_melee', 'weapon_melee'), 'fo_pose1': ('fo_pose1', 'weapon_animation'),
+                   'fo_pose2': ('fo_pose2', 'weapon_animation'), 'fo_ready': ('fo_ready', 'weapon_ready'),
+                   'fo_impact': ('fo_impact', 'projectile_impact'), 'fo_zoom_in': ('fo_zoom_in', 'weapon_ready'),
+                   'fo_zoom_out': ('fo_zoom_out', 'weapon_ready'), 'fo_pickup': ('fo_pickup', 'weapon_ready'),
+                   'fo_dryfire': ('fo_dryfire', 'weapon_empty'), 'fo_drop': ('fo_drop', 'object_impacts'),
+                   'fo_drop_soft': ('fo_drop_soft', 'object_impacts')},
+        'repoint_fx': [],
+        'repoint_weapon': [(r'sound\characters\sentinel\sentinel_gun\sent_gun\out', 'fo_dryfire'),
+                           (r'sound\weapons\beam_rifle\beam_rifle_zoom_in', 'fo_zoom_in'),
+                           (r'sound\weapons\beam_rifle\beam_rifle_zoom_out', 'fo_zoom_out'),
+                           (r'sound\weapons\sniper_rifle\sniper_ammo', 'fo_pickup')],
+        'repoint_tags': [
+            (FX + r'\fo_firing.sound_looping', r'sound\characters\sentinel\sentinel_gun\sent_gun\in', 'fo_fire_in'),
+            (FX + r'\fo_firing.sound_looping', r'sound\characters\sentinel\sentinel_gun\sent_gun\loop', 'fo_fire_loop'),
+            (FX + r'\fo_firing.sound_looping', r'sound\characters\sentinel\sentinel_gun\sent_gun\out', 'fo_fire_out'),
+            (FX + r'\fo_overheat.sound_looping', r'sound\characters\sentinel\sentinel_beam_overheat\beam_overheat\in', 'fo_overheat_in'),
+            (FX + r'\fo_overheat.sound_looping', r'sound\characters\sentinel\sentinel_beam_overheat\beam_overheat\loop', 'fo_overheat_loop'),
+            (FX + r'\fo_overheat.sound_looping', r'sound\characters\sentinel\sentinel_beam_overheat\beam_overheat\out', 'fo_oh_exit'),
+            (FX + r'\focus_rifle.material_effects', r'sound\characters\sentinel\sentinel_laser_drop', 'fo_drop'),
+            (FX + r'\focus_rifle.material_effects', r'sound\characters\sentinel\sentinel_laser_drop_soft', 'fo_drop_soft'),
+            (FX + r'\focus_rifle.material_effects', r'sound\characters\sentinel\sent_laser_impact', 'fo_impact'),
+            (FX + r'\focus_rifle_beam.material_effects', r'sound\characters\sentinel\sentinel_laser_drop', 'fo_drop'),
+            (FX + r'\focus_rifle_beam.material_effects', r'sound\characters\sentinel\sentinel_laser_drop_soft', 'fo_drop_soft'),
+            (FX + r'\focus_rifle_beam.material_effects', r'sound\characters\sentinel\sent_laser_impact', 'fo_impact')],
+        # the SMG seed's 17 references, all repointed; unused reload / dual slots point at the ready
+        'graph_sounds': (('smg_melee1', 'fo_melee'), ('smg_ready', 'fo_ready'), ('smg_reload', 'fo_overheating'),
+                         ('smg_reload_full', 'fo_oh_exit'), ('smg_dual_ready', 'fo_ready'),
+                         ('smg_posing_var0', 'fo_pose1'), ('smg_posing_var1', 'fo_pose2'),
+                         ('smg_dual_reload_left', 'fo_ready'), ('smg_dual_reload_right', 'fo_ready'),
+                         ('smg_dual_posing_0_l', 'fo_ready'), ('smg_dual_posing_0_r', 'fo_ready'),
+                         ('smg_dual_posing_1_l', 'fo_ready'), ('smg_dual_posing_1_r', 'fo_ready'),
+                         ('smg_dual_posing_2_l', 'fo_ready'), ('smg_dual_posing_2_r', 'fo_ready'),
+                         ('smg_dual_posing_3_l', 'fo_ready'), ('smg_dual_posing_3_r', 'fo_ready')),
+        'graph_sound_dir': r'sound\weapons\smg' + '\\',
+        'gain': {},
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_focus_rifle_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_focus_rifle_graphs_before_sounds',
+    },
+
+    # step 7 -- the HUD: the BEAM RIFLE's clone (`weapon` clones: the battery percentage text, the heat meter, the zoomed
+    # battery + heat meters, the scope widget -- the Spartan Laser's / PL's). No ammo meter (a battery): h2_port_meter
+    # `backpack_only` draws just the stowed icon
+    'meter': {
+        'backpack_only': True,
+        'port_hud': r'ui\hud\focus_rifle',
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\focus_rifle_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': FO_JMS,
+        'model_skip': FO_GLOW,
+    },
+    # the beam rifle plate: 12 images -- 0-3 the bright plates, 4-7 the ZOOM ARCS (no symbol, kept as Bungie's), 8-11 their
+    # dim twins; the box / ramp / rim the Spartan Laser's measured ones (the PL's)
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\beam_rifle_bkd',
+        'other': NEW_HUD + r'\backgrounds\sniper_rifle_bkd',
+        'name': 'focus_rifle_bkd',
+        'hud': r'ui\hud\focus_rifle',
+        'model_3p': FO_JMS,
+        'model_skip': FO_GLOW,
+        'fallback_box': (80, 196, 2, 33),
+        'ramp': ((0, 196, 223), (0, 9, 209)),
+        'rim_safe': True,
+        'stretch': 1.4,
+        'all_images': {'dim': {8: 0, 9: 1, 10: 2, 11: 3}, 'skip': [4, 5, 6, 7]},
+    },
+    # Reach's crosshair (its chud `focus_rifle`: `beam_crosshair` = hud_reticles #22, three arcs, scale 0.5 -- Halo 1's B7
+    # reading, matched to the user's Reach screenshot there: ~55 px wide at 1080p) / 1.117 (Halo 2's px a bitmap px) = ink 49
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 19,                # the beam rifle's (the cloned HUD's crosshair)
+        'name': 'focus_rifle_reticle',
+        'hud': r'ui\hud\focus_rifle',
+        'footprint': 1.0,
+        'h3_art': {'sheet': R + r'ui\chud\bitmaps\hud_reticles', 'sequence': 22, 'yardstick': 22, 'target_ink': 49},
+        'preview': 'focus_rifle_reticle_preview.png',
+    },
+    # THE SCOPE (Reach's chud `focus_rifle`, collection `scope`): Reach's Focus Rifle wears the BEAM RIFLE's scope --
+    # `scope_mask` = beam_rifle_scope, a quarter mirrored both ways (the outside dark), and its zoomed HEAT (right) and
+    # BATTERY (left) meters in their borders. Halo 2's Beam Rifle HUD (the clone) has the same layout: its own zoomed heat
+    # / battery meters stay live; only its lens is Reach's (the DMR's / Needle Rifle's `ring_quarter`). Span: Halo 1's
+    # fit to the user's Reach screenshot (lens 1293 x 707 px at 1080p -> 931.1 chud units)
+    'scope': {
+        'rel': NEW_HUD + r'\scope_masks',
+        'donor': NEW_HUD + r'\scope_masks\beam_rifle_scope_mask',
+        'name': 'focus_rifle_scope_blank',
+        'hud': r'ui\hud\focus_rifle.new_hud_definition',
+        'widgets': ('scope_mask',),
+        'size': (8, 8),
+        'art': {'chud': R + r'ui\chud\focus_rifle',
+                'ring': ('scope_mask', 'scope_mask', 'focus_rifle_scope_mask'), 'ring_size': 512,
+                'span': 931.1, 'aspect': 16.0 / 9.0,
+                'ring_quarter': (860, 484),
+                'px_per_unit': 1080.0 / 931.1 / 1.117,
+                'picture_size': 1024,
+                'ring_widget': {'zoom': True}},
+    },
+    # step 8 -- the pickup icon at the reserved U+E149, untinted (the H2 ICON RULE); sen_b_* -> fo2_*
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': FO_JMS,
+        'model_skip': FO_GLOW,
+        'tif': 'focus_rifle_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's (Reach's dense mesh)
+    },
+    'messages': {
+        'donor_prefix': 'sen_b', 'donor_icon': '&sentinel_beam_weapon',
+        'donor_name': 'Sentinel Beam', 'port_name': 'Focus Rifle',
+        'names': [('a Sentinel Beam', 'a Focus Rifle')],
+        'weapon': WP,
+    },
+
+    # step 4b -- port_field_audit.py --port h2:focus_rifle: the source pair (Reach's Focus Rifle vs Reach's plasma rifle,
+    # the yardstick) against the target pair (the port vs Halo 2's plasma rifle)
+    'field_audit': {
+        'source_kit': 'HREK',
+        'source': {'weapon': (RF + r'\focus_rifle.weapon', PRW + r'\plasma_rifle.weapon'),
+                   'projectile': (RF + r'\projectiles\focus_rifle_beam.projectile', PRW + r'\projectiles\plasma_rifle_bolt.projectile'),
+                   'damage_effect': (RF + r'\projectiles\focus_rifle_beam.damage_effect',
+                                     PRW + r'\projectiles\plasma_rifle_bolt.damage_effect')},
+        'target': {'weapon': (WP, PRW + r'\plasma_rifle.weapon'),
+                   'projectile': (PJ, PRW + r'\projectiles\plasma_rifle_bolt.projectile'),
+                   'damage_effect': (DM + r'\focus_rifle_beam.damage_effect', PRW + r'\damage_effects\plasma_rifle_bolt.damage_effect')},
+        'decisions': {},
+    },
+
+    # step 11 -- `python ai_firing_profile.py --h2-port focus_rifle`: Reach's ai\generic entry (m10) over Halo 2's BEAM
+    # RIFLE's (the sniper-class Covenant beam Halo 2's Elites and Jackals carry; the Sentinel Beam has no ai\generic entry:
+    # Sentinels fire it from their own character). B6 rule 1: the stock AI users were read before this profile
+    'firing_profile': {'from_game': 'Halo Reach', 'from_map': r'haloreach\maps\m10.map',
+                       'from_weapon': RF + r'\focus_rifle',
+                       'donor_weapon': r'objects\weapons\rifle\beam_rifle\beam_rifle'},
+    # BALANCED (step 4a, user 2026-12-02: reports/h2_focus_rifle_4a.md). The table reads the PLASMA RIFLE's tags, each
+    # redirected onto the port's own; the ratio is x1 on every heat / rate / battery / range row. The table has no beam
+    # damage row (Reach's plasma rifle has no `Beam Damage` target): the damage rows are extra rows, x1. Zoom (the PR has
+    # none: the table's 0) and the instant beam's velocity (x0.56 means nothing to an instant projectile) are Reach's
+    'catalog': {
+        'table': 'balance_Focus_Rifle_HaloReach_to_Halo2.json',
+        'weapon_tag': RF + r'\focus_rifle',
+        'port_tags': [(('weap', PRW + r'\plasma_rifle'), RF + r'\focus_rifle'),
+                      (('proj', PRW + r'\projectiles\plasma_rifle_bolt'), RF + r'\projectiles\focus_rifle_beam'),
+                      (('jpt!', PRW + r'\damage_effects\plasma_rifle_bolt'), DM + r'\focus_rifle_beam')],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'value_overrides': {
+            'Magnification Levels': {'value': 2, 'original': 2, 'note': "Reach's 2 levels (the Plasma Rifle has no zoom: kept)"},
+            'Magnification Range': {'value': 3.5, 'original': 3.5, 'note': "Reach's (= Halo 2's Beam Rifle)"},
+            'Magnification Range Max': {'value': 9.5, 'original': 9.5, 'note': "Reach's (= Halo 2's Beam Rifle)"},
+            # the table rounds to 6 places (0.001613 = 619.96 rounds): Reach's exact 620-round battery, x1
+            'Age Generated Per Round': {'value': 0.0016125, 'original': 0.0016125, 'note': "Reach's 620 rounds (x1)"},
+            'Initial Velocity': {'value': 4000.0, 'original': 4000.0, 'note': 'an instant beam: the speed changes nothing'},
+            'Final Velocity': {'value': 4000.0, 'original': 4000.0, 'note': 'an instant beam'},
+            # Reach's firing noise 3 is another enum (the Repeater's note): the Sentinel Beam clone's loud
+            'Firing Noise': {'value': 2, 'original': 2, 'note': "Halo 2's loud (Reach's 3 is another enum)"},
+        },
+        'extra_rows': [{'class': 'jpt!', 'tag': DM + r'\focus_rifle_beam', 'field': f, 'block': None, 'value': 3.0,
+                        'card': 'Beam Damage', 'original': 3.0,
+                        'note': "Reach's 3 a round plasma_fast; the Plasma Rifle ratio x1 (Halo 2's PR = Reach's PR)"}
+                       for f in ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max')],
+        'fp_animations': r'objects\characters\*\fp\weapons\rifle\fp_focus_rifle\fp_focus_rifle',
+        'reload_mult': None,
+        'desc': ('%s carried from %s into Halo 2 with its own model, textures, sounds and its own Reach first-person '
+                 'animations for both species: a continuous beam on heat and battery, two zoom levels. Balanced through '
+                 'the Plasma Rifle.'),
+    },
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant'},
     'residency': {'levels': 'all', 'placements': False},
 }

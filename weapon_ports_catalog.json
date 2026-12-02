@@ -13309,6 +13309,319 @@
     }
    ],
    "fp_animations": "objects\\characters\\*\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher"
+  },
+  {
+   "weapon": "Focus Rifle",
+   "source": "Halo Reach",
+   "donor": "Plasma Rifle",
+   "default_on": true,
+   "desc": "Focus Rifle carried from Halo Reach into Halo 2 with its own model, textures, sounds and its own Reach first-person animations for both species: a continuous beam on heat and battery, two zoom levels. Balanced through the Plasma Rifle.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Magnetism Angle",
+     "block": null,
+     "value": 4.0,
+     "card": "Magnetism",
+     "original": 3.999999969014533,
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 10.0,
+     "card": "Magnetism",
+     "original": 10.0,
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Autoaim Angle",
+     "block": null,
+     "value": 2.4,
+     "card": "Autoaim",
+     "original": 1.9999999845072665
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 10.0,
+     "card": "Autoaim",
+     "original": 10.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Distribution Function",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Distribution Function",
+     "original": 0.0,
+     "index": "all"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Distribution Angle",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Distribution Function",
+     "original": 0.0,
+     "index": "all"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Firing Noise",
+     "block": "Barrels",
+     "value": 2,
+     "card": "Firing Noise",
+     "original": 2,
+     "note": "Halo 2's loud (Reach's 3 is another enum)",
+     "index": "all"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Magnification Levels",
+     "block": null,
+     "value": 2,
+     "card": "Zoom",
+     "original": 2,
+     "note": "Reach's 2 levels (the Plasma Rifle has no zoom: kept)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Magnification Range",
+     "block": null,
+     "value": 3.5,
+     "card": "Zoom",
+     "original": 3.5,
+     "note": "Reach's (= Halo 2's Beam Rifle)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Magnification Range Max",
+     "block": null,
+     "value": 9.5,
+     "card": "Zoom",
+     "original": 9.5,
+     "note": "Reach's (= Halo 2's Beam Rifle)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Rounds Per Second",
+     "block": "Barrels",
+     "value": 30.0,
+     "card": "Salvo Shooting",
+     "original": 30.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Rounds Per Second Max",
+     "block": "Barrels",
+     "value": 30.0,
+     "card": "Salvo Shooting",
+     "original": 30.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Shots Per Fire",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Salvo Shooting",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Shots Per Fire Max",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Salvo Shooting",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Projectiles Per Shot",
+     "block": "Barrels",
+     "value": 1.0,
+     "card": "Projectiles Per Shot",
+     "original": 1.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Rounds Per Shot",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Projectiles Per Shot",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Heat Recovery Threshold",
+     "block": null,
+     "value": 0.1,
+     "card": "Heat Threshold",
+     "original": 0.10000000149011612
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Heat Loss Per Second",
+     "block": null,
+     "value": 0.35,
+     "card": "Heat Loss",
+     "original": 0.3499999940395355
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Overheated Heat Loss Per Second",
+     "block": null,
+     "value": 0.23,
+     "card": "Heat Loss",
+     "original": 0.23000000417232513
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Heat Generated Per Round",
+     "block": "Barrels",
+     "value": 0.025,
+     "card": "Heat Per Round",
+     "original": 0.02500000037252903
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
+     "field": "Age Generated Per Round",
+     "block": "Barrels",
+     "value": 0.001613,
+     "card": "Age Per Round",
+     "original": 0.0016125,
+     "note": "Reach's 620 rounds (x1)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Maximum Range",
+     "block": null,
+     "value": 120.0,
+     "card": "Projectile Range",
+     "original": 120.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Air Damage Range",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Range",
+     "original": 0.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Air Damage Range Max",
+     "block": null,
+     "value": 120.0,
+     "card": "Projectile Range",
+     "original": 120.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Water Damage Range",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Range",
+     "original": 0.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Water Damage Range Max",
+     "block": null,
+     "value": 20.0,
+     "card": "Projectile Range",
+     "original": 20.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 4000.0,
+     "card": "Projectile Velocity",
+     "original": 4000.0,
+     "note": "an instant beam: the speed changes nothing"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 4000.0,
+     "card": "Projectile Velocity",
+     "original": 4000.0,
+     "note": "an instant beam"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam",
+     "field": "Minimum Velocity",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Velocity",
+     "original": 0.0
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\damage_effects\\focus_rifle_beam",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 3.0,
+     "card": "Beam Damage",
+     "original": 3.0,
+     "note": "Reach's 3 a round plasma_fast; the Plasma Rifle ratio x1 (Halo 2's PR = Reach's PR)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\damage_effects\\focus_rifle_beam",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 3.0,
+     "card": "Beam Damage",
+     "original": 3.0,
+     "note": "Reach's 3 a round plasma_fast; the Plasma Rifle ratio x1 (Halo 2's PR = Reach's PR)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\focus_rifle\\damage_effects\\focus_rifle_beam",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 3.0,
+     "card": "Beam Damage",
+     "original": 3.0,
+     "note": "Reach's 3 a round plasma_fast; the Plasma Rifle ratio x1 (Halo 2's PR = Reach's PR)"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_focus_rifle\\fp_focus_rifle"
   }
  ],
  "Halo 3: ODST": [
