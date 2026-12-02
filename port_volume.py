@@ -59,7 +59,8 @@ PORT_SOUNDS = {'SAW': B.join(['sound', 'weapons', 'saw_port']),
                'Plasma Repeater': B.join(['sound', 'weapons', 'plasma_repeater_port']),   # Halo 2's port (B3)
                'Grenade Launcher': B.join(['sound', 'weapons', 'grenade_launcher_port']),   # Halo 2's port (B4)
                'Concussion Rifle': B.join(['sound', 'weapons', 'concussion_rifle_port']),   # Halo 2's port (B5)
-               'Plasma Launcher': B.join(['sound', 'weapons', 'plasma_launcher_port'])}   # Halo 2's port (B6)
+               'Plasma Launcher': B.join(['sound', 'weapons', 'plasma_launcher_port']),   # Halo 2's port (B6)
+               'Focus Rifle': B.join(['sound', 'weapons', 'focus_rifle_port'])}   # Halo 2's port (B7; Halo 4's is a bank, PORT_BANKS)
 #: the build-time marker: each port's sounds sit this far below their as-built gain. One
 #: value PER PORT, so two ports in one map can never pool with each other.
 MARKER_DB = {'SAW': 0.01,
@@ -86,7 +87,9 @@ MARKER_DB = {'SAW': 0.01,
              # Halo 2's Concussion Rifle (B5, 2026-11-26, alone)
              'Concussion Rifle': 0.12,
              # Halo 2's Plasma Launcher (B6, 2026-11-29, alone)
-             'Plasma Launcher': 0.13}
+             'Plasma Launcher': 0.13,
+             # Halo 2's Focus Rifle (B7, 2026-12-02, alone)
+             'Focus Rifle': 0.14}
 #: game -> (snd! playback index offset, ugh! Playbacks block offset, element size,
 #:          Gain Base offset) -- Assembly's MCC plugins
 LAYOUT = {'Halo 3': (0x0C, 0x10, 0x44, 0x1C),
