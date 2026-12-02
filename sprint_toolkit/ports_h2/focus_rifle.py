@@ -308,7 +308,8 @@ PORT = {
             # (the H2 Spartan Laser's boot 2; H4's Focus Rifle): primary_trigger in the posed FP view, the idle pose,
             # frame 0, both species (h2_fp_hand_check's pose; one Reach model = world + FP): 0.492 / -0.066 / -0.067 wu
             # BOOT 2 (user): 'move the beam start slightly further up' -> +0.01 (1 unit) up
-            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.057]),
+            # BOOT 3 (user): 'try moving the beam 0.5 up' (half a unit) -> +0.005
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.052]),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
             (PJ, 'final velocity', '', 0, 0, 4000.0),
             (PJ, 'maximum range', '', 0, 0, 120.0),
