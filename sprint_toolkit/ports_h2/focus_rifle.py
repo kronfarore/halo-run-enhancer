@@ -212,9 +212,14 @@ PORT = {
         # and 0.02 white. The haze's: 0.18 (40, 25, 140) outside, 0.11 (72, 48, 204) inside -- additive, over the
         # beam's orange edge and white centre
         'append_widgets': [(WP, 'tdtl', FX + r'\focus_rifle_haze', 'tdtl')],
+        # BOOT 2 (user): 'the layers are looking good, let's make it a bit thinner' -- every core x0.75: the beam's
+        # 0.08 / 0.02 -> 0.06 / 0.015, the haze's 0.18 / 0.11 -> 0.135 / 0.085 (0.085, not 0.08: the haze's core 1 must
+        # not land on core 0's old value, or a re-run would edit it again)
         'byte_edits': [
-            (FX + r'\focus_rifle_haze.liquid', '010004040ad7a33d0ad7a33d', '01000404ec51383eec51383e'),   # core 0: 0.08 -> 0.18
-            (FX + r'\focus_rifle_haze.liquid', '010004040ad7a33c0ad7a33c', '01000404ae47e13dae47e13d'),   # core 1: 0.02 -> 0.11
+            (FX + r'\focus_rifle_beam.liquid', '010004040ad7a33d0ad7a33d', '010004048fc2753d8fc2753d'),   # core 0: 0.08 -> 0.06
+            (FX + r'\focus_rifle_beam.liquid', '010004040ad7a33c0ad7a33c', '010004048fc2753c8fc2753c'),   # core 1: 0.02 -> 0.015
+            (FX + r'\focus_rifle_haze.liquid', '010004040ad7a33d0ad7a33d', '01000404713d0a3e713d0a3e'),   # core 0: 0.08 -> 0.135
+            (FX + r'\focus_rifle_haze.liquid', '010004040ad7a33c0ad7a33c', '010004047b14ae3d7b14ae3d'),   # core 1: 0.02 -> 0.085
             (FX + r'\focus_rifle_haze.liquid', '0a20040407265400', '0a2004048c192800'),                   # core 0: (40, 25, 140)
             (FX + r'\focus_rifle_haze.liquid', '0a200404ffffff00', '0a200404cc304800'),                   # core 1: (72, 48, 204)
         ],
@@ -302,7 +307,8 @@ PORT = {
             # was the Sentinel Beam's (0.45, -0.145, -0.11: an AI weapon's, never seen). The beam starts at camera + this
             # (the H2 Spartan Laser's boot 2; H4's Focus Rifle): primary_trigger in the posed FP view, the idle pose,
             # frame 0, both species (h2_fp_hand_check's pose; one Reach model = world + FP): 0.492 / -0.066 / -0.067 wu
-            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.067]),
+            # BOOT 2 (user): 'move the beam start slightly further up' -> +0.01 (1 unit) up
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.057]),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
             (PJ, 'final velocity', '', 0, 0, 4000.0),
             (PJ, 'maximum range', '', 0, 0, 120.0),
@@ -467,7 +473,9 @@ PORT = {
                          ('smg_dual_posing_2_l', 'fo_ready'), ('smg_dual_posing_2_r', 'fo_ready'),
                          ('smg_dual_posing_3_l', 'fo_ready'), ('smg_dual_posing_3_r', 'fo_ready')),
         'graph_sound_dir': r'sound\weapons\smg' + '\\',
-        'gain': {},
+        # BOOT 2 (user): 'reduce the volume on the firing sound and loop' -- -6 dB (default -3 -> -9) on the start and
+        # the loop, and on the stop with them (a release at the old level would jump out)
+        'gain': {'fo_fire_in': -9.0, 'fo_fire_loop': -9.0, 'fo_fire_out': -9.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_focus_rifle_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_focus_rifle_graphs_before_sounds',
