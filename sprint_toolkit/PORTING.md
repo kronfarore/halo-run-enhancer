@@ -4286,7 +4286,8 @@ Sentinel).
   hangar helpers (hangar_helper_01-03, squad weapon the welder); once the hangar Heretics are alerted, script
   `hangar_helpers` runs `unit_add_equipment <helper> swap true true` -- starting profile 2 'swap' = the aggressor beam,
   replacing whatever they hold, the Armed weapon too. Not the _halo1 biped's unit weapon (my first reading). Fixed on the
-  enhancer side: h2_enemy_weapons.arm() writes the 'swap' profile's weapon from the Armed: Sentinel draw (SCRIPT_PROFILES).
+  enhancer side: h2_enemy_weapons.arm() writes the 'swap' profile's weapon from the Armed: Sentinel draw (SCRIPT_PROFILES);
+  CONFIRMED in game (user, 2026-12-03, aa50bf1: the hangar helpers fire the port after the re-equip).
   **A level SCRIPT that re-equips an AI (unit_add_equipment + a starting profile) undoes the Armed weapon** -- read
   `h2_script_dump.py <level> --grep unit_add_equipment` when an Armed species ignores its squad weapon.
 

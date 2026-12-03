@@ -1775,7 +1775,8 @@ mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels 
 7. **A LEVEL SCRIPT CAN RE-EQUIP AN AI and undo the Armed weapon.** The Arbiter's first Sentinels (boots 6, 14) are the
    hangar helpers: script `hangar_helpers` runs `unit_add_equipment <helper> swap true true` (starting profile 2 'swap' =
    the aggressor beam) once the hangar Heretics are alerted. EXPLAINED and fixed by the enhancer session (4ee7661:
-   h2_enemy_weapons SCRIPT_PROFILES; its scan of all 13 levels found no other such re-equip of an Armed weapon); my
+   h2_enemy_weapons SCRIPT_PROFILES; its scan of all 13 levels found no other such re-equip of an Armed weapon;
+   CONFIRMED in game, user 2026-12-03, aa50bf1); my
    first reading (the _halo1 biped's unit weapon) was wrong. Tools: `h2_script_dump.py <level> --grep
    unit_add_equipment`, `h2_squad_weapons.py <map> --match sentinel [--summary]`.
 
@@ -1804,4 +1805,5 @@ Rifle, B6 Plasma Launcher, B7 Focus Rifle -- beside wave A (5), S1 and the SAW r
   AI entry's flags, Armed species on their own levels.
 - **Open, the user's / the enhancer's call:** native Halo 2 weapons at arc 0 / 0 (session h2-arc-test-00); automating B5
   rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; the Halo 2 volume knob on looping sounds (B7
-  enhancer hand-off). The Arbiter's first Sentinels (B7 rule 7): explained and fixed enhancer-side (4ee7661), unbooted.
+  enhancer hand-off). The Arbiter's first Sentinels (B7 rule 7): explained and fixed enhancer-side (4ee7661), CONFIRMED
+  in game (aa50bf1).
