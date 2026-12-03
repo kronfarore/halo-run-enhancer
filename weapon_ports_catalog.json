@@ -13308,7 +13308,45 @@
      "note": "the grenade has no impact"
     }
    ],
-   "fp_animations": "objects\\characters\\*\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher"
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher",
+   "tag_map": {
+    "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt & objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+    "jpt! objects\\weapons\\support_high\\rocket_launcher\\damage_effects\\rocket_launcher_explosion": "jpt! objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion & objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion",
+    "proj objects\\weapons\\support_low\\brute_shot\\projectiles\\grenade\\grenade": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt & objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+    "proj objects\\weapons\\grenade\\plasma_grenade\\plasma_grenade": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt & objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided",
+    "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided"
+   },
+   "trigger_index": "all",
+   "card_donors": {
+    "Brute Plasma Rifle": [
+     "Heat Threshold",
+     "Heat Loss",
+     "Heat Per Round",
+     "Age Per Round"
+    ],
+    "Spartan Laser": [
+     "Charging Time"
+    ],
+    "Needler": [
+     "Homing Turn Rate",
+     "Homing Leading"
+    ],
+    "Brute Shot": [
+     "Projectile Gravity",
+     "Error Angle"
+    ],
+    "Plasma Grenade": [
+     "Fuse Timer"
+    ]
+   },
+   "card_map": {
+    "Fuse Timer": "Plasma Timer"
+   },
+   "skip_cards": [
+    "Ammo Inventory",
+    "Ammo Loaded",
+    "Reload Time"
+   ]
   },
   {
    "weapon": "Focus Rifle",
