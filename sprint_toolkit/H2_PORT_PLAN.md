@@ -1726,10 +1726,12 @@ mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels 
    beam invisible. A marker a port's arc or effect names must exist on every body that hides its weapon (Sentinels:
    primary_trigger); an effect on another marker just does not draw there (the flash: 'no problem'). Re-test Armed
    Sentinels after ANY marker change.
-7. OPEN (the Armed pass, enhancer-side): The Arbiter's FIRST Sentinels fired their own Sentinel Beam (boots 6, 14), the
-   later ones the port. Its squads are all sentinel_aggressor_halo1 (a biped with a unit weapon); the test layout's start
-   Sentinels are plain. Which group came first is unknown, and later _halo1 squads took the port. What a test map
-   placed: `h2_squad_weapons.py <map> --match sentinel [--summary]`.
+7. **A LEVEL SCRIPT CAN RE-EQUIP AN AI and undo the Armed weapon.** The Arbiter's first Sentinels (boots 6, 14) are the
+   hangar helpers: script `hangar_helpers` runs `unit_add_equipment <helper> swap true true` (starting profile 2 'swap' =
+   the aggressor beam) once the hangar Heretics are alerted. EXPLAINED and fixed by the enhancer session (4ee7661:
+   h2_enemy_weapons SCRIPT_PROFILES; its scan of all 13 levels found no other such re-equip of an Armed weapon); my
+   first reading (the _halo1 biped's unit weapon) was wrong. Tools: `h2_script_dump.py <level> --grep
+   unit_add_equipment`, `h2_squad_weapons.py <map> --match sentinel [--summary]`.
 
 **New to the kit:** h2_port_geometry `marker_copies` / `marker_offsets`; h2_port_fp_anims kind 'reach' `hold_nodes` / `end_into`;
 h2_tagref.append_widget + h2_port_weapon `append_widgets`; h2_map_poke.py; h2_fp_marker_pose.py; h2_fp_anim_seams.py;
@@ -1755,5 +1757,5 @@ Rifle, B6 Plasma Launcher, B7 Focus Rifle -- beside wave A (5), S1 and the SAW r
   Halo 2, not Reach: last frames against idle (rule 4 above), FP-only marker offsets, loop subsong levels, the written
   AI entry's flags, Armed species on their own levels.
 - **Open, the user's / the enhancer's call:** native Halo 2 weapons at arc 0 / 0 (session h2-arc-test-00); automating B5
-  rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; The Arbiter's first Sentinels keeping their own
-  beam (B7 rule 7) and the Halo 2 volume knob on looping sounds (both in the B7 enhancer hand-off).
+  rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; the Halo 2 volume knob on looping sounds (B7
+  enhancer hand-off). The Arbiter's first Sentinels (B7 rule 7): explained and fixed enhancer-side (4ee7661), unbooted.

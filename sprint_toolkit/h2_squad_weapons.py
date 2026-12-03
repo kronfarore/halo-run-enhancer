@@ -5,8 +5,10 @@ r"""A built Halo 2 map's squads: each squad's character, weapons and its startin
 What an Armed test actually placed (h2_port_test_map / h2_armed_test write the squad weapon and the start layout's
 characters), read back from the map. The Focus Rifle (B7, 2026-12-03): The Arbiter's own Sentinel squads are all
 sentinel_aggressor_halo1 (a biped carrying a unit `weapon`, the aggressor beam), the test layout's start Sentinels the
-plain sentinel_aggressor, Quarantine Zone's eliminators the plain biped -- which Sentinels kept their own beam is
-read against this list. --match filters by character name; --summary counts squads per character and squad weapon.
+plain sentinel_aggressor, Quarantine Zone's eliminators the plain biped; the first ones that kept their own beam were the
+hangar helpers (squad weapon the welder), re-equipped by a level SCRIPT (unit_add_equipment ... swap -- see
+h2_script_dump.py --grep unit_add_equipment), not by the biped. --match filters by character name; --summary counts
+squads per character and squad weapon.
 Read-only (halo_patch / h2_enemy_weapons offsets).
 """
 import argparse

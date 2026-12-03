@@ -4281,11 +4281,14 @@ Sentinel).
   (h2_port_fp_anims kind 'reach' `hold_nodes`), and o_h_exit ends 1.0 deg / 0.002 wu off idle f0 -- Reach blends into
   idle, Halo 2 CUTS (`end_into` eases the last 8 frames onto the target frame).
 * THE AI: the entry is Reach's (m10) over the Beam Rifle's, but a Reach source's weapon flags are not copied, so the
-  Beam Rifle's 'must crouch to shoot' stayed and BRUTES never fired -> `set` Weapons Flags=0 (Reach's own). OPEN (the
-  Armed pass): on The Arbiter the FIRST Sentinels met fired their own Sentinel Beam (boots 6 and 14), the later ones the
-  port. The level's own squads are all sentinel_aggressor_halo1, whose biped carries a unit `weapon` (the aggressor
-  beam); the test layout's start Sentinels are the plain character. Which group came first is not known, and later
-  _halo1 squads DID take the port -- so the built-in weapon does not simply win. Quarantine Zone / Sacred Icon: all fire it.
+  Beam Rifle's 'must crouch to shoot' stayed and BRUTES never fired -> `set` Weapons Flags=0 (Reach's own). EXPLAINED
+  (the enhancer session, 4ee7661; checked here against the map): The Arbiter's FIRST Sentinels (boots 6, 14) are the
+  hangar helpers (hangar_helper_01-03, squad weapon the welder); once the hangar Heretics are alerted, script
+  `hangar_helpers` runs `unit_add_equipment <helper> swap true true` -- starting profile 2 'swap' = the aggressor beam,
+  replacing whatever they hold, the Armed weapon too. Not the _halo1 biped's unit weapon (my first reading). Fixed on the
+  enhancer side: h2_enemy_weapons.arm() writes the 'swap' profile's weapon from the Armed: Sentinel draw (SCRIPT_PROFILES).
+  **A level SCRIPT that re-equips an AI (unit_add_equipment + a starting profile) undoes the Armed weapon** -- read
+  `h2_script_dump.py <level> --grep unit_add_equipment` when an Armed species ignores its squad weapon.
 
 ## Halo Reach
 

@@ -744,7 +744,9 @@ PORT = {
 #   boots 14-16 SENTINELS (user: re-test on The Arbiter + Quarantine Zone, 'where it always worked'): boot 14 -- every
 #     Sentinel's focus beam INVISIBLE (boot 13's regression: a Sentinel hides its weapon and holds it on its own
 #     primary_trigger, so the arc is looked up on its body, which has no beam_start). The Arbiter's FIRST Sentinels fired
-#     their own Sentinel Beam, the later ones the port (open, the Armed pass). Boot 15 (rebuilt): arcs on primary_trigger,
+#     their own Sentinel Beam, the later ones the port -- EXPLAINED (the enhancer session, 4ee7661): the hangar helpers,
+#     re-equipped by script `hangar_helpers` (unit_add_equipment ... swap: starting profile 2 = the aggressor beam);
+#     fixed enhancer-side (h2_enemy_weapons SCRIPT_PROFILES), unbooted. Boot 15 (rebuilt): arcs on primary_trigger,
 #     lifted 0.03 on the FP model only (marker_offsets), the firing effect on `muzzle_flash` (a copy at the tip): 'All
 #     Sentinel fire again'; no flash on Sentinels (no muzzle_flash on their body: 'no problem'). Boot 16 (poke: the FP
 #     flare big + green): 'big green flash at the tip, so nothing to change'.
