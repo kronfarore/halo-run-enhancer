@@ -312,6 +312,8 @@ PORT = {
             # BOOT 4 (04a, user): 'further up, let's say 0.015 again' -> +0.015
             # BOOT 5 (04a, user): 'another 0.015 units up' -> +0.015
             (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.022]),
+            # BOOT 6 (user): the firing loop's volume -- its TRACK gain (dB), the Sentinel's -3 -> -18 (sounds `gain` note)
+            (FX + r'\fo_firing.sound_looping', 'gain', 'tracks', 0, 0, -18.0),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
             (PJ, 'final velocity', '', 0, 0, 4000.0),
             (PJ, 'maximum range', '', 0, 0, 120.0),
@@ -491,7 +493,12 @@ PORT = {
         # the loop, and on the stop with them (a release at the old level would jump out)
         # BOOT 4 (04a, user): 'sound on firing can be further lowered' -> another -4 dB (-13)
         # BOOT 5 (04a, user): 'still louder than the vanilla weapons I test against' -> another -5 dB (-18)
-        'gain': {'fo_fire_in': -18.0, 'fo_fire_loop': -18.0, 'fo_fire_out': -18.0},
+        # BOOT 6 (04a Armed, user): 'still much louder -- not sure the volume changes reached the game at all': the map
+        # HAD them (port_volume report: playback entry #110 at -18.14 dB), yet nothing changed in three boots -- the
+        # sound's gestalt gain does not move a LOOPING SOUND's tracks here. The cut moved to the lsnd TRACK gain
+        # (numbers: fo_firing.sound_looping tracks[0].gain -3 -> -18; Bungie's overheat loop uses -9 there); these back
+        # to the default so the total stays -15 dB whichever lever the engine honours
+        'gain': {},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_focus_rifle_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_focus_rifle_graphs_before_sounds',
