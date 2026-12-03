@@ -8,6 +8,8 @@ The config's `reticle` section:
     rel, donor, donor_sequence   the crosshairs folder, the shared sheet, the donor's sequence
     name, hud                    the port's bitmap name, the HUD repointed at it (every copy)
     footprint                    share of the donor's footprint the art fills (0.6 for the SAW)
+    px_per_unit, canvas          (opt-in, Halo 4) reticle px per CUI unit instead of `footprint`, and the
+                                 bitmap's square size when the art outgrows the donor's (the Storm Rifle)
     h4_art, layout               Halo 4 art folder + [(bitmap, left, top, w, h, flipx, flipy, opacity)]
     preview                      preview file name in %TEMP%
     h3_art                       a HALO 3 source instead (the AR, 2026-10-20): {'sheet': the H3
@@ -54,6 +56,7 @@ REL = DONOR = NAME = PORT = HUD = H4_ART = PREVIEW = None
 DONOR_SEQUENCE = FOOTPRINT = None
 LAYOUT = []
 H3_ART = {}
+H4_SIZE = {}     # opt-in `px_per_unit` / `canvas` (the Storm Rifle, C1) -- see compose()
 
 
 def setup(key):
@@ -61,7 +64,9 @@ def setup(key):
     r = ports_h2.get(key, 'reticle')
     REL, DONOR, NAME, HUD, H4_ART = r['rel'], r['donor'], r['name'], r['hud'], r.get('h4_art')
     PORT = B.join([REL, NAME])
-    DONOR_SEQUENCE, FOOTPRINT = r['donor_sequence'], r['footprint']
+    DONOR_SEQUENCE, FOOTPRINT = r['donor_sequence'], r.get('footprint')
+    H4_SIZE.clear()
+    H4_SIZE.update({k: r[k] for k in ('px_per_unit', 'canvas') if k in r})
     LAYOUT = [tuple(x) for x in r.get('layout', ())]
     H3_ART.clear()
     H3_ART.update(r.get('h3_art') or {})
@@ -107,7 +112,13 @@ def compose(donor):
     # Halo 4 lays the reticle out in a box 72 units across (-36..+36). Scale that to the
     # donor's own footprint so the crosshair is the same size on screen as the one it
     # replaces -- the widget's box is not changing.
-    scale = w * FOOTPRINT / 72.0
+    scale = w * FOOTPRINT / 72.0 if FOOTPRINT else None
+    if H4_SIZE.get('px_per_unit'):
+        # (opt-in; the Storm Rifle, C1) `px_per_unit`: Halo 2 reticle pixels per CUI unit -- the CUI screen is
+        # 1280 x 720 units, so 1.5 screen px a unit at 1080p, / 1.117 (B3's rule, Reach's ring) = 1.343 -- and
+        # `canvas` (px, square) the bitmap's size when the art outgrows the donor's (Halo 4's 141-unit ring)
+        scale = H4_SIZE['px_per_unit']
+        w = h = H4_SIZE.get('canvas', w)
     out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     cx, cy = w / 2.0, h / 2.0
     for name, left, top, bw, bh, fx, fy, opacity in LAYOUT:

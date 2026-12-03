@@ -15,6 +15,8 @@ The config's `sounds` section:
     graph_sounds, graph_sound_dir   ((donor sound, own sound), ...) on both FP graphs
     h3_bank                  {audio folder: [Halo 3 bank source folders]} -- rendered into
                              <audio> first (render_h3_bank; a Halo 3 source, the AR)
+    h4_bank, wwise_bank      {audio folder: [Halo 4 Wwise event specs]} + the player bank -- the same for a
+                             HALO 4 source (render_h4_bank, Halo 1's h4_event; the Storm Rifle, C1)
     split                    {piece folder: (source folder, start s, end s | None)} -- every take cut into
                              the same pieces (render_split; the DMR's reloads, cued per piece)
     h1_bank                  {audio folder: (Halo 1 classic bank path | None, opt)} -- the same for
@@ -184,6 +186,47 @@ def render_h3_bank(c):
                 o.writeframes(np.clip(np.round(x * 32767), -32768, 32767).astype(np.int16).tobytes())
         print('   %-14s %d permutation(s) from %s' % (name, max(len(s) for s in sets),
                                                     ', '.join(f.split('\\')[-1] for f in folders)))
+
+
+def render_h4_bank(c):
+    """`h4_bank` {sound folder under AUDIO: [Halo 4 event specs]} + `wwise_bank` (the Storm Rifle, wave C's
+    pilot, 2026-12-03): every permutation of a HALO 4 sound from MCC's Wwise packages through Halo 1's
+    reader (h1_port_sounds.h4_event: `<event>` = every sound the event plays, `<event>:k,..` those alone,
+    `<event>@<bank>` another bank's -- the flyby / impact banks; Halo 1's C1), laid out as `h3_bank`:
+    48 kHz mono at the NATIVE level, several specs mixed permutation k with permutation k (a spec's
+    sounds are its permutations: Halo 4's fire = a random crack x body x tail layers). A silent source
+    is warned of (B7)."""
+    import wave
+    import numpy as np
+    import h1_port_sounds as P
+    import h1_saw_tone as tone
+    w = {'wwise_bank': c['wwise_bank']}
+    for name, specs in c['h4_bank'].items():
+        sets = []
+        for spec in specs:
+            takes = [tone.resample(x, r, 48000) for x, r in P.h4_event(w, spec)]
+            pk = max((float(np.abs(t).max()) if len(t) else 0.0) for t in takes)
+            if pk < 1e-3:
+                print('   WARNING %s: %s decodes SILENT (peak %.5f over %d sound(s)) -- use another source'
+                      % (name, spec, pk, len(takes)))
+            sets.append(takes)
+        d = os.path.join(AUDIO, name)
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        n = max(len(s) for s in sets)
+        for k in range(n):
+            parts = [s[k % len(s)] for s in sets]
+            x = np.zeros(max(len(p) for p in parts))
+            for p in parts:
+                x[:len(p)] += p
+            if np.abs(x).max() > 0.95:
+                x = 0.95 * np.tanh(x / 0.95)
+            with wave.open(os.path.join(d, '%s_%d.wav' % (name, k + 1)), 'wb') as o:
+                o.setnchannels(1)
+                o.setsampwidth(2)
+                o.setframerate(48000)
+                o.writeframes(np.clip(np.round(x * 32767), -32768, 32767).astype(np.int16).tobytes())
+        print('   %-14s %d permutation(s) from %s' % (name, n, ', '.join(specs)))
 
 
 def render_split(c):
@@ -359,6 +402,9 @@ def main(argv=None):
     if c.get('h3_bank') and a.write:
         print('the Halo 3 sounds, from MCC\'s halo3 bank:')
         render_h3_bank(c)
+    if c.get('h4_bank') and a.write:
+        print('the Halo 4 sounds, from MCC\'s Wwise packages:')
+        render_h4_bank(c)
     if c.get('split') and a.write:
         print('the split pieces:')
         render_split(c)

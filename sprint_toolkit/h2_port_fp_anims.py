@@ -828,7 +828,8 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
 
     Section `fp_anims` (kind 'h1'): antr (HCEEK FP animation tag), map [(H1 animation, H2 name[,
     {'loop': True} | {'then': H1 animation, 'frames': n} (append frames of another, looped, until n) |
-    {'reverse': True, 'frames': n} (sampled backwards: a put_away from the ready)])], weapon_nodes (H2
+    {'reverse': True, 'frames': n} (sampled backwards: a put_away from the ready) |
+    {'hold': n} (the last frame held n frames: the Storm Rifle's overheated)])], weapon_nodes (H2
     names), species {name: {'arms' (H2 arms JMS), 'source', 'seed', 'repose'}}, chief_arms (the
     masterchief JMS: the Chief's bind for the curl)."""
     cfg = dict(cfg_override or ports_h2.get(key, 'fp_anims'), _key=key)
@@ -837,6 +838,7 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
     chief, _ = jms_binds(cfg['chief_arms'])
     cfg = dict(cfg, _species_retarget=sp.get('retarget', {}))
     CHIEF_W.clear()
+    pre_mo = {}      # this run's rows per Halo 2 animation, before model_offset (`end_into` targets)
     ELITE_W.clear()
     ELITE_AXIS.clear()
     if sp.get('repose') in ('direction', 'points') or any(
@@ -878,6 +880,11 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
             n = opt['frames']
             idx = [round((len(frames) - 1) * (1 - i / float(n - 1))) for i in range(n)]
             frames = [frames[i] for i in idx] + [frames[idx[-1]]]
+        if opt.get('hold'):
+            # {'hold': n} (the Storm Rifle, C1): the source's LAST frame held n frames -- Halo 4's own
+            # `overheated` sits 16-25 cm off its neighbours (Halo 1's C1 boot 1: Halo 4 holds overheating's
+            # end until the gun cools), so Halo 2's looping `overheated` = overheating's end, still
+            frames = [frames[-1]] * (opt['hold'] + 1)
         if opt.get('loop'):
             frames = frames[:-1] + [frames[0]]
         keys = [h1_key(n) for n, _p in nodes]
@@ -914,6 +921,32 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
             rows = hold_fingers(rows, names_h2, elite, hold, cfg, species)
         if cfg.get('kind') == 'h4':
             rows = _continuous(rows)
+        into = (cfg.get('end_into') or {}).get(h2name)
+        if into and typ != 'overlay':
+            # `end_into` {Halo 2 animation: (target Halo 2 animation, frame, n)} (build()'s, B7 rule 4; the Storm
+            # Rifle, C1: Halo 4 blends state changes, Halo 2 CUTS -- its melee / ready_overheated end 3.4 deg off the
+            # next one's first frame, posing / ready / throw / o_h_exit ~1 deg, h2_fp_anim_seams). The last n frames
+            # take a smoothstep share of (target - last frame), every node in model space: the end lands ON the
+            # target. The target must come EARLIER in `map` (its rows of this run, before model_offset)
+            ta, tfi, n = into
+            if ta not in pre_mo:
+                raise SystemExit('end_into %s: %s is not built before it (map order)' % (h2name, ta))
+            tgt, last = pre_mo[ta][tfi], rows[-1]
+            rows = [list(f) for f in rows]
+            n = min(n, len(rows))
+            for k in range(n):
+                w = (k + 1) / float(n)
+                w = w * w * (3 - 2 * w)
+                f = rows[len(rows) - n + k]
+                for i, ((q, t), (lq, lt), (gq, gt)) in enumerate(zip(f, last, tgt)):
+                    dq = qnorm(qmul(gq, (lq[0], -lq[1], -lq[2], -lq[3])))
+                    if dq[0] < 0:
+                        dq = tuple(-c for c in dq)
+                    nq = qnorm(qmul(slerp((1.0, 0.0, 0.0, 0.0), dq, w), q))
+                    if sum(a * b for a, b in zip(nq, q)) < 0:
+                        nq = tuple(-c for c in nq)
+                    f[i] = (nq, tuple(a + w * (b - c) for a, b, c in zip(t, gt, lt)))
+        pre_mo[h2name] = rows
         mo = cfg.get('model_offset')
         if mo and typ != 'overlay':
             # `model_offset` (x, y, z) wu: the FP position in the animation, arms and gun together (build()'s,

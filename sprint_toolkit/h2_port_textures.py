@@ -200,6 +200,32 @@ def h3_main(t, argv):
                 out.save(os.path.join(data, name + '.tif'), compression=None)
                 print('   %-40s flat height %dx%d -> %s.tif' % ('(none)', out.size[0], out.size[1], name))
                 continue
+            if isinstance(mode, tuple) and mode[0] == 'stages':
+                # ('stages', 'meter' | 'shape'[, (lo, hi)]): a Halo 4 multi-image STAGE bitmap (the Storm
+                # Rifle's heat panel: image k = the panel with k segments lit, picked by heat) as ONE
+                # Halo 2 meter (C1, Halo 1's 'stages' recipe). 'meter': white RGB, ALPHA = each texel's
+                # level -- the first stage k it is lit in (alpha > 127) at k / (n - 1), mapped into the
+                # window lo..hi (default 0..1); a texel no stage lights = 255 (never shown). 'shape':
+                # white RGB, ALPHA = the last (fullest) stage's alpha: the PR gauge's alpha map
+                import h4_tags
+                stack = [np.asarray(im.convert('RGBA'))[:, :, 3] for im in h4_tags.bitmap_images(
+                    h4_tags.strip(src))]
+                n = len(stack)
+                if mode[1] == 'shape':
+                    al = stack[-1].astype(np.float32)
+                else:
+                    lo, hi = mode[2] if len(mode) > 2 else (0.0, 1.0)
+                    al = np.full(stack[0].shape, 255.0, np.float32)
+                    for k in range(n - 1, -1, -1):
+                        al[stack[k] > 127] = (lo + (hi - lo) * k / float(n - 1)) * 255.0
+                rgb = np.full(al.shape, 255.0, np.float32)
+                out = Image.fromarray(np.dstack([rgb, rgb, rgb, al]).astype(np.uint8), 'RGBA')
+                if size:
+                    out = out.resize(tuple(size), Image.NEAREST if mode[1] == 'meter' else Image.LANCZOS)
+                out.save(os.path.join(data, name + '.tif'), compression=None)
+                print('   %-40s %d stages, %s %dx%d -> %s.tif' % (src.split(B)[-1], n, mode[1], out.size[0],
+                                                                   out.size[1], name))
+                continue
             if isinstance(mode, tuple) and mode[0] == 'gradient':
                 # ('gradient', 'u' | 'v', reverse[, (lo, hi)]): no source -- a linear ramp 0 -> 255
                 # along one texture axis (only over the window lo..hi of it, the part the quad's UVs
