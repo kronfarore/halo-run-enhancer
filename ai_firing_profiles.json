@@ -5250,6 +5250,7 @@
    "donor_weapon": "objects\\weapons\\rifle\\beam_rifle\\beam_rifle",
    "weapon": "objects\\weapons\\rifle\\focus_rifle\\focus_rifle",
    "props": {
+    "Weapons Flags": 0,
     "Maximum Firing Range": 100.0,
     "Minimum Firing Range": 0.5,
     "Normal Combat Range": 8.0,
@@ -5333,7 +5334,9 @@
      "Maximum Error Angle": 0.1745329201221466
     }
    ],
-   "set": [],
+   "set": [
+    "Weapons Flags=0"
+   ],
    "donor_only": [],
    "not_copied": [
     "Weapons Flags",

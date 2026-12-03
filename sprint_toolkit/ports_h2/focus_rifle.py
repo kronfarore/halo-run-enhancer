@@ -311,7 +311,8 @@ PORT = {
             # BOOT 3 (user): 'try moving the beam 0.5 up' (half a unit) -> +0.005
             # BOOT 4 (04a, user): 'further up, let's say 0.015 again' -> +0.015
             # BOOT 5 (04a, user): 'another 0.015 units up' -> +0.015
-            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.022]),
+            # BOOT 7 (03a Armed, user): 'further up, still not perfect' -> +0.01
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.012]),
             # BOOT 6 (user): the firing loop's volume -- its TRACK gain (dB), the Sentinel's -3 -> -18 (sounds `gain` note)
             (FX + r'\fo_firing.sound_looping', 'gain', 'tracks', 0, 0, -18.0),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
@@ -599,7 +600,12 @@ PORT = {
     # Sentinels fire it from their own character). B6 rule 1: the stock AI users were read before this profile
     'firing_profile': {'from_game': 'Halo Reach', 'from_map': r'haloreach\maps\m10.map',
                        'from_weapon': RF + r'\focus_rifle',
-                       'donor_weapon': r'objects\weapons\rifle\beam_rifle\beam_rifle'},
+                       'donor_weapon': r'objects\weapons\rifle\beam_rifle\beam_rifle',
+                       # ARMED (Outskirts, user 2026-12-03): 'Brutes did not fire' (Jackals, Drones, Elites, Grunts did) --
+                       # the entry kept the Beam Rifle's flags, must crouch to shoot + extended safe-to-save (a Reach
+                       # source's flags are not copied: other enum tables). Reach's own Focus Rifle entry has NONE (m10
+                       # ai\generic weapons properties #5: flags empty), nor has Halo 2's Sentinel Beam
+                       'set': ['Weapons Flags=0']},
     # BALANCED (step 4a, user 2026-12-02: reports/h2_focus_rifle_4a.md). The table reads the PLASMA RIFLE's tags, each
     # redirected onto the port's own; the ratio is x1 on every heat / rate / battery / range row. The table has no beam
     # damage row (Reach's plasma rifle has no `Beam Damage` target): the damage rows are extra rows, x1. Zoom (the PR has
