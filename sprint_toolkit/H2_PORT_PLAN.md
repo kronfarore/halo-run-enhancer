@@ -1712,12 +1712,15 @@ mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels 
    Lift the FP model's marker only (h2_port_geometry `marker_offsets`) and give the flash a copy at the tip
    (`marker_copies` `muzzle_flash`) -- NOT the arc a marker of its own: see rule 6.
 3. **A LOOPING SOUND's level is its lsnd TRACK gain**: the gestalt playback gain (port_volume's knob) reached the map three
-   boots running and changed nothing audible. And Reach loop subsongs can decode SILENT: check each one's level.
+   boots running and changed nothing audible. And Reach loop subsongs can decode SILENT: h2_port_sounds now prints a
+   WARNING for any `h3_bank` source folder that decodes silent (port_sound_levels averages every same-named sound and
+   did not show it).
 4. **Reach blends into idle, Halo 2 CUTS**: an animation ending off the next one's first frame jerks the whole gun
    (`end_into`); a node Reach's Elite set turns away only in some animations snaps at every transition (`hold_nodes`).
-   Check every FP animation's last frame against idle f0, both species.
+   `h2_fp_anim_seams.py <key>` after every h2_port_fp_anims --write: every cut, both species, '<-- CUT' over 0.001 wu /
+   0.5 deg on the gun.
 5. **A non-Halo-2 source's AI weapon flags are not copied**: the entry keeps the DONOR's (the Beam Rifle's must-crouch kept
-   Brutes silent). Read the flags of the written entry; `set` Reach's own.
+   Brutes silent). Read the flags of the written entry (`h2_ai_firing.py --show <weapon>`); `set` Reach's own.
 6. **SENTINELS HIDE THEIR WEAPON and hold it on their own `primary_trigger`**, so a held weapon's arcs and effects are
    looked up by name on the Sentinel's body. Boot 13 gave the arcs a marker of their own -> boot 14: every Sentinel's
    beam invisible. A marker a port's arc or effect names must exist on every body that hides its weapon (Sentinels:
@@ -1725,10 +1728,13 @@ mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels 
    Sentinels after ANY marker change.
 7. OPEN (the Armed pass, enhancer-side): The Arbiter's FIRST Sentinels fired their own Sentinel Beam (boots 6, 14), the
    later ones the port. Its squads are all sentinel_aggressor_halo1 (a biped with a unit weapon); the test layout's start
-   Sentinels are plain. Which group came first is unknown, and later _halo1 squads took the port.
+   Sentinels are plain. Which group came first is unknown, and later _halo1 squads took the port. What a test map
+   placed: `h2_squad_weapons.py <map> --match sentinel [--summary]`.
 
 **New to the kit:** h2_port_geometry `marker_copies` / `marker_offsets`; h2_port_fp_anims kind 'reach' `hold_nodes` / `end_into`;
-h2_tagref.append_widget + h2_port_weapon `append_widgets`; h2_map_poke.py; h2_fp_marker_pose.py; port_volume
+h2_tagref.append_widget + h2_port_weapon `append_widgets`; h2_map_poke.py; h2_fp_marker_pose.py; h2_fp_anim_seams.py;
+h2_squad_weapons.py; h2_function_data.py (the function blocks byte_edits rows are read from); h2_port_sounds' silent-
+source WARNING; port_volume
 'Focus Rifle' 0.14 (the name is Halo 4's bank port's too, dispatched per game).
 
 **Closed:** checks on the built Sacred Icon map (refs 0 problems, sounds OWN + 2 recorded keeps, volume headroom 3.14 dB,

@@ -157,7 +157,14 @@ def render_h3_bank(c):
             subs = idx.get(f.lower().rstrip('\\') + '\\')
             if not subs:
                 raise SystemExit('%s: no %s in Halo 3\'s bank' % (name, f))
-            sets.append([tone.resample(*P.decode(s), 48000) for s in subs])
+            takes = [tone.resample(*P.decode(s), 48000) for s in subs]
+            # a source subsong that decodes SILENT (the Focus Rifle, B7 boot 1: Reach's 1p firing loop `loop`,
+            # 0.5 s at peak 0.0001 -- 'a start sound, no loop'; the Plasma Launcher's charge loop before it)
+            pk = max((float(np.abs(t).max()) if len(t) else 0.0) for t in takes)
+            if pk < 1e-3:
+                print('   WARNING %s: %s decodes SILENT (peak %.5f over %d subsong(s)) -- use another source'
+                      % (name, f, pk, len(takes)))
+            sets.append(takes)
         if not folders:
             sets = [[np.zeros(int(0.05 * 48000))]]    # no folder: a short silence (the Spartan Laser's vent loop)
         d = os.path.join(AUDIO, name)

@@ -621,12 +621,19 @@ PORT = {
                    'damage_effect': (DM + r'\focus_rifle_beam.damage_effect', PRW + r'\damage_effects\plasma_rifle_bolt.damage_effect')},
         # the close-out re-run (2026-12-03, after boot 13); every row below held through the boots unless it says otherwise
         'decisions': {
-            # weapon, list 2: 0 to port -- ai scariness 8 / illumination recovery 0.1 written at the close-out (Reach's own;
-            # the clone held the Sentinel Beam's 4 / 1.0); deceleration 0.3 Reach's
+            # weapon, list 2 (the tool suggests source x target donor / source donor; the Concussion Rifle's and Plasma
+            # Launcher's rule is Reach's OWN value for these, the Balanced numbers being the catalog's -- the DMR and Needle
+            # Rifle had taken the ratio). Every row holds Reach's own:
+            'ai scariness 8 (ratio 16)': "Reach's own, written at the close-out (the clone held the Sentinel Beam's 4); "
+                                         "unbooted, AI only",
+            "barrel 0 deceleration time' 0.3 (ratio 0.53)": "Reach's own value (the clone already held 0.3; no numbers row)",
+            'barrel 0 illumination recovery time 0.1 (ratio 0.17)': "Reach's own, written at the close-out (the clone held "
+                                                                    "the Sentinel Beam's 1.0); unbooted",
             # weapon, list 4 (the source pair agrees, the port differs from the target donor)
-            'heat illumination 0 (source 1)': "the Sentinel Beam clone's: no extra light while overheated (Reach's overheat "
-                                              "look is its vent steam, on the model's `vent` markers)",
-            'minimum error 0 / lightmap shadow mode default': "Reach's own",
+            'heat illumination 0 (source both 1, Plasma Rifle 1)': "Halo 2's own BEAMS hold 0 (the Sentinel Beam and the "
+                                                                   "Beam Rifle, read 2026-12-03): the beam convention, kept",
+            'minimum error 0 (source both 0, Plasma Rifle 1)': "Reach's own, and Halo 2's beams' (Sentinel Beam, Beam Rifle 0)",
+            'lightmap shadow mode default': "Reach's own",
             'first person weapon offset 0': "the position lives in fp_anims model_offset (the DMR's / CR's)",
             # weapon, list 5 (no source counterpart)
             'acceleration scale 0.9 / message indices 12 / on-ground scales 2 / predicted bitmaps 1 / throttle 0.9, 0.1, 20':
@@ -659,7 +666,8 @@ PORT = {
             'detonation timer / impact + detonation noise medium / damage reporting sentinel beam / no attachments':
                 "the Sentinel Beam projectile's (Reach's loud is another enum)",
             "Reach-only fields (flyby response, ai velocity scales, autoaim lead)": 'no such field in Halo 2',
-            # damage effect, list 2: active camo damage 0.1 Reach's; list 4 + 5
+            # damage effect, list 2 + 4 + 5
+            'active camouflage damage 0.1 (ratio 0.08)': "Reach's own (the list-2 rule above)",
             'rider direct damage scale 1 / rider max transfer 0.4': "Reach's 1 / the clone's 0.4 (rider damage is a card "
                                                                     "rule, memory halo-card-rules-rider-and-melee)",
             'player responses (the hit flash)': "the Sentinel Beam damage's own screen response, kept",
