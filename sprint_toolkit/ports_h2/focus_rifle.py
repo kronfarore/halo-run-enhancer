@@ -312,7 +312,8 @@ PORT = {
             # BOOT 4 (04a, user): 'further up, let's say 0.015 again' -> +0.015
             # BOOT 5 (04a, user): 'another 0.015 units up' -> +0.015
             # BOOT 7 (03a Armed, user): 'further up, still not perfect' -> +0.01
-            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.012]),
+            # BOOT 8 (03a Armed, user): 'still not good, let's do 0.02' -> +0.02
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, 0.008]),
             # BOOT 6 (user): the firing loop's volume -- its TRACK gain (dB), the Sentinel's -3 -> -18 (sounds `gain` note)
             (FX + r'\fo_firing.sound_looping', 'gain', 'tracks', 0, 0, -18.0),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
