@@ -75,6 +75,16 @@ def side_of(m, hp, cpal, lay):
 #: the ordinary Jackal: test 2 switched them to jackal_sniper, and those fired but did not visibly
 #: aim (the SNIPER STYLE: suppressing fire, no cover peek / investigate / surprise).
 LOC_VARIANT, SHIELDLESS_VARIANT, LOC_CHAR = 0x30, 'shieldless', 0x20
+#: Starting profiles a LEVEL SCRIPT hands to an armed type's units with (unit_add_equipment ...
+#: <profile> true true) -- which deletes what the unit holds, the Armed weapon included. Scanned on
+#: all 13 baselines (2026-12-03): The Arbiter's three hangar helper Sentinels work with the welder
+#: and, once the hangar Heretics are alerted, get 'swap' (the Sentinel Beam) -- so the first
+#: Sentinels met fired their own beam while every later one fired the port (user, Focus Rifle
+#: boots 6 / 14). The profile follows that type's Armed card here. Left as they are: Oracle's
+#: 'swap' (the welder for the scripted repair, try_to_fix), its 'dervish_*' rotation and
+#: Gravemind's 'jail_*' (freed Marines take the gun lying in their cell).
+SCRIPT_PROFILES = {'04a_gasgiant': {'swap': 'Sentinel'}}
+PROFILES, PROFILES_ES, PROFILE_PRIMARY = 0xF8, 0x44, 0x28
 _JK = 'objects' + chr(92) + 'characters' + chr(92) + 'jackal' + chr(92) + 'ai' + chr(92)
 SNIPER_JACKAL = _JK + 'jackal_sniper'
 SHIELDED_JACKALS = (_JK + 'jackal', _JK + 'jackal_major')    # the inverse's target, in order
@@ -322,6 +332,22 @@ def arm(m, hp, cards, salt=None):
             jackal_shield(a0 - LOC_WEAP, c, w)
         by = done.setdefault(enemy, {})
         by[w] = by.get(w, 0) + 1
+    # a profile the level script re-equips this type with (SCRIPT_PROFILES) carries a weapon of
+    # the same card, drawn the same way, so the script's swap does not undo the Armed weapon
+    wpal = m.follow_all(base, [WPAL], [WPAL_ES], 'all')
+    for pe in m.follow_all(base, [PROFILES], [PROFILES_ES], 'all'):
+        pname = m.data[pe:pe + 0x20].split(bytes(1))[0].decode('latin-1')
+        enemy = SCRIPT_PROFILES.get(salt, {}).get(pname)
+        if enemy not in usable:
+            continue
+        w = _pick(usable[enemy], _draw(salt, pe))
+        if w is None:
+            continue
+        src = wpal[widx[w]]
+        m.data[pe + PROFILE_PRIMARY:pe + PROFILE_PRIMARY + 8] = m.data[src:src + 8]
+        rows.append({'tag': 'scnr enemy weapons\\' + enemy, 'field': 'Script profile ' + pname,
+                     'ok': True, 'new': w.split('\\')[-1],
+                     'reason': 'the level script re-equips these units with it'})
     for enemy, ws in sorted(done.items()):
         for w, n in sorted(ws.items()):
             rows.append({'tag': 'scnr enemy weapons\\' + enemy, 'field': 'Armed: ' + w.split('\\')[-1],
