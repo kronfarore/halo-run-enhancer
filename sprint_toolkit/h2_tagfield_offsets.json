@@ -123,6 +123,9 @@
   "rider minimum transfer damage scale": 168,
   "shake radius": 332
  },
+ "damage_effect@objects\\weapons\\rifle\\focus_rifle\\damage_effects\\focus_rifle_beam": {
+  "instantaneous acceleration": 144
+ },
  "damage_effect@objects\\weapons\\rifle\\grenade_launcher\\damage_effects\\grenade_launcher_emp": {
   "emp radius": 184,
   "flags#1": 100,
@@ -367,6 +370,23 @@
   "animations[5].production flags": 3504,
   "animations[9].production flags": 4000
  },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_focus_rifle\\fp_focus_rifle": {
+  "animations[12].production flags": 4994,
+  "animations[13].production flags": 5118,
+  "animations[14].production flags": 5158,
+  "animations[2].production flags": 3670,
+  "animations[9].production flags": 4538,
+  "sound references[10].flags": 2580,
+  "sound references[11].flags": 2600,
+  "sound references[12].flags": 2620,
+  "sound references[13].flags": 2640,
+  "sound references[14].flags": 2660,
+  "sound references[5].flags": 2480,
+  "sound references[6].flags": 2500,
+  "sound references[7].flags": 2520,
+  "sound references[8].flags": 2540,
+  "sound references[9].flags": 2560
+ },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_grenade_launcher\\fp_grenade_launcher": {
   "animations[10].production flags": 4373,
   "animations[12].production flags": 4452,
@@ -536,6 +556,22 @@
   "sound references[7].flags": 2287,
   "sound references[8].flags": 2307,
   "sound references[9].flags": 2327
+ },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_focus_rifle\\fp_focus_rifle": {
+  "animations[12].production flags": 5174,
+  "animations[14].production flags": 5422,
+  "animations[2].production flags": 3934,
+  "animations[9].production flags": 4802,
+  "sound references[10].flags": 2844,
+  "sound references[11].flags": 2864,
+  "sound references[12].flags": 2884,
+  "sound references[13].flags": 2904,
+  "sound references[14].flags": 2924,
+  "sound references[5].flags": 2744,
+  "sound references[6].flags": 2764,
+  "sound references[7].flags": 2784,
+  "sound references[8].flags": 2804,
+  "sound references[9].flags": 2824
  },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_grenade_launcher\\fp_grenade_launcher": {
   "animations[10].production flags": 4637,
@@ -1163,6 +1199,12 @@
   "parameters[3].const color": 447,
   "parameters[4].const color": 499
  },
+ "sound_looping": {
+  "tracks[0].gain": 232
+ },
+ "sound_looping@effects\\objects\\weapons\\rifle\\focus_rifle\\fo_firing": {
+  "tracks[0].gain": 232
+ },
  "weapon": {
   "AI scariness": 888,
   "Apply collision damage scale": 236,
@@ -1327,6 +1369,16 @@
   "magazines[0].rounds total initial": 2461,
   "magazines[0].rounds total maximum": 2463,
   "new triggers[0].behavior": 2684
+ },
+ "weapon@objects\\weapons\\rifle\\focus_rifle\\focus_rifle": {
+  "ai scariness": 888,
+  "barrels[0].age generated per round": 3140,
+  "barrels[0].first person offset": 3080,
+  "barrels[0].heat generated per round": 3136,
+  "barrels[0].illumination recovery time": 3132,
+  "barrels[0].rounds per second": 2960,
+  "magnification levels": 830,
+  "magnification range": 832
  },
  "weapon@objects\\weapons\\rifle\\grenade_launcher\\grenade_launcher": {
   "barrels[0].error angle#1": 3190,

@@ -4242,6 +4242,40 @@ Arbiter (Balanced), Quarantine Zone (Armed Flood / Sentinel / Elite).
 * Config changes reach the test map only through `h2_port_numbers.py` (tag rows) and `ai_firing_profile.py --h2-port`
   (the AI entry): h2_port_test_map builds from the kit as it is.
 
+### Halo 2: the Focus Rifle, wave B7 (2026-12-02 / 12-03) -- a liquid beam, a looping firing sound, the last Reach port
+
+Reach's Focus Rifle (`ports_h2/focus_rifle.py`) on the Reach route, alone. Weapon donor Halo 2's pickable SENTINEL BEAM
+(spew 30/s, an instant beam, heat + battery, no magazine) with the Beam Rifle's two zoom levels (3.5 / 9.5) and HUD; the
+Carbine's graph-less `.model`; Reach's model, textures, Spartan + Elite FP animations and sounds. Yardstick the Plasma
+Rifle (x1: Reach's own numbers). Tested in 13 boots: Outskirts (Original; Armed Jackal / Brute / Drone + Marine trade),
+The Arbiter (Balanced; Armed Elite / Grunt), Sacred Icon (Armed Sentinel / Flood).
+
+* THE BEAM IS A LIQUID, NOT A CONTRAIL: the Sentinel Beam's weapon carries a `liquid` (tdtl) object WIDGET, type 'weapon
+  to projectile': an arc from its `attachment marker name` to the projectile, held while firing (128 sprites, two cores,
+  the look in function data). Reach's violet haze = a second clone of that liquid, appended as the weapon's second
+  widget (h2_tagref.append_widget, h2_port_weapon `append_widgets`); thickness / colour = byte edits of the cores'
+  functions (thickness type 1, two floats; colour type 0x0a, B G R 0).
+* WHERE THE BEAM STARTS (boots 1-13; the expensive lesson): the barrel's `first person offset` only starts the shot's
+  TRACE -- eight boots of 'move it up' (+0.175 wu in all, the last +0.1 by a live poke) changed nothing on screen. The
+  arc draws from the FIRST-PERSON model's marker (one poke boot answered it: world marker up, FP marker left, the haze
+  green as the control -- 'green, and to the left of the gun'). That marker sits dead centre on the posed barrel front
+  (h2_fp_marker_pose.py), yet the arc started ~0.03 wu below it; the marker +0.03 by poke = 'the exact position', but the
+  muzzle flash on it moved too. So the arcs got their OWN marker: h2_port_geometry `marker_copies` (`beam_start` = FP
+  +0.03, world unchanged) + the liquids' marker renamed (weapon `string_id_renames`); the trace start = the posed
+  beam_start. **Test what draws a thing before tuning it: h2_map_poke.py finds and pokes values in a staged map, one
+  boot, no rebuild; a colour change is the control that the poke reached the game.**
+* THE FIRING LOOP: Reach's 1p focus_rifle_firing_loop `loop` subsong decodes SILENT (the Plasma Launcher's charge loop
+  trap again); the sustain is the 3p focus_rifle_fire in / loop / out. Check every Reach loop subsong's level.
+* THE VOLUME of a looping sound: the gestalt playback gain (port_volume's knob) reached the map at -18 dB three boots
+  running and changed nothing audible; the lsnd TRACK `gain` did (-18 = 'sound is good').
+* THE ARBITER'S OVERHEAT JERK (two causes): Reach's Elite set turns r_thumb ~80 deg off the hand in four anims
+  (h2_port_fp_anims kind 'reach' `hold_nodes`), and o_h_exit ends 1.0 deg / 0.002 wu off idle f0 -- Reach blends into
+  idle, Halo 2 CUTS (`end_into` eases the last 8 frames onto the target frame).
+* THE AI: the entry is Reach's (m10) over the Beam Rifle's, but a Reach source's weapon flags are not copied, so the
+  Beam Rifle's 'must crouch to shoot' stayed and BRUTES never fired -> `set` Weapons Flags=0 (Reach's own). The
+  Arbiter's Sentinels (sentinel_aggressor_halo1) carry the Sentinel Beam as a UNIT weapon the squad weapon does not
+  replace: test Armed Sentinels on Sacred Icon (plain aggressors).
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

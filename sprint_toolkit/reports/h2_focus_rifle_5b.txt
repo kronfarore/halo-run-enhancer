@@ -1,0 +1,17 @@
+Focus Rifle -- BALANCED (catalog rows on the ports), legendary, body shots (ttk_halo2); not a Halo 2 weapon here: Sentinel Beam via Halo 4 (Focus Rifle:Halo Reach>Halo 4, Sentinel Beam:Halo 4>Halo 2; H4's beam is AI-only)
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Focus Rifle (port)            3     30-30     30-30   90.0    -   0.00      0/0   4000/4000   120         0-0    2.4/10     
+Plasma Rifle                 10       6-9     6-7.5   75.0    -   0.00      0/0       14/14    40   0.25-0.75      6/12     
+Sniper Rifle                 45       2-2       2-2   90.0    4   2.40    12/24   1200/1200   120     0.5-0.5      1/10     
+Plasma Pistol                 7     20-20     20-20  140.0    -   0.00      0/0       11/11    40         0-0      6/12     
+Sentinel Beam                 2     30-30     30-30   60.0    -   0.00      0/0   1200/1200    30         0-0      1/12     
+Beam Rifle                   45       4-4       4-4  180.0    -   0.00      0/0   1200/1200   120     0.5-0.5      1/10     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Focus Rifle (port)            50 / 1.63 s      84 / 6.73 s      14 / 0.43 s      20 / 0.63 s
+Plasma Rifle                  20 / 2.60 s      50 / 9.30 s       4 / 0.47 s       6 / 0.73 s
+Sniper Rifle                   3 / 1.00 s       6 / 4.40 s       1 / 0.00 s       2 / 0.50 s
+Plasma Pistol                 29 / 7.58 s     72 / 24.01 s       6 / 0.25 s       9 / 2.51 s
+Sentinel Beam                 75 / 2.47 s     125 / 6.47 s      20 / 0.63 s      30 / 0.97 s
+Beam Rifle                     3 / 3.77 s       6 / 8.12 s       1 / 0.00 s       2 / 0.25 s

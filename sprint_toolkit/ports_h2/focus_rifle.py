@@ -1,9 +1,10 @@
-r"""Focus Rifle into Halo 2 (H2_PORT_PLAN.md wave B (Reach), #B7, "Step 8", alone) -- IN PROGRESS (2026-12-02 ..).
+r"""Focus Rifle into Halo 2 (H2_PORT_PLAN.md wave B (Reach), #B7, "Step 8", alone) -- DONE (2026-12-02 .. 12-03).
 
 The port: Reach's model, textures, Spartan + Elite FP animations and sounds on a clone of Halo 2's SENTINEL BEAM (the
 pickable sentinel_aggressor_beam: spew 30/s, an instant beam, heat + battery, no magazine), with the Beam Rifle's two
-zoom levels and HUD added. Halo 2 draws that beam as a LIQUID (tdtl) object widget -- an arc from the weapon's
-primary_trigger to the projectile, held while firing -- not a contrail a round (Halo 1's recipe). The COVENANT CARBINE's
+zoom levels and HUD added. Halo 2 draws that beam as a LIQUID (tdtl) object widget -- an arc from its attachment
+marker (the port's own `beam_start`, boot 12) to the projectile, held while firing -- not a contrail a round (Halo 1's
+recipe). The COVENANT CARBINE's
 graph-less `.model` and hull (the Concussion Rifle's / Plasma Launcher's). Yardstick the Plasma Rifle (step 4a, user
 2026-12-02): reports/h2_focus_rifle_4a.md.
 """
@@ -60,7 +61,7 @@ PORT = {
     'wave': 'B7',
     'name': 'Focus Rifle',
     'source': 'Halo Reach',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': 'objects\\weapons\\rifle\\focus_rifle\\focus_rifle',
     'reservations': {
         'message_prefix': 'fo2',
@@ -328,6 +329,10 @@ PORT = {
             # 'the exact position' -> the arc's own marker `beam_start` (geometry marker_copies) and this offset = that
             # marker posed in the FP view (-0.067 + 0.03), so the trace and the drawn beam share their start
             (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.037]),
+            # step 4b close-out (2026-12-03): list 2's two rows, Reach's own (the Plasma Launcher's rule) -- the clone held
+            # the Sentinel Beam's 4 / 1.0 (the light lingered a second after release)
+            (WP, 'ai scariness', '', 0, 0, 8.0),
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.1),
             # BOOT 6 (user): the firing loop's volume -- its TRACK gain (dB), the Sentinel's -3 -> -18 (sounds `gain` note)
             (FX + r'\fo_firing.sound_looping', 'gain', 'tracks', 0, 0, -18.0),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
@@ -607,7 +612,51 @@ PORT = {
         'target': {'weapon': (WP, PRW + r'\plasma_rifle.weapon'),
                    'projectile': (PJ, PRW + r'\projectiles\plasma_rifle_bolt.projectile'),
                    'damage_effect': (DM + r'\focus_rifle_beam.damage_effect', PRW + r'\damage_effects\plasma_rifle_bolt.damage_effect')},
-        'decisions': {},
+        # the close-out re-run (2026-12-03, after boot 13); every row below held through the boots unless it says otherwise
+        'decisions': {
+            # weapon, list 2: 0 to port -- ai scariness 8 / illumination recovery 0.1 written at the close-out (Reach's own;
+            # the clone held the Sentinel Beam's 4 / 1.0); deceleration 0.3 Reach's
+            # weapon, list 4 (the source pair agrees, the port differs from the target donor)
+            'heat illumination 0 (source 1)': "the Sentinel Beam clone's: no extra light while overheated (Reach's overheat "
+                                              "look is its vent steam, on the model's `vent` markers)",
+            'minimum error 0 / lightmap shadow mode default': "Reach's own",
+            'first person weapon offset 0': "the position lives in fp_anims model_offset (the DMR's / CR's)",
+            # weapon, list 5 (no source counterpart)
+            'acceleration scale 0.9 / message indices 12 / on-ground scales 2 / predicted bitmaps 1 / throttle 0.9, 0.1, 20':
+                "the Sentinel Beam clone's (pickup, HUD and movement bookkeeping; the pickup message is the port's fo2)",
+            "flags'' cannot fire at maximum age": "a battery weapon (the Sentinel Beam's and Reach's): stops at empty",
+            "barrel 0 acceleration / deceleration time'' 0, dual wield damage scale 0, error angle 0":
+                "Reach's 0 error (an instant beam); not dual-wieldable (the Sentinel Beam's)",
+            'barrel 0 first person offset 0.492, -0.066, -0.037': "the shot's trace start = the posed FP beam_start (boots "
+                                                                  "1-13: it does not draw the beam)",
+            'magazines (missing) / firing effect 1 (missing) / attachment 2 change colour': "a battery weapon, one firing "
+                                                                                            "effect, two attachments (the "
+                                                                                            "firing + overheat lsnds)",
+            # weapon, list 3 (decide by hand)
+            "Reach-only fields (ai properties, acceleration scales, aim-assist falloffs, accuracy penalties, campaign age, "
+            "weapon zoom time, FP offset override, secondary flags)": 'no such field in Halo 2',
+            'attachments 3 (Reach 10) / change colors 0': "the clone's two looping sounds; Reach's beam_system, vent and "
+                                                          "light attachments are the liquid arcs + the vent effect here",
+            'deviation angle 0 / active camo ding 0 / fire recovery time 0': "the Sentinel Beam clone's (a continuous "
+                                                                             "beam; Reach's 0.5 recovery is its spew "
+                                                                             "release, tested as is)",
+            'weapon type undefined': "Reach's and the clone's: Halo 2 has no beam type",
+            'barrel 0 flags 0 / damage effect reporting type': "the clone's (the plugin's 'teh guardians' label is an enum "
+                                                              "index slip)",
+            # projectile, list 5 + list 3
+            "flags' travels instantaneously, material responses 1 (the PR bolt 8)": "the Sentinel Beam projectile's: an "
+                                                                                    "instant beam stopping at the first hit",
+            "Reach's material responses (overpenetrate on soft materials / units)": "not carried: Reach's material list is "
+                                                                                    "another table; the beam stops at the "
+                                                                                    "first hit as Halo 2's does (tested)",
+            'detonation timer / impact + detonation noise medium / damage reporting sentinel beam / no attachments':
+                "the Sentinel Beam projectile's (Reach's loud is another enum)",
+            "Reach-only fields (flyby response, ai velocity scales, autoaim lead)": 'no such field in Halo 2',
+            # damage effect, list 2: active camo damage 0.1 Reach's; list 4 + 5
+            'rider direct damage scale 1 / rider max transfer 0.4': "Reach's 1 / the clone's 0.4 (rider damage is a card "
+                                                                    "rule, memory halo-card-rules-rider-and-melee)",
+            'player responses (the hit flash)': "the Sentinel Beam damage's own screen response, kept",
+        },
     },
 
     # step 11 -- `python ai_firing_profile.py --h2-port focus_rifle`: Reach's ai\generic entry (m10) over Halo 2's BEAM
@@ -653,6 +702,35 @@ PORT = {
                  'animations for both species: a continuous beam on heat and battery, two zoom levels. Balanced through '
                  'the Plasma Rifle.'),
     },
+    # port_sound_refs on the built Sacred Icon test map (2026-12-03): every weapon / graph / firing sound OWN. Keeps:
+    'sound_keeps': {FX + r'\fo_firing': "the port's own firing lsnd (tracks Reach's 1p + 3p fire in / loop / out, track "
+                                        "gain -18), listed BORROW only because it sits in the effects folder",
+                    FX + r'\fo_overheat': "the port's own overheat lsnd (Reach's overheat in / loop, the FP oh_exit as its "
+                                          "out), the same case"},
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant'},
     'residency': {'levels': 'all', 'placements': False},
 }
+
+# BOOT LOG (CLASSIC; the full record: b7_focus_rifle_progress.md in the shared notes)
+#   boot 1 Outskirts ORIGINAL (2026-12-02, user): pickup prompt / icon, FP position + anims, fire rate, HUD, zoom, gun +
+#     world model, Marine trade good. Faults: the firing loop silent (Reach's 1p loop subsong decodes SILENT -> the 3p
+#     fire loop); Reach's violet layer missing (-> focus_rifle_haze.liquid, a second widget); the beam 'a bit below'.
+#   boots 2-3 Outskirts ORIGINAL: sounds good; layers good, every core x0.75 thinner.
+#   boots 4-5 The Arbiter BALANCED: Balanced, damage feel, Grunt / Elite trades pass. The overheat jerk: the Arbiter's
+#     r_thumb ~80 deg off in four anims (hold_nodes) AND o_h_exit's last frame 1.0 deg off idle (end_into, 8 frames).
+#   boots 6-9 Armed, BALANCED (The Arbiter, Outskirts, Sacred Icon): Elite, Grunt, Jackal, Drone, Brute (after Weapons
+#     Flags 0: the Beam Rifle donor's must-crouch kept them silent), Sentinel (Sacred Icon's plain aggressors; The
+#     Arbiter's _halo1 Sentinels keep their built-in beam), Flood fire it; drops pickable. THE FIRING VOLUME: three
+#     gestalt-gain cuts reached the map unheard -> the lsnd TRACK gain -18 = 'sound is good'.
+#   boots 2-10 THE BEAM START: the barrel's first-person offset moved +0.175 in all with no visible change -- it only starts
+#     the shot's trace. Boot 11 (pokes: world marker up, FP marker left, haze green): the FP model's marker draws the arc;
+#     boot 12: that marker +0.03 = 'the exact position', the muzzle light moved with it -> boot 13 (rebuilt): the arcs on
+#     their own `beam_start` marker (FP +0.03), the flash back on primary_trigger: 'everything is good now'.
+# CLOSE-OUT (2026-12-03, DONE). Closing checks on the built Sacred Icon test map: port_refs_audit 0 problems;
+#   port_sound_refs every sound OWN (keeps above); port_volume one own entry (#118), headroom 3.14 dB; check 10 (the
+#   Sentinel Beam's flare_large firing effect on primary_trigger, FP and world; the beam arcs on beam_start);
+#   port_glyphs --capture --game halo2 (U+E149, eight fonts byte for byte). 4b re-run: list 2 = 0 to port (ai scariness
+#   8, illumination recovery 0.1 written at the close-out, Reach's own; unbooted). 5b: reports/h2_focus_rifle_5b.txt.
+#   Fire rule: fired 30/s, k 1.000. Residency: all 13 kit resources; resident in the built Sacred Icon map.
+#   port_backup: F:\HaloPortBackups\2026-12-03_focus-rifle-h2.
+# Not rebuilt into the 13 levels (the batched rebuild is the user's go).

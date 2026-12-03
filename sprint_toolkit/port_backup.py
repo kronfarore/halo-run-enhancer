@@ -521,6 +521,7 @@ H2_SCRIPTS += tuple(s for s in (
     'h2_port_sounds.py', 'saw_port_foley.py', 'saw_port_sounds.py', 'h3_weapon_glyph.py',
     'h2_port_fp_anims.py', 'h2_graph_teach.py', 'h2_armed_test.py', 'h2_ar_ttk_4a.py',
     'h2_pl_ttk_4a.py', 'h2_pl_scope_fit.py', 'h2_tag_dump.py', 'h2_role_compare.py',
+    'h2_fo_ttk_4a.py', 'h2_map_poke.py', 'h2_fp_marker_pose.py',
     'reports/h2_plasma_launcher_reach_scope_ref.webp',
     'balance_Assault_Rifle_Halo3_to_Halo2.json')
     if s not in H2_SCRIPTS)

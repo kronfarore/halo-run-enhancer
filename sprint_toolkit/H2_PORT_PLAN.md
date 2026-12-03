@@ -1687,3 +1687,59 @@ per-widget `alpha` / `meters`; h2_role_compare survives a battery that runs out 
 with everyone, although less bad'; no further test):** Grenade Launcher (both grenades' danger radius 2.5 -> 0, minimum
 firing range 4 -> 0.5), Concussion Rifle (danger radius 0.5 -> 0, minimum 1 -> 0.5), Spartan Laser (minimum 2 -> 0.5; the
 beam's danger radius was 0). Not rebuilt into the 13 levels.
+
+## B7: what the Focus Rifle taught (2026-12-02 / 12-03, Step 8 alone, DONE)
+
+Reach's Focus Rifle is a complete Halo 2 port: `ports_h2/focus_rifle.py`. Tested in game, CLASSIC, 13 boots: Outskirts
+(Chief, Original, boots 1-3; Armed Jackal / Brute / Drone + Marine trade, boots 7-8), The Arbiter (Balanced, boots 4-6;
+Armed Elite / Grunt + Grunt / Elite trades), Sacred Icon (Armed Sentinel / Flood, boots 9-13), drops, world model (boot 1;
+held by every Armed species). Every item confirmed by the user ('everything is good now'). Residency: palette entry in all
+13 levels; ships with the batched rebuild. PORTING "Halo 2: the Focus Rifle, wave B7" is the recipe.
+
+**Step 4a (user):** the Plasma Rifle (Halo 1's pick): the ratio is x1 on every row, so Original = Balanced but for autoaim
+2 -> 2.4; the beam's damage as extra rows (3 a round, x1). Donor the Sentinel Beam (Halo 2's pickable twin of the
+mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels added.
+
+**For every port after it (observations of one port):**
+1. **FIND WHAT DRAWS A THING BEFORE TUNING IT.** Eight boots moved the barrel's first-person offset for a beam it does not
+   draw (it starts the shot's trace only). One boot of live pokes answered it -- each candidate moved a DIFFERENT way, a
+   colour change as the control that the poke reached the game (`h2_map_poke.py`: find a value in a staged map, the tag
+   that holds it, poke it in place; MCC re-reads the map when the LEVEL restarts, no rebuild). Calibrate by poke too,
+   then change the kit once.
+2. **A LIQUID ARC (tdtl, 'weapon to projectile') draws from its attachment marker on the FIRST-PERSON model**, ~0.03 wu
+   below where that marker sits (measured on one gun: h2_fp_marker_pose.py shows the marker dead centre on the barrel).
+   Give the arc its OWN marker (h2_port_geometry `marker_copies`, FP-only offset) so the muzzle flash keeps primary_trigger.
+3. **A LOOPING SOUND's level is its lsnd TRACK gain**: the gestalt playback gain (port_volume's knob) reached the map three
+   boots running and changed nothing audible. And Reach loop subsongs can decode SILENT: check each one's level.
+4. **Reach blends into idle, Halo 2 CUTS**: an animation ending off the next one's first frame jerks the whole gun
+   (`end_into`); a node Reach's Elite set turns away only in some animations snaps at every transition (`hold_nodes`).
+   Check every FP animation's last frame against idle f0, both species.
+5. **A non-Halo-2 source's AI weapon flags are not copied**: the entry keeps the DONOR's (the Beam Rifle's must-crouch kept
+   Brutes silent). Read the flags of the written entry; `set` Reach's own.
+6. **Armed Sentinels: test on Sacred Icon.** The Arbiter's are sentinel_aggressor_halo1, whose built-in Sentinel Beam the
+   squad weapon does not replace (an Armed-pass gap for every port, enhancer-side, handed off).
+
+**New to the kit:** h2_port_geometry `marker_copies`; h2_port_fp_anims kind 'reach' `hold_nodes` / `end_into`;
+h2_tagref.append_widget + h2_port_weapon `append_widgets`; h2_map_poke.py; h2_fp_marker_pose.py; port_volume
+'Focus Rifle' 0.14 (the name is Halo 4's bank port's too, dispatched per game).
+
+**Closed:** checks on the built Sacred Icon map (refs 0 problems, sounds OWN + 2 recorded keeps, volume headroom 3.14 dB,
+check 10), 4b re-run (list 2 = 0: ai scariness 8 / illumination recovery 0.1 written at the close-out, unbooted; 19
+decisions), 5b report (reports/h2_focus_rifle_5b.txt), fire rule 30/s k 1.000, glyph U+E149 captured, port_backup
+(F:\HaloPortBackups\2026-12-03_focus-rifle-h2), enhancer hand-off in the shared notes (`b7_focus_rifle_progress.md`).
+
+## Wave B: DONE (2026-12-03)
+
+All seven Reach ports are complete -- B1 DMR, B2 Needle Rifle, B3 Plasma Repeater, B4 Grenade Launcher, B5 Concussion
+Rifle, B6 Plasma Launcher, B7 Focus Rifle -- beside wave A (5), S1 and the SAW rework: 14 Halo 2 ports in the kit.
+**What it leaves for wave C (Halo 4 source, pilot the Storm Rifle):**
+- **The 13-level rebuild has still NOT run** (the user's go): it carries every wave B port, B6's danger-radius / minimum-
+  range change on the Grenade Launcher, Concussion Rifle and Spartan Laser, and the Focus Rifle. Until then each port is
+  in its test builds only.
+- **The route:** Reach copied FP animations by name; Halo 4 needs the arms RE-SOLVED (the pilot's job; the SAW route --
+  a donor's Halo 2 graphs retimed -- is the fallback, the dervish especially). Keep the Reach-route checks that are about
+  Halo 2, not Reach: last frames against idle (rule 4 above), FP-only marker offsets, loop subsong levels, the written
+  AI entry's flags, Armed species on their own levels.
+- **Open, the user's / the enhancer's call:** native Halo 2 weapons at arc 0 / 0 (session h2-arc-test-00); automating B5
+  rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; The Arbiter's built-in-beam Sentinels and the
+  Halo 2 volume knob on looping sounds (both in the B7 enhancer hand-off).

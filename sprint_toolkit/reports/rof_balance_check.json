@@ -1836,6 +1836,56 @@
   "chain": "balance_Plasma_Launcher_HaloReach_to_Halo2.json"
  },
  {
+  "game": "Halo 2",
+  "port": "Focus Rifle",
+  "source": "Halo Reach",
+  "balanced": {
+   "Rounds Per Second": 30.0,
+   "Rounds Per Second Max": 30.0,
+   "Shots Per Fire": 0
+  },
+  "damage rows": [
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\rifle\\focus_rifle\\damage_effects\\focus_rifle_beam",
+    "field": "Damage Upper Bound",
+    "block": null,
+    "value": 3.0,
+    "card": "Beam Damage",
+    "original": 3.0,
+    "note": "Reach's 3 a round plasma_fast; the Plasma Rifle ratio x1 (Halo 2's PR = Reach's PR)"
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\rifle\\focus_rifle\\damage_effects\\focus_rifle_beam",
+    "field": "Damage Upper Bound Max",
+    "block": null,
+    "value": 3.0,
+    "card": "Beam Damage",
+    "original": 3.0,
+    "note": "Reach's 3 a round plasma_fast; the Plasma Rifle ratio x1 (Halo 2's PR = Reach's PR)"
+   }
+  ],
+  "notes": [],
+  "port fires": [
+   30.0,
+   30.0
+  ],
+  "chain": "balance_Focus_Rifle_HaloReach_to_Halo2.json",
+  "source fires": 30.0,
+  "legs": [
+   [
+    "Plasma Rifle",
+    "Halo Reach",
+    "Halo 2",
+    7.5,
+    7.5
+   ]
+  ],
+  "intended": 30.0,
+  "k": 1.0
+ },
+ {
   "game": "Halo 3: ODST",
   "port": "SAW",
   "source": "Halo 4",
