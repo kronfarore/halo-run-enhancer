@@ -4273,8 +4273,9 @@ The Arbiter (Balanced; Armed Elite / Grunt), Sacred Icon (Armed Sentinel / Flood
   idle, Halo 2 CUTS (`end_into` eases the last 8 frames onto the target frame).
 * THE AI: the entry is Reach's (m10) over the Beam Rifle's, but a Reach source's weapon flags are not copied, so the
   Beam Rifle's 'must crouch to shoot' stayed and BRUTES never fired -> `set` Weapons Flags=0 (Reach's own). The
-  Arbiter's Sentinels (sentinel_aggressor_halo1) carry the Sentinel Beam as a UNIT weapon the squad weapon does not
-  replace: test Armed Sentinels on Sacred Icon (plain aggressors).
+  Sentinels on The Arbiter did not fire the port in one boot (boot 6); Sacred Icon's did (boot 9). UNCONFIRMED reading
+  of the map data: The Arbiter's squads are sentinel_aggressor_halo1, possibly holding a built-in Sentinel Beam the squad
+  weapon does not replace -- the user does not remember that from earlier Armed tests; a test must confirm or disprove it.
 
 ## Halo Reach
 

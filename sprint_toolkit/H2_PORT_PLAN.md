@@ -1716,8 +1716,10 @@ mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels 
    Check every FP animation's last frame against idle f0, both species.
 5. **A non-Halo-2 source's AI weapon flags are not copied**: the entry keeps the DONOR's (the Beam Rifle's must-crouch kept
    Brutes silent). Read the flags of the written entry; `set` Reach's own.
-6. **Armed Sentinels: test on Sacred Icon.** The Arbiter's are sentinel_aggressor_halo1, whose built-in Sentinel Beam the
-   squad weapon does not replace (an Armed-pass gap for every port, enhancer-side, handed off).
+6. **Armed Sentinels: Sacred Icon worked (boot 9); The Arbiter did not (boot 6, one boot).** UNCONFIRMED: The Arbiter's
+   squads are sentinel_aggressor_halo1, which may keep a built-in Sentinel Beam the squad weapon does not replace (a
+   reading of the map data; the user does not remember it from earlier Armed tests). Needs a test to confirm or
+   disprove; handed to the enhancer session as unconfirmed.
 
 **New to the kit:** h2_port_geometry `marker_copies`; h2_port_fp_anims kind 'reach' `hold_nodes` / `end_into`;
 h2_tagref.append_widget + h2_port_weapon `append_widgets`; h2_map_poke.py; h2_fp_marker_pose.py; port_volume
@@ -1741,5 +1743,5 @@ Rifle, B6 Plasma Launcher, B7 Focus Rifle -- beside wave A (5), S1 and the SAW r
   Halo 2, not Reach: last frames against idle (rule 4 above), FP-only marker offsets, loop subsong levels, the written
   AI entry's flags, Armed species on their own levels.
 - **Open, the user's / the enhancer's call:** native Halo 2 weapons at arc 0 / 0 (session h2-arc-test-00); automating B5
-  rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; The Arbiter's built-in-beam Sentinels and the
-  Halo 2 volume knob on looping sounds (both in the B7 enhancer hand-off).
+  rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; The Arbiter's Sentinels not firing the port
+  (UNCONFIRMED, needs a test) and the Halo 2 volume knob on looping sounds (both in the B7 enhancer hand-off).

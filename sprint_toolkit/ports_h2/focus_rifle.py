@@ -719,8 +719,9 @@ PORT = {
 #   boots 4-5 The Arbiter BALANCED: Balanced, damage feel, Grunt / Elite trades pass. The overheat jerk: the Arbiter's
 #     r_thumb ~80 deg off in four anims (hold_nodes) AND o_h_exit's last frame 1.0 deg off idle (end_into, 8 frames).
 #   boots 6-9 Armed, BALANCED (The Arbiter, Outskirts, Sacred Icon): Elite, Grunt, Jackal, Drone, Brute (after Weapons
-#     Flags 0: the Beam Rifle donor's must-crouch kept them silent), Sentinel (Sacred Icon's plain aggressors; The
-#     Arbiter's _halo1 Sentinels keep their built-in beam), Flood fire it; drops pickable. THE FIRING VOLUME: three
+#     Flags 0: the Beam Rifle donor's must-crouch kept them silent), Sentinel (Sacred Icon's plain aggressors; on The
+#     Arbiter, boot 6, they did not -- UNCONFIRMED why: its _halo1 aggressors may keep a built-in beam, a reading of the
+#     map data the user does not remember from earlier tests), Flood fire it; drops pickable. THE FIRING VOLUME: three
 #     gestalt-gain cuts reached the map unheard -> the lsnd TRACK gain -18 = 'sound is good'.
 #   boots 2-10 THE BEAM START: the barrel's first-person offset moved +0.175 in all with no visible change -- it only starts
 #     the shot's trace. Boot 11 (pokes: world marker up, FP marker left, haze green): the FP model's marker draws the arc;
