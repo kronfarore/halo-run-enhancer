@@ -1690,10 +1690,11 @@ beam's danger radius was 0). Not rebuilt into the 13 levels.
 
 ## B7: what the Focus Rifle taught (2026-12-02 / 12-03, Step 8 alone, DONE)
 
-Reach's Focus Rifle is a complete Halo 2 port: `ports_h2/focus_rifle.py`. Tested in game, CLASSIC, 13 boots: Outskirts
+Reach's Focus Rifle is a complete Halo 2 port: `ports_h2/focus_rifle.py`. Tested in game, CLASSIC, 16 boots: Outskirts
 (Chief, Original, boots 1-3; Armed Jackal / Brute / Drone + Marine trade, boots 7-8), The Arbiter (Balanced, boots 4-6;
-Armed Elite / Grunt + Grunt / Elite trades), Sacred Icon (Armed Sentinel / Flood, boots 9-13), drops, world model (boot 1;
-held by every Armed species). Every item confirmed by the user ('everything is good now'). Residency: palette entry in all
+Armed Elite / Grunt + Grunt / Elite trades; Armed Sentinel, boot 14), Sacred Icon (Armed Sentinel / Flood, boots 9-13),
+Quarantine Zone (Armed Sentinel, boots 14-16), drops, world model (boot 1; held by every Armed species). Every item
+confirmed by the user ('everything is good now'; boot 16: 'nothing to change'). Residency: palette entry in all
 13 levels; ships with the batched rebuild. PORTING "Halo 2: the Focus Rifle, wave B7" is the recipe.
 
 **Step 4a (user):** the Plasma Rifle (Halo 1's pick): the ratio is x1 on every row, so Original = Balanced but for autoaim
@@ -1708,7 +1709,8 @@ mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels 
    then change the kit once.
 2. **A LIQUID ARC (tdtl, 'weapon to projectile') draws from its attachment marker on the FIRST-PERSON model**, ~0.03 wu
    below where that marker sits (measured on one gun: h2_fp_marker_pose.py shows the marker dead centre on the barrel).
-   Give the arc its OWN marker (h2_port_geometry `marker_copies`, FP-only offset) so the muzzle flash keeps primary_trigger.
+   Lift the FP model's marker only (h2_port_geometry `marker_offsets`) and give the flash a copy at the tip
+   (`marker_copies` `muzzle_flash`) -- NOT the arc a marker of its own: see rule 6.
 3. **A LOOPING SOUND's level is its lsnd TRACK gain**: the gestalt playback gain (port_volume's knob) reached the map three
    boots running and changed nothing audible. And Reach loop subsongs can decode SILENT: check each one's level.
 4. **Reach blends into idle, Halo 2 CUTS**: an animation ending off the next one's first frame jerks the whole gun
@@ -1716,19 +1718,23 @@ mechanism: 30/s instant beam, heat + battery), the Beam Rifle's two zoom levels 
    Check every FP animation's last frame against idle f0, both species.
 5. **A non-Halo-2 source's AI weapon flags are not copied**: the entry keeps the DONOR's (the Beam Rifle's must-crouch kept
    Brutes silent). Read the flags of the written entry; `set` Reach's own.
-6. **Armed Sentinels: Sacred Icon worked (boot 9); The Arbiter did not (boot 6, one boot).** UNCONFIRMED: The Arbiter's
-   squads are sentinel_aggressor_halo1, which may keep a built-in Sentinel Beam the squad weapon does not replace (a
-   reading of the map data; the user does not remember it from earlier Armed tests). Needs a test to confirm or
-   disprove; handed to the enhancer session as unconfirmed.
+6. **SENTINELS HIDE THEIR WEAPON and hold it on their own `primary_trigger`**, so a held weapon's arcs and effects are
+   looked up by name on the Sentinel's body. Boot 13 gave the arcs a marker of their own -> boot 14: every Sentinel's
+   beam invisible. A marker a port's arc or effect names must exist on every body that hides its weapon (Sentinels:
+   primary_trigger); an effect on another marker just does not draw there (the flash: 'no problem'). Re-test Armed
+   Sentinels after ANY marker change.
+7. OPEN (the Armed pass, enhancer-side): The Arbiter's FIRST Sentinels fired their own Sentinel Beam (boots 6, 14), the
+   later ones the port. Its squads are all sentinel_aggressor_halo1 (a biped with a unit weapon); the test layout's start
+   Sentinels are plain. Which group came first is unknown, and later _halo1 squads took the port.
 
-**New to the kit:** h2_port_geometry `marker_copies`; h2_port_fp_anims kind 'reach' `hold_nodes` / `end_into`;
+**New to the kit:** h2_port_geometry `marker_copies` / `marker_offsets`; h2_port_fp_anims kind 'reach' `hold_nodes` / `end_into`;
 h2_tagref.append_widget + h2_port_weapon `append_widgets`; h2_map_poke.py; h2_fp_marker_pose.py; port_volume
 'Focus Rifle' 0.14 (the name is Halo 4's bank port's too, dispatched per game).
 
 **Closed:** checks on the built Sacred Icon map (refs 0 problems, sounds OWN + 2 recorded keeps, volume headroom 3.14 dB,
 check 10), 4b re-run (list 2 = 0: ai scariness 8 / illumination recovery 0.1 written at the close-out, unbooted; 19
 decisions), 5b report (reports/h2_focus_rifle_5b.txt), fire rule 30/s k 1.000, glyph U+E149 captured, port_backup
-(F:\HaloPortBackups\2026-12-03_focus-rifle-h2), enhancer hand-off in the shared notes (`b7_focus_rifle_progress.md`).
+(F:\HaloPortBackups\2026-12-03_focus-rifle-h2-final, after boot 16), enhancer hand-off in the shared notes (`b7_focus_rifle_progress.md`).
 
 ## Wave B: DONE (2026-12-03)
 
@@ -1743,5 +1749,5 @@ Rifle, B6 Plasma Launcher, B7 Focus Rifle -- beside wave A (5), S1 and the SAW r
   Halo 2, not Reach: last frames against idle (rule 4 above), FP-only marker offsets, loop subsong levels, the written
   AI entry's flags, Armed species on their own levels.
 - **Open, the user's / the enhancer's call:** native Halo 2 weapons at arc 0 / 0 (session h2-arc-test-00); automating B5
-  rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; The Arbiter's Sentinels not firing the port
-  (UNCONFIRMED, needs a test) and the Halo 2 volume knob on looping sounds (both in the B7 enhancer hand-off).
+  rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; The Arbiter's first Sentinels keeping their own
+  beam (B7 rule 7) and the Halo 2 volume knob on looping sounds (both in the B7 enhancer hand-off).

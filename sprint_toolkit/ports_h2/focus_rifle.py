@@ -3,9 +3,9 @@ r"""Focus Rifle into Halo 2 (H2_PORT_PLAN.md wave B (Reach), #B7, "Step 8", alon
 The port: Reach's model, textures, Spartan + Elite FP animations and sounds on a clone of Halo 2's SENTINEL BEAM (the
 pickable sentinel_aggressor_beam: spew 30/s, an instant beam, heat + battery, no magazine), with the Beam Rifle's two
 zoom levels and HUD added. Halo 2 draws that beam as a LIQUID (tdtl) object widget -- an arc from its attachment
-marker (the port's own `beam_start`, boot 12) to the projectile, held while firing -- not a contrail a round (Halo 1's
-recipe). The COVENANT CARBINE's
-graph-less `.model` and hull (the Concussion Rifle's / Plasma Launcher's). Yardstick the Plasma Rifle (step 4a, user
+marker (primary_trigger: lifted 0.03 on the FP model, boots 12-15) to the projectile, held while firing -- not a
+contrail a round (Halo 1's recipe). The COVENANT CARBINE's graph-less `.model` and hull (the Concussion Rifle's / Plasma
+Launcher's). Yardstick the Plasma Rifle (step 4a, user
 2026-12-02): reports/h2_focus_rifle_4a.md.
 """
 
@@ -126,8 +126,13 @@ PORT = {
         'muzzle_drop': 0.0,
         # BOOT 12 (pokes, user): the liquid arc drew 'a bit below' the muzzle although the FP model's primary_trigger is
         # posed dead centre on the barrel front; that marker +0.03 = 'the exact position', but the muzzle light on it moved
-        # too -> the arcs get their own marker: FP +0.03 up, world unchanged
-        'marker_copies': {'beam_start': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.03))},
+        # too -> boot 13 gave the arcs their own marker `beam_start` (FP +0.03) -- BOOT 14 (Armed Sentinels, The Arbiter +
+        # Quarantine Zone): every Sentinel's beam INVISIBLE. A Sentinel 'doesn't show readied weapon' and holds it on its
+        # own primary_trigger: a hidden weapon's arc is looked up on the Sentinel's body, which has no beam_start (boot 9's
+        # Sentinels, on primary_trigger, drew it). So: the arcs keep primary_trigger, lifted 0.03 in first person only;
+        # the firing effect moves to `muzzle_flash`, a copy at the unmoved tip (both models)
+        'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.0, 0.0, 0.03))},
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's (the AR's)
         'render': ['focus_rifle', r'focus_rifle\fp_focus_rifle'],
         'fine_weld': True,                    # the DMR's boot 1: tool's 1/512 weld drops small triangles
@@ -230,11 +235,13 @@ PORT = {
         ],
         'string_id_renames': [(DM + r'\focus_rifle_beam.damage_effect', {'anti_flood': ''}),
                               (FX + r'\focus_rifle_overheat.effect', {'primary_trigger': 'vent'}),
-                              # BOOT 12 (pokes, user): the arcs draw from `beam_start` (geometry marker_copies: the FP
-                              # model's lifted 0.03, the world model's at primary_trigger); the firing effect keeps
-                              # primary_trigger ('the muzzle light moved with it and needs to be moved down')
-                              (FX + r'\focus_rifle_beam.liquid', {'primary_trigger': 'beam_start'}),
-                              (FX + r'\focus_rifle_haze.liquid', {'primary_trigger': 'beam_start'})],
+                              # BOOT 14 (Sentinels drew no beam from `beam_start`, boot 13's arc marker): the arcs back
+                              # on primary_trigger (a fresh clone's; these two rows undo boot 13 in the kit), the FP
+                              # model's primary_trigger lifted 0.03 (geometry marker_offsets); the FIRING EFFECT moves
+                              # to `muzzle_flash` at the unmoved tip (boot 12: 'the muzzle light moved with it')
+                              (FX + r'\focus_rifle_beam.liquid', {'beam_start': 'primary_trigger'}),
+                              (FX + r'\focus_rifle_haze.liquid', {'beam_start': 'primary_trigger'}),
+                              (FX + r'\focus_rifle_firing.effect', {'primary_trigger': 'muzzle_flash'})],
         'wiring': [
             (WP, 'hlmt', SBG + r'\sentinel_gun', RF + r'\focus_rifle', 'world model', {'nth': 0}),
             (RF + r'\focus_rifle.model', 'mode', CC + r'\covenant_carbine', RF + r'\focus_rifle', 'the world render model', {'nth': 0}),
@@ -326,8 +333,8 @@ PORT = {
             # BOOT 10 (06a, a live poke to +0.108, user): 'definitely not up, not sure it moved at all' -- THIS OFFSET IS
             # ONLY WHERE THE SHOT'S TRACE STARTS: the drawn beam is a liquid arc from its attachment MARKER (boots 2-9 moved
             # nothing visible). Boot 11 (pokes): the FIRST-PERSON model's marker draws it; boot 12: that marker +0.03 =
-            # 'the exact position' -> the arc's own marker `beam_start` (geometry marker_copies) and this offset = that
-            # marker posed in the FP view (-0.067 + 0.03), so the trace and the drawn beam share their start
+            # 'the exact position' -> (boot 15, final) the FP model's primary_trigger lifted 0.03 (geometry marker_offsets)
+            # and this offset = that marker posed in the FP view (-0.067 + 0.03): the trace and the drawn beam share a start
             (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.037]),
             # step 4b close-out (2026-12-03): list 2's two rows, Reach's own (the Plasma Launcher's rule) -- the clone held
             # the Sentinel Beam's 4 / 1.0 (the light lingered a second after release)
@@ -627,7 +634,7 @@ PORT = {
             "flags'' cannot fire at maximum age": "a battery weapon (the Sentinel Beam's and Reach's): stops at empty",
             "barrel 0 acceleration / deceleration time'' 0, dual wield damage scale 0, error angle 0":
                 "Reach's 0 error (an instant beam); not dual-wieldable (the Sentinel Beam's)",
-            'barrel 0 first person offset 0.492, -0.066, -0.037': "the shot's trace start = the posed FP beam_start (boots "
+            'barrel 0 first person offset 0.492, -0.066, -0.037': "the shot's trace start = the posed FP primary_trigger (boots "
                                                                   "1-13: it does not draw the beam)",
             'magazines (missing) / firing effect 1 (missing) / attachment 2 change colour': "a battery weapon, one firing "
                                                                                             "effect, two attachments (the "
@@ -720,18 +727,25 @@ PORT = {
 #     r_thumb ~80 deg off in four anims (hold_nodes) AND o_h_exit's last frame 1.0 deg off idle (end_into, 8 frames).
 #   boots 6-9 Armed, BALANCED (The Arbiter, Outskirts, Sacred Icon): Elite, Grunt, Jackal, Drone, Brute (after Weapons
 #     Flags 0: the Beam Rifle donor's must-crouch kept them silent), Sentinel (Sacred Icon's plain aggressors; on The
-#     Arbiter, boot 6, they did not -- UNCONFIRMED why: its _halo1 aggressors may keep a built-in beam, a reading of the
-#     map data the user does not remember from earlier tests), Flood fire it; drops pickable. THE FIRING VOLUME: three
+#     Arbiter, boot 6, they did not -- see boots 14-16), Flood fire it; drops pickable. THE FIRING VOLUME: three
 #     gestalt-gain cuts reached the map unheard -> the lsnd TRACK gain -18 = 'sound is good'.
 #   boots 2-10 THE BEAM START: the barrel's first-person offset moved +0.175 in all with no visible change -- it only starts
 #     the shot's trace. Boot 11 (pokes: world marker up, FP marker left, haze green): the FP model's marker draws the arc;
 #     boot 12: that marker +0.03 = 'the exact position', the muzzle light moved with it -> boot 13 (rebuilt): the arcs on
 #     their own `beam_start` marker (FP +0.03), the flash back on primary_trigger: 'everything is good now'.
+#   boots 14-16 SENTINELS (user: re-test on The Arbiter + Quarantine Zone, 'where it always worked'): boot 14 -- every
+#     Sentinel's focus beam INVISIBLE (boot 13's regression: a Sentinel hides its weapon and holds it on its own
+#     primary_trigger, so the arc is looked up on its body, which has no beam_start). The Arbiter's FIRST Sentinels fired
+#     their own Sentinel Beam, the later ones the port (open, the Armed pass). Boot 15 (rebuilt): arcs on primary_trigger,
+#     lifted 0.03 on the FP model only (marker_offsets), the firing effect on `muzzle_flash` (a copy at the tip): 'All
+#     Sentinel fire again'; no flash on Sentinels (no muzzle_flash on their body: 'no problem'). Boot 16 (poke: the FP
+#     flare big + green): 'big green flash at the tip, so nothing to change'.
 # CLOSE-OUT (2026-12-03, DONE). Closing checks on the built Sacred Icon test map: port_refs_audit 0 problems;
 #   port_sound_refs every sound OWN (keeps above); port_volume one own entry (#118), headroom 3.14 dB; check 10 (the
-#   Sentinel Beam's flare_large firing effect on primary_trigger, FP and world; the beam arcs on beam_start);
+#   Sentinel Beam's flare_large firing effect -- an FP-only and a 3P-only system -- on muzzle_flash, the tip, confirmed
+#   boot 16; the beam arcs on primary_trigger);
 #   port_glyphs --capture --game halo2 (U+E149, eight fonts byte for byte). 4b re-run: list 2 = 0 to port (ai scariness
 #   8, illumination recovery 0.1 written at the close-out, Reach's own; unbooted). 5b: reports/h2_focus_rifle_5b.txt.
 #   Fire rule: fired 30/s, k 1.000. Residency: all 13 kit resources; resident in the built Sacred Icon map.
-#   port_backup: F:\HaloPortBackups\2026-12-03_focus-rifle-h2.
+#   port_backup: F:\HaloPortBackups\2026-12-03_focus-rifle-h2-final (after boot 16).
 # Not rebuilt into the 13 levels (the batched rebuild is the user's go).

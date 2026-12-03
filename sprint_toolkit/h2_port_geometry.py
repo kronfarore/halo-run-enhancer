@@ -19,7 +19,8 @@ key of that section:
     fine_weld       (opt-in) `tool render` with h2_tool_fineweld.exe: no 1/512-of-the-model weld (the DMR)
     decal_lift      (opt-in) {material: JMS units} model decals moved out along their normals (no z-fight)
     marker_copies   (opt-in, kind 'h3') {new: (output marker, world offset, fp offset)} a second marker
-                    moved per model, wu (the Focus Rifle's FP-only beam start, B7)
+                    moved per model, wu; marker_offsets {output marker: (world offset, fp offset)} moves
+                    one itself (the Focus Rifle, B7: FP-only beam lift, flash on a copy at the tip)
 
     python h2_port_geometry.py <key> [--only world,fp,<sub>] [--render] [--dump <xml>] [scale]
 """
@@ -277,11 +278,18 @@ def h3_convert(g, rel, world):
 def marker_copies(g, out, world):
     """`marker_copies` {new name: (output marker, world offset, fp offset)}: a second marker at an
     output marker's node / rotation / position, moved by an offset in wu (that node's frame) per
-    model. The Focus Rifle (B7, boot 12, 2026-12-03): a first-person LIQUID arc ('weapon to
-    projectile') draws from its attachment marker 0.03 wu below where the FP model's own marker
-    sits (the marker posed dead centre on the barrel front; the arc started 'a bit below' it),
-    while the firing effect on primary_trigger sat right -- the arc gets its own marker, lifted in
-    first person only (third person: unchanged, the enemies' beams looked right)."""
+    model; then `marker_offsets` {output marker: (world offset, fp offset)} moves a marker itself
+    (copies are taken from the UNMOVED marker).
+
+    The Focus Rifle (B7, 2026-12-03): a first-person LIQUID arc ('weapon to projectile') draws from
+    its attachment marker 0.03 wu below where the FP model's own marker sits (posed dead centre on
+    the barrel front; the arc started 'a bit below' it). Boot 13 gave the arc its own marker
+    (`beam_start`) -- and boot 14 found every SENTINEL's beam invisible: a Sentinel 'doesn't show
+    readied weapon' and holds it on its OWN primary_trigger, so a hidden weapon's arc is looked up
+    on the Sentinel's body, which has no beam_start. So the arc keeps primary_trigger, lifted in
+    first person only (`marker_offsets`), and the firing effect moves to a copy at the unmoved tip
+    (`marker_copies` muzzle_flash). A marker a port's effect or arc names must exist on every body
+    that hides its weapon (Sentinels: primary_trigger)."""
     for new, (src, w_off, fp_off) in (g.get('marker_copies') or {}).items():
         off = w_off if world else fp_off
         mk = [x for x in out.markers if x.name == src]
@@ -290,6 +298,13 @@ def marker_copies(g, out, world):
         m = mk[0]
         pos = tuple(m.pos[k] + off[k] * UNITS for k in range(3))
         out.markers.append(h2_jms.Marker(new, m.node, m.rot, pos, -1.0))
+    for name, (w_off, fp_off) in (g.get('marker_offsets') or {}).items():
+        off = w_off if world else fp_off
+        mk = [x for x in out.markers if x.name == name]
+        if not mk:
+            raise SystemExit('marker_offsets: no output marker %r' % name)
+        for m in mk:
+            m.pos = tuple(m.pos[k] + off[k] * UNITS for k in range(3))
 
 
 def h1_convert(g, rel, world):
