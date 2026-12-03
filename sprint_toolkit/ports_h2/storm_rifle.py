@@ -9,7 +9,7 @@ PORT = {
     'wave': 'C1',
     'name': 'Storm Rifle',
     'source': 'Halo 4',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine',
     'reservations': {
         'message_prefix': 'st2',
