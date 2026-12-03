@@ -1,0 +1,1 @@
+{"date": "2026-12-03", "level": "04a_gasgiant", "test": "Armed: Sentinel = focus_rifle, --no-replace", "condition": "h2_enemy_weapons SCRIPT_PROFILES swap -> focus_rifle (4ee7661 + 0f627e9); Balanced, god, cheat", "result": "CONFIRMED (user): the hangar helper Sentinels fire the port after the script re-equips them"}
