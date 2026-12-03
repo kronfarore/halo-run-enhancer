@@ -13670,6 +13670,354 @@
     "Ramp Up",
     "Misfire"
    ]
+  },
+  {
+   "weapon": "Storm Rifle",
+   "source": "Halo 4",
+   "donor": "Plasma Pistol",
+   "default_on": true,
+   "desc": "Storm Rifle carried from Halo 4 into Halo 2 with its own model, textures, sounds and its own Halo 4 first-person animations for both species; the overheat stands in for the manual vent. Balanced through the Plasma Pistol, its bolt by one and a half pistols.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Magnetism Angle",
+     "block": null,
+     "value": 11.25,
+     "card": "Magnetism",
+     "original": 10.0,
+     "note": "Halo 4's mode block 10 x1.125",
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 16.0,
+     "card": "Magnetism",
+     "original": 20.0,
+     "note": "Halo 4's mode block 20 x0.8",
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Autoaim Angle",
+     "block": null,
+     "value": 7.5,
+     "card": "Autoaim",
+     "original": 5.0,
+     "note": "Halo 4's mode block 5 x1.5"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 9.0,
+     "card": "Autoaim",
+     "original": 15.0,
+     "note": "Halo 4's mode block 15 x0.6"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Distribution Function",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Distribution Function",
+     "original": 0.0,
+     "index": "all"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Distribution Angle",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Distribution Function",
+     "original": 0.0,
+     "index": "all"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Firing Noise",
+     "block": "Barrels",
+     "value": 2,
+     "card": "Firing Noise",
+     "original": 2,
+     "note": "Halo 2's loud (Halo 4's 4 is another enum; B3)",
+     "index": "all"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Maximum Range",
+     "block": null,
+     "value": 100.0,
+     "card": "Projectile Range",
+     "original": 100.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Air Damage Range",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Range",
+     "original": 0.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Air Damage Range Max",
+     "block": null,
+     "value": 40.0,
+     "card": "Projectile Range",
+     "original": 40.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Water Damage Range",
+     "block": null,
+     "value": 0.0,
+     "card": "Projectile Range",
+     "original": 0.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Water Damage Range Max",
+     "block": null,
+     "value": 10.0,
+     "card": "Projectile Range",
+     "original": 10.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 27.5,
+     "card": "Projectile Velocity",
+     "original": 50.0,
+     "note": "Halo 4's bolt has no speed change: one speed, the initial velocity's ratio (20 -> 11)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 27.5,
+     "card": "Projectile Velocity",
+     "original": 50.0,
+     "note": "Halo 4's bolt has no speed change: one speed, the initial velocity's ratio (20 -> 11)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\projectiles\\storm_rifle_bolt",
+     "field": "Minimum Velocity",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Velocity",
+     "original": 0.0
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 6.0,
+     "card": "Bullet Damage",
+     "original": 8.0,
+     "note": "user 4a: damage by 1.5 Plasma Pistols (x0.75): the plain ratio halved the bolt (Halo 2's uncharged pistol bolt 7 is half Halo 4's 14)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 6.0,
+     "card": "Bullet Damage",
+     "original": 8.0,
+     "note": "user 4a: damage by 1.5 Plasma Pistols (x0.75): the plain ratio halved the bolt (Halo 2's uncharged pistol bolt 7 is half Halo 4's 14)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 6.0,
+     "card": "Bullet Damage",
+     "original": 8.0,
+     "note": "user 4a: damage by 1.5 Plasma Pistols (x0.75): the plain ratio halved the bolt (Halo 2's uncharged pistol bolt 7 is half Halo 4's 14)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Heat Recovery Threshold",
+     "block": null,
+     "value": 0.1,
+     "card": "Heat Threshold",
+     "original": 0.10000000149011612
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Heat Loss Per Second",
+     "block": null,
+     "value": 0.55,
+     "card": "Heat Loss",
+     "original": 0.550000011920929
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Overheated Heat Loss Per Second",
+     "block": null,
+     "value": 0.3,
+     "card": "Heat Loss",
+     "original": 0.30000001192092896
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Magnification Levels",
+     "block": null,
+     "value": 0,
+     "card": "Zoom",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Magnification Range",
+     "block": null,
+     "value": 0.0,
+     "card": "Zoom",
+     "original": 0.0,
+     "note": "no zoom (Halo 4's range 1 = none; the PR clone holds 0)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Magnification Range Max",
+     "block": null,
+     "value": 0.0,
+     "card": "Zoom",
+     "original": 0.0,
+     "note": "no zoom (Halo 4's range 1 = none; the PR clone holds 0)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Age Misfire Start",
+     "block": null,
+     "value": 0.0,
+     "card": "Misfire",
+     "original": 0.0,
+     "note": "user 4a: no misfire (Halo 4's)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Age Misfire Chance",
+     "block": null,
+     "value": 0.0,
+     "card": "Misfire",
+     "original": 0.0,
+     "note": "user 4a: no misfire (Halo 4's)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Rounds Per Second",
+     "block": "Barrels",
+     "value": 10.0,
+     "card": "Salvo Shooting",
+     "original": 10.0,
+     "note": "Halo 4's 10/s: the pistol is tapped, no rate ratio (fires 10/s under Halo 2's reset rule)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Rounds Per Second Max",
+     "block": "Barrels",
+     "value": 10.0,
+     "card": "Salvo Shooting",
+     "original": 10.0,
+     "note": "Halo 4's 10/s: the pistol is tapped, no rate ratio (fires 10/s under Halo 2's reset rule)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Shots Per Fire",
+     "block": "Barrels",
+     "value": 0.0,
+     "card": "Salvo Shooting",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Shots Per Fire Max",
+     "block": "Barrels",
+     "value": 0.0,
+     "card": "Salvo Shooting",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Fire Recovery Time",
+     "block": "Barrels",
+     "value": 0.0,
+     "card": "Fire Recovery Time",
+     "original": 0.0,
+     "note": "the PR clone's 0 (Halo 4's 0.0667 is a 15/s ceiling above its 10/s: no effect)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Projectiles Per Shot",
+     "block": "Barrels",
+     "value": 1.0,
+     "card": "Projectiles Per Shot",
+     "original": 1.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Rounds Per Shot",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Projectiles Per Shot",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Heat Generated Per Round",
+     "block": "Barrels",
+     "value": 0.08,
+     "card": "Heat Per Round",
+     "original": 0.09000000357627869
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\storm_rifle\\storm_rifle",
+     "field": "Age Generated Per Round",
+     "block": "Barrels",
+     "value": 0.006,
+     "card": "Age Per Round",
+     "original": 0.006,
+     "note": "Halo 4's 167 bolts: the pistol ratio x0.2 is degenerate (B5's keep-the-source rule)"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_storm_rifle\\fp_storm_rifle"
   }
  ],
  "Halo 3: ODST": [
