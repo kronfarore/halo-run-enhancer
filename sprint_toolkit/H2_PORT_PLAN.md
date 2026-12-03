@@ -1037,6 +1037,52 @@ taught" last, and with it a short "Wave B: DONE" note (what the wave leaves for 
 > users of the Sentinel Beam and Beam Rifle before the firing profile (B6 rule 1).
 > Then the COMMON DONE of "Step 8", "B7: what the Focus Rifle taught" and "Wave B: DONE" last.
 
+### Step 9: C1 Storm Rifle ALONE -- wave C's pilot (prepared 2026-12-03)
+
+User, 2026-12-03: "We continue with wave C. The rebuild can wait." ONE session, the wave's PILOT, with no other port
+session on the H2 kit. Done before it: 14 ports (wave A, S1, the SAW rework, wave B). The 13-level rebuild has still NOT
+run (the user's go). The Halo 4 route is HALF proven: the SAW rework already brought Halo 4's OWN FP animations onto both
+Halo 2 species (h2_port_fp_anims kind 'h4': h4_fp_dump -> h1_fp_retarget's arm re-solve -> the Halo 1 writer; the Chief
+needed no per-animation fix, the Dervish four). What C1 proves: the whole Halo 4 SOURCE (geometry, materials, CUI HUD,
+Wwise sounds, numbers, AI) through the Halo 2 tools, with the Reach route's Halo 2 checks.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C1 Storm Rifle | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 8", plus "B7: what the Focus Rifle taught" and "Wave B: DONE", "SAW rework: what it taught" (the
+Halo 4 FP route and its three Dervish rules), H1_PORT_PLAN "C1: what the Storm Rifle taught" (THE HALO 4 RECIPE: `h4:`
+names, h4_tags, the storm_fp DROP list and ARM_AXES, CUI at 3 px a unit, Wwise events, the heat rule) and PORTING "Halo 1:
+the Storm Rifle, the Halo 4 pilot" and "Halo 2: the SAW rework", memory hub-h2-ports, halo4-support-scoping, h4-port-kit.
+COMMON DONE: as "Step 8", "C1: what the Storm Rifle taught" last, written for the eight Halo 4 ports after it.
+
+### The Storm Rifle (C1), filled in -- ALONE, the wave's pilot
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the STORM RIFLE into Halo 2 (H2_PORT_PLAN.md wave C, #C1, "Step 9"). Source: Halo 4,
+> `objects\weapons\rifle\storm_assault_carbine\storm_assault_carbine` (H4EK). You are wave C's PILOT: keep
+> `c1_halo4_route.md` in the shared notes folder as the DMR kept b1_reach_route.md, and write "C1" for the eight after you.
+> Your config: ports_h2/storm_rifle.py (a stub). Reserved: prefix `st2`, glyph U+E14A (DECIMAL 57674),
+> `objects\weapons\rifle\storm_rifle`, effects `effects\objects\weapons\rifle\storm_rifle`, FP graph
+> `weapons\rifle\fp_storm_rifle\fp_storm_rifle`, HUD `ui\hud\storm_rifle` + `storm_rifle_*`, sounds
+> `sound\weapons\storm_rifle_port`, catalog name `Storm Rifle`.
+> STEP 4a WITH ME first: candidates in the config (provisional the Plasma Pistol, Halo 1's pick; alternatives the Needler,
+> the Covenant Carbine via Halo 4, the Sentinel Beam; peers Plasma Rifle, Brute Plasma Rifle, SMG, Needler). Halo 2 HAS
+> the Plasma Rifle, the Storm Rifle's role twin, but Halo 4 has none, so a plasma-rifle family row only hands back Halo 2's
+> numbers: say what that means for Halo 1's pick.
+> NEW for this port: (1) THE HALO 4 SOURCE END TO END: `h4:` tags (h4_tags.py), ONE render model for world and FP (fine
+> weld, B1), .material self-illum and control maps, the CUI HUD (3 px a unit; check Halo 4's own screen: no on-gun battery
+> counter), Wwise sounds (`bank 'halo4'`, multi-layer fire events, shared flyby / impact banks; check every loop's RMS,
+> B7); (2) THE FP ARMS by the SAW's kind 'h4' route, both species, its Dervish rules from the start (repose 'direction',
+> hand_offset_anims, hold_fingers); render Halo 4's own arms beside ours before boot 1 and count hand-in-gun
+> intersections; the FP position in `model_offset` (B1); (3) THE HEAT: Halo 4 drains heat while firing, and Halo 2 fires
+> by the reset rule (B3): fit heat a round to Halo 4's shots-to-overheat under drain, check it at x0.93 / x1.07; Halo 4's
+> manual vent has no Halo 2 twin (the overheat is the vent, as the Plasma Repeater); (4) donor the Plasma Rifle (spew,
+> heat, battery, dual wield cleared, two-handed; the graph-less `.model`, B3; Elites hold `pr` one-handed); (5) the AI
+> from Halo 4's m020 entry, its arc by B5 rule 1 if the bolt is ballistic.
+> Then the COMMON DONE of "Step 9", "C1: what the Storm Rifle taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
