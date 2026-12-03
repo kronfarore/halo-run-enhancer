@@ -337,7 +337,9 @@ def arm(m, hp, cards, salt=None):
     wpal = m.follow_all(base, [WPAL], [WPAL_ES], 'all')
     for pe in m.follow_all(base, [PROFILES], [PROFILES_ES], 'all'):
         pname = m.data[pe:pe + 0x20].split(bytes(1))[0].decode('latin-1')
-        enemy = SCRIPT_PROFILES.get(salt, {}).get(pname)
+        # the level name whatever the salt carries ('04a_gasgiant', '04a_gasgiant.map': the
+        # test-map tools pass the file name)
+        enemy = SCRIPT_PROFILES.get(str(salt).split('.')[0], {}).get(pname)
         if enemy not in usable:
             continue
         w = _pick(usable[enemy], _draw(salt, pe))
