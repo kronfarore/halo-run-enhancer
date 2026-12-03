@@ -18,6 +18,8 @@ key of that section:
     render          [folders under the weapon's parent dir] for `tool render` (--render)
     fine_weld       (opt-in) `tool render` with h2_tool_fineweld.exe: no 1/512-of-the-model weld (the DMR)
     decal_lift      (opt-in) {material: JMS units} model decals moved out along their normals (no z-fight)
+    marker_copies   (opt-in, kind 'h3') {new: (output marker, world offset, fp offset)} a second marker
+                    moved per model, wu (the Focus Rifle's FP-only beam start, B7)
 
     python h2_port_geometry.py <key> [--only world,fp,<sub>] [--render] [--dump <xml>] [scale]
 """
@@ -257,6 +259,7 @@ def h3_convert(g, rel, world):
         if nm in ('primary_trigger', 'primary trigger'):
             pos[2] -= g.get('muzzle_drop', 0.0)
         out.markers.append(h2_jms.Marker(nm, m['node'], rot, pos, -1.0))
+    marker_copies(g, out, world)
     gp = g.get('ground_point')
     if world and gp:
         # the middle of the model's x and z extent on its -y surface (Halo 1's 'auto', the
@@ -269,6 +272,24 @@ def h3_convert(g, rel, world):
                                          ((min(xs) + max(xs)) / 2.0, min(ys),
                                           (min(zs) + max(zs)) / 2.0), -1.0))
     return out
+
+
+def marker_copies(g, out, world):
+    """`marker_copies` {new name: (output marker, world offset, fp offset)}: a second marker at an
+    output marker's node / rotation / position, moved by an offset in wu (that node's frame) per
+    model. The Focus Rifle (B7, boot 12, 2026-12-03): a first-person LIQUID arc ('weapon to
+    projectile') draws from its attachment marker 0.03 wu below where the FP model's own marker
+    sits (the marker posed dead centre on the barrel front; the arc started 'a bit below' it),
+    while the firing effect on primary_trigger sat right -- the arc gets its own marker, lifted in
+    first person only (third person: unchanged, the enemies' beams looked right)."""
+    for new, (src, w_off, fp_off) in (g.get('marker_copies') or {}).items():
+        off = w_off if world else fp_off
+        mk = [x for x in out.markers if x.name == src]
+        if not mk:
+            raise SystemExit('marker_copies: no output marker %r to copy as %r' % (src, new))
+        m = mk[0]
+        pos = tuple(m.pos[k] + off[k] * UNITS for k in range(3))
+        out.markers.append(h2_jms.Marker(new, m.node, m.rot, pos, -1.0))
 
 
 def h1_convert(g, rel, world):

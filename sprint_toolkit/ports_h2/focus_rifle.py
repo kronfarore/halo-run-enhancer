@@ -123,6 +123,10 @@ PORT = {
         'markers': {'primary_trigger': 'primary_trigger', 'fx_vent': 'vent', 'right_hand': 'flashlight',
                     'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite', 'left_hand_spartan': 'left_hand_mc'},
         'muzzle_drop': 0.0,
+        # BOOT 12 (pokes, user): the liquid arc drew 'a bit below' the muzzle although the FP model's primary_trigger is
+        # posed dead centre on the barrel front; that marker +0.03 = 'the exact position', but the muzzle light on it moved
+        # too -> the arcs get their own marker: FP +0.03 up, world unchanged
+        'marker_copies': {'beam_start': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.03))},
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's (the AR's)
         'render': ['focus_rifle', r'focus_rifle\fp_focus_rifle'],
         'fine_weld': True,                    # the DMR's boot 1: tool's 1/512 weld drops small triangles
@@ -224,7 +228,12 @@ PORT = {
             (FX + r'\focus_rifle_haze.liquid', '0a200404ffffff00', '0a200404cc304800'),                   # core 1: (72, 48, 204)
         ],
         'string_id_renames': [(DM + r'\focus_rifle_beam.damage_effect', {'anti_flood': ''}),
-                              (FX + r'\focus_rifle_overheat.effect', {'primary_trigger': 'vent'})],
+                              (FX + r'\focus_rifle_overheat.effect', {'primary_trigger': 'vent'}),
+                              # BOOT 12 (pokes, user): the arcs draw from `beam_start` (geometry marker_copies: the FP
+                              # model's lifted 0.03, the world model's at primary_trigger); the firing effect keeps
+                              # primary_trigger ('the muzzle light moved with it and needs to be moved down')
+                              (FX + r'\focus_rifle_beam.liquid', {'primary_trigger': 'beam_start'}),
+                              (FX + r'\focus_rifle_haze.liquid', {'primary_trigger': 'beam_start'})],
         'wiring': [
             (WP, 'hlmt', SBG + r'\sentinel_gun', RF + r'\focus_rifle', 'world model', {'nth': 0}),
             (RF + r'\focus_rifle.model', 'mode', CC + r'\covenant_carbine', RF + r'\focus_rifle', 'the world render model', {'nth': 0}),
@@ -313,7 +322,12 @@ PORT = {
             # BOOT 5 (04a, user): 'another 0.015 units up' -> +0.015
             # BOOT 7 (03a Armed, user): 'further up, still not perfect' -> +0.01
             # BOOT 8 (03a Armed, user): 'still not good, let's do 0.02' -> +0.02
-            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, 0.008]),
+            # BOOT 10 (06a, a live poke to +0.108, user): 'definitely not up, not sure it moved at all' -- THIS OFFSET IS
+            # ONLY WHERE THE SHOT'S TRACE STARTS: the drawn beam is a liquid arc from its attachment MARKER (boots 2-9 moved
+            # nothing visible). Boot 11 (pokes): the FIRST-PERSON model's marker draws it; boot 12: that marker +0.03 =
+            # 'the exact position' -> the arc's own marker `beam_start` (geometry marker_copies) and this offset = that
+            # marker posed in the FP view (-0.067 + 0.03), so the trace and the drawn beam share their start
+            (WP, 'first person offset', 'barrels', 0, 0, [0.492, -0.066, -0.037]),
             # BOOT 6 (user): the firing loop's volume -- its TRACK gain (dB), the Sentinel's -3 -> -18 (sounds `gain` note)
             (FX + r'\fo_firing.sound_looping', 'gain', 'tracks', 0, 0, -18.0),
             (PJ, 'initial velocity', '', 0, 0, 4000.0),
