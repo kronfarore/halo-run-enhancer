@@ -13621,7 +13621,17 @@
      "note": "Reach's 3 a round plasma_fast; the Plasma Rifle ratio x1 (Halo 2's PR = Reach's PR)"
     }
    ],
-   "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_focus_rifle\\fp_focus_rifle"
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_focus_rifle\\fp_focus_rifle",
+   "tag_map": {
+    "jpt! objects\\weapons\\damage_effects\\smash_melee": "jpt! objects\\weapons\\damage_effects\\strike_melee"
+   },
+   "card_map": {
+    "Bullet Damage": "Beam Damage"
+   },
+   "skip_cards": [
+    "Ramp Up",
+    "Misfire"
+   ]
   }
  ],
  "Halo 3: ODST": [
