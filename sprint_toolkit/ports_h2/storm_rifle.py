@@ -41,7 +41,20 @@ NODES_JMS = dict((k, 'frame ' + v) for k, v in NODES.items())
 # slot 0 = input 0, slot 3 = input 1, BGRA
 PR_ON_COLOR = '0220030000ff000000000000000000000000ff00000000000000803f000000000000803f'
 _TAIL = '000000000000803f000000000000803f'
-ST_HEAT_ON = '02200300' + '0a1eff00' + '0' * 16 + '0a1eff00' + _TAIL       # 255, 30, 10 at every heat
+def _on(c0, c1):
+    """A PR-gauge on-colour transition by heat, (r, g, b) at heat 0 -> at heat 1."""
+    bgra = lambda c: '%02x%02x%02x00' % (c[2], c[1], c[0])
+    return '02200300' + bgra(c0) + '0' * 16 + bgra(c1) + _TAIL
+# BOOT 1 (user: 'the heat colour may sit behind the teal display, it does not fully light up like Halo 4's'): Halo 4's
+# display layers all take their tint FROM HEAT (cac_display_* albedo_tint, input `heat`, decoded): the heat stages
+# yellow 231, 255, 0 -> red over a constant si red; the base 165, 255, 220 -> ORANGE 255, 188, 0 at x1 -> x5
+# intensity; the wire outline 0, 255, 146 -> RED. Boot 1 drew the base and wire as static teal
+ST_HEAT_ON = _on((255, 200, 0), (255, 0, 0))
+ST_BASE_ON = _on((0, 128, 102), (255, 188, 0))
+ST_WIRE_ON = _on((0, 255, 115), (255, 0, 0))
+# B3's DISPLAY: the gauge's meter value held at 1 at every heat (fully lit, only the colour follows heat)
+PR_METER_VALUE = '02000000000000000000803f0000000000000000000000000000803f000000000000803f'
+ST_DISPLAY_VALUE = '020000000000803f0000803f0000000000000000000000000000803f000000000000803f'
 ST_CHEVRON_ON = '02200300' + '2dc8ff00' + '0' * 16 + '2dc8ff00' + _TAIL    # 255, 200, 45
 PR_OFF_OPACITY = '03000a000000003f83c02a3f00000000000000000000803f00000000000000000000803f0000803f00000000000000000000803f'
 ST_OFF_OPACITY = '03000a00000000000000000000000000000000000000803f00000000000000000000803f0000803f00000000000000000000803f'
@@ -151,8 +164,9 @@ PORT = {
     # teal on the plasma cannon's additive illum (B3's indicator). THE ON-GUN DISPLAY (srf_constant_meter on
     # `heat`): the HEAT PANEL = 7 stage images (`buildup`: stage k = k segments lit, picked by heat) -> the PR's
     # own heat-gauge shader (meter value AND colour by heat, B3): meter map = each texel's first lit stage
-    # (h2_port_textures 'stages', new for C1), alpha map = the full panel; the dim teal BASE (si 0, 0.26, 0.21)
-    # and bright WIRE outline (si 0, 1, 0.45) static additive. THE OVERHEAT CHEVRON (srf_blinn_selfillum by
+    # (h2_port_textures 'stages', new for C1), alpha map = the full panel; the dim teal BASE and bright WIRE outline
+    # (boot 1: static additive teal -> boot 2: B3's DISPLAY, the PR gauge held fully lit, colour by heat as Halo 4's
+    # albedo tint: base teal -> orange, wire teal -> red; shapes as alpha maps). THE OVERHEAT CHEVRON (srf_blinn_selfillum by
     # `overheated`): Halo 2 has no shader input for `overheated` (no Halo 2 shader names it) -> the PR gauge at a
     # constant level 0.8 = Halo 4's HEAT WARNING threshold: lit from heat 0.8, through the overheat's first 0.67 s
     'textures': {
@@ -166,11 +180,14 @@ PORT = {
                      PRW + r'\bitmaps\plasma_rifle_bump', 'bump_snorm', (1024, 512)),
                     (H4 + SBM + 'storm_assault_carbine_default_control.bitmap', 'storm_rifle_glow',
                      r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('tint', (0.0, 1.0, 0.73), 0), (512, 256)),
-                    # the base: grey up to 92 -> teal at half (Halo 4's si 0, 0.26, 0.21 x100 under a heat tint)
-                    (H4 + SBM + 'cac_display_base.bitmap', 'storm_rifle_display_base',
-                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('levels', 0, (0, 92), 0.0, (0.0, 0.5, 0.4)), None),
-                    (H4 + SBM + 'cac_display_wire.bitmap', 'storm_rifle_display_wire',
-                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('levels', 3, (0, 255), 0.0, (0.0, 1.0, 0.45)), None),
+                    # the base and wire SHAPES as gauge alpha maps (the base's grey up to 92 levelled to full alpha:
+                    # h2_port_textures 'levels' + 'alpha', boot 2), one display meter map held lit (B3's: alpha 0)
+                    (H4 + SBM + 'cac_display_base.bitmap', 'storm_rifle_base_alpha', PRW + r'\bitmaps\plasma_rifle_heat_gauge_alpha',
+                     ('levels', 0, (0, 92), 0.0, (1.0, 1.0, 1.0), 'alpha'), None),
+                    (H4 + SBM + 'cac_display_wire.bitmap', 'storm_rifle_wire_alpha', PRW + r'\bitmaps\plasma_rifle_heat_gauge_alpha',
+                     ('alpha_from', H4 + SBM + 'cac_display_wire.bitmap', 3), None),
+                    (None, 'storm_rifle_display_meter', PRW + r'\bitmaps\plasma_rifle_heat_gauge',
+                     ('gradient', 'u', False, (2.0, 3.0), 'alpha'), (16, 16)),
                     # the heat panel: stage k lit from heat k / 6 x 0.97 (B3: the bolt before the overheat lands ~0.95)
                     (H4 + SBM + 'buildup.bitmap', 'storm_rifle_heat_alpha', PRW + r'\bitmaps\plasma_rifle_heat_gauge_alpha',
                      ('stages', 'shape'), (128, 128)),
@@ -192,14 +209,16 @@ PORT = {
                 PRW + r'\bitmaps\plasma_rifle': ST + r'\bitmaps\storm_rifle'}),
             ('storm_rifle_glow', r'objects\weapons\fixed\plasma_cannon\shaders\plasma_illum',
              {r'objects\weapons\fixed\plasma_cannon\bitmaps\plasma_cannon': ST + r'\bitmaps\storm_rifle_glow'}),
-            ('storm_rifle_display_base', r'objects\weapons\fixed\plasma_cannon\shaders\plasma_illum',
-             {r'objects\weapons\fixed\plasma_cannon\bitmaps\plasma_cannon': ST + r'\bitmaps\storm_rifle_display_base'}),
-            ('storm_rifle_display_wire', r'objects\weapons\fixed\plasma_cannon\shaders\plasma_illum',
-             {r'objects\weapons\fixed\plasma_cannon\bitmaps\plasma_cannon': ST + r'\bitmaps\storm_rifle_display_wire'}),
             # the alpha FIRST (the Flamethrower's: a repoint refuses two records of one length)
             ('storm_rifle_display_heat', PRW + r'\shaders\plasma_rifle_gauge',
              {PRW + r'\bitmaps\plasma_rifle_heat_gauge_alpha': ST + r'\bitmaps\storm_rifle_heat_alpha',
               PRW + r'\bitmaps\plasma_rifle_heat_gauge': ST + r'\bitmaps\storm_rifle_heat_meter'}),
+            ('storm_rifle_display_base', PRW + r'\shaders\plasma_rifle_gauge',
+             {PRW + r'\bitmaps\plasma_rifle_heat_gauge_alpha': ST + r'\bitmaps\storm_rifle_base_alpha',
+              PRW + r'\bitmaps\plasma_rifle_heat_gauge': ST + r'\bitmaps\storm_rifle_display_meter'}),
+            ('storm_rifle_display_wire', PRW + r'\shaders\plasma_rifle_gauge',
+             {PRW + r'\bitmaps\plasma_rifle_heat_gauge_alpha': ST + r'\bitmaps\storm_rifle_wire_alpha',
+              PRW + r'\bitmaps\plasma_rifle_heat_gauge': ST + r'\bitmaps\storm_rifle_display_meter'}),
             ('storm_rifle_overheat', PRW + r'\shaders\plasma_rifle_gauge',
              {PRW + r'\bitmaps\plasma_rifle_heat_gauge_alpha': ST + r'\bitmaps\storm_rifle_overheat_alpha',
               PRW + r'\bitmaps\plasma_rifle_heat_gauge': ST + r'\bitmaps\storm_rifle_overheat_meter'}),
@@ -246,13 +265,18 @@ PORT = {
         # step 4a (user): the bolt is Halo 4's plasma_fast -- Halo 2 has that group (its own rows)
         'string_id_renames': [(WP, {'ready': 'primary_charged'}),
                               (DM + r'\storm_rifle_bolt.damage_effect', {'plasma_slow': 'plasma_fast'})],
-        # THE DISPLAY's colours (the cloned PR gauge's functions): the heat panel's meter_on_color Bungie's
-        # green -> red transition -> Halo 4's si red (255, 30, 10) at every heat; the chevron's -> Halo 4's amber
-        # (255, 200, 45); meter_off_opacity (Bungie's 0.5-0.67 pulse) -> 0 on both: Halo 4 draws only lit stages
-        'function_edits': [(ST + r'\shaders\storm_rifle_display_heat.shader', PR_ON_COLOR, ST_HEAT_ON),
-                           (ST + r'\shaders\storm_rifle_overheat.shader', PR_ON_COLOR, ST_CHEVRON_ON)]
+        # THE DISPLAY's colours (the cloned PR gauge's functions): meter_on_color, Bungie's green -> red transition
+        # by heat -> Halo 4's own ramps (boot 2: heat stages yellow -> red, base teal -> orange, wire teal -> red; the
+        # chevron Halo 4's amber 255, 200, 45 at every heat); meter_off_opacity (Bungie's 0.5-0.67 pulse) -> 0: Halo 4
+        # draws only what is lit; the base's and wire's meter_value held at 1 (B3's DISPLAY: always lit)
+        'function_edits': [(ST + r'\shaders\%s.shader' % sh, PR_ON_COLOR, on) for sh, on in (
+                               ('storm_rifle_display_heat', ST_HEAT_ON), ('storm_rifle_overheat', ST_CHEVRON_ON),
+                               ('storm_rifle_display_base', ST_BASE_ON), ('storm_rifle_display_wire', ST_WIRE_ON))]
                           + [(ST + r'\shaders\%s.shader' % sh, PR_OFF_OPACITY, ST_OFF_OPACITY)
-                             for sh in ('storm_rifle_display_heat', 'storm_rifle_overheat')],
+                             for sh in ('storm_rifle_display_heat', 'storm_rifle_overheat', 'storm_rifle_display_base',
+                                        'storm_rifle_display_wire')]
+                          + [(ST + r'\shaders\%s.shader' % sh, PR_METER_VALUE, ST_DISPLAY_VALUE)
+                             for sh in ('storm_rifle_display_base', 'storm_rifle_display_wire')],
         'wiring': [
             (WP, 'hlmt', PRW + r'\plasma_rifle', ST + r'\storm_rifle', 'world model'),
             (ST + r'\storm_rifle.model', 'mode', CC + r'\covenant_carbine', ST + r'\storm_rifle', 'the world render model', {'nth': 0}),
@@ -368,6 +392,10 @@ PORT = {
         # the FP position (the DMR's rule: arms and gun together, the weapon field 0): the SAW's to start
         'model_offset': (0.0, 0.0, -0.03),
         'kind': 'h4',
+        # BOOT 2 (04a, user: 'the flashlight is not centred on the Arbiter'): the FP light hangs on the arms'
+        # `flashlight` marker on `base` (the Flamethrower's 2026-11-04 finding), and the re-solve left `base` 27.5 deg
+        # turned / 7 cm off its bind (64 deg in the melee) -> held at its bind every frame (both species)
+        'pin_base': True,
         'retarget': {
             'graph': H4 + SFP + '.model_animation_graph',
             'render_model': RM,
@@ -545,8 +573,11 @@ PORT = {
                        'storm_rifle_overheat', 'storm_rifle_glow'),
         'fallback_box': (105, 191, 5, 34),
         'stretch': 1.4,
-        # the PR plate is the SMG's shape: 8 images, 0-3 bright (right / left / right out / left out), 4-7 dim
-        'all_images': {'dim': {4: 0, 5: 1, 6: 2, 7: 3}},
+        # the PR plate is the SMG's shape: 8 images, 0-3 bright (right / left / right out / left out), 4-7 dim.
+        # BOOT 1 (user: 'the icon as the currently equipped weapon is tiny'): the weapon box came from the PR's own
+        # pistol-sized symbol (diff against the PP plate: x 124..168, 44 x 27 px) -> the rifle box right of the
+        # plate's divider, the SAW's (105..191 x 5..34, 86 x 29), on every image
+        'all_images': {'dim': {4: 0, 5: 1, 6: 2, 7: 3}, 'boxes': {i: (105, 191, 5, 34) for i in range(8)}},
     },
     # Halo 4's crosshair, read off its CUI screen (ui\hud\weapons\covenant\assault_carbine.cui_screen): four 16 x 16
     # ac_tick wedges 1 unit off the centre (top-left flipped x, bottom-right flipped y, bottom-left both), opacity

@@ -301,6 +301,11 @@ def h3_main(t, argv):
                 v = mode[3] + (1.0 - mode[3]) * v
                 rgb = np.dstack([v * c * 255.0 for c in mode[4]])
                 out = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), 'RGB')
+                if len(mode) > 5 and mode[5] == 'alpha':
+                    # a 6th value 'alpha' (the Storm Rifle, C1 boot 1): the colour flat, the levelled channel as
+                    # ALPHA -- a gauge shader's alpha map (the PR gauge draws its shape from alpha, B3)
+                    flat = np.dstack([np.full(v.shape, c * 255.0) for c in mode[4]] + [v * 255.0])
+                    out = Image.fromarray(np.clip(flat, 0, 255).astype(np.uint8), 'RGBA')
             elif isinstance(mode, tuple) and mode[0] == 'alpha_from':
                 # ('alpha_from', other source, channel): the colour with ANOTHER map's channel as
                 # its alpha -- Halo 1's multipurpose RED (the reflection mask) as the specular mask
