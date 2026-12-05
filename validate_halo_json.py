@@ -61,12 +61,10 @@ problems = []
 # happened to the nine Halo 4 Hunter and Sentinel rows that used to sit here. Accepting
 # a finding only keeps it quiet; the card goes on being offered and patched, and the
 # write goes on landing nowhere. Prefer the gate.
+# (Empty since review U5 V8: its two entries, the Reach Gravity Hammer's Reload / Switch
+# Penalty, sat on a card that carries `"ignore": "yes"` -- never offered and never
+# patched, so there is nothing to accept. An ignored card is not resolution-checked.)
 ACCEPTED = {
-    ('Halo Reach', 'Gravity Hammer/Accuracy Penalties', 'Reload Penalty'):
-        'the Gravity Hammer has no Barrels values in Reach -- only seven Reach weapons '
-        'carry Reload/Switch Penalty and it is not one of them',
-    ('Halo Reach', 'Gravity Hammer/Accuracy Penalties', 'Switch Penalty'):
-        'same',
 }
 _seen_accepted = []
 
@@ -241,6 +239,10 @@ def check_structure():
     # 10. A grouped row's own step is what the patcher gives it (review U5 K2).
     check_groups()
 
+    # 11. Bounds that are numbers and the right way round, one row per write, a
+    #     `constraints` entry that says something (review U5 V8).
+    check_rows()
+
 
 # Keys whose value is either a plain value or a dict keyed BY GAME (the app resolves
 # them with resolve_gamed): on a card, on a target row, and in a `constraints` entry.
@@ -262,12 +264,10 @@ PSEUDO_ROWS = ('reload_anim', 'swap_anim', 'berserk_anim', 'sword_drain', 'morph
 
 
 def card_ignored(eff):
-    """halo_enhancer.is_ignored: the card is held out of every pool. Only a real yes
-    counts ('yes' / 'true' / '1' / true), so a typo cannot delete a card."""
-    v = eff.get('ignore')
-    if isinstance(v, bool):
-        return v
-    return isinstance(v, str) and v.strip().lower() in ('yes', 'true', '1')
+    """halo_enhancer.mod_ignored itself: the card is held out of every pool and, since
+    on_patch_map asks the same question, out of every patch. Only a real yes counts
+    ('yes' / 'true' / '1' / true), so a typo cannot delete a card."""
+    return he.mod_ignored(eff)
 
 
 def row_applies(t, game):
@@ -390,6 +390,77 @@ def check_offered():
                        f'in ({len(rows)} row(s), none for this game)', quiet)
 
 
+def _num(v):
+    """The number a `min` / `max` holds (apply_run does float() on it), or None."""
+    if isinstance(v, bool):
+        return None
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def check_rows():
+    """11. Three things the patcher takes on trust (review U5 V8):
+
+    * `min` / `max` must be numbers (a numeric string is one: apply_run converts) and
+      min must not be above max. Brute / Shield Use Vitality carried min 1, max 0 and
+      wrote 0 whatever the step.
+    * One row per write. Two rows of a card that apply in the same game to the same
+      field of the same tag (block, index, nth, flavour) are applied one after the
+      other: each pick counts twice. Rows are compared as the game patches them.
+    * A `constraints` entry needs `field`, `of` and one of `not_above` / `not_below`;
+      without them _apply_constraints has nothing to hold. (That its fields exist in
+      the game's plugin is checked with the plugins, in check_resolution.)
+    An ignored card is offered and patched nowhere; an ignored row likewise."""
+    for label, eff, _weapon in iter_effects():
+        if not isinstance(eff, dict) or card_ignored(eff):
+            continue
+        for where, t in _rows(eff):
+            if not isinstance(t, dict) or t.get('ignore'):
+                continue
+            name = t.get('field') if isinstance(t.get('field'), str) else 'row'
+            lo, hi = t.get('min'), t.get('max')
+            for key, v in (('min', lo), ('max', hi)):
+                if v is not None and _num(v) is None:
+                    report(f'{label}: {where} [{name}] "{key}" is {v!r} -- not a number '
+                           f'(the patcher does float() on it)')
+            if _num(lo) is not None and _num(hi) is not None and _num(lo) > _num(hi):
+                report(f'{label}: {where} [{name}] "min" {lo!r} is above "max" {hi!r} -- '
+                       f'every write lands on one of them, whatever the step')
+        for n, c in enumerate(eff.get('constraints') or []):
+            if (not isinstance(c, dict) or not c.get('field') or not c.get('of')
+                    or not (c.get('not_above') or c.get('not_below'))):
+                report(f'{label}: constraints[{n}] {c!r} needs "field", "of" and one of '
+                       f'"not_above" / "not_below" -- as it is it holds nothing')
+        said = {}
+        for game in declared_games(eff):
+            if game not in GAMES:
+                continue
+            seen = {}
+            for t in he.resolve_targets_for_game(eff.get('targets'), game, GAMES):
+                if any(t.get(k) for k in PSEUDO_ROWS) or t.get('enemy_weapon'):
+                    continue                # no plugin field write: its own op
+                key = (str(t.get('tag') or ''), str(t.get('field')), str(t.get('block')),
+                       str(t.get('index')), str(t.get('nth') or 0),
+                       bool(t.get('diff_prefix')), bool(t.get('diff_prefix_nl')),
+                       bool(t.get('diff_suffix')), bool(t.get('difficulty')),
+                       # a named bit is its own write: several rows may share 'Flags'
+                       str(t.get('flag') or t.get('set_bit') or t.get('clear_bit') or ''),
+                       bool(t.get('placed')))
+                seen[key] = seen.get(key, 0) + 1
+            for key, n in seen.items():
+                if n > 1:
+                    msg = (f'{n} rows write [{key[1]}]'
+                           + (f' (block {key[2]}' + (f', index {key[3]}' if key[3] != 'None' else '')
+                              + ')' if key[2] != 'None' else '')
+                           + (f' on {key[0]}' if key[0] else '')
+                           + ' -- each pick is applied once per row')
+                    said.setdefault(msg, []).append(game)
+        for msg, games in said.items():
+            report(f'{label} [{", ".join(games)}]: {msg}')
+
+
 def check_groups():
     """10. A `group` of rows is ONE input in the patcher: the box is pre-filled from the
     group's FIRST row and every member is patched with what the box holds. So a member's
@@ -478,8 +549,10 @@ def check_zoom_coverage(per_game):
     fielded = {g: app_fielded(s, g) for g, s in fielded.items()}
 
     def has(card, game):
-        # declared_games follows the ODST inheritance itself now
-        return isinstance(card, dict) and game in declared_games(card)
+        # declared_games follows the ODST inheritance itself now; a card held out of
+        # every pool (`ignore`) is no coverage
+        return (isinstance(card, dict) and not card_ignored(card)
+                and game in declared_games(card))
     for w, cards in sorted(weapons.items()):
         if w in ZOOM_EXEMPT:
             continue
@@ -767,9 +840,7 @@ def _targets_of(eff, game, cls, tpath):
     for t in resolve_gamed(eff.get('targets'), game) or []:
         if not isinstance(t, dict) or any(t.get(k) for k in PSEUDO_ROWS):
             continue
-        if t.get('games') and game not in t['games']:
-            continue
-        if t.get('skip_games') and game in t['skip_games']:
+        if not row_applies(t, game):        # its games / skip_games, and its own `ignore`
             continue
         field = resolve_gamed(t.get('field'), game)
         if field is None:
@@ -883,11 +954,18 @@ def check_resolution():
     Grenades block on 9 of the 13 levels that field them).
     """
     work = {}                       # game -> [(label, cls, path, [targets])]
+    _constraints = {label: [c for c in (eff.get('constraints') or []) if isinstance(c, dict)]
+                    for label, eff, _w in iter_effects() if isinstance(eff, dict)}
     for game in GAMES:
         if game not in MAPS:        # a game added to Missions without a sample list
             report(f'{game}: no sampled maps (MAPS) -- none of its cards is '
                    f'resolution-checked')
     for label, eff, _weapon in iter_effects():
+        if not isinstance(eff, dict) or card_ignored(eff):
+            # held out of every pool AND every patch (on_patch_map asks mod_ignored):
+            # there is nothing of it to resolve. 126 cards; the two findings that used
+            # to be ACCEPTED sat on one of them.
+            continue
         for game in declared_games(eff):
             if game not in MAPS:
                 continue            # an unknown name: structure rule 8 reports it
@@ -928,6 +1006,16 @@ def check_resolution():
             if p is None:
                 report(f'{label} [{game}]: no {cls} plugin', quiet)
                 continue
+            # a `constraints` entry holds two fields of the CARD's tag against each
+            # other (halo_patch._apply_constraints): both must be fields of this game
+            for c in _constraints.get(label) or ():
+                cb = resolve_gamed(c.get('block'), game)
+                for k in ('field', 'of'):
+                    cf = resolve_gamed(c.get(k), game)
+                    if isinstance(cf, str) and not p.find(cf, cb, 0):
+                        report(f'{label} [{game}]: constraints "{k}" {cf!r} is not in the '
+                               f'{cls} plugin (block {cb!r}) -- the relation is never held',
+                               quiet)
             keep = []
             ladder = [x for _f, _b, _n, _c, _p, tt in targets if tt.get('choice')
                       for x in (tt.get('ladder') or [])]
