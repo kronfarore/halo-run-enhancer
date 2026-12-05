@@ -474,6 +474,8 @@ def check_zoom_coverage(per_game):
             fielded.setdefault(game, set()).update(p['weapon'] for p in ports or ())
     except Exception:
         pass
+    # by the names the app drafts under ('Magnum' -> 'Pistol'), as is_inert asks
+    fielded = {g: app_fielded(s, g) for g, s in fielded.items()}
 
     def has(card, game):
         # declared_games follows the ODST inheritance itself now
@@ -599,6 +601,53 @@ try:
                 _PORTS.setdefault(_g, {})[_p['weapon']] = _p
 except Exception:
     pass
+# The names above are the RAW names of the Missions lists, and the app does not draft
+# by raw name (review U5 V4):
+#   * a level's 'Magnum' is the 'Pistol' cards (CONFIG weapon_aliases; an ODST variant
+#     falls back to its base): ModifierDatabase.resolve_weapon, the app's own;
+#   * an upgrade weapon is on no list at all and is fielded wherever its base is
+#     (ModifierDatabase._fielded_weapons).
+# Without this every Pistol card was "inert" in Halo 2, Halo 3, ODST, Reach and Halo 4
+# -- 106 card x game pairs that ARE drafted there, on every level whose list holds a
+# Magnum -- so a broken Pistol row went to the suppressed list and the run still ended
+# "0 problems", exit code 0.
+import contextlib                                # noqa: E402
+import io                                        # noqa: E402
+with contextlib.redirect_stdout(io.StringIO()):  # its load banner is the app's, not ours
+    _APP = he.ModifierDatabase(os.path.join(TOOL, 'halo.json'))
+
+
+def app_fielded(names, game):
+    """`names` (raw list names of one game) plus what the app resolves them to and the
+    upgrades their bases field."""
+    out = set(names)
+    out |= {_APP.resolve_weapon(n) for n in names}
+    for up, base in he.weapon_upgrades().items():
+        if he.upgrade_allowed_here(game, up) and (base in out
+                                                  or _APP.resolve_weapon(base) in out):
+            out.add(up)
+    return out
+
+
+for _g in list(_FIELDED):
+    _FIELDED[_g] = app_fielded(_FIELDED[_g], _g)
+# Owners an Options switch fields where no list names them. Like the heroes above they
+# count wherever the switch CAN field them, whatever it says today -- their cards are
+# drafted there once it is on:
+#   * Halo 4's Sentinels fight with h4_hostile_sentinels on, on h4_sentinel_missions
+#     (get_enemy_modifiers);
+#   * Halo 4's Sprint cards are folded in for the players unless h4_sprint_mode is
+#     'off' (get_player_modifiers_filtered);
+#   * ODST's red plasma rifle is offered as the Brute Plasma Rifle with
+#     odst_red_plasma_as_brute, wherever a level stocks a Plasma Rifle
+#     (get_level_weapons).
+for _mid in he.CONFIG.get('h4_sentinel_missions') or ():
+    if _mid in _MISSION_GAME:
+        _FIELDED[_MISSION_GAME[_mid]].add('Sentinel')
+if 'Halo 4' in _FIELDED:
+    _FIELDED['Halo 4'].add('Sprint')
+if 'Plasma Rifle' in _FIELDED.get('Halo 3: ODST', ()):
+    _FIELDED['Halo 3: ODST'].add('Brute Plasma Rifle')
 _ANY_FIELDED = set().union(*_FIELDED.values()) if _FIELDED else set()
 
 # A port's tag that the deployed maps lack but the EDITING KIT has is not a fault: the
