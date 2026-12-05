@@ -4291,6 +4291,47 @@ Sentinel).
   **A level SCRIPT that re-equips an AI (unit_add_equipment + a starting profile) undoes the Armed weapon** -- read
   `h2_script_dump.py <level> --grep unit_add_equipment` when an Armed species ignores its squad weapon.
 
+### Halo 2: the Storm Rifle, wave C1 (2026-12-03 / 12-05) -- the Halo 4 pilot: a heat display tinted by heat, Wwise sounds, a CUI crosshair
+
+Halo 4's Storm Rifle (`ports_h2/storm_rifle.py`), wave C's pilot, alone. Weapon donor Halo 2's PLASMA RIFLE (spew, heat +
+battery, its heat-gauge shader, overheat states, HUD; B3's), dual wield cleared, the Carbine's graph-less `.model`; Halo
+4's model, textures, FP animations (both species), Wwise sounds, CUI crosshair and numbers. Yardstick the Plasma Pistol,
+damage by 1.5 pistols (user). Tested in 4 boots: Outskirts (Original; Marine trade), The Arbiter (Balanced; Armed Elite /
+Grunt + trades), Sacred Icon (Armed Sentinel / Flood), Outskirts (Armed Jackal / Brute / Drone). Route note for the eight
+after it: the shared notes' c1_halo4_route.md.
+
+* THE HALO 4 SOURCE needs no new reader: `h4:` paths through h4_tags into the Halo 3 shapes -- h2_port_geometry and
+  h2_port_textures kind 'h3', `h3_weapon_values --kit h4` for 4a (aim: the MODE block). Halo 4's DXN normal maps decode
+  SIGNED ('bump_snorm'); a multi-image bitmap is h4_tags.bitmap_images. Dump a `.material`'s parameters (name, type, bitmap,
+  colour, function input) and DECODE ITS FUNCTIONS (base64 `function_definition_data`: type, flags, colour 0 / colour 1 BGRA)
+  before choosing a Halo 2 shader -- the boot-1 display fault came from a heat tint that was only in the functions.
+* 4a (user): Halo 1 picked the Plasma Pistol, whose ratio made the bolt STRONGER there (x1.29); in Halo 2 it HALVES it
+  (Halo 2's uncharged pistol bolt 7 = half Halo 4's 14). Pick: the pistol's rows, damage by 1.5 pistols (6 a bolt: Elite 2.4
+  s, Brute 7.1 s, between the Plasma Rifle and the SMG), no misfire (the ratio rule would have copied Halo 2's battery
+  misfire convention 0.9 / 0.5). Degenerate rows: the tapped pistol's rate (0) -> Halo 4's 10; battery x0.2 -> Halo 4's
+  0.006 (B5's rule). HEAT: Halo 2 drains while firing with BOTH losses, so Halo 4's heat carries as it is (bolt 27 at 2.6 s,
+  3 s vent; Balanced bolt 38 at 3.7 s). 10/s fires 10/s (k 1.000).
+* THE ON-GUN DISPLAY: Halo 4's heat panel is 7 STAGE images picked by heat -> the PR gauge, meter map = each texel's first
+  lit stage (h2_port_textures `('stages', 'meter'|'shape')`). Boot 1: 'it does not fully light up like Halo 4's' -- every
+  layer of Halo 4's display tints BY HEAT (albedo_tint, input `heat`): stages yellow -> red, base teal -> orange (x1 -> x5),
+  wire teal -> red. The base and wire moved to the PR gauge as B3's DISPLAY (meter value held 1, colour by heat; their shapes
+  as alpha maps: `levels` 6th value 'alpha'). The overheat CHEVRON (Halo 4: by `overheated`) -- no Halo 2 shader input names
+  `overheated` -> the PR gauge at a constant level 0.8 = Halo 4's heat warning threshold.
+* THE FP ARMS (the SAW's kind 'h4' route, both species, its three Dervish rules from the start) reproduce Halo 4's poses
+  (h4_fp_reference.py renders, 8 frames). New: map `{'hold': n}` (Halo 4's `overheated` sits 16-25 cm off its neighbours:
+  overheating's last frame held -- a still pose imports with tool's warning 'no animated nodes' and plays fine);
+  `end_into` for kind 'h4' (10 cuts per species, melee / ready_overheated 3.4 deg: Halo 4 blends, Halo 2 cuts); and
+  `pin_base` -- boot 2, 'the flashlight is not centred on the Arbiter': the FP light hangs on the arms' marker on `base`,
+  and the re-solve leaves `base` 27.5 deg / 7 cm off its bind (64 deg in the melee). The SAW's base sits 52 deg off.
+* SOUNDS: h2_port_sounds `h4_bank` + `wwise_bank` (Halo 1's h4_event: `<event>:k,..`, `<event>@<bank>`), one sound per
+  Halo 4 cue (the SAW's rule); fire = 5 layer specs mixed (9 permutations), fire_lod = the tails; flyby / impact from the
+  shared banks. All own, headroom 3.15 dB.
+* HUD: the crosshair from the CUI layout (`h4_art` + `layout`), sized by `px_per_unit` 1.343 (1280 x 720 CUI units = 1.5 px
+  a unit at 1080p, / 1.117 B3's rule) on a 200 px `canvas` (Halo 4's ring outgrows the PR's 180): 'good' first time. The
+  plate: the PR's weapon box is its own PISTOL-sized symbol (44 x 27) -- boot 1 'tiny' -> the rifle box (all_images `boxes`).
+* ARMED: Halo 4 m020's entry over the PR's (flags 0); two-handed (class rifle, dual cleared) -> shieldless Jackals, Grunt
+  half rate. Outskirts has NO Brute squads: the Armed rule REPLACES the start squads (`--no-replace` is for the Marine trade).
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

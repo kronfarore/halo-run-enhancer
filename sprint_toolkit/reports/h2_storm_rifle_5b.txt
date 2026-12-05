@@ -1,0 +1,21 @@
+Storm Rifle -- BALANCED (catalog rows on the ports), legendary, body shots (ttk_halo2)
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Storm Rifle (port)            6     10-10     10-10   60.0    -   0.00      0/0   27.5/27.5   100    0.5-2.75     7.5/9     
+Plasma Pistol                 7     20-20     20-20  140.0    -   0.00      0/0       11/11    40         0-0      6/12     
+Needler                       1       8-8   7.5-7.5    7.5   30   1.00   90/120         6/6    24     0.5-1.5      7/20     
+Covenant Carbine             11     15-15     15-15  165.0   18   2.30    36/90     400/400    40     0.3-0.6      3/17     
+Sentinel Beam                 2     30-30     30-30   60.0    -   0.00      0/0   1200/1200    30         0-0      1/12     
+Plasma Rifle                 10       6-9     6-7.5   75.0    -   0.00      0/0       14/14    40   0.25-0.75      6/12     
+Brute Plasma Rifle           10      8-11    7.5-10  100.0    -   0.00      0/0       14/14    40   0.25-0.75      6/12     
+SMG                        4.75     15-15     15-15   71.2   60   2.00  180/240     400/400    40      1-2.75      6/12     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Storm Rifle (port)            25 / 2.40 s      42 / 7.13 s       7 / 0.60 s      10 / 0.90 s
+Plasma Pistol                 29 / 7.58 s     72 / 24.01 s       6 / 0.25 s       9 / 2.51 s
+Needler                     199 / 31.60 s    500 / 80.40 s      40 / 6.07 s      60 / 8.73 s
+Covenant Carbine              14 / 2.67 s      23 / 6.70 s       4 / 0.50 s       6 / 0.93 s
+Sentinel Beam                 75 / 2.47 s     125 / 6.47 s      20 / 0.63 s      30 / 0.97 s
+Plasma Rifle                  20 / 2.60 s      50 / 9.30 s       4 / 0.47 s       6 / 0.73 s
+Brute Plasma Rifle            20 / 4.83 s     50 / 13.47 s       4 / 0.40 s       6 / 0.60 s
+SMG                           32 / 2.07 s     106 / 8.93 s       9 / 0.53 s      13 / 0.80 s

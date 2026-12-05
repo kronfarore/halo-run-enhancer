@@ -80,7 +80,7 @@ PORT = {
     'wave': 'C1',
     'name': 'Storm Rifle',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': 'objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine',
     'reservations': {
         'message_prefix': 'st2',
@@ -631,7 +631,20 @@ PORT = {
         'target': {'weapon': (WP, PPW + r'\plasma_pistol.weapon'),
                    'projectile': (PJ, PPW + r'\projectiles\plasma_pistol_bolt.projectile'),
                    'damage_effect': (DM + r'\storm_rifle_bolt.damage_effect', PPW + r'\damage_effects\plasma_pistol_bolt.damage_effect')},
-        'decisions': {},
+        # the close-out re-run (2026-12-05, after boot 4)
+        'decisions': {
+            'old message index 22 (source 14)': "the port's own pickup line (st2_*, h2_port_messages): not a number to port",
+            "deceleration time' 0.5 / illumination recovery 0.1 / active camo ding 0.4 / camouflage damage 0.25":
+                "Halo 4's own, written in numbers after the first 4b run (the PR clone held 0.6 / 0.05 / 0 / 0.2)",
+            'lightmap shadow mode never (source default)': "the PR clone's (world-model lighting bookkeeping; world model "
+                                                           "confirmed in game, boot 1)",
+            'charged illumination 0 (pistol 1)': "a spew trigger has no charge (the pistol's charged shot)",
+            'first person weapon offset 0': "the position lives in fp_anims model_offset (the DMR's rule)",
+            'autoaim / magnetism (first struct 2 / 25, 5 / 25)': "Halo 4's MODE block written (5 / 15, 10 / 20)",
+            'rounds between tracers 0 (source 1) / water gravity / prediction type': "the PR clone's: no tracer, B3's",
+            'heat warning threshold 0.8 / manual vent / aim falloffs': 'no such field in Halo 2 (the chevron lights from '
+                                                                     '0.8; the overheat is the vent)',
+        },
     },
 
     # BALANCED (step 4a, user 2026-12-03: reports/h2_storm_rifle_4a.md). The table reads Halo 2's PLASMA PISTOL's
@@ -683,3 +696,18 @@ PORT = {
                        'from_weapon': SW + r'\storm_assault_carbine',
                        'donor_weapon': PRW + r'\plasma_rifle'},
 }
+
+# CLOSE-OUT RECORD (2026-12-05, DONE). Boots, every item confirmed by the user, CLASSIC:
+#   boot 1 Outskirts ORIGINAL: pickup, FP + animations (Chief), firing + overheat, crosshair, battery / heat meters,
+#     sounds, bolt + flash, world model, Marine trade (Marines fire it); fixed: the on-gun display (Halo 4's layers all
+#     tint by heat -> base / wire on the PR gauge, colour by heat) and the HUD plate's rifle box
+#   boot 2 The Arbiter BALANCED: display + HUD icon good, Arbiter FP good, Balanced passes, Armed Elite / Grunt fire,
+#     drop, pickable, Elite / Grunt trade; fixed: the FP flashlight (pin_base: the re-solve turned `base` 27.5 deg)
+#   boot 3 Sacred Icon BALANCED: Arbiter flashlight good, Armed Sentinel + Flood pass
+#   boot 4 Outskirts BALANCED: Armed Jackal (shieldless, 35 locations) / Brute / Drone pass, Chief flashlight good
+# Closing checks on the built Outskirts test map: port_refs_audit 0 problems; port_sound_refs every sound OWN (0 borrowed);
+#   port_volume one own playback entry #110, headroom 3.15 dB; check 10 (the PR flash turned onto the bore at both muzzle
+#   markers); world model (boot 1); port_glyphs --capture --game halo2 (U+E14A, eight fonts byte for byte, 4a61482);
+#   resident in the built 03a (palette in all 13 kit resources). 4b re-run: the decisions above. 5b:
+#   reports/h2_storm_rifle_5b.txt (Balanced 60 dps: Elite 2.40 s, Brute 7.13 s). Fire rule 10/s k 1.000.
+# Not rebuilt into the 13 levels (the batched rebuild is the user's go).

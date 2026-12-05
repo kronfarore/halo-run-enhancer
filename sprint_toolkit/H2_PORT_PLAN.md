@@ -1807,3 +1807,44 @@ Rifle, B6 Plasma Launcher, B7 Focus Rifle -- beside wave A (5), S1 and the SAW r
   rule 1 in ai_firing_profile; rof_balance_check's placeholder misread; the Halo 2 volume knob on looping sounds (B7
   enhancer hand-off). The Arbiter's first Sentinels (B7 rule 7): explained and fixed enhancer-side (4ee7661), CONFIRMED
   in game (aa50bf1).
+
+## C1: what the Storm Rifle taught (2026-12-03 / 12-05, Step 9 alone, wave C's pilot, DONE) -- for the eight Halo 4 ports after it
+
+Halo 4's Storm Rifle is a complete Halo 2 port: `ports_h2/storm_rifle.py`. Tested in game, CLASSIC, 4 boots: Outskirts
+(Original, boot 1; Marine trade), The Arbiter (Balanced, boot 2; Armed Elite / Grunt + trades), Sacred Icon (Armed Sentinel /
+Flood + the Arbiter's flashlight, boot 3), Outskirts (Armed Jackal shieldless / Brute / Drone + the Chief's flashlight, boot
+4). Every item confirmed by the user. Residency: palette entry in all 13; ships with the batched rebuild. PORTING "Halo 2:
+the Storm Rifle, wave C1" is the recipe; the shared notes' `c1_halo4_route.md` is the step-by-step.
+
+**Step 4a (user):** the Plasma Pistol's rows, damage by 1.5 pistols (x0.75: 6 a bolt), no misfire. In Halo 2 the plain pistol
+ratio HALVES a Halo 4 bolt (Halo 2's uncharged bolt 7 vs Halo 4's 14), where Halo 1's made it stronger.
+
+**The Halo 4 route into Halo 2 (what the eight inherit):**
+1. **No new reader.** `h4:` paths through the Halo 3 tools: h2_port_geometry / h2_port_textures kind 'h3' (world_rm = fp_rm),
+   `h3_weapon_values --kit h4` (aim from the MODE block), the FP arms by the SAW's kind 'h4' (Halo 1's re-solve). Normal maps
+   are signed DXN ('bump_snorm'). Copy `ports_h2/storm_rifle.py` section by section.
+2. **READ THE MATERIALS' FUNCTIONS, not only their constants.** Halo 4 drives shader colours by object functions (`heat`,
+   `overheated`): base64 `function_definition_data` = type, flags, colour 0 / colour 1 (BGRA). The Storm Rifle's display
+   tints every layer by heat; boot 1 missed it ('does not fully light up like Halo 4's'). Halo 2 has a shader input for
+   `heat` (the PR gauge), NONE for `overheated`: approximate on heat (the chevron at the warning threshold 0.8).
+3. **PIN THE FP BASE (`pin_base`) on every kind 'h4' port.** The re-solve leaves `base` far off its bind (Storm Rifle 27.5
+   deg, the SAW 52 deg) and Halo 2 hangs the first-person flashlight on the arms' marker on `base` -- boot 2: 'the flashlight
+   is not centred on the Arbiter'. A follow-up card for the SAW was proposed.
+4. **Halo 4 BLENDS, Halo 2 CUTS (B7 rule 4 holds for Halo 4):** h2_fp_anim_seams after every --write; `end_into` (now for kind
+   h4, targets earlier in `map`). Halo 4's `overheated` is not between its neighbours: `{'hold': n}` of overheating's end (a
+   still pose: tool warns 'no animated nodes'; it plays).
+5. **Sounds:** `h4_bank` (Halo 1's h4_event specs), one sound per Halo 4 cue from the graph's .frame_event_list (sound events
+   with frame offsets); flyby / impact from the shared banks. **HUD:** the CUI layout + `px_per_unit` 1.343 / `canvas`; the
+   PR plate's weapon box is pistol-sized -- give a rifle all_images `boxes` (105..191 x 5..34).
+6. **Armed:** `--no-replace` keeps a level's own squads only -- Outskirts has no Brutes; the Armed rule replaces the start
+   squads. A two-handed port (not pistol, dual cleared) gets shieldless Jackals and the Grunt half rate on its own.
+
+**New to the kit (each opt-in, proven -- FP regenerations of SAW + Flamethrower byte-identical; proof st1 textures + sounds,
+old vs new 0 changed but tool's bitmap noise; reticle dry runs identical):** h2_port_textures `stages` / `levels` 'alpha';
+h2_port_fp_anims `hold` / kind-h4 `end_into`; h2_port_sounds `h4_bank`; h2_port_reticle `px_per_unit` / `canvas`;
+port_volume 'Storm Rifle' 0.15 (the next port 0.16).
+
+**Closed:** checks on the built Outskirts (refs 0 problems, sounds all OWN, headroom 3.15 dB, check 10, world model, glyph
+U+E14A captured 4a61482, resident), 4b re-run (8 decisions), 5b reports/h2_storm_rifle_5b.txt, fire rule k 1.000, catalog
+35 rows (7d93c0d), AI entry (ace9d11), port_backup F:\HaloPortBackups\2026-12-05_storm-rifle-h2-final, enhancer hand-off
+in the shared notes (`c1_storm_rifle_progress.md`).
