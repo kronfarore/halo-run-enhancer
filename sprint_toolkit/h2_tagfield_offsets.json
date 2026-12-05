@@ -161,6 +161,9 @@
  "damage_effect@objects\\weapons\\rifle\\plasma_repeater\\damage_effects\\plasma_repeater_bolt": {
   "instantaneous acceleration": 144
  },
+ "damage_effect@objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt": {
+  "instantaneous acceleration": 144
+ },
  "damage_effect@objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion": {
   "aoe core radius": 104,
   "instantaneous acceleration": 144,
@@ -320,6 +323,7 @@
   "animations[3].production flags": 2808,
   "animations[4].production flags": 3880,
   "animations[5].production flags": 4004,
+  "animations[6].production flags": 4023,
   "animations[8].production flags": 4376,
   "animations[8].weight": 4101,
   "animations[9].production flags": 3956,
@@ -468,6 +472,27 @@
   "sound references[7].flags": 1945,
   "sound references[8].flags": 1965,
   "sound references[9].flags": 1985
+ },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_storm_rifle\\fp_storm_rifle": {
+  "animations[11].production flags": 4379,
+  "animations[12].production flags": 4503,
+  "animations[14].production flags": 4751,
+  "animations[15].production flags": 4875,
+  "animations[16].production flags": 4915,
+  "animations[3].production flags": 3387,
+  "animations[4].production flags": 3511,
+  "animations[6].production flags": 3759,
+  "animations[8].production flags": 4007,
+  "sound references[10].flags": 2089,
+  "sound references[11].flags": 2109,
+  "sound references[12].flags": 2129,
+  "sound references[13].flags": 2149,
+  "sound references[14].flags": 2169,
+  "sound references[5].flags": 1989,
+  "sound references[6].flags": 2009,
+  "sound references[7].flags": 2029,
+  "sound references[8].flags": 2049,
+  "sound references[9].flags": 2069
  },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
   "animations[11].production flags": 4883,
@@ -651,6 +676,27 @@
   "sound references[7].flags": 2209,
   "sound references[8].flags": 2229,
   "sound references[9].flags": 2249
+ },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_storm_rifle\\fp_storm_rifle": {
+  "animations[11].production flags": 4643,
+  "animations[12].production flags": 4767,
+  "animations[14].production flags": 5015,
+  "animations[15].production flags": 5139,
+  "animations[16].production flags": 5179,
+  "animations[3].production flags": 3651,
+  "animations[4].production flags": 3775,
+  "animations[6].production flags": 4023,
+  "animations[8].production flags": 4271,
+  "sound references[10].flags": 2353,
+  "sound references[11].flags": 2373,
+  "sound references[12].flags": 2393,
+  "sound references[13].flags": 2413,
+  "sound references[14].flags": 2433,
+  "sound references[5].flags": 2253,
+  "sound references[6].flags": 2273,
+  "sound references[7].flags": 2293,
+  "sound references[8].flags": 2313,
+  "sound references[9].flags": 2333
  },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
   "animations[11].production flags": 5147,
@@ -1469,6 +1515,17 @@
   "magazines[0].rounds reloaded": 2732,
   "magazines[0].rounds total initial": 2718,
   "magazines[0].rounds total maximum": 2720
+ },
+ "weapon@objects\\weapons\\rifle\\storm_rifle\\storm_rifle": {
+  "barrels[0].acceleration time": 3147,
+  "barrels[0].age generated per round": 3319,
+  "barrels[0].deceleration time": 3151,
+  "barrels[0].deceleration time#1": 3195,
+  "barrels[0].error angle#1": 3251,
+  "barrels[0].heat generated per round": 3315,
+  "barrels[0].illumination recovery time": 3311,
+  "barrels[0].minimum error": 3223,
+  "barrels[0].rounds per second": 3139
  },
  "weapon@objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher": {
   "active camo ding": 996,
