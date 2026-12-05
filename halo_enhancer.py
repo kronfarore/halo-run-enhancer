@@ -3814,6 +3814,13 @@ class ModifierDatabase:
             # key since 2026-08-21 and this builder never copied it, so no card, no saved
             # run and no effect ever held one and the clamp was dead code (review U5 L1).
             'constraints': mod_data.get('constraints'),
+            # "Requires MCC running" (true, or a short reason): the card's effect is
+            # written into the running game, so the patcher warns before patching with
+            # MCC closed (MagnitudeEditorDialog._mcc_required reads it off the effect,
+            # halo_patch.collect_effects carries it there). This builder dropped it, so
+            # the flag could not work on any card (review U5, loader note; no card
+            # sets it yet).
+            'requires_mcc': mod_data.get('requires_mcc'),
             # inverted steps (MagnitudeEditorDialog._stacked_op): the card points its step
             # the other way, and the multiplier an inverted step never stacks below
             'invert_step': mod_data.get('invert_step'),
@@ -3863,7 +3870,8 @@ class ModifierDatabase:
         'name', 'desc', 'desc_overrides', 'desc_inverted', 'ignore', 'debug_desc', 'tag', 'games',
         'skip_games', 'wildcard', 'skull', 'skull_enemy', 'score_points',
         'affected_by_skull', 'swap_enemy', 'duration', 'special', 'dual_only',
-        'harder_when', 'easier_when', 'init_defaults', 'constraints', 'invert_step',
+        'harder_when', 'easier_when', 'init_defaults', 'constraints', 'requires_mcc',
+        'invert_step',
         'inverse_floor', 'color', 'exclusive', 'invertible', 'split_from', 'requires_zoom',
         'requires_pick', 'requires_config', 'requires_config_in', 'targets',
         'variant_family')
