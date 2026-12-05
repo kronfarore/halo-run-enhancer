@@ -1794,6 +1794,8 @@
 				},
 				"Homing Turn Rate": {
 					"desc": "Guided Angular Velocity Lower, Guided Angular Velocity Upper, Guided Angular Velocity At Rest",
+					"ignore": "yes",
+					"note": "Held out of the pools and of every patch (review U5 D7, user decision): the same edit as 'Homing Turn Rate (Charged)' -- same tag (the charged bolt, the only Plasma Pistol shot that homes), same rows, same step. The '(Charged)' card is the one kept.",
 					"debug_desc": "Everything homing on the Plasma Pistol lives on the CHARGED bolt, and no card named that tag -- the weapon's Projectile card points at the ordinary bolt, which is why the whole set read as absent. Measured on the charged bolt: `Guided Angular Velocity` 2.0 lower and upper, At Rest 50.0, Outer Range Error Radius 0.5, identical in Halo 3, ODST, Reach and Halo 4. Halo 2 carries only the pair, at **80.0** -- forty times the later games, which is why a Halo 2 charged bolt turns so much harder.\n\nLEADING is a separate row and a separate idea: `Targeted Leading Fraction` is how far AHEAD of a moving target the round aims, where the angular velocities above are how sharply it can turn once it is flying. Shipped 0.75 on the Flak Cannon from Halo 3 on, 0.5 on the Needler in Halo 2 and 1.0 from Halo 3, 1.0 on Reach's Plasma Launcher, and 0.5 rising to 1.0 on the Plasma Pistol's charged bolt. The Rocket Launcher and Incineration Cannon ship 0, so the row is inert on those two until something raises it. Halo 1 has no such field, and no Homing card reaches it.",
 					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 					"tag": { "Halo 2": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_charged_bolt", "Halo 3": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_charged_bolt", "Halo 4": "proj objects\\weapons\\pistol\\storm_plasma_pistol\\projectiles\\storm_plasma_pistol_charged_bolt" },
@@ -1806,6 +1808,8 @@
 				},
 				"Homing Accuracy": {
 					"desc": "Guided Projectile (Outer Range) Error Radius",
+					"ignore": "yes",
+					"note": "Held out of the pools and of every patch (review U5 D7, user decision): the same edit as 'Homing Accuracy (Charged)' -- same tag (the charged bolt), same row, same step. The '(Charged)' card is the one kept.",
 					"debug_desc": "Everything homing on the Plasma Pistol lives on the CHARGED bolt, and no card named that tag -- the weapon's Projectile card points at the ordinary bolt, which is why the whole set read as absent. Measured on the charged bolt: `Guided Angular Velocity` 2.0 lower and upper, At Rest 50.0, Outer Range Error Radius 0.5, identical in Halo 3, ODST, Reach and Halo 4. Halo 2 carries only the pair, at **80.0** -- forty times the later games, which is why a Halo 2 charged bolt turns so much harder.\n\nLEADING is a separate row and a separate idea: `Targeted Leading Fraction` is how far AHEAD of a moving target the round aims, where the angular velocities above are how sharply it can turn once it is flying. Shipped 0.75 on the Flak Cannon from Halo 3 on, 0.5 on the Needler in Halo 2 and 1.0 from Halo 3, 1.0 on Reach's Plasma Launcher, and 0.5 rising to 1.0 on the Plasma Pistol's charged bolt. The Rocket Launcher and Incineration Cannon ship 0, so the row is inert on those two until something raises it. Halo 1 has no such field, and no Homing card reaches it.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"tag": { "Halo 2": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_charged_bolt", "Halo 3": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_charged_bolt", "Halo 4": "proj objects\\weapons\\pistol\\storm_plasma_pistol\\projectiles\\storm_plasma_pistol_charged_bolt" },
@@ -2177,6 +2181,8 @@
 				},
 				"Charged Projectiles Per Shot": {
 					"desc": "For every projectily, fire this many (charged shot)",
+					"game": "Halo 1",
+					"note": "Halo 1 only since review U5 D7 (user decision: 'Projectiles Per Shot (Charged)' is the card for the charged barrel from Halo 2 on -- it carries the ammo cost and unlocks Distribution Function, and this one stepped the same Barrels[1] field beside it). Not ignored outright: Halo 1 has no '(Charged)' twin, and there this is the only card for the charged trigger (Triggers[1], which ships 1).",
 					"tag": { "Halo 1": "weap weapons\\plasma pistol\\plasma pistol", "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo Reach": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 4": "weap objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol & objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol_pve" },
 					"targets": [
 						{ "min": 1, "step": "*1.2", "field": "Projectiles Per Shot", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "index": 1, "easier_when": "increased" }
