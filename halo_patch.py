@@ -228,6 +228,14 @@ def collect_effects(rounds, mission_id=None, valid_bosses=None, levels_done=None
         if key not in seen:
             seen[key] = {'name': mod.get('name'), 'desc': mod.get('desc', ''),
                          'desc_overrides': mod.get('desc_overrides'),  # #7
+                         # The patch dialog asks the EFFECT for these two
+                         # (effect_desc(eff, inverted=...), effect_debug_desc(eff)) and
+                         # they were not carried: no card showed its mechanism tooltip
+                         # there, and an inverted Stable Grenades card showed the
+                         # positive sentence beside a row that says "Destroyed By
+                         # Explosions on" (review U5, key-contract note).
+                         'desc_inverted': mod.get('desc_inverted'),
+                         'debug_desc': mod.get('debug_desc'),
                          'tag': tag, 'targets': list(mod.get('targets') or []),
                          'skull': mod.get('skull'),
                          # a per-enemy skull (Assassins / Thunderstorm / Downpour) names
