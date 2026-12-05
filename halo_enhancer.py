@@ -10272,7 +10272,23 @@ class MagnitudeEditorDialog(QDialog):
                                 op = txt
                             parsed = self._hp.hm.parse_operator(op) if op else None
                             if parsed:
-                                val = self._hp.hm.OP_FUNCS[parsed[0]](base_v, parsed[1])
+                                # as the parsers write a whole-number field (apply_field):
+                                # the row's bounds, then halo_map.round_count -- a half
+                                # rounds away from the shipped value and a pick moves it
+                                # by at least 1. Python's round() gave 60 for 60 + 0.5
+                                # where the patch writes 61.
+                                hm_ = self._hp.hm
+                                new = hm_.OP_FUNCS[parsed[0]](base_v, parsed[1])
+                                lo, hi = t2.get('min'), t2.get('max')
+                                lo = None if lo is None else float(lo)
+                                hi = None if hi is None else float(hi)
+                                if lo is not None and not (parsed[0] == 'mul' and lo > 0
+                                                           and base_v == 0):
+                                    new = max(new, lo)
+                                if hi is not None:
+                                    new = min(new, hi)
+                                val = hm_.round_count(new, base_v, parsed[0],
+                                                      clamp_min=lo, clamp_max=hi)
                         total += int(round(val))
                         seen += 1
                     dle.setText(str(total) if seen else "?")
