@@ -9969,7 +9969,9 @@ class MagnitudeEditorDialog(QDialog):
             if derived:
                 # Auto-computed field: display-only; recalculated at patch time.
                 le.setReadOnly(True)
-                le.setToolTip("Auto-computed from the fields above; not editable.")
+                le.setToolTip("Written at patch time: the sum of these fields as the tag "
+                              "holds them after every card's edits. Shown here: the "
+                              "shipped values with THIS card's edits; not editable.")
                 le.setStyleSheet("background-color: #101010; color: #7ac07a; "
                                  "border: 1px dashed #3a3a3a; padding: 4px; border-radius: 3px;")
             elif t.get('choice'):
@@ -10181,27 +10183,37 @@ class MagnitudeEditorDialog(QDialog):
         if zr is not None:
             v.addWidget(self._wrap(zr))
 
-        # Wire derived rows: live-recompute from the source rows' vanilla values
-        # with the user's pending operators applied.
+        # Wire derived rows: live-recompute the sum the patch will write for THIS card
+        # (halo_patch._apply_derived): every source field's shipped value, with this
+        # card's pending op on the ones it steps -- the op for its pick count, as
+        # _apply plans it. It used to add up only the sources this card has a row for
+        # and to apply the per-pick text: 'Ammo Inventory' on the Halo 3 SMG showed 270
+        # (the raised inventory alone) for a total of 330 (review U5 K5).
         for dt, dle in [(t2, l2) for t2, l2 in local_rows if t2.get('derived')]:
             def make_upd(dt=dt, dle=dle, srcs=tuple(dt['derived']), tag=eff['tag']):
                 def upd():
-                    total, seen = 0.0, 0
-                    for t2, l2 in local_rows:
-                        f2 = t2.get('field')
-                        if t2 is dt or f2 not in srcs:
-                            continue
-                        base_v = self._vanilla_num(tag, f2, t2.get('block'),
-                                                   t2.get('nth', 0) or 0)
+                    total, seen = 0, 0
+                    mine = {t2.get('field'): (t2, l2) for t2, l2 in local_rows
+                            if t2 is not dt and t2.get('field') in srcs}
+                    for f2 in srcs:
+                        t2, l2 = mine.get(f2, (None, None))
+                        base_v = self._vanilla_num(tag, f2, (t2 or dt).get('block'),
+                                                   (t2 or dt).get('nth', 0) or 0)
                         if base_v is None:
                             continue
-                        txt = row_value(l2).strip()
-                        parsed = self._hp.hm.parse_operator(txt) if txt else None
-                        val = (self._hp.hm.OP_FUNCS[parsed[0]](base_v, parsed[1])
-                               if parsed else base_v)
-                        total += val
+                        val = base_v
+                        if t2 is not None:
+                            txt = row_value(l2).strip()
+                            try:
+                                op = self._stacked_op(eff, t2, txt) if txt else ''
+                            except Exception:
+                                op = txt
+                            parsed = self._hp.hm.parse_operator(op) if op else None
+                            if parsed:
+                                val = self._hp.hm.OP_FUNCS[parsed[0]](base_v, parsed[1])
+                        total += int(round(val))
                         seen += 1
-                    dle.setText(str(int(round(total))) if seen else "?")
+                    dle.setText(str(total) if seen else "?")
                 return upd
             upd = make_upd()
             for t2, l2 in local_rows:

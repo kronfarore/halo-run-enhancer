@@ -897,6 +897,13 @@ def check_resolution():
                     report(f'{label} [{game}]: FIELD not in plugin: {field!r} '
                            f'(block {block!r})', quiet)
                     continue
+                # a `derived` row is the sum of its sources (halo_patch._apply_derived):
+                # each of them has to be a field of this game too (Halo 1's weap has no
+                # 'Rounds Inventory Maximum')
+                for src in t.get('derived') or ():
+                    if not tp.find(src, block, 0):
+                        report(f'{label} [{game}]: {field!r} is derived from {src!r}, '
+                               f'which is not in the plugin (block {block!r})', quiet)
                 # the operator against the field's type (an enum is not multiplied)
                 for why in type_problems(t, fld, ladder):
                     report(f'{label} [{game}]: {field!r} (block {block!r}): {why}', quiet)

@@ -1017,15 +1017,30 @@ def sync_h1_trigger_rates(m):
 
 
 def _apply_derived(m, cls, path, effect_name, op, plugin):
-    """Write a derived field (sum of its source fields' current values) into
-    every tag matching (cls, path). Needs the per-tag read/write interface of
-    the H2 parser; H1 has no derived fields."""
+    """Write a derived field (the sum of its source fields' CURRENT values) into every
+    tag matching (cls, path), through the parser's own per-tag read and write: every
+    map class has the pair, with one signature.
+
+    This used to answer "derived fields are Halo 2 only" for any map without `p2o`.
+    The guard dates from when there were two games and was there to keep Halo 1 out,
+    whose weap plugin has no 'Rounds Inventory Maximum'. It kept Halo 3, ODST, Reach
+    and Halo 4 out as well, where 60 card x game rows declare 'Rounds Total Maximum =
+    Rounds Inventory Maximum + Rounds Loaded Maximum' and the dialog shows the sum:
+    the total stayed at its shipped figure beside the raised ceiling, and with it the
+    starting weapons, which this module arms from that total after the ops (review U5
+    K5). The identity is measured, not assumed: on every weap tag with a magazine on
+    every baseline -- Halo 2 27 tags, Halo 3 27, ODST 26, Reach 22, Halo 4 46 -- the
+    total is exactly inventory + loaded.
+
+    The plugin decides now: a game whose plugin lacks the field or one of its sources
+    (Halo 1) gets a failure row that names them, not a skip."""
     field, block = op['field'], op.get('block')
     index = op.get('index', 0) or 0
     ref = f"{cls} {path}"
-    if not hasattr(m, 'p2o'):  # H2-only marker; H1 HaloMap also has read_tag_field
-        return [{'effect': effect_name, 'tag': ref, 'field': field,
-                 'ok': False, 'skip': True, 'reason': 'derived fields are Halo 2 only'}]
+    absent = [f for f in [field] + list(op['derived']) if plugin.find(f, block, 0) is None]
+    if absent:
+        return [{'effect': effect_name, 'tag': ref, 'field': field, 'ok': False,
+                 'reason': "not in this game's plugin: " + ', '.join(absent)}]
     tags = m.find_tags(cls, path)
     if not tags:
         return [{'effect': effect_name, 'tag': ref, 'field': field,
@@ -1044,7 +1059,11 @@ def _apply_derived(m, cls, path, effect_name, op, plugin):
         if old is None:
             results.append({**r, 'ok': False, 'reason': 'derived field unresolved'})
         else:
-            results.append({**r, 'ok': True, 'old': old, 'new': total})
+            # what the field HOLDS: the write is held to the field's type, and two
+            # int16 sources can sum past one
+            new = m.read_tag_field(tbase, field, plugin, block, index)
+            results.append({**r, 'ok': True, 'old': old,
+                            'new': total if new is None else new})
     return results
 
 
