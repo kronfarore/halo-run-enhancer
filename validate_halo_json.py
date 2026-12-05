@@ -16,6 +16,7 @@ Exit code is 0 only when nothing is reported.
 """
 import json
 import os
+import struct
 import sys
 
 TOOL = os.path.dirname(os.path.abspath(__file__))
@@ -69,6 +70,10 @@ ACCEPTED = {
 _seen_accepted = []
 
 inert = []
+# Rule 12's second list: single ROWS that change nothing while their card still does
+# something (another row moves, or the row moves on another difficulty). Counted, shown
+# with --all, not a problem.
+dead_rows = []
 
 
 def report(msg, quiet=False):
@@ -823,7 +828,10 @@ def flavors(field, t):
     if t.get('diff_suffix'):
         return [f'{field} ({x})' for x in ('Legendary', 'Heroic', 'Normal', 'Easy')]
     if t.get('difficulty'):
-        return [f'{x} {field}' for x in ('Impossible', 'Legendary', 'Normal', 'Easy')]
+        # the four names apply_difficulty prefixes (halo_patch: the run's internal
+        # difficulty). 'Legendary' stood here in place of 'Hard': no plugin has a
+        # 'Legendary <field>' dial, and the Hard one was never looked at.
+        return [f'{x} {field}' for x in ('Impossible', 'Hard', 'Normal', 'Easy')]
     return [field]
 
 
@@ -944,6 +952,88 @@ def type_problems(t, fld, ladder=()):
     return out
 
 
+def value_op(t, fld, init_fields=()):
+    """Rule 12: the (operator, value) a card's DEFAULT pick applies to this row, or None
+    when the row is not judged -- it can always change something, or what it writes is
+    not a number this pass can follow:
+      a choice and its followers, a named bit, a derived total, a placement bit;
+      a Zoom ladder (`from_zero`), a placeholder zero (`zero_is`: an operator works on
+      what the 0 stands for), an adding twin (`add_step`), a direction asked at draft
+      time; a `steps` ladder with a set or an addition on it; a field the card's own
+      init_defaults seeds; a row with no default step (its magnitude is typed)."""
+    if (t.get('choice') or t.get('follows_choice') or t.get('flag') or t.get('set_bit')
+            or t.get('clear_bit') or t.get('derived') or t.get('placed')
+            or t.get('from_zero') or t.get('zero_is') is not None or t.get('add_step')
+            or t.get('ask_direction')):
+        return None
+    if fld.get('type') not in hm.TYPE_FMT:
+        return None
+    if str(t.get('field') or '').lower() in init_fields:
+        return None
+    if t.get('set') is not None:
+        sval = t['set']
+        if isinstance(sval, str):
+            sval = (fld.get('options') or {}).get(sval.strip().lower())
+        return None if _num(sval) is None else ('set', _num(sval))
+    lad = t.get('steps')
+    st = t.get('step')
+    if isinstance(lad, list) and lad:
+        ops = [hm.parse_operator(s) if isinstance(s, str) else None for s in lad]
+        if any(o is None or o[0] != 'mul' for o in ops):
+            return None
+        st = st if isinstance(st, str) else lad[0]
+    return hm.parse_operator(st) if isinstance(st, str) else None
+
+
+def port_values(label, game, ucls, upath, field, block, nth, idx):
+    """What a ported weapon's field holds when its cards run, or None when the catalog
+    does not write it. The port's balance rows are written first on every patch
+    (weapon_ports.active_ports): `value` with Balance on, `original` -- the source
+    game's number -- with it off. So for such a field the baseline's bytes are not what
+    the card multiplies, and a card is dead only if it moves NEITHER number."""
+    import fnmatch
+    port = _PORTS.get(game, {}).get(label.split('/')[0])
+    if not port:
+        return None
+    parts = [x.strip().lower() for x in str(upath).split(' & ')]
+    out = []
+    for r in port.get('balance') or ():
+        if (r.get('class') != ucls or r.get('field') != field
+                or (r.get('block') or None) != (block or None)
+                or (r.get('nth') or 0) != (nth or 0)):
+            continue
+        if idx != 'all' and (r.get('index') or 0) != (idx or 0):
+            continue
+        tag = str(r.get('tag') or '').lower()
+        if not any(tag == x or ('*' in x and fnmatch.fnmatch(tag, x)) for x in parts):
+            continue
+        out += [v for v in (_num(r.get('value')), _num(r.get('original'))) if v is not None]
+    return out or None
+
+
+def moves(old, zop, t, ftype):
+    """Would the parsers' field writer (apply_tag_field in halo_map / halo2_map /
+    halo3_map) store something else than `old` for this row's default pick? The same
+    steps: the meaning mapping (negate / offset), the operator, the row's bounds (a
+    multiplier never lifts a zero onto a floor), the whole-number rule and the type's
+    own range."""
+    oper, val = zop
+    scale = -1.0 if t.get('negate') else 1.0
+    offset = float(t.get('offset') or 0.0)
+    lo, hi = _num(t.get('min')), _num(t.get('max'))
+    meaning = hm.OP_FUNCS[oper](scale * old + offset, val)
+    if lo is not None and not (oper == 'mul' and lo > 0 and scale * old + offset == 0):
+        meaning = max(meaning, lo)
+    if hi is not None:
+        meaning = min(meaning, hi)
+    new = (meaning - offset) / scale
+    if ftype in hm.FLOAT_TYPES or ftype in hm.ANGLE_TYPES:
+        return abs(new - old) > max(1e-9, 1e-6 * abs(old))
+    new = hm.round_count(new, old, oper, scale, offset, lo, hi)
+    new, _was = hm.clamp_to_type(ftype, new)
+    return new != old
+
+
 def check_resolution():
     """Per game: build the work list, then walk the maps ONE AT A TIME.
 
@@ -993,14 +1083,20 @@ def check_resolution():
                 init = he.resolve_gamed_exact(init, game)
             seeds = (str(init.get('block')).lower()
                      if isinstance(init, dict) and init.get('block') else None)
+            # fields a Halo 1 style recipe copies or sets by name (rule 12: their rows
+            # are not judged by the shipped value)
+            init_fields = (set(str(k).lower() for k in (init.get('set') or {}))
+                           | set(str(k).lower() for k in (init.get('copy') or []))
+                           if isinstance(init, dict) else set())
             work.setdefault(game, []).append(
-                (label, tag, cls, tpath, _targets_of(eff, game, cls, tpath), seeds))
+                (label, tag, cls, tpath, _targets_of(eff, game, cls, tpath), seeds,
+                 init_fields))
 
     for game, items in work.items():
         # The plugin half needs no map at all, so it is settled first and the field is
         # dropped from the map walk once it is known to be missing.
         live = []
-        for label, tag, cls, tpath, targets, seeds in items:
+        for label, tag, cls, tpath, targets, seeds, init_fields in items:
             p = plugin(game, cls)
             quiet = is_inert(label, game)
             if p is None:
@@ -1027,11 +1123,10 @@ def check_resolution():
                 if tp is None:
                     report(f'{label} [{game}]: no {ucls} plugin', quiet)
                     continue
-                fld = None
-                for nm in flavors(field, t):
-                    fld = tp.find(nm, block, nth)
-                    if fld:
-                        break
+                # every difficulty flavour the plugin has; `fld` = the first
+                flds = [f for f in (tp.find(nm, block, nth) for nm in flavors(field, t))
+                        if f]
+                fld = flds[0] if flds else None
                 if not fld:
                     report(f'{label} [{game}]: FIELD not in plugin: {field!r} '
                            f'(block {block!r})', quiet)
@@ -1056,8 +1151,15 @@ def check_resolution():
                 # `index` (0 when the row names none; 'all' = every element)
                 idx = resolve_gamed(t.get('index'), game)
                 idx = 0 if idx in (None, '') else idx
+                # the row as THIS game reads it (negate / offset / zero_is may be per-game)
+                tg = dict(t, field=field, **{k: resolve_gamed(t.get(k), game)
+                                             for k in ('negate', 'offset', 'zero_is')})
+                zop = value_op(tg, fld, init_fields)
+                pv = (port_values(label, game, ucls, upath, field, block, nth, idx)
+                      if zop is not None else None)
                 keep.append((field, block, nth, idx, ucls, upath, fld,
-                             bool(seeds and block and str(block).lower() == seeds)))
+                             bool(seeds and block and str(block).lower() == seeds),
+                             tg, flds, zop, pv))
             live.append((label, tag, cls, tpath, keep))
 
         found = {}                  # label -> tag resolved on some map
@@ -1073,6 +1175,14 @@ def check_resolution():
         # (review U5 V6).
         filled = {}                 # row key -> its own element read somewhere
         some = {}                   # row key -> the block had ANY element somewhere
+        # Rule 12, dead by value (review U5, section G Z1). Rule "filled" asks whether a
+        # row's element EXISTS; nothing asked what it holds. A multiply on a stored 0 is
+        # 0, a step at its bound stays there, a `set` to what is stored changes nothing:
+        # the patch row says ok, the pick is spent, and with score scaling on the card
+        # still raises the multiplier. Per judged row (value_op) and difficulty flavour:
+        # did the default pick change ANY element of any matching tag on any baseline?
+        moved = {}                  # (row key, flavour field name) -> True
+        stock = {}                  # (row key, flavour field name) -> sample of values
         n_read = 0
         for mn, fn in map_paths(game):
             try:
@@ -1093,27 +1203,64 @@ def check_resolution():
                     hits[key] = h
                 return hits[key]
 
+            walked = {}
+
+            def elements(b, f, idx):
+                # the elements a row's field lives in, walked once per map: the rows
+                # of a card (and the cards of a tag) mostly share one block
+                k = (b, tuple(f['block_offsets']), repr(idx))
+                if k not in walked:
+                    try:
+                        walked[k] = m.follow_all(b, f['block_offsets'],
+                                                 f.get('block_sizes'), idx)
+                    except Exception:       # an index spec the parser refuses
+                        walked[k] = None
+                return walked[k]
+
             for label, tag, cls, tpath, keep in live:
                 if tags_for(cls, tpath):
                     found[label] = True
-                for field, block, nth, idx, ucls, upath, fld, _seeded in keep:
+                for field, block, nth, idx, ucls, upath, fld, _seeded, t, flds, zop, pv in keep:
                     key = (label, field, block, nth, repr(idx), ucls, upath)
                     if tags_for(ucls, upath):
                         tfound[(ucls, upath)] = True
-                    if filled.get(key):
+                    if not filled.get(key):
+                        for _tp, b in tags_for(ucls, upath):
+                            if elements(b, fld, idx):
+                                filled[key] = True
+                                break
+                            if idx != 'all' and not some.get(key) and elements(b, fld, 'all'):
+                                some[key] = True
+                    if zop is None:
                         continue
-                    for _tp, b in tags_for(ucls, upath):
-                        try:
-                            hit = m.follow_all(b, fld['block_offsets'],
-                                               fld.get('block_sizes'), idx)
-                        except Exception:       # an index spec the parser refuses
-                            hit = None
-                        if hit:
-                            filled[key] = True
-                            break
-                        if idx != 'all' and not some.get(key) and m.follow_all(
-                                b, fld['block_offsets'], fld.get('block_sizes'), 'all'):
-                            some[key] = True
+                    for f2 in flds:             # rule 12, per difficulty flavour
+                        fk = (key, f2['name'])
+                        if moved.get(fk):
+                            continue
+                        if pv is not None:      # a port's field: the catalog's numbers
+                            if any(moves(v, zop, t, f2['type']) for v in pv):
+                                moved[fk] = True
+                            else:
+                                stock[fk] = sorted(set(pv))[:3]
+                            continue
+                        fmt = hm.TYPE_FMT[f2['type']][0]
+                        for _tp, b in tags_for(ucls, upath):
+                            leaves = elements(b, f2, idx)
+                            if not leaves:
+                                if _seeded:     # the patcher grows the block first:
+                                    moved[fk] = True    # an ancestor's values arrive
+                                continue
+                            for leaf in leaves:
+                                old = hm.raw_to_display(f2['type'], struct.unpack_from(
+                                    fmt, m.data, leaf + f2['offset'])[0])
+                                if moves(old, zop, t, f2['type']):
+                                    moved[fk] = True
+                                    break
+                                seen = stock.setdefault(fk, [])
+                                if len(seen) < 3 and old not in seen:
+                                    seen.append(old)
+                            if moved.get(fk):
+                                break
             del m                   # one map at a time: Halo 4's eight are 5.5 GB
 
         if not n_read:
@@ -1130,7 +1277,45 @@ def check_resolution():
                 else:
                     report(f'{label} [{game}]: tag resolves on 0 maps  ({tag})', quiet)
                 continue
-            for field, block, nth, idx, ucls, upath, _fld, seeded in keep:
+            # 12. dead by value: every row judged, every flavour of every row read on
+            #     some baseline, none moved -> the card is a problem. A single dead row
+            #     (or flavour) beside live ones goes to the dead_rows list.
+            verdicts = []               # (row, [dead flavour names], [live ones])
+            for row in keep:
+                field, block, nth, idx, ucls, upath, _fld, _seeded, t, flds, zop, _pv = row
+                key = (label, field, block, nth, repr(idx), ucls, upath)
+                if zop is None:
+                    verdicts.append((row, None, None))
+                    continue
+                dead = [f2['name'] for f2 in flds
+                        if (key, f2['name']) in stock and not moved.get((key, f2['name']))]
+                alive = [f2['name'] for f2 in flds if moved.get((key, f2['name']))]
+                verdicts.append((row, dead, alive))
+
+            def said(row, names):
+                t = row[8]
+                op = ('set %r' % (t['set'],) if t.get('set') is not None
+                      else str(t.get('step') or (t.get('steps') or ['?'])[0]))
+                key = (label, row[0], row[1], row[2], repr(row[3]), row[4], row[5])
+                vals = sorted({round(v, 4) if isinstance(v, float) else v
+                               for n in names for v in stock.get((key, n), [])})
+                which = '' if names == [row[0]] else ' (%s)' % ', '.join(
+                    n.replace(row[0], '').strip(' ()') or n for n in names)
+                return '[%s]%s %s on %s' % (row[0], which, op,
+                                            ' / '.join(str(v) for v in vals) or '?')
+
+            if verdicts and all(d and not a for _r, d, a in verdicts):
+                report(f'{label} [{game}]: DEAD BY VALUE -- the default pick changes no '
+                       f'byte on any baseline: '
+                       + '; '.join(said(r, d) for r, d, _a in verdicts[:4])
+                       + (' ...' if len(verdicts) > 4 else ''), quiet)
+            else:
+                for r, d, a in verdicts:
+                    if d:
+                        dead_rows.append(f'{label} [{game}]: {said(r, d)}'
+                                         + (' -- live on the other difficulties'
+                                            if a else ''))
+            for field, block, nth, idx, ucls, upath, _fld, seeded, _t, _flds, _zop, _pv in keep:
                 key = (label, field, block, nth, repr(idx), ucls, upath)
                 if seeded or filled.get(key):
                     continue
@@ -1248,6 +1433,15 @@ if __name__ == '__main__':
         if '--all' in sys.argv:
             for pr in pending:
                 print(' ', pr)
+    if dead_rows:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(dead_rows)} row(s) that change nothing in a card whose '
+                  f'other rows (or other difficulties) do -----')
+            for pr in dead_rows:
+                print(' ', pr)
+        else:
+            print(f'({len(dead_rows)} row(s) change nothing in a card whose other rows do '
+                  f'-- a multiply on a stored 0, a value at its bound; --all lists them)')
     if inert:
         if '--all' in sys.argv:
             print(f'\n----- {len(inert)} inert card(s): the game does not field this '
