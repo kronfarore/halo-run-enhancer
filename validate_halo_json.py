@@ -964,13 +964,27 @@ def check_resolution():
                 # halo_enhancer makes at _seeded_default and deadcards at its own loop;
                 # without it every hero card with init_defaults reads as a fault, which
                 # is exactly what the newly-walked Hero section produced.
-                keep.append((field, ucls, upath, fld,
+                # the element the patcher asks for: apply_run passes the row's own
+                # `index` (0 when the row names none; 'all' = every element)
+                idx = resolve_gamed(t.get('index'), game)
+                idx = 0 if idx in (None, '') else idx
+                keep.append((field, block, nth, idx, ucls, upath, fld,
                              bool(seeds and block and str(block).lower() == seeds)))
             live.append((label, tag, cls, tpath, keep))
 
         found = {}                  # label -> tag resolved on some map
         tfound = {}                 # (cls, path) -> a TARGET's own tag resolved
-        filled = {}                 # (label, field, path) -> block non-empty somewhere
+        # One verdict per ROW: (label, field, block, nth, index, class, path). It was
+        # (label, field, path), and the element asked for was always 'all'. So a row
+        # whose own block is empty on every map passed whenever another row of the card
+        # with the same field NAME read somewhere -- Halo 4's 'Magnetism Angle' sits at
+        # the weap root and again in 'Aim Assist Modes', and the root row always reads;
+        # an eqip and an hlmt row of one grenade shared a key (one path string, two
+        # classes); and a row asking for element 1 passed on a block that holds one
+        # element everywhere, where the patcher answers 'empty block in this tag'
+        # (review U5 V6).
+        filled = {}                 # row key -> its own element read somewhere
+        some = {}                   # row key -> the block had ANY element somewhere
         n_read = 0
         for mn, fn in map_paths(game):
             try:
@@ -994,17 +1008,24 @@ def check_resolution():
             for label, tag, cls, tpath, keep in live:
                 if tags_for(cls, tpath):
                     found[label] = True
-                for field, ucls, upath, fld, _seeded in keep:
-                    key = (label, field, upath)
+                for field, block, nth, idx, ucls, upath, fld, _seeded in keep:
+                    key = (label, field, block, nth, repr(idx), ucls, upath)
                     if tags_for(ucls, upath):
                         tfound[(ucls, upath)] = True
                     if filled.get(key):
                         continue
                     for _tp, b in tags_for(ucls, upath):
-                        if m.follow_all(b, fld['block_offsets'],
-                                        fld.get('block_sizes'), 'all'):
+                        try:
+                            hit = m.follow_all(b, fld['block_offsets'],
+                                               fld.get('block_sizes'), idx)
+                        except Exception:       # an index spec the parser refuses
+                            hit = None
+                        if hit:
                             filled[key] = True
                             break
+                        if idx != 'all' and not some.get(key) and m.follow_all(
+                                b, fld['block_offsets'], fld.get('block_sizes'), 'all'):
+                            some[key] = True
             del m                   # one map at a time: Halo 4's eight are 5.5 GB
 
         if not n_read:
@@ -1021,8 +1042,9 @@ def check_resolution():
                 else:
                     report(f'{label} [{game}]: tag resolves on 0 maps  ({tag})', quiet)
                 continue
-            for field, ucls, upath, _fld, seeded in keep:
-                if seeded or filled.get((label, field, upath)):
+            for field, block, nth, idx, ucls, upath, _fld, seeded in keep:
+                key = (label, field, block, nth, repr(idx), ucls, upath)
+                if seeded or filled.get(key):
                     continue
                 # A target may name a tag of its own -- the Firing Noise cards carry
                 # the projectile's Impact and Detonation Noise alongside the weapon's.
@@ -1036,8 +1058,15 @@ def check_resolution():
                     if why is not None:
                         _seen_accepted.append((game, label, field, why))
                         continue
+                    if some.get(key):
+                        # the block is there, the element the row names is not
+                        report(f'{label} [{game}]: element {idx!r} of block {block!r} is '
+                               f'on NO sampled map (the block has other elements): '
+                               f'{field!r} -- the patcher answers "empty block in this '
+                               f'tag"', quiet)
+                        continue
                     report(f'{label} [{game}]: field EMPTY on every sampled map: '
-                           f'{field!r}', quiet)
+                           f'{field!r}' + (f' (block {block!r})' if block else ''), quiet)
 
 
 def check_glyphs():
