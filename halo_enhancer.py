@@ -11412,33 +11412,7 @@ class MagnitudeEditorDialog(QDialog):
                                       # carried so the patcher can report it as skipped
                                       # rather than patching from a stale snapshot
                                       'missing_in_db': bool(eff.get('_missing_in_db'))})
-            plan_map[key]['ops'].append({'field': t['field'], 'block': t.get('block'),
-                                         **_diff_flavor(t),
-                                         'index': t.get('index', 0), 'op_str': txt,
-                                         'negate': t.get('negate'),
-                                         'offset': t.get('offset'),
-                                         'inverse': t.get('inverse'),
-                                         'reload_anim': t.get('reload_anim'),
-                                         'swap_anim': t.get('swap_anim'),
-                                         'berserk_anim': t.get('berserk_anim'),
-                                         'morph_anim': t.get('morph_anim'),
-                                         'infect_anim': t.get('infect_anim'),
-                                         'move_speed': t.get('move_speed'),
-                                         'squad_count': t.get('squad_count'),
-                                         'species_swap': t.get('species_swap'),
-                                         'camo': t.get('camo'),
-                                         'damage_row': t.get('damage_row'),
-                                         'row_floor': t.get('row_floor'),
-                                         'side': t.get('side'),
-                                         'include_boss': t.get('include_boss'),
-                                         'sword_drain': t.get('sword_drain'),
-                                         'equip_drop': t.get('equip_drop'),
-                                         # optional bounds on the RESULT (e.g. a
-                                         # probability is 0..1 whatever was typed)
-                                         'min': t.get('min'), 'max': t.get('max'),
-                                         'zero_is': t.get('zero_is'),
-                                         'tag': t.get('tag'),
-                                         'nth': t.get('nth', 0) or 0})
+            plan_map[key]['ops'].append(self._row_op(t, txt))
         # Auto-computed fields: recompute whenever their effect has any edit.
         # Appended after the normal ops so the sources are already patched.
         for eff, t, le in self.rows:
@@ -12122,9 +12096,49 @@ class MagnitudeEditorDialog(QDialog):
             if hasattr(gui, 'update_status'):
                 gui.update_status("Blacklisted %d saturated card(s)" % len(labels))
 
+    @staticmethod
+    def _row_op(t, txt):
+        """The plan op of one operator row: every row key apply_run reads, with the op
+        text for the card's picks. ONE builder for the patch plan (_apply) and for the
+        single-field debug patch (_apply_single): the second used to copy nine of
+        these keys by hand, so a row's `offset`, `min` / `max`, `zero_is`, `inverse`,
+        its own `tag` and every dedicated-op flag never reached that patch -- Halo 2's
+        Starting Health Modifier (stored as a damage: negate + offset) multiplied a
+        meaning of 0 and wrote nothing, a chance was not held at 1, and a row with
+        its own tag was written on the card's (review U5, key-contract note)."""
+        return {'field': t['field'], 'block': t.get('block'),
+                **_diff_flavor(t),
+                'index': t.get('index', 0), 'op_str': txt,
+                'negate': t.get('negate'),
+                'offset': t.get('offset'),
+                'inverse': t.get('inverse'),
+                'reload_anim': t.get('reload_anim'),
+                'swap_anim': t.get('swap_anim'),
+                'berserk_anim': t.get('berserk_anim'),
+                'morph_anim': t.get('morph_anim'),
+                'infect_anim': t.get('infect_anim'),
+                'move_speed': t.get('move_speed'),
+                'squad_count': t.get('squad_count'),
+                'species_swap': t.get('species_swap'),
+                'camo': t.get('camo'),
+                'damage_row': t.get('damage_row'),
+                'row_floor': t.get('row_floor'),
+                'side': t.get('side'),
+                'include_boss': t.get('include_boss'),
+                'sword_drain': t.get('sword_drain'),
+                'equip_drop': t.get('equip_drop'),
+                # optional bounds on the RESULT (e.g. a probability is 0..1 whatever
+                # was typed)
+                'min': t.get('min'), 'max': t.get('max'),
+                'zero_is': t.get('zero_is'),
+                'tag': t.get('tag'),
+                'nth': t.get('nth', 0) or 0}
+
     def _apply_single(self, eff, t, le):
         """#1 (debug): patch just this one field into the current map, using the
-        operator currently in its box. Skips the starting/weapon/zoom passes."""
+        operator currently in its box. Skips the starting/weapon/zoom passes, the
+        upgrade mirror and the ODST shield redirect: it writes the one row, as the
+        plan would write it."""
         map_path = self.map_edit.text().strip()
         if not Path(map_path).is_file():
             QMessageBox.warning(self, "Map not found", f"Not a file:\n{map_path}")
@@ -12136,14 +12150,14 @@ class MagnitudeEditorDialog(QDialog):
             return
         per_pick = txt
         txt = self._stacked_op(eff, t, txt) or txt     # card-stacking: once per pick
-        op = {'field': t['field'], 'block': t.get('block'), **_diff_flavor(t),
-              'index': t.get('index', 0), 'op_str': txt, 'negate': t.get('negate'),
-              'nth': t.get('nth', 0) or 0, 'damage_row': t.get('damage_row'),
-              'row_floor': t.get('row_floor')}
+        op = self._row_op(t, txt)
         plan = [{'tag': eff['tag'], 'name': eff['name'], 'ops': [op],
                  'init_defaults': eff.get('init_defaults'),
                  # one row patched alone can cross its partner just the same
-                 'constraints': eff.get('constraints')}]
+                 'constraints': eff.get('constraints'),
+                 # as _apply: a card halo.json no longer has is reported, not
+                 # patched from its stale snapshot
+                 'missing_in_db': bool(eff.get('_missing_in_db'))}]
         try:
             # Incremental: patch this one field onto the live map, preserving the
             # other already-applied effects (don't restore the baseline).
