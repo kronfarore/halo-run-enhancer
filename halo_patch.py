@@ -564,6 +564,25 @@ def _fmt_num(x):
     return ('%.6f' % x).rstrip('0').rstrip('.') or '0'
 
 
+def against_op(text):
+    """The op an `inverse` row gets when its group's box applies `text`, as op text
+    (hm.invert_operator): '*1.4' for a box of '*0.6'. '' for a set or anything
+    unparseable -- a set has an opposite only on a 0..1 row (apply_run)."""
+    parsed = hm.parse_operator(text) if text else None
+    if not parsed or parsed[0] not in ('mul', 'add', 'sub'):
+        return ''
+    op, val = hm.invert_operator(*parsed)
+    return {'mul': '*', 'add': '+', 'sub': '-'}[op] + _fmt_num(val)
+
+
+def _is_fraction_row(op):
+    """Is this plan op bounded 0..1 by its card (a chance, a shield fraction)?"""
+    try:
+        return float(op.get('min')) == 0.0 and float(op.get('max')) == 1.0
+    except (TypeError, ValueError):
+        return False
+
+
 # Set by load_presets() when the presets file EXISTS but could not be read; the patcher
 # dialog reports it once and clears it.
 PRESETS_LOAD_ERROR = None
@@ -11784,8 +11803,17 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 continue
             oper, val = parsed
             if op.get('inverse'):
-                # Grouped with a field it moves AGAINST (hm.invert_operator): the row's
-                # one magnitude raises the other field and lowers this one.
+                # Grouped with a field it moves AGAINST: what arrives is the BOX's op, and
+                # this row gets it mirrored (hm.invert_operator) -- its own halo.json
+                # step while the box holds the default.
+                if oper == 'set' and not _is_fraction_row(op):
+                    # A value typed for the box (=0.3 seconds of fuse) has no opposite on
+                    # a row of another kind (Minimum Velocity); only a 0..1 chance has a
+                    # complement. The field stays as it is, and the report says so.
+                    results.append({**base, 'ok': True, 'skip': True,
+                                    'reason': 'moves against its group: a set value '
+                                              'has no opposite here'})
+                    continue
                 oper, val = hm.invert_operator(oper, val)
             # `negate`/`offset` describe how this game STORES the setting relative to
             # what the magnitude means: meaning = scale * stored + offset. H1 keeps a

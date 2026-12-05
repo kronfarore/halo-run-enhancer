@@ -251,14 +251,26 @@ _OP_SIGNS = {'=': 'set', '+': 'add', '-': 'sub', '*': 'mul', 'x': 'mul', 'X': 'm
 
 def invert_operator(op, val):
     """The opposite edit, for a target marked `inverse` in halo.json: grouped with a
-    field it has to move AGAINST (raising Dive Grenade Chance lowers Brace Grenade Chance).
+    field it has to move AGAINST (raising Dive Grenade Chance lowers Brace Grenade
+    Chance; a shorter fuse comes with a HIGHER Minimum Velocity).
 
-    mul v -> mul 1/v, add <-> sub, and set v -> set 1-v: a set is the complement, which is
-    the meaningful opposite for the 0..1 chances this was built for. A multiply by zero or
-    less has no inverse, so it leaves this field alone (mul 1) rather than zeroing it too;
-    the target's min/max still clamp the result afterwards."""
+    What arrives here is the group's box, already stacked for the card's picks, and it
+    is MIRRORED the way a step is everywhere else (halo_patch.invert_step, and stack_op
+    stacks linearly): mul v -> mul 2-v, never below 0, and add <-> sub. So an inverse
+    row gets exactly its own halo.json step -- *0.8 under a *1.2 box, *0.6 after two
+    picks -- and validate_halo_json holds the row's step to that (rule 10).
+
+    It used to be the reciprocal (*1.2 -> *0.8333). That was written when a magnitude
+    was typed by hand for the whole run; under per-pick stacking it runs away from the
+    row's own step -- a *0.8 box picked four times is *0.2, and the reciprocal *5 where
+    the row's *1.2 stacks to *1.8 -- and at *0 (the fifth pick) it left the field alone
+    altogether (review U5 K2).
+
+    set v -> set 1-v: the complement, the meaningful opposite for the 0..1 chances this
+    was built for; apply_run applies it to no other kind of row. The target's min/max
+    still clamp the result afterwards."""
     if op == 'mul':
-        return ('mul', 1.0 / val) if val > 0 else ('mul', 1.0)
+        return ('mul', max(0.0, 2.0 - val))
     if op == 'add':
         return ('sub', val)
     if op == 'sub':

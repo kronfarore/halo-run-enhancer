@@ -238,6 +238,9 @@ def check_structure():
     check_games()
     check_offered()
 
+    # 10. A grouped row's own step is what the patcher gives it (review U5 K2).
+    check_groups()
+
 
 # Keys whose value is either a plain value or a dict keyed BY GAME (the app resolves
 # them with resolve_gamed): on a card, on a target row, and in a `constraints` entry.
@@ -385,6 +388,74 @@ def check_offered():
             if not live:
                 report(f'{label} [{game}]: NO ROW applies in a game the card is offered '
                        f'in ({len(rows)} row(s), none for this game)', quiet)
+
+
+def check_groups():
+    """10. A `group` of rows is ONE input in the patcher: the box is pre-filled from the
+    group's FIRST row and every member is patched with what the box holds. So a member's
+    own `step` is true only when it is the first row's step -- or, on a member marked
+    `"inverse": true` (it moves AGAINST the box: the patcher mirrors the box's op for
+    it, halo_map.invert_operator), that step mirrored: *0.8 under a *1.2 box.
+
+    26 cards held a member whose step pointed the other way without `inverse`: the
+    patch moved it the wrong way (Knight / Advance: Delay Timer says *0.8 and got *1.2)
+    while this validator, which calls the step "the ground truth for direction" (rule
+    6), printed 0 problems. Rows are compared as each game patches them
+    (halo_enhancer.resolve_targets_for_game), so a per-game first row is the right one."""
+    norm = hm.normalize_op_text
+
+    def is_op(s):
+        return isinstance(s, str) and hm.parse_operator(s) is not None
+
+    for label, eff, _weapon in iter_effects():
+        if not isinstance(eff, dict) or card_ignored(eff):
+            continue
+        said = {}                                   # message -> the games it holds in
+
+        def say(msg, game):
+            if game not in said.setdefault(msg, []):
+                said[msg].append(game)
+
+        for game in declared_games(eff):
+            if game not in GAMES:
+                continue                            # rule 8 names it
+            groups = {}
+            for t in he.resolve_targets_for_game(eff.get('targets'), game, GAMES):
+                if t.get('group') and not t.get('follows_choice'):
+                    groups.setdefault(str(t['group']), []).append(t)
+            for gname, members in groups.items():
+                first = members[0]
+                box = first.get('step')
+                if first.get('inverse'):
+                    say(f'group {gname!r}: its first row [{first.get("field")}] is marked '
+                        f'"inverse" -- the box is pre-filled from that row, it cannot move '
+                        f'against itself', game)
+                if not is_op(box):
+                    continue
+                for t in members[1:]:
+                    st = t.get('step')
+                    if not is_op(st):
+                        continue
+                    if t.get('inverse'):
+                        want = hp.invert_step(box)
+                        if norm(st) != norm(want):
+                            say(f'group {gname!r}: [{t.get("field")}] is marked "inverse" and '
+                                f'says {st}, but under the box\'s {box} (first row '
+                                f'[{first.get("field")}]) the patcher gives it the mirror, '
+                                f'{want} -- its step must say what it gets', game)
+                    elif norm(st) != norm(box):
+                        if _step_direction(st) != _step_direction(box):
+                            why = (f'steps {st} AGAINST the box (first row '
+                                   f'[{first.get("field")}] {box}) and is not marked '
+                                   f'"inverse": true -- every member is patched with the '
+                                   f'box\'s op, so it is moved the wrong way')
+                        else:
+                            why = (f'says {st} but is patched with the box\'s {box} (first '
+                                   f'row [{first.get("field")}]) -- a grouped row\'s own step '
+                                   f'never reaches the patch')
+                        say(f'group {gname!r}: [{t.get("field")}] {why}', game)
+        for msg, games in said.items():
+            report(f'{label} [{", ".join(games)}]: {msg}')
 
 
 ZOOM_EXEMPT = ('Energy Blade', 'Gravity Hammer')

@@ -2897,7 +2897,7 @@
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased" },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased" }
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased" }
 					]
 				},
 				"Needle Damage": {
@@ -7014,7 +7014,7 @@
 						{ "step": "*0.8","field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased"},
-						{ "step": "*1.2","field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased"}
+						{ "step": "*1.2","field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased"}
 					]
 				},
 				"Grenade Damage": {
@@ -7224,7 +7224,7 @@
 						{ "step": "*0.8","field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased"},
-						{ "step": "*1.2","field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased"}
+						{ "step": "*1.2","field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased"}
 					]
 				},
 				"Grenade Damage": {
@@ -8546,7 +8546,7 @@
 						{ "step": "*0.8", "field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased" },
 						{ "step": "*0.8", "field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased" },
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased" },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased" }
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased" }
 					]
 				},
 				"Magnetism": {
@@ -9763,7 +9763,7 @@
 						{ "step": "*0.8","field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased"},
-						{ "step": "*1.2","field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased"}
+						{ "step": "*1.2","field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased"}
 					]
 				},
 				"Grenade Damage": {
@@ -10570,7 +10570,7 @@
 						{ "step": "*0.8","field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased"},
-						{ "step": "*1.2","field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased"}
+						{ "step": "*1.2","field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased"}
 					]
 				},
 				"Grenade Damage": {
@@ -11368,11 +11368,11 @@
 						{ "step": "*0.8", "field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 2"] },
 						{ "step": "*0.8", "field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 2"] },
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 2"] }
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Rider Damage": {
@@ -11537,11 +11537,11 @@
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 2"] }
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Melee Seeking Angles": {
@@ -12262,11 +12262,11 @@
 						{ "step": "*0.8", "field": "Timer", "min": 0, "easier_when": "decreased", "games": ["Halo Reach"] },
 						{ "step": "*0.8", "field": "Timer Max", "min": 0, "easier_when": "decreased", "games": ["Halo Reach"] },
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "step": "*0.8", "field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 2"] },
 						{ "step": "*0.8", "field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 2"] },
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "*1.2", "field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 2"] }
+						{ "step": "*1.2", "field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Rider Damage": {
@@ -16287,7 +16287,7 @@
 						{ "step": "*0.8","field": "Timer", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Timer Max", "min": 0, "group": "Fuse", "easier_when": "decreased"},
 						{ "step": "*0.8","field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased"},
-						{ "step": "*1.2","field": "Minimum Velocity", "min": 0, "group": "Fuse", "easier_when": "increased"}
+						{ "step": "*1.2","field": "Minimum Velocity", "inverse": true, "min": 0, "group": "Fuse", "easier_when": "increased"}
 					]
 				},
 				"Grenade Damage": {
@@ -16627,7 +16627,7 @@
 					],
 					"Halo 4": [
 						{ "step": "*1.2","field": "Active Energy Rate", "group": "Energy", "easier_when": "increased"},
-						{ "step": "*0.8","field": "Activation Energy Cost", "group": "Energy", "easier_when": "decreased"},
+						{ "step": "*0.8","field": "Activation Energy Cost", "inverse": true, "group": "Energy", "easier_when": "decreased"},
 						{ "step": "*1.2","field": "Deactivation Energy Cost", "group": "Energy", "easier_when": "increased"}
 					]
 				}
@@ -17573,12 +17573,13 @@
 			},
 			"Duration": {
 				"desc": "How long does the shield stay active",
+				"debug_desc": "Two numbers hold the camo and both ship 10 seconds: the piece's active time and the camo's own time. They grow together. Halo 3: root `Duration` and `Invisibility Mode / Invisible Time`. ODST: root `Cooldown Time` -- Halo 3's `Duration` under ODST's plugin name (the ODST equipment layout is Halo 3's shifted by 0x10) -- and `Active Camo / Duration`, which is Halo 3's Invisible Time and what the block-less `Duration` row resolves to there. Read on the 010_jungle and h100 baselines.",
 				"game": "Halo 3",
 				"tag": "eqip objects\\equipment\\invisibility_equipment\\invisibility_equipment",
 				"targets": [
 					{ "step": "*1.2", "field": "Duration", "group": "Invisibility Duration", "easier_when": "increased" },
-					{ "step": "*0.8", "field": "Invisible Time", "block": "Invisibility Mode", "index": 0, "games": ["Halo 3"], "group": "Invisibility Duration", "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Cooldown Time", "games": ["Halo 3: ODST"], "group": "Invisibility Duration", "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Invisible Time", "block": "Invisibility Mode", "index": 0, "games": ["Halo 3"], "group": "Invisibility Duration", "easier_when": "increased" },
+					{ "step": "*1.2", "field": "Cooldown Time", "games": ["Halo 3: ODST"], "group": "Invisibility Duration", "easier_when": "increased" }
 				]
 			}
 		},
@@ -18936,11 +18937,11 @@
 						],
 						"Halo 4": [
 							{ "step": "*0.9", "field": "Cover Shield Fraction", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "decreased" },
-							{ "step": "*1.2", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "increased" }
+							{ "step": "*1.1", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "inverse": true, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "increased" }
 						],
 						"Halo 2": [
 							{ "step": "*0.9", "field": "Cover Shield Fraction", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "decreased" },
-							{ "step": "*1.2", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "increased" }
+							{ "step": "*1.1", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "inverse": true, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "increased" }
 						]
 					}
 				},
@@ -19362,13 +19363,13 @@
 					"targets": [
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "increased", "min": 0},
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "increased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "increased", "min": 0},
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "increased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "increased", "min": 0}
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "increased", "min": 0}
 					]
 				},
 				"Evasion Properties": {
@@ -20373,7 +20374,7 @@
 					},
 					"targets": [
 						{ "step": "*1.2", "field": {"Halo 1": "Dive From Grenade Chance", "Halo 2": "Dive Grenade Chance"}, "block": {"Halo 1": null, "Halo 2": "Movement Properties"}, "min": 0, "max": 1, "group": "Grenade Reaction", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo Reach", "Halo 4"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo Reach", "Halo 4"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "decreased" }
 					]
 				},
 				"Hide Behind Cover": {
@@ -20865,13 +20866,13 @@
 					"targets": [
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "increased", "min": 0},
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "increased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "increased", "min": 0},
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "increased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "increased", "min": 0}
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "increased", "min": 0}
 					]
 				},
 				"Evasion Properties": {
@@ -21356,7 +21357,7 @@
 					},
 					"targets": [
 						{ "step": "*1.2", "field": {"Halo 1": "Dive From Grenade Chance", "Halo 2": "Dive Grenade Chance"}, "block": {"Halo 1": null, "Halo 2": "Movement Properties"}, "min": 0, "max": 1, "group": "Grenade Reaction", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo Reach", "Halo 4"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo Reach", "Halo 4"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "decreased" }
 					]
 				},
 				"Panic Chance": {
@@ -21726,13 +21727,13 @@
 					"targets": [
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "increased", "min": 0},
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 0, "group": "Hopping", "harder_when": "increased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "increased", "min": 0},
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 1, "group": "Hopping", "harder_when": "increased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hop Wait Timer Max", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Hop Distance", "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "increased", "min": 0}
+						{ "step": "*1.2","field": "Maximum Hop Distance", "inverse": true, "block": "Hopping Definition", "nth": 2, "group": "Hopping", "harder_when": "increased", "min": 0}
 					]
 				},
 				"Evasion Properties": {
@@ -22305,7 +22306,7 @@
 					"split_from": "Grenades",
 					"targets": [
 						{ "step": "*0.8", "field": "Grenade Ranges", "block": "Grenades Properties", "index": "all", "group": "Grenade Ranges", "harder_when": "decreased" },
-						{ "step": "*1.2", "field": "Grenade Ranges Max", "block": "Grenades Properties", "index": "all", "group": "Grenade Ranges", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Grenade Ranges Max", "inverse": true, "block": "Grenades Properties", "index": "all", "group": "Grenade Ranges", "harder_when": "increased" }
 					]
 				},
 				"Grenade Collateral": {
@@ -23312,7 +23313,7 @@
 					"split_from": "Grenades",
 					"targets": [
 						{ "step": "*0.8", "field": "Grenade Ranges", "block": "Grenades Properties", "index": "all", "group": "Grenade Ranges", "harder_when": "decreased" },
-						{ "step": "*1.2", "field": "Grenade Ranges Max", "block": "Grenades Properties", "index": "all", "group": "Grenade Ranges", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Grenade Ranges Max", "inverse": true, "block": "Grenades Properties", "index": "all", "group": "Grenade Ranges", "harder_when": "increased" }
 					]
 				},
 				"Grenade Collateral": {
@@ -24000,7 +24001,7 @@
 					"split_from": "Grenades",
 					"targets": [
 						{ "step": "*0.8", "field": "Grenade Ranges", "block": "Grenades Properties", "index": "all", "min": 0, "group": "Grenade Ranges", "harder_when": "decreased" },
-						{ "step": "*1.2", "field": "Grenade Ranges Max", "block": "Grenades Properties", "index": "all", "min": 0, "group": "Grenade Ranges", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Grenade Ranges Max", "inverse": true, "block": "Grenades Properties", "index": "all", "min": 0, "group": "Grenade Ranges", "harder_when": "increased" }
 					]
 				},
 				"Grenade Collateral": {
@@ -24671,7 +24672,7 @@
 					},
 					"targets": [
 						{ "step": "*1.2", "field": "Dive Grenade Chance", "block": "Movement Properties", "index": "all", "min": 0, "max": 1, "group": "Grenade Reaction", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo Reach"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo Reach"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "decreased" }
 					]
 				},
 				"Accuracy Bounds": {
@@ -25806,7 +25807,7 @@
 					"split_from": "Cover Properties",
 					"targets": [
 						{ "step": "*0.9", "field": "Cover Shield Fraction", "block": "Cover Properties", "group": "Shield Fractions", "min": "0", "max": "1", "index": "all", "harder_when": "decreased" },
-						{ "step": "*1.2", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "block": "Cover Properties", "group": "Shield Fractions", "min": "0", "max": "1", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.1", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "inverse": true, "block": "Cover Properties", "group": "Shield Fractions", "min": "0", "max": "1", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Melee Timing": {
@@ -25937,7 +25938,7 @@
 					"tag": "char objects\\characters\\storm_knight\\ai\\storm_knight*",
 					"targets": [
 						{ "step": "*1.2","field": "Initiate Chance", "block": "Advance Properties", "group": "Advance", "harder_when": "increased", "min": 0, "max": 1.0},
-						{ "step": "*0.8","field": "Delay Timer", "block": "Advance Properties", "group": "Advance", "harder_when": "decreased", "min": 0},
+						{ "step": "*0.8","field": "Delay Timer", "inverse": true, "block": "Advance Properties", "group": "Advance", "harder_when": "decreased", "min": 0},
 						{ "step": "*1.2","field": "Abort Danger Threshold", "block": "Advance Properties", "group": "Advance", "harder_when": "increased", "min": 0}
 					]
 				},
@@ -25951,7 +25952,7 @@
 						{ "step": "*1.2","field": "Maximum Range", "block": "Advance Properties", "group": "Advance Range", "harder_when": "increased", "min": 0},
 						{ "step": "*1.2","field": "Charge Range", "block": "Advance Properties", "group": "Advance Range", "harder_when": "increased", "min": 0},
 						{ "step": "*1.2","field": "Terminator Range", "block": "Advance Properties", "group": "Advance Range", "harder_when": "increased", "min": 0},
-						{ "step": "*0.8","field": "Minimum Fast Advance Range", "block": "Advance Properties", "group": "Advance Range", "harder_when": "decreased", "min": 0}
+						{ "step": "*0.8","field": "Minimum Fast Advance Range", "inverse": true, "block": "Advance Properties", "group": "Advance Range", "harder_when": "decreased", "min": 0}
 					]
 				},
 				"Teleport": {
@@ -26263,7 +26264,7 @@
 					"tag": "char objects\\characters\\storm_pawn\\ai\\storm_pawn*",
 					"targets": [
 						{ "step": "*1.2", "field": "Dive Grenade Chance", "block": "Movement Properties", "min": 0, "max": 1, "group": "Grenade Reaction", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo 4"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Brace Grenade Chance", "block": "Movement Properties", "games": ["Halo 4"], "inverse": true, "group": "Grenade Reaction", "min": 0, "max": 1, "harder_when": "decreased" }
 					]
 				},
 				"Hide Behind Cover": {
@@ -26403,7 +26404,7 @@
 						{ "step": "*0.8","field": "Melee Attack Time Minimum", "block": "Hamstring", "group": "Hamstring Time", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Melee Attack Time Maximum", "block": "Hamstring", "group": "Hamstring Time", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Hamstring Delay", "block": "Hamstring", "group": "Hamstring Time", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Maximum Rush Time", "block": "Hamstring", "group": "Hamstring Time", "harder_when": "increased", "min": 0}
+						{ "step": "*1.2","field": "Maximum Rush Time", "inverse": true, "block": "Hamstring", "group": "Hamstring Time", "harder_when": "increased", "min": 0}
 					]
 				},
 				"Evasion Properties": {
@@ -26868,7 +26869,7 @@
 					"targets": [
 						{ "step": "*0.8","field": "Resurrection Charge Up Time", "block": "Bishop Properties", "group": "Resurrection", "harder_when": "decreased", "min": 0},
 						{ "step": "*0.8","field": "Resurrection Initiation Delay Time", "block": "Bishop Properties", "group": "Resurrection", "harder_when": "decreased", "min": 0},
-						{ "step": "*1.2","field": "Resurrection Give Up Time", "block": "Bishop Properties", "group": "Resurrection", "harder_when": "increased", "min": 0}
+						{ "step": "*1.2","field": "Resurrection Give Up Time", "inverse": true, "block": "Bishop Properties", "group": "Resurrection", "harder_when": "increased", "min": 0}
 					]
 				},
 				"Shield Projection": {
@@ -26881,8 +26882,8 @@
 						{ "step": "*1.2","field": "Shield Range Maximum", "block": "Bishop Properties", "group": "Shield Projection", "harder_when": "increased", "min": 0},
 						{ "step": "*1.2","field": "Shield Lifetime", "block": "Bishop Properties", "group": "Shield Projection", "harder_when": "increased", "min": 0},
 						{ "step": "*1.2","field": "Shield Lifetime Max", "block": "Bishop Properties", "group": "Shield Projection", "harder_when": "increased", "min": 0},
-						{ "step": "*0.8","field": "Shield Recharge Time", "block": "Bishop Properties", "group": "Shield Projection", "harder_when": "decreased", "min": 0},
-						{ "step": "*0.8","field": "Shield Recharge Time Max", "block": "Bishop Properties", "group": "Shield Projection", "harder_when": "decreased", "min": 0}
+						{ "step": "*0.8","field": "Shield Recharge Time", "inverse": true, "block": "Bishop Properties", "group": "Shield Projection", "harder_when": "decreased", "min": 0},
+						{ "step": "*0.8","field": "Shield Recharge Time Max", "inverse": true, "block": "Bishop Properties", "group": "Shield Projection", "harder_when": "decreased", "min": 0}
 					]
 				},
 				"Shard Spawning": {

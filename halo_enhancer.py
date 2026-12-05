@@ -7849,7 +7849,18 @@ class MagnitudeEditorDialog(QDialog):
             store[key] = 'up' if box.clickedButton() is up else 'down'
         return store[key]
 
-    def _stack_hint(self, eff, t, txt):
+    def _stack_hint(self, eff, t, txt, members=None):
+        """What the patch applies for this card's picks, beside the box. `members`: the
+        rows the box drives; when one of them moves AGAINST it (`inverse`), the hint
+        names that op too."""
+        hint = self._stack_hint_own(eff, t, txt)
+        if ' -> ' in hint and any(m.get('inverse') for m in (members or ())):
+            against = self._hp.against_op(hint.rsplit(' -> ', 1)[1])
+            if against:
+                hint += '   (the other way: %s)' % against
+        return hint
+
+    def _stack_hint_own(self, eff, t, txt):
         c = eff.get('count')
         c = 1 if c is None else int(c)
         # Weapon Identity: a negative net count is that many INVERTED picks
@@ -10108,8 +10119,8 @@ class MagnitudeEditorDialog(QDialog):
                 picks.setStyleSheet("color: #9a9a9a; font-size: 11px;")
                 picks.setMinimumWidth(110)
 
-                def _upd(_=None, lab=picks, ed=le, tt=t, ef=eff):
-                    lab.setText(self._stack_hint(ef, tt, ed.text()))
+                def _upd(_=None, lab=picks, ed=le, tt=t, ef=eff, mm=_members):
+                    lab.setText(self._stack_hint(ef, tt, ed.text(), mm))
                 le.textChanged.connect(_upd)
                 _upd()
                 inrow.addWidget(picks)
@@ -10141,9 +10152,12 @@ class MagnitudeEditorDialog(QDialog):
             # see all of them (user, 2026-09-26). Showing only the first member read
             # "0.0" for Error Angle on Halo 4, whose first member (Minimum Error) is 0.
             if len(_members) > 1:
+                # a member the box moves the OTHER way says so (`inverse`: a shorter fuse
+                # comes with a higher Minimum Velocity)
                 _vals = '\n'.join(
-                    '%s: %s' % (_mt.get('label') or _mt['field'],
-                                self._variant_values_str(target_tag(eff, _mt), _mt, eff))
+                    '%s%s: %s' % (_mt.get('label') or _mt['field'],
+                                  '  (the other way)' if _mt.get('inverse') else '',
+                                  self._variant_values_str(target_tag(eff, _mt), _mt, eff))
                     for _mt in _members)
             else:
                 _vals = self._variant_values_str(target_tag(eff, t), t, eff)
@@ -11315,10 +11329,16 @@ class MagnitudeEditorDialog(QDialog):
             # a valid "leave this field alone" that sticks (so a cleared value doesn't
             # come back from a fallback next time). Only a non-empty input adds an op.
             _k = self._pkey(eff, t['field'])
-            if txt and self._is_default_step(t, txt):
+            # Every member of a group is remembered under its OWN key. For a member that
+            # moves against the box (`inverse`) that is what IT gets per pick, the box's
+            # text mirrored -- not the box's text, which under this row's name reads as
+            # a step the wrong way round the day the row gets a box of its own (review
+            # U5 K2). A box that only the first member's key fills is unaffected.
+            own = self._hp.invert_step(txt) if (t.get('inverse') and txt) else txt
+            if own and self._is_default_step(t, own):
                 self.presets.pop(_k, None)    # the default: re-derived next time
             else:
-                self.presets[_k] = txt
+                self.presets[_k] = own
             if not txt and not t.get('from_zero'):
                 continue
             # card-stacking: the remembered value is ONE pick's op; apply it once per
@@ -11899,6 +11919,9 @@ class MagnitudeEditorDialog(QDialog):
                     else "   (auto-computed)" if r.get('derived') else "")
             if r.get('inherited_from'):
                 hint += f"   (inherited from {r['inherited_from'].rsplit(chr(92), 1)[-1]})"
+            if r.get('inverted'):
+                # an `inverse` row: the op of its group's box, mirrored
+                hint += "   (against its group)"
             if r.get('clamped') is True and r.get('reason'):
                 # a card's own relation between two fields put it back (`constraints`)
                 hint += "   (held: %s)" % r['reason']
