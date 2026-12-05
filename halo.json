@@ -2875,7 +2875,6 @@
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Super Detonation Time",
 					"tag": { "Halo 1": "proj weapons\\needler\\needle", "Halo 2": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo 3": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo Reach": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard", "Halo 4": "proj objects\\weapons\\pistol\\storm_needler\\projectiles\\storm_needler_shard" },
-					"constraints": [{ "field": "Timer Max", "of": "Timer", "not_below": true }],
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "*1.2", "field": "Super Detonation Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
@@ -2886,7 +2885,6 @@
 					"requires_config": { "Halo 1": "h1_supercombine_count", "default": null },
 					"desc": "Super Detonation Projectile Count",
 					"tag": { "Halo 1": "proj weapons\\needler\\needle", "Halo 2": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo 3": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo Reach": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard", "Halo 4": "proj objects\\weapons\\pistol\\storm_needler\\projectiles\\storm_needler_shard" },
-					"constraints": [{ "field": "Timer Max", "of": "Timer", "not_below": true }],
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "-1", "field": "Super Detonation Projectile Count", "games": ["Halo 1"], "zero_is": 7, "min": 2, "easier_when": "decreased" },
@@ -2896,7 +2894,6 @@
 				"Needle Fuse": {
 					"desc": "Arming Time, Minimum Velocity",
 					"tag": { "Halo 1": "proj weapons\\needler\\needle", "Halo 2": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo 3": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo Reach": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard", "Halo 4": "proj objects\\weapons\\pistol\\storm_needler\\projectiles\\storm_needler_shard" },
-					"constraints": [{ "field": "Timer Max", "of": "Timer", "not_below": true }],
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased" },
@@ -11514,7 +11511,6 @@
 					"debug_desc": "`Timer` / `Timer Max` on the needle projectile.\n\n`Super Detonation Projectile Count` is how many needles must stick before they combine: 3 on the needle rifle, 6 on Reach's needler.",
 					"game": ["Halo Reach"],
 					"tag": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard",
-					"constraints": [{ "field": "Timer Max", "of": "Timer", "not_below": true }],
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "*1.2", "field": "Super Detonation Time", "min": 0, "easier_when": "increased" }
@@ -11526,7 +11522,6 @@
 					"game": ["Halo Reach", "Halo 1", "Halo 2"],
 					"requires_config": { "Halo 1": "h1_supercombine_count", "default": null },
 					"tag": { "Halo Reach": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard", "Halo 1": "proj weapons\\needle rifle\\needle", "Halo 2": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard" },
-					"constraints": [{ "field": "Timer Max", "of": "Timer", "not_below": true }],
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "-1", "field": "Super Detonation Projectile Count", "min": 2, "easier_when": "decreased", "games": ["Halo Reach"] },
@@ -11539,7 +11534,6 @@
 					"debug_desc": "`Timer` / `Timer Max` on the needle projectile.\n\n`Super Detonation Projectile Count` is how many needles must stick before they combine: 3 on the needle rifle, 6 on Reach's needler.",
 					"game": ["Halo Reach", "Halo 1", "Halo 2"],
 					"tag": { "Halo Reach": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard", "Halo 1": "proj weapons\\needle rifle\\needle", "Halo 2": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard" },
-					"constraints": [{ "field": "Timer Max", "of": "Timer", "not_below": true }],
 					"split_from": "Needle Timer",
 					"targets": [
 						{ "step": "*0.8", "field": "Arming Time", "min": 0, "group": "Fuse", "easier_when": "decreased", "games": ["Halo Reach"] },
@@ -12665,7 +12659,6 @@
 					"debug_desc": "Every tunable of the airstrike definition (`airs` objects\\weapons\\pistol\\target_laser\\projectiles\\default, Batteries block) except Launch z Height (its own option, Patching > Reach > Airstrike height), the Fire Effect and the Affected Weapon. One row per quantity:\n\n- `Default Launch Count` -- strikes available. Ships 3 on both maps that carry an airstrike (ONI Sword Base, Long Night of Solace), ONI Sword Base's level script used to override it to 2 (`airstrike_set_launches 2`, four calls); the patch now removes those calls, so the tag governs there as everywhere else.\n- `Shots Per Launch` 7, `Launch Duration` 4.5 s (how long the 7 take), `Launch Warmup` 3 s (lase-to-launch delay), `Launch Cooldown` 9.5 s (until the next strike is ready), `Launch Arrival` 1 s (how long the marker lingers).\n- `Launch Radius` 1.5 -- random scatter of each shot around the aim point.\n- `Fire Offsets` -- five fixed points the shots cycle through (centre and 3 units N/S/E/W); scaling them spreads or tightens the pattern.\n\nThe weapon's own Functions only IMPORT the engine's `airstrike_state` to drive the model's lights and screen; none of them holds a count.",
 					"game": ["Halo Reach"],
 					"tag": "airs objects\\weapons\\pistol\\target_laser\\projectiles\\default",
-					"constraints": [{"field": "Launch Arrival", "of": "Launch Duration", "not_above": true, "block": "Batteries"}],
 					"split_from": "Airstrike",
 					"targets": [
 						{ "step": "*1.2", "field": "Default Launch Count", "block": "Batteries", "index": "all", "group": "Charges", "min": 1, "easier_when": "increased" }
@@ -12676,7 +12669,6 @@
 					"debug_desc": "Every tunable of the airstrike definition (`airs` objects\\weapons\\pistol\\target_laser\\projectiles\\default, Batteries block) except Launch z Height (its own option, Patching > Reach > Airstrike height), the Fire Effect and the Affected Weapon. One row per quantity:\n\n- `Default Launch Count` -- strikes available. Ships 3 on both maps that carry an airstrike (ONI Sword Base, Long Night of Solace), ONI Sword Base's level script used to override it to 2 (`airstrike_set_launches 2`, four calls); the patch now removes those calls, so the tag governs there as everywhere else.\n- `Shots Per Launch` 7, `Launch Duration` 4.5 s (how long the 7 take), `Launch Warmup` 3 s (lase-to-launch delay), `Launch Cooldown` 9.5 s (until the next strike is ready), `Launch Arrival` 1 s (how long the marker lingers).\n- `Launch Radius` 1.5 -- random scatter of each shot around the aim point.\n- `Fire Offsets` -- five fixed points the shots cycle through (centre and 3 units N/S/E/W); scaling them spreads or tightens the pattern.\n\nThe weapon's own Functions only IMPORT the engine's `airstrike_state` to drive the model's lights and screen; none of them holds a count.",
 					"game": ["Halo Reach"],
 					"tag": "airs objects\\weapons\\pistol\\target_laser\\projectiles\\default",
-					"constraints": [{"field": "Launch Arrival", "of": "Launch Duration", "not_above": true, "block": "Batteries"}],
 					"split_from": "Airstrike",
 					"targets": [
 						{ "step": "*1.2", "field": "Shots Per Launch", "block": "Batteries", "index": "all", "group": "Shots Per Strike", "min": 1, "easier_when": "increased" }
@@ -12687,7 +12679,6 @@
 					"debug_desc": "Every tunable of the airstrike definition (`airs` objects\\weapons\\pistol\\target_laser\\projectiles\\default, Batteries block) except Launch z Height (its own option, Patching > Reach > Airstrike height), the Fire Effect and the Affected Weapon. One row per quantity:\n\n- `Default Launch Count` -- strikes available. Ships 3 on both maps that carry an airstrike (ONI Sword Base, Long Night of Solace), ONI Sword Base's level script used to override it to 2 (`airstrike_set_launches 2`, four calls); the patch now removes those calls, so the tag governs there as everywhere else.\n- `Shots Per Launch` 7, `Launch Duration` 4.5 s (how long the 7 take), `Launch Warmup` 3 s (lase-to-launch delay), `Launch Cooldown` 9.5 s (until the next strike is ready), `Launch Arrival` 1 s (how long the marker lingers).\n- `Launch Radius` 1.5 -- random scatter of each shot around the aim point.\n- `Fire Offsets` -- five fixed points the shots cycle through (centre and 3 units N/S/E/W); scaling them spreads or tightens the pattern.\n\nThe weapon's own Functions only IMPORT the engine's `airstrike_state` to drive the model's lights and screen; none of them holds a count.",
 					"game": ["Halo Reach"],
 					"tag": "airs objects\\weapons\\pistol\\target_laser\\projectiles\\default",
-					"constraints": [{"field": "Launch Arrival", "of": "Launch Duration", "not_above": true, "block": "Batteries"}],
 					"split_from": "Airstrike",
 					"targets": [
 						{ "step": "*0.8", "field": "Launch Cooldown", "block": "Batteries", "index": "all", "group": "Cooldown", "min": 0, "easier_when": "decreased" }
@@ -12711,7 +12702,6 @@
 					"debug_desc": "Every tunable of the airstrike definition (`airs` objects\\weapons\\pistol\\target_laser\\projectiles\\default, Batteries block) except Launch z Height (its own option, Patching > Reach > Airstrike height), the Fire Effect and the Affected Weapon. One row per quantity:\n\n- `Default Launch Count` -- strikes available. Ships 3 on both maps that carry an airstrike (ONI Sword Base, Long Night of Solace), ONI Sword Base's level script used to override it to 2 (`airstrike_set_launches 2`, four calls); the patch now removes those calls, so the tag governs there as everywhere else.\n- `Shots Per Launch` 7, `Launch Duration` 4.5 s (how long the 7 take), `Launch Warmup` 3 s (lase-to-launch delay), `Launch Cooldown` 9.5 s (until the next strike is ready), `Launch Arrival` 1 s (how long the marker lingers).\n- `Launch Radius` 1.5 -- random scatter of each shot around the aim point.\n- `Fire Offsets` -- five fixed points the shots cycle through (centre and 3 units N/S/E/W); scaling them spreads or tightens the pattern.\n\nThe weapon's own Functions only IMPORT the engine's `airstrike_state` to drive the model's lights and screen; none of them holds a count.",
 					"game": ["Halo Reach"],
 					"tag": "airs objects\\weapons\\pistol\\target_laser\\projectiles\\default",
-					"constraints": [{"field": "Launch Arrival", "of": "Launch Duration", "not_above": true, "block": "Batteries"}],
 					"split_from": "Airstrike",
 					"targets": [
 						{ "step": "*1.2", "field": "Launch Radius", "block": "Batteries", "index": "all", "min": 0, "easier_when": "increased" }
@@ -12722,7 +12712,6 @@
 					"debug_desc": "Every tunable of the airstrike definition (`airs` objects\\weapons\\pistol\\target_laser\\projectiles\\default, Batteries block) except Launch z Height (its own option, Patching > Reach > Airstrike height), the Fire Effect and the Affected Weapon. One row per quantity:\n\n- `Default Launch Count` -- strikes available. Ships 3 on both maps that carry an airstrike (ONI Sword Base, Long Night of Solace), ONI Sword Base's level script used to override it to 2 (`airstrike_set_launches 2`, four calls); the patch now removes those calls, so the tag governs there as everywhere else.\n- `Shots Per Launch` 7, `Launch Duration` 4.5 s (how long the 7 take), `Launch Warmup` 3 s (lase-to-launch delay), `Launch Cooldown` 9.5 s (until the next strike is ready), `Launch Arrival` 1 s (how long the marker lingers).\n- `Launch Radius` 1.5 -- random scatter of each shot around the aim point.\n- `Fire Offsets` -- five fixed points the shots cycle through (centre and 3 units N/S/E/W); scaling them spreads or tightens the pattern.\n\nThe weapon's own Functions only IMPORT the engine's `airstrike_state` to drive the model's lights and screen; none of them holds a count.",
 					"game": ["Halo Reach"],
 					"tag": "airs objects\\weapons\\pistol\\target_laser\\projectiles\\default",
-					"constraints": [{"field": "Launch Arrival", "of": "Launch Duration", "not_above": true, "block": "Batteries"}],
 					"split_from": "Airstrike",
 					"targets": [
 						{ "step": "*1.2", "field": "Offset x", "block": "Batteries/Fire Offsets", "index": "all", "group": "Strike Pattern x", "easier_when": "increased" },
@@ -18811,7 +18800,6 @@
 					"debug_desc": "Stock 15% chance and 5s cooldown on the base Elite; 30%/3.5s/0.5s/3s on the Ultra. The base Elite ships Safety and Maximum Duration at 0, so those two only bite on the Ultra until values are inserted. Raising chance and duration makes them harder; raising the cooldown makes them easier.",
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": {"default": "char objects\\characters\\elite\\ai\\elite*", "Halo 4": "char objects\\characters\\storm_elite\\ai\\storm_elite*"},
-					"constraints": [{"field": "Armor Lock Maximum Duration", "of": "Armor Lock Safety Duration", "not_below": true, "block": "Movement Properties"}],
 					"split_from": "Armor Lock",
 					"targets": [
 						{ "step": "*1.2", "field": "Armor Lock Chance", "block": "Movement Properties", "index": "all", "min": 0, "max": 1, "group": "Armor Lock Chance", "harder_when": "increased" },
@@ -24461,7 +24449,6 @@
 					"debug_desc": "Stock 30% chance, 5s maximum, 1.5s safety, 5s cooldown; Chieftains lock at 100%. Raising chance and duration makes them harder; raising the cooldown makes them easier.",
 					"game": "Halo Reach",
 					"tag": "char objects\\characters\\brute\\ai\\brute*",
-					"constraints": [{"field": "Armor Lock Maximum Duration", "of": "Armor Lock Safety Duration", "not_below": true, "block": "Movement Properties"}],
 					"split_from": "Armor Lock",
 					"targets": [
 						{ "step": "*1.2", "field": "Armor Lock Chance", "block": "Movement Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" },
@@ -25285,7 +25272,6 @@
 					"desc": "Cover Vitality Threshold",
 					"game": "Halo Reach",
 					"tag": "char objects\\characters\\jackal\\ai\\skirmisher*",
-					"constraints": [{"field": "Hide Behind Cover Time Max", "of": "Hide Behind Cover Time", "not_below": true, "block": "Cover Properties"}],
 					"split_from": "Cover Properties",
 					"targets": [
 						{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": 0, "max": 1, "harder_when": "decreased" }
@@ -25333,7 +25319,6 @@
 					"debug_desc": "Skirmishers are the only Reach characters that deploy holograms. Tunes how long they wait in cover behind one and the cooldown before another. Stock 0.2s wait, 30s cooldown.",
 					"game": "Halo Reach",
 					"tag": "char objects\\characters\\jackal\\ai\\skirmisher*",
-					"constraints": [{"field": "Hologram Cover Wait Time Max", "of": "Hologram Cover Wait Time", "not_below": true, "block": "Cover Properties"}],
 					"split_from": "Hologram",
 					"targets": [
 						{ "step": "*0.8", "field": "Hologram Cooldown Delay", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased" }
@@ -27091,7 +27076,6 @@
 				},
 				"Armor Lock Chance": {
 					"color": "defensive",
-					"constraints": [{"field": "Armor Lock Maximum Duration", "of": "Armor Lock Safety Duration", "not_below": true, "block": "Movement Properties"}],
 					"split_from": "Armor Lock",
 					"desc": "How often they lock their armor when hurt or stuck.",
 					"game": ["Halo Reach"],

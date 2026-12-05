@@ -945,22 +945,14 @@ def _apply_derived(m, cls, path, effect_name, op, plugin):
     return results
 
 
-def _apply_constraints(m, cls, path, effect_name, constraints, plugin):
-    """Hold an effect's declared relations between two of its own fields.
-
-    Each entry: {field, block, index, not_above | not_below, of}. After the effect's
-    ops have run, `field` is re-read per tag and clamped to the current value of `of`
-    if it has crossed it. Per tag rather than via read_first, because one card may name
-    several tags (ODST's plasma_rifle & plasma_rifle_red) whose values differ.
-
-    Reports only when it actually moves something — a clamp that fires silently would
-    look like the typed magnitude was ignored.
-    """
+def _constraint_pairs(m, cls, path, constraints, plugin):
+    """[(entry number, entry, tag path, tag base, field value, `of` value)] for every
+    readable pair of an effect's `constraints` on every tag it names."""
     out = []
-    tags = m.find_tags(cls, path)
-    if not tags:
+    if plugin is None:
         return out
-    for c in constraints or []:
+    tags = m.find_tags(cls, path)
+    for n, c in enumerate(constraints or []):
         field, other = c.get('field'), c.get('of')
         if not field or not other:
             continue
@@ -971,17 +963,62 @@ def _apply_constraints(m, cls, path, effect_name, constraints, plugin):
                 ov = m.read_tag_field(tbase, other, plugin, block, index)
             except Exception:
                 continue
-            if v is None or ov is None:
-                continue
-            over = c.get('not_above') and v > ov
-            under = c.get('not_below') and v < ov
-            if not (over or under):
-                continue
-            m.write_tag_field(tbase, field, ov, plugin, block, index)
-            out.append({'effect': effect_name, 'tag': f"{cls} {tpath}", 'field': field,
-                        'ok': True, 'old': v, 'new': ov, 'clamped': True,
-                        'reason': '%s must not be %s %s'
-                                  % (field, 'above' if over else 'below', other)})
+            if v is not None and ov is not None:
+                out.append((n, c, tpath, tbase, v, ov))
+    return out
+
+
+def _constraint_broken(c, v, ov):
+    """'above' / 'below' when `v` is on the wrong side of `ov` for entry `c`, else ''."""
+    if c.get('not_above') and v > ov:
+        return 'above'
+    if c.get('not_below') and v < ov:
+        return 'below'
+    return ''
+
+
+def _constraint_state(m, cls, path, constraints, plugin):
+    """{(tag base, entry number)} of the relations that are ALREADY broken, taken
+    before an effect's ops run (see _apply_constraints)."""
+    return {(tbase, n) for n, c, _tp, tbase, v, ov in
+            _constraint_pairs(m, cls, path, constraints, plugin) if _constraint_broken(c, v, ov)}
+
+
+def _apply_constraints(m, cls, path, effect_name, constraints, plugin, broken_before=()):
+    """Hold an effect's declared relations between two of its own fields.
+
+    Each entry: {field, block, index, not_above | not_below, of}. After the effect's
+    ops have run, `field` is re-read per tag and clamped to the current value of `of`
+    if it has crossed it. Per tag rather than via read_first, because one card may name
+    several tags (ODST's plasma_rifle & plasma_rifle_red) whose values differ.
+
+    CROSSED is meant literally: `broken_before` (_constraint_state, taken before the
+    ops) names the pairs that were on the wrong side already, and those are left as
+    they are, with a Skipped row. The clamp exists so a card cannot invert a range, not
+    to correct the game: Halo 3 and ODST ship the needler shard with Timer 4.75 above
+    Timer Max 4.0 on every level, and "Timer Max not below Timer" would otherwise lift
+    Timer Max onto Timer with every Needle Timer pick (measured on all 59 baselines:
+    the one pair the twelve constraint cards find broken in stock data).
+
+    Reports only when it actually moves something — a clamp that fires silently would
+    look like the typed magnitude was ignored.
+    """
+    out = []
+    for n, c, tpath, tbase, v, ov in _constraint_pairs(m, cls, path, constraints, plugin):
+        side = _constraint_broken(c, v, ov)
+        if not side:
+            continue
+        field, other = c['field'], c['of']
+        row = {'effect': effect_name, 'tag': f"{cls} {tpath}", 'field': field}
+        if (tbase, n) in broken_before:
+            out.append({**row, 'ok': True, 'skip': True,
+                        'reason': '%s was %s %s before this card (now %s against %s): the '
+                                  'game ships them that way, left as they are'
+                                  % (field, side, other, _fmt_num(v), _fmt_num(ov))})
+            continue
+        m.write_tag_field(tbase, field, ov, plugin, c.get('block'), c.get('index', 0) or 0)
+        out.append({**row, 'ok': True, 'old': v, 'new': ov, 'clamped': True,
+                    'reason': '%s must not be %s %s' % (field, side, other)})
     return out
 
 
@@ -11364,6 +11401,9 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
             # BEFORE the normal ops, so those scale the freshly-set baseline.
             results.extend(_apply_init_defaults(m, item['init_defaults'], registry))
         item_cls, item_path, item_plugin = cls, path, plugin
+        # which of the card's own relations are broken BEFORE it writes anything
+        broken_before = (_constraint_state(m, cls, path, item['constraints'], plugin)
+                         if item.get('constraints') else ())
         for op in item.get('ops', []):
             # A target with its own `tag` redirects only ITSELF: before this reset the
             # redirect below stuck for every later op of the item, so a Halo 2 Stable
@@ -11706,8 +11746,11 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         # Relations between two of this effect's own fields, held after every op of
         # the effect has landed (see _apply_constraints).
         if item.get('constraints'):
-            results.extend(_apply_constraints(m, cls, path, item['name'],
-                                              item['constraints'], plugin))
+            # on the CARD's tag: cls / path / plugin still hold the last op's, and that
+            # op may have redirected itself onto another tag
+            results.extend(_apply_constraints(m, item_cls, item_path, item['name'],
+                                              item['constraints'], item_plugin,
+                                              broken_before))
 
     # A card whose tag simply isn't in this map is not a broken card when the tag was
     # never guaranteed: that enemy doesn't fight on this level, or that escort isn't on

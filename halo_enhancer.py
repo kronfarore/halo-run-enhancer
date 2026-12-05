@@ -3711,6 +3711,12 @@ class ModifierDatabase:
             'harder_when': mod_data.get('harder_when'),  # 'increased'/'decreased' direction hint
             'easier_when': mod_data.get('easier_when'),  # ...and its opposite (all 4 uses are mod-level)
             'init_defaults': mod_data.get('init_defaults'),  # seed unset enemies (e.g. Elite grenades)
+            # Relations between two of the card's OWN fields that the patcher restores
+            # after the card's ops (halo_patch._apply_constraints): Timer Max not below
+            # Timer, Launch Arrival not above Launch Duration. halo.json has carried the
+            # key since 2026-08-21 and this builder never copied it, so no card, no saved
+            # run and no effect ever held one and the clamp was dead code (review U5 L1).
+            'constraints': mod_data.get('constraints'),
             # inverted steps (MagnitudeEditorDialog._stacked_op): the card points its step
             # the other way, and the multiplier an inverted step never stacks below
             'invert_step': mod_data.get('invert_step'),
@@ -3760,8 +3766,8 @@ class ModifierDatabase:
         'name', 'desc', 'desc_overrides', 'desc_inverted', 'ignore', 'debug_desc', 'tag', 'games',
         'skip_games', 'wildcard', 'skull', 'skull_enemy', 'score_points',
         'affected_by_skull', 'swap_enemy', 'duration', 'special', 'dual_only',
-        'harder_when', 'easier_when', 'init_defaults', 'invert_step', 'inverse_floor',
-        'color', 'exclusive', 'invertible', 'split_from', 'requires_zoom',
+        'harder_when', 'easier_when', 'init_defaults', 'constraints', 'invert_step',
+        'inverse_floor', 'color', 'exclusive', 'invertible', 'split_from', 'requires_zoom',
         'requires_pick', 'requires_config', 'requires_config_in', 'targets',
         'variant_family')
 
@@ -11760,7 +11766,10 @@ class MagnitudeEditorDialog(QDialog):
                     else "   (auto-computed)" if r.get('derived') else "")
             if r.get('inherited_from'):
                 hint += f"   (inherited from {r['inherited_from'].rsplit(chr(92), 1)[-1]})"
-            if r.get('clamped'):
+            if r.get('clamped') is True and r.get('reason'):
+                # a card's own relation between two fields put it back (`constraints`)
+                hint += "   (held: %s)" % r['reason']
+            elif r.get('clamped'):
                 # The value asked for was past what the field can store (a Magazine
                 # reserve under *100, say), so it was held at the limit instead of the
                 # edit raising part-way through. Say so, or "old -> 32767" reads odd.
@@ -11851,7 +11860,10 @@ class MagnitudeEditorDialog(QDialog):
                 mine = [r for r in by_effect.get(eff.get('name'), [])
                         if str(r.get('field', '')).startswith(str(t['field']))
                         and self._result_is_mine(r, eff, t)]
-                if not mine or not all(self._at_bound(r['new'], lo, hi) for r in mine):
+                # a row the card's own constraint held is as far as it goes, too (H1
+                # Burn Duration: Timer Max stops at Timer, not at its min of 0)
+                if not mine or not all(self._at_bound(r['new'], lo, hi) or r.get('clamped') is True
+                                       for r in mine):
                     ok = False
                     break
             if ok:
@@ -11931,7 +11943,9 @@ class MagnitudeEditorDialog(QDialog):
               'nth': t.get('nth', 0) or 0, 'damage_row': t.get('damage_row'),
               'row_floor': t.get('row_floor')}
         plan = [{'tag': eff['tag'], 'name': eff['name'], 'ops': [op],
-                 'init_defaults': eff.get('init_defaults')}]
+                 'init_defaults': eff.get('init_defaults'),
+                 # one row patched alone can cross its partner just the same
+                 'constraints': eff.get('constraints')}]
         try:
             # Incremental: patch this one field onto the live map, preserving the
             # other already-applied effects (don't restore the baseline).
