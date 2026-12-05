@@ -44,6 +44,12 @@ KIT_EXT = {'weap': 'weapon', 'proj': 'projectile', 'jpt!': 'damage_effect',
            'antr': 'model_animations', 'wphi': 'weapon_hud_interface',
            'jmad': 'model_animation_graph'}
 INHERITS = {'Halo 3': ['Halo 3: ODST']}       # targets name these too ('games' is literal)
+# Row keys that say WHEN a row applies, by HOW MUCH, or how it is shown -- everything but
+# WHAT it writes (tag, field, block, index, nth, difficulty flavour, a named bit ...).
+ROW_VALUE_KEYS = ('games', 'skip_games', 'step', 'steps', 'add_step', 'inverse_step',
+                  'inverse_steps', 'inverse_floor', 'from_zero', 'min', 'max', 'zero_is',
+                  'easier_when', 'harder_when', 'label', 'note', 'group', 'inverse',
+                  'ask_direction')
 
 
 def _games(card):
@@ -340,13 +346,26 @@ def plan(weapon, only_cards=None, only_game=None):
                                     if base in pinned:
                                         pinned += [k for k in kids if k not in pinned]
                                 t['games'] = pinned
-                        # a target the card ALREADY applies in this game (the derived
-                        # Rounds Total Maximum pinned to Halo 2 + Halo 4) is not added twice
-                        bare = lambda t: json.dumps({k: v for k, v in t.items() if k != 'games'},
-                                                    sort_keys=True)
+                        # A target the card ALREADY applies in this game (the derived
+                        # Rounds Total Maximum pinned to Halo 2 + Halo 4) is not added
+                        # twice. Compared by what the row WRITES, not by the whole row:
+                        # a twin that differs in a step, a bound or a direction key is
+                        # still a second write of the same field, and every pick would
+                        # count twice -- the SAW's and the Focus Rifle's 'Projectile
+                        # Lead Time' carried such twins (review U5 D8; now reported by
+                        # validate_halo_json rule 11). An unknown key keeps two rows
+                        # apart: the mistake a rule can catch, not a row lost in silence.
+                        bare = lambda t: json.dumps({k: v for k, v in t.items()
+                                                     if k not in ROW_VALUE_KEYS},
+                                                    sort_keys=True, default=str)
                         have = {bare(t) for t in card['targets']
                                 if isinstance(t, dict) and game in (t.get('games') or ())}
+                        kept = [t for t in new_targets if bare(t) in have]
                         card['targets'] += [t for t in new_targets if bare(t) not in have]
+                        if kept:
+                            report.append((game, name, 'KEPT',
+                                           "%d row(s) the card's own rows already write here: %s"
+                                           % (len(kept), ', '.join(str(t.get('field')) for t in kept))))
                     else:
                         card.setdefault('targets', {})[game] = new_targets
                     card['game'] = old_games + [game]
