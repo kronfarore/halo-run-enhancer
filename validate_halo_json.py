@@ -861,7 +861,9 @@ def check_resolution():
             # unconditionally turned every plain seeder into None and the rule never
             # fired. Only resolve when the keys really are game names.
             if isinstance(init, dict) and any(k in GAMES for k in init):
-                init = resolve_gamed(init, game)
+                # as on_patch_map resolves it: this game's own recipe or 'default',
+                # never an earlier game's (halo_enhancer.resolve_gamed_exact)
+                init = he.resolve_gamed_exact(init, game)
             seeds = (str(init.get('block')).lower()
                      if isinstance(init, dict) and init.get('block') else None)
             work.setdefault(game, []).append(

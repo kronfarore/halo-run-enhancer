@@ -3500,6 +3500,24 @@ def resolve_gamed(value, game, games=None):
     return None
 
 
+def resolve_gamed_exact(value, game):
+    """A per-game value for THIS game only: its own entry, else 'default', else None.
+
+    resolve_gamed's third rule -- the nearest EARLIER game's entry -- suits a tag or a
+    field name, which a newer engine usually inherits. It is wrong for a value that is
+    one engine's RECIPE. An `init_defaults` spec names the tags to seed and the tag to
+    copy from: Halo 1's (`actv characters\\elite\\*`, copied from a Grunt actor
+    variant) went into every Halo 2 / Reach / Halo 4 patch holding Elite 'Grenade
+    Velocity', 'Grenade Range' or 'Grenade Collateral', where it failed 'no plugin for
+    actv' -- one Failed row per patch for a card whose own rows patch normally, and
+    harmless only because that tag class happens not to exist later (review U5 K6)."""
+    if not isinstance(value, dict):
+        return value
+    if game in value:
+        return value[game]
+    return value.get('default')
+
+
 def target_fields_display(mod_data, game, games):
     """Human-readable list of the target field names an effect actually patches
     for the active game (replaces the old cosmetic mod-level 'field'). Resolves
@@ -21260,9 +21278,13 @@ class HaloGUI(QMainWindow):
                     for key in ('field', 'of', 'block', 'index'):
                         if isinstance(c.get(key), dict):
                             c[key] = resolve_gamed(c[key], game, games)
-                for key in ('tag', 'field', 'harder_when', 'easier_when', 'init_defaults'):
+                for key in ('tag', 'field', 'harder_when', 'easier_when'):
                     if isinstance(mod.get(key), dict) and _is_gamed(mod[key], games):
                         mod[key] = resolve_gamed(mod[key], game, games)
+                # a seeding recipe is one engine's own: no earlier-game fallback
+                if (isinstance(mod.get('init_defaults'), dict)
+                        and _is_gamed(mod['init_defaults'], games)):
+                    mod['init_defaults'] = resolve_gamed_exact(mod['init_defaults'], game)
                 # Boss option: fold the Heretic Leader and his holograms into one
                 # target so a single boss card tunes both (fields resolve on
                 # whichever tag holds them).
