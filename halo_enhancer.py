@@ -88,6 +88,11 @@ def run_magnitudes(rounds, mission_id, presets=None):
         for one in ([tag] if isinstance(tag, str) else list(tag.values())):
             if isinstance(one, str):
                 prefixes.append('%s||%s||' % (one, e.get('name')))
+                # a card that shares tag and name with another owner's keeps its numbers
+                # under 'name [owner]' (halo_patch.preset_key, review U5 K4)
+                for who in e.get('members') or ():
+                    if who[0] or who[2]:
+                        prefixes.append('%s||%s [%s]||' % (one, e.get('name'), who[0] or who[2]))
     # the Halo 1 enemy-weapon DONOR choices travel with every run: they are what makes
     # two machines' clones identical (h1_enemy_weapons, saved by the patcher)
     prefixes.append(DONOR_KEY_PREFIX)
@@ -3391,6 +3396,36 @@ def target_applies(target, game):
     return not target.get('games') or game in target['games']
 
 
+def resolve_targets_for_game(targets, game, games):
+    """A card's rows AS ONE GAME PATCHES THEM: the per-game `targets` entry, each
+    per-game row value resolved, and only the rows that apply there and name a field.
+
+    One function for on_patch_map and for ModifierDatabase's namesake index, so "the
+    same rows" means the same thing where effects are collected and where the database
+    asks which cards share a tag and a name. Rows are copied, never changed in place.
+
+    A target must be a dict. halo.json once carried bare strings here (a game name
+    appended to `targets` instead of `game`), and every consumer calls t.get(), so one
+    typo took the whole patch dialog down with an AttributeError: they are dropped. A
+    row may be limited to specific games (the derived Halo 2 'Rounds Total Maximum' has
+    no Halo 1 counterpart), and a per-game field with no entry for this game resolves
+    to None (see resolve_gamed): such rows go too, rather than ever calling
+    plugin.find() with a None field."""
+    if isinstance(targets, dict):
+        targets = resolve_gamed(targets, game, games) or []
+    out = []
+    for t in targets or []:
+        if not isinstance(t, dict):
+            continue
+        t = dict(t)
+        for key in ('field', 'block', 'negate', 'nth', 'index', 'offset', 'zero_is', 'tag'):
+            if isinstance(t.get(key), dict):
+                t[key] = resolve_gamed(t[key], game, games)
+        if target_applies(t, game) and t.get('field') is not None:
+            out.append(t)
+    return out
+
+
 def effect_desc(mod, game=None, games=None, inverted=False):
     """#7: the description to show for `mod` in `game` — its 'desc_overrides' entry
     for this game if one resolves, else the plain 'desc'. Kept as a SEPARATE key
@@ -3668,6 +3703,50 @@ class ModifierDatabase:
             if len(enemies) > 1:
                 self.generic_enemy_tags.setdefault(g, set()).add(tag)
 
+    def _index_namesakes(self):
+        """Weapon / equipment cards that share (tag, name) with ANOTHER owner's card of
+        OTHER rows, per game: {game: {(tag, name): {rows id: owner}}}.
+
+        'Frag Grenade: Maximum Count' and 'Plasma Grenade: Maximum Count' are both
+        `matg globals\\globals` / 'Maximum Count' and write different elements; the nine
+        equipment 'Brute Drop Chance' cards share one char tag and name nine drops. Such
+        cards are separate effects (halo_patch.effect_key) and keep their remembered
+        magnitudes apart, by owner (namesake_owner). Cards that share tag, name AND rows
+        -- the 'Melee Damage' of every weapon on one melee damage tag -- are one edit
+        and are not listed. Review U5 K4."""
+        import halo_patch
+        self.namesakes = {}
+        for g in self.games:
+            groups = {}
+            for pool in (self.weapon_mods, self.equipment_mods):
+                for owner, mods in pool.items():
+                    for m in mods:
+                        if not self._game_ok(m, g):
+                            continue
+                        tag = resolve_gamed(m.get('tag'), g, self.games)
+                        if not isinstance(tag, str) or not tag:
+                            continue
+                        rid = halo_patch.effect_rows_id(
+                            resolve_targets_for_game(m.get('targets'), g, self.games))
+                        groups.setdefault((tag, m['name']), {}).setdefault(rid, []).append(owner)
+            self.namesakes[g] = {k: {rid: sorted(owners)[0] for rid, owners in v.items()}
+                                 for k, v in groups.items() if len(v) > 1}
+
+    def namesake_owner(self, mod, game):
+        """For a weapon / equipment mod ALREADY resolved for `game` (on_patch_map): the
+        owner its remembered magnitudes are kept under when it is a namesake (see
+        _index_namesakes), else None."""
+        if not isinstance(mod, dict) or not (mod.get('weapon') or mod.get('equipment')):
+            return None
+        tag = mod.get('tag')
+        group = (getattr(self, 'namesakes', {}).get(game, {}).get((tag, mod.get('name')))
+                 if isinstance(tag, str) else None)
+        if not group:
+            return None
+        import halo_patch
+        return (group.get(halo_patch.effect_rows_id(mod.get('targets')))
+                or mod.get('weapon') or mod.get('equipment'))
+
     def is_generic_enemy_mod(self, mod, game):
         """True if this enemy effect's tag is shared with other enemies in `game`."""
         if not isinstance(mod, dict) or not mod.get('enemy'):
@@ -3942,6 +4021,7 @@ class ModifierDatabase:
         # After Missions, because the games list it builds is what the per-game tag
         # resolution needs.
         self._index_generic_enemy_tags()
+        self._index_namesakes()
         print(f"✅ Categorized: {len(self.positive_pool)} general positive, "
               f"{len(self.negative_pool)} general negative, "
               f"{len(self.wildcard_pool)} wildcard, "
@@ -8186,10 +8266,54 @@ class MagnitudeEditorDialog(QDialog):
                 return anc['base']
         return None
 
+    # ---- keys (review U5 K4) ----
+    @staticmethod
+    def _ekey(eff):
+        """The effect's own key (halo_patch.effect_key: tag, name, rows id). Two cards
+        may share tag and name, so (tag, name) no longer names one plan item."""
+        return eff.get('key') or (eff.get('tag'), eff.get('name'))
+
+    @staticmethod
+    def _preset_owner(eff):
+        """The owner in this effect's remembered-magnitude keys: only for a namesake
+        card (another owner's card has its tag and name but other rows), else None."""
+        return eff.get('namesake') or None
+
+    def _pkey(self, eff, field, game=None, tag=None):
+        """halo_patch.preset_key for this effect's row."""
+        return self._hp.preset_key(tag or eff['tag'], eff['name'], field,
+                                   game or self.game, owner=self._preset_owner(eff))
+
+    def _preset_get(self, eff, field, game=None, tag=None):
+        """The remembered value of this effect's row, or None. A namesake card that has
+        none of its own yet still reads the value both cards used to share (the key had
+        no owner before K4); it is written under its own key from its next patch on,
+        and the shared entry stays in the file."""
+        k = self._pkey(eff, field, game, tag)
+        if k in self.presets:
+            return self.presets[k]
+        if self._preset_owner(eff):
+            return self.presets.get(self._hp.preset_key(
+                tag or eff['tag'], eff['name'], field, game or self.game))
+        return None
+
+    def _namesake_label(self, eff):
+        """'   [Frag Grenade]' for the box title when another effect of this patch has
+        the same name and tag: two cards, two boxes, and the title has to say which."""
+        if not any(e is not eff and e.get('name') == eff.get('name')
+                   and e.get('tag') == eff.get('tag') for e in self.effects):
+            return ''
+        owners = []
+        for w, e, q, b, _n in eff.get('members') or ():
+            o = w or q or b or e
+            if o and o not in owners:
+                owners.append(o)
+        return '   [%s]' % ', '.join(owners) if owners else ''
+
     # ---- targets (halo.json + preset fallbacks, #7) ----
     def _effect_targets(self, eff):
         base = list(eff.get('targets') or [])
-        custom = list(self.presets.get(self._hp.preset_key(eff['tag'], eff['name'], self._CUSTOM, self.game)) or [])
+        custom = list(self._preset_get(eff, self._CUSTOM) or [])
         for c in custom:
             c['custom'] = True
         return base + custom, (not base and bool(custom))
@@ -8217,13 +8341,17 @@ class MagnitudeEditorDialog(QDialog):
         cached = getattr(self, '_srcmod_cache', None)
         if cached is None:
             cached = self._srcmod_cache = {}
-        key = (eff.get('name'), eff.get('tag'))
+        owner = self._hp.card_owner(eff)
+        key = (eff.get('name'), eff.get('tag'), owner)
         if key in cached:
             return cached[key]
         games = db.get_games()
         pools = [db.weapon_mods, db.enemy_mods, db.boss_mods,
                  getattr(db, 'equipment_mods', {}) or {}]
         seqs = [list((p or {}).values()) for p in pools]
+        # the effect's OWN weapon / equipment / enemy first: two cards may share name
+        # and tag (the grenades' 'Maximum Count'), and the first found is not always it
+        seqs.insert(0, [p[owner] for p in pools if owner and (p or {}).get(owner)])
         seqs.append([[m] for m in (db.positive_pool + db.negative_pool
                                    + db.wildcard_pool + list(db.skull_pool or []))])
         found = None
@@ -8268,7 +8396,7 @@ class MagnitudeEditorDialog(QDialog):
             tag = resolve_gamed(src['tag'], g, games)
             if not isinstance(tag, str) or not tag:
                 continue
-            val = self.presets.get(self._hp.preset_key(tag, eff['name'], field, g))
+            val = self._preset_get(eff, field, game=g, tag=tag)
             if val not in (None, '') and not isinstance(val, list):
                 return val, g
         return None
@@ -8289,8 +8417,7 @@ class MagnitudeEditorDialog(QDialog):
             src_tag = resolve_gamed(orig['tag'], g, games)
             if not src_tag:
                 continue
-            key = self._hp.preset_key(src_tag, eff['name'], src_field, g)
-            val = self.presets.get(key)
+            val = self._preset_get(eff, src_field, game=g, tag=src_tag)
             if val is not None and not isinstance(val, list):
                 return val
         return None
@@ -8566,7 +8693,7 @@ class MagnitudeEditorDialog(QDialog):
                 continue
             if not is_operator_box(le) or t.get('set') is not None or t.get('flag'):
                 continue                      # derived/fixed rows carry no user value
-            key = self._hp.preset_key(eff['tag'], eff['name'], t['field'], self.game)
+            key = self._pkey(eff, t['field'])
             txt = row_value(le).strip()
             if txt and self._is_default_step(t, txt):
                 # still showing the halo.json default: remember nothing, so the Options
@@ -9540,10 +9667,14 @@ class MagnitudeEditorDialog(QDialog):
         return getattr(rs, 'patched_effect_keys', set()) if rs else set()
 
     def _is_new(self, eff):
-        return (eff.get('tag'), eff.get('name')) not in self._patched_keys()
+        done = self._patched_keys()
+        # by card (tag, name, owner): two cards may share tag and name. A run saved
+        # before the key carried the owner holds (tag, name) pairs, which still count.
+        return (not (self._hp.card_keys(eff) & done)
+                and (eff.get('tag'), eff.get('name')) not in done)
 
     def _this_round_keys(self):
-        """(tag, name) of everything picked in the latest round, cached per dialog."""
+        """card_keys of everything picked in the latest round, cached per dialog."""
         if getattr(self, '_round_keys', None) is None:
             rs = getattr(self.parent_gui, 'run_state', None)
             rounds = getattr(rs, 'rounds', None) or []
@@ -9554,7 +9685,7 @@ class MagnitudeEditorDialog(QDialog):
         """Picked in the round just drafted. Distinct from _is_new: an effect picked
         again this round may well have been patched already, which is exactly the case
         that was hard to find in the list."""
-        return (eff.get('tag'), eff.get('name')) in self._this_round_keys()
+        return bool(self._hp.card_keys(eff) & self._this_round_keys())
 
     @staticmethod
     def _group_targets(targets):
@@ -9683,7 +9814,7 @@ class MagnitudeEditorDialog(QDialog):
         is_new = self._is_new(eff)
         is_now = self._is_this_round(eff)
         title = ('🆕 ' if is_new else '') + ('🔆 ' if is_now else '') \
-            + f"{eff['name']}   ×{eff['count']}"
+            + f"{eff['name']}   ×{eff['count']}" + self._namesake_label(eff)
         box = QGroupBox(title)
         if is_now:
             # Picked this round — amber, and it WINS over the "new" border: an effect
@@ -9855,8 +9986,7 @@ class MagnitudeEditorDialog(QDialog):
                 _prev = self.presets.get(choice_preset_key(eff, t['field']))
                 if not _prev:
                     # picks made before the key stopped carrying the game
-                    _prev = self.presets.get(self._hp.preset_key(
-                        eff['tag'], eff['name'], t['field'], self.game))
+                    _prev = self._preset_get(eff, t['field'])
                 _van = None
                 _cur = self._vanilla_num(target_tag(eff, t), t['field'],
                                          t.get('block'), t.get('nth', 0) or 0)
@@ -9924,14 +10054,14 @@ class MagnitudeEditorDialog(QDialog):
                               "subtract, *n (or xn) scales, =n sets."
                               % (ability_of_param(t['sprint']) or 'ability',
                                  t['sprint'], unit))
-                key = self._hp.preset_key(eff['tag'], eff['name'], t['field'], self.game)
-                if key in self.presets and not isinstance(self.presets[key], list):
-                    le.setText(str(self.presets[key]))
+                _kept = self._preset_get(eff, t['field'])
+                if _kept is not None and not isinstance(_kept, list):
+                    le.setText(str(_kept))
             else:
                 le.setPlaceholderText("-n / +n / *n (or xn) / =n")
-                key = self._hp.preset_key(eff['tag'], eff['name'], t['field'], self.game)
-                if key in self.presets and not isinstance(self.presets[key], list):
-                    le.setText(str(self.presets[key]))
+                _kept = self._preset_get(eff, t['field'])
+                if _kept is not None and not isinstance(_kept, list):
+                    le.setText(str(_kept))
                 else:
                     fallback = self._fallback_preset_value(eff, t)
                     if fallback is not None:
@@ -10103,16 +10233,16 @@ class MagnitudeEditorDialog(QDialog):
         field, block = text.strip(), None
         if '::' in field:
             block, field = [s.strip() for s in field.split('::', 1)]
-        key = self._hp.preset_key(eff['tag'], eff['name'], self._CUSTOM, self.game)
-        lst = self.presets.get(key) or []
+        key = self._pkey(eff, self._CUSTOM)
+        lst = list(self._preset_get(eff, self._CUSTOM) or [])
         lst.append({'field': field, 'block': block})
         self.presets[key] = lst
         self._hp.save_presets(self.presets_path, self.presets)
         self._populate()
 
     def _remove_custom(self, eff, target):
-        key = self._hp.preset_key(eff['tag'], eff['name'], self._CUSTOM, self.game)
-        lst = [c for c in (self.presets.get(key) or [])
+        key = self._pkey(eff, self._CUSTOM)
+        lst = [c for c in (self._preset_get(eff, self._CUSTOM) or [])
                if not (c.get('field') == target['field'] and c.get('block') == target.get('block'))]
         if lst:
             self.presets[key] = lst
@@ -11130,7 +11260,7 @@ class MagnitudeEditorDialog(QDialog):
         for eff, t, le in self.rows:
             if t.get('enemy_weapon'):
                 txt = row_value(le).strip()
-                _k = self._hp.preset_key(eff['tag'], eff['name'], t['field'], self.game)
+                _k = self._pkey(eff, t['field'])
                 if txt and self._is_default_step(t, txt):
                     self.presets.pop(_k, None)
                 else:
@@ -11145,7 +11275,7 @@ class MagnitudeEditorDialog(QDialog):
             if not (t.get('map_swap') or t.get('map_equip')):
                 continue
             txt = row_value(le).strip()
-            _k = self._hp.preset_key(eff['tag'], eff['name'], t['field'], self.game)
+            _k = self._pkey(eff, t['field'])
             if txt and self._is_default_step(t, txt):
                 self.presets.pop(_k, None)
             else:
@@ -11172,8 +11302,7 @@ class MagnitudeEditorDialog(QDialog):
             # ABILITY_CARD_PARAMS would otherwise silently fail to be remembered.
             p = t.get('sprint')
             if p and p != 'enable' and p in ABILITY_CARD_PARAMS:
-                self.presets[self._hp.preset_key(
-                    eff['tag'], eff['name'], t['field'], self.game)] = le.text().strip()
+                self.presets[self._pkey(eff, t['field'])] = le.text().strip()
 
         plan_map = {}
         for eff, t, le in self.rows:
@@ -11185,7 +11314,7 @@ class MagnitudeEditorDialog(QDialog):
             # #11: remember the input as-is, including an empty one — an empty entry is
             # a valid "leave this field alone" that sticks (so a cleared value doesn't
             # come back from a fallback next time). Only a non-empty input adds an op.
-            _k = self._hp.preset_key(eff['tag'], eff['name'], t['field'], self.game)
+            _k = self._pkey(eff, t['field'])
             if txt and self._is_default_step(t, txt):
                 self.presets.pop(_k, None)    # the default: re-derived next time
             else:
@@ -11197,8 +11326,9 @@ class MagnitudeEditorDialog(QDialog):
             txt = self._stacked_op(eff, t, txt)
             if not txt:
                 continue
-            key = (eff['tag'], eff['name'])
+            key = self._ekey(eff)
             plan_map.setdefault(key, {'tag': eff['tag'], 'name': eff['name'], 'ops': [],
+                                      'key': key,     # the effect's own (tag, name, rows)
                                       'init_defaults': eff.get('init_defaults'),
                                       'constraints': eff.get('constraints'),
                                       # whose effect this is, so a base weapon's edits
@@ -11252,7 +11382,7 @@ class MagnitudeEditorDialog(QDialog):
         for eff, t, le in self.rows:
             if not t.get('derived'):
                 continue
-            key = (eff['tag'], eff['name'])
+            key = self._ekey(eff)
             if key in plan_map:
                 plan_map[key]['ops'].append({'field': t['field'], 'block': t.get('block'),
                                              'index': t.get('index', 0),
@@ -11269,8 +11399,9 @@ class MagnitudeEditorDialog(QDialog):
                 chosen = self._ladder_level(eff, t)[0] or ''
             if not chosen or chosen.startswith('('):
                 continue
-            key = (eff['tag'], eff['name'])
+            key = self._ekey(eff)
             plan_map.setdefault(key, {'tag': eff['tag'], 'name': eff['name'], 'ops': [],
+                                      'key': key,     # the effect's own (tag, name, rows)
                                       'init_defaults': eff.get('init_defaults'),
                                       'constraints': eff.get('constraints'),
                                       'weapon': eff.get('weapon'),
@@ -11301,8 +11432,9 @@ class MagnitudeEditorDialog(QDialog):
             want = self._flag_wanted(eff, t)
             if want is None:
                 continue
-            key = (eff['tag'], eff['name'])
+            key = self._ekey(eff)
             plan_map.setdefault(key, {'tag': eff['tag'], 'name': eff['name'], 'ops': [],
+                                      'key': key,     # the effect's own (tag, name, rows)
                                       'init_defaults': eff.get('init_defaults'),
                                       'constraints': eff.get('constraints'),
                                       'weapon': eff.get('weapon'),
@@ -11324,7 +11456,7 @@ class MagnitudeEditorDialog(QDialog):
                 continue
             if t.get('positive_only') and self._flag_wanted(eff, {'flag_on': True}) is not True:
                 continue     # Stable Grenades' vitality raise: the positive card's half only
-            key = (eff['tag'], eff['name'])
+            key = self._ekey(eff)
             if key in plan_map:
                 plan_map[key]['ops'].append({'field': t['field'], 'block': t.get('block'),
                                              'index': t.get('index', 0), 'nth': t.get('nth', 0) or 0,
@@ -11572,10 +11704,11 @@ class MagnitudeEditorDialog(QDialog):
         # patcher never saw them and they'd otherwise stay "new" forever. Report them
         # as a deliberate skip so the summary accounts for every effect in the run.
         # Added before the patch log is written so it records them too.
-        # orig_tag: an item _strip_vehicle_zoom narrowed still stands for its card
-        planned = {(i.get('orig_tag') or i.get('tag'), i.get('name')) for i in plan}
+        # By the effect's own key: two cards may share tag and name, and an item that
+        # _strip_vehicle_zoom narrowed or the upgrade mirror copied keeps its card's key.
+        planned = {i.get('key') for i in plan}
         for eff in self.effects:
-            if (eff.get('tag'), eff.get('name')) in planned or eff.get('skull'):
+            if self._ekey(eff) in planned or eff.get('skull'):
                 continue
             # Sprint effects (the enabler + the Speed/Duration/Cooldown tuning cards)
             # never become plan ops — they're reported by _apply_sprint instead (an
@@ -11674,7 +11807,7 @@ class MagnitudeEditorDialog(QDialog):
         rs = getattr(self.parent_gui, 'run_state', None)
         if rs is not None and any(r.get('ok') and not r.get('skip') for r in results):
             for eff in self.effects:
-                rs.patched_effect_keys.add((eff.get('tag'), eff.get('name')))
+                rs.patched_effect_keys.update(self._hp.card_keys(eff))
             self._populate()
             # Hand the run (magnitudes included) to the shared folder, so the co-op
             # partner's machine can pick up this exact patch with one click. Done after
@@ -11803,7 +11936,7 @@ class MagnitudeEditorDialog(QDialog):
                 by_effect.setdefault(r.get('effect'), []).append(r)
         out, seen = [], set()
         for eff in self.effects:
-            key = (str(eff.get('tag')), eff.get('name'))
+            key = self._ekey(eff)
             if key in seen:
                 continue
             seen.add(key)
@@ -11957,7 +12090,7 @@ class MagnitudeEditorDialog(QDialog):
         except Exception as e:
             QMessageBox.critical(self, "Patch failed", _patch_error_text(e))
             return
-        self.presets[self._hp.preset_key(eff['tag'], eff['name'], t['field'], self.game)] = per_pick
+        self.presets[self._pkey(eff, t['field'])] = per_pick
         self._hp.save_presets(self.presets_path, self.presets)
         self._write_patch_file(map_path, plan, results, backup)
         self._srcmap = None  # map changed on disk; re-read vanilla next time
@@ -21089,27 +21222,15 @@ class HaloGUI(QMainWindow):
                 if (CONFIG.get('combine_heretic_hologram') and mod.get('boss') == 'Heretic Leader'
                         and isinstance(mod.get('tag'), str) and 'heretic_leader' in mod['tag']):
                     mod['tag'] = self._combine_heretic_tag(mod['tag'])
-                if isinstance(mod.get('targets'), dict):
-                    mod['targets'] = resolve_gamed(mod['targets'], game, games) or []
-                # A target must be a dict. halo.json once carried bare strings here (a
-                # game name appended to `targets` instead of `game`), and every consumer
-                # below calls t.get(), so one typo took the whole patch dialog down with
-                # an AttributeError. Drop them rather than trusting the file.
-                mod['targets'] = [t for t in (mod.get('targets') or [])
-                                  if isinstance(t, dict)]
-                for t in mod.get('targets') or []:
-                    for key in ('field', 'block', 'negate', 'nth', 'index', 'offset',
-                                'zero_is', 'tag'):
-                        if isinstance(t.get(key), dict):
-                            t[key] = resolve_gamed(t[key], game, games)
-                # A target may be limited to specific games (e.g. the derived
-                # H2 'Rounds Total Maximum' row has no H1 counterpart), and a
-                # per-game field/block that has no entry for this game now
-                # resolves to None (see resolve_gamed) — drop such targets too
-                # rather than ever calling plugin.find() with a None field.
-                mod['targets'] = [t for t in (mod.get('targets') or [])
-                                  if target_applies(t, game)
-                                  and t.get('field') is not None]
+                # this game's rows: per-game values resolved, rows of other games and
+                # non-dict rows dropped (resolve_targets_for_game)
+                mod['targets'] = resolve_targets_for_game(mod.get('targets'), game, games)
+                # another weapon's / equipment's card with this tag and name but other
+                # rows (the grenades' 'Maximum Count'): its remembered magnitudes go by
+                # owner (halo_patch.preset_key)
+                _owner = self.db.namesake_owner(mod, game)
+                if _owner:
+                    mod['_namesake'] = _owner
         # Bosses that this mission can't field are dropped: their edits couldn't do
         # anything here, and they made the list harder to read.
         effects = halo_patch.collect_effects(

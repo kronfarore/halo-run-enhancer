@@ -142,6 +142,55 @@ def skull_active(sk, mission_id=None, levels_done=None):
     return mission_id is None or sk.get('_skull_mission') in (None, mission_id)
 
 
+# Row keys that say WHEN a row applies or how it is SHOWN, not what it writes. They are
+# left out when two cards' rows are compared: by the time an effect is collected for a
+# patch its row list is already that game's, so two weapons whose 'Melee Damage' rows
+# differ only in their `games` lists are still the same edit.
+_ROW_DISPLAY_KEYS = ('games', 'skip_games', 'easier_when', 'harder_when', 'label')
+
+
+def effect_rows_id(targets):
+    """A short id of WHAT a card's rows write: equal for two cards exactly when their
+    rows are the same edit (fields, blocks, indexes, steps, bounds ... all of it but
+    _ROW_DISPLAY_KEYS)."""
+    def bare(t):
+        return {k: v for k, v in t.items() if k not in _ROW_DISPLAY_KEYS} \
+            if isinstance(t, dict) else t
+    if isinstance(targets, dict):                 # an unresolved per-game map
+        rows = {g: [bare(t) for t in (lst or [])] for g, lst in targets.items()}
+    else:
+        rows = [bare(t) for t in (targets or [])]
+    try:
+        blob = json.dumps(rows, sort_keys=True, default=str)
+    except (TypeError, ValueError):
+        blob = repr(rows)
+    return hashlib.sha1(blob.encode('utf-8')).hexdigest()[:12]
+
+
+def effect_key(tag, name, targets):
+    """(tag, name, rows id): what makes two picks ONE effect.
+
+    It used to be (tag, name) alone, on the idea that two such picks "are really one
+    edit". That holds for the cards the merge was made for -- the same card drafted from
+    several enemies that share ai\\generic, or the 'Melee Damage' of twenty weapons that
+    share one melee damage tag -- and nothing checked it for the rest: 'Frag Grenade:
+    Maximum Count' and 'Plasma Grenade: Maximum Count' are both `matg globals` and
+    differ only by the row's index, so the second card's row was dropped and its pick
+    stacked on the first card's (the frag cap raised twice, the plasma cap never); the
+    nine equipment 'Brute Drop Chance' cards, Halo 2's Brute / Flood / Bugger firing
+    cards and 'Melee Leap Chance' the same way (review U5 K4). With the rows in the key
+    the same edit still folds into one effect and a different one is its own."""
+    return (tag if isinstance(tag, str) else repr(sorted(tag.items())), name,
+            effect_rows_id(targets))
+
+
+def card_owner(mod):
+    """What tells one card from another of the same name: its weapon, piece of
+    equipment, boss or enemy ('' for a general card)."""
+    return (mod.get('weapon') or mod.get('equipment') or mod.get('boss')
+            or mod.get('enemy') or '')
+
+
 def collect_effects(rounds, mission_id=None, valid_bosses=None, levels_done=None):
     """Unique patchable effects from a run's rounds, in first-seen order, each
     with a selection `count`, and a source `group`/`cat` (specific weapon,
@@ -168,8 +217,7 @@ def collect_effects(rounds, mission_id=None, valid_bosses=None, levels_done=None
         # caller hasn't resolved it for a specific game — the patcher resolves first,
         # but the save path collects straight off the raw run. A dict can't be a dict
         # key, so flatten it for identity only; the entry keeps the original value.
-        key = (tag if isinstance(tag, str) else repr(sorted(tag.items())),
-               mod.get('name'))
+        key = effect_key(tag, mod.get('name'), mod.get('targets'))
         if key not in seen:
             seen[key] = {'name': mod.get('name'), 'desc': mod.get('desc', ''),
                          'desc_overrides': mod.get('desc_overrides'),  # #7
@@ -193,8 +241,23 @@ def collect_effects(rounds, mission_id=None, valid_bosses=None, levels_done=None
                          'equipment': mod.get('equipment'),
                          # enemy colour drift group (enemy_colors.drift_counts)
                          'color': mod.get('color'),
+                         # what makes this effect itself (effect_key): the patcher keys
+                         # its plan by it
+                         'key': key,
+                         # set by the enhancer when another weapon's / equipment's card
+                         # has this tag and name but OTHER rows: the owner this card's
+                         # remembered magnitudes are kept under (preset_key)
+                         'namesake': mod.get('_namesake'),
+                         # every card folded into this effect, (weapon, enemy, equipment,
+                         # boss, name): several when the same edit was drafted from
+                         # different owners
+                         'members': [],
                          'group': group, 'cat': cat, 'count': 0}
             order.append(key)
+        who = (mod.get('weapon'), mod.get('enemy'), mod.get('equipment'), mod.get('boss'),
+               mod.get('name'))
+        if who not in seen[key]['members']:
+            seen[key]['members'].append(who)
         # A Bane (an enemy card drawn from the Other slot) is three picks' worth of the
         # same card: it stacks with ordinary picks of it, and the patcher blacklists it
         # afterwards (MagnitudeEditorDialog._offer_saturated_blacklist).
@@ -346,8 +409,24 @@ def _tag_variants(tag):
     return []
 
 
+def card_keys(eff):
+    """{(tag, name, owner)} of the cards behind an effect, for every tag variant.
+
+    The key that still matches between a run's RAW rounds and the same cards resolved
+    for one game -- effect_key's rows id does not (resolving drops the other games'
+    rows). Used for "picked this round" and "already patched", where two cards that
+    share tag and name must not answer for each other (review U5 K4)."""
+    members = eff.get('members') or [(eff.get('weapon'), eff.get('enemy'),
+                                      eff.get('equipment'), None, eff.get('name'))]
+    out = set()
+    for tag in _tag_variants(eff.get('tag')):
+        for w, e, q, b, _n in members:
+            out.add((tag, eff.get('name'), w or q or b or e or ''))
+    return out
+
+
 def latest_round_keys(rounds, mission_id=None):
-    """(tag, name) for every effect picked in the LAST round, so the patcher can
+    """card_keys of every effect picked in the LAST round, so the patcher can
     highlight this round's picks — including ones drafted in an earlier round too,
     which carry no other visual cue and are otherwise hard to find in a long list.
 
@@ -357,8 +436,7 @@ def latest_round_keys(rounds, mission_id=None):
         return set()
     keys = set()
     for e in collect_effects(rounds[-1:], mission_id):
-        for tag in _tag_variants(e.get('tag')):
-            keys.add((tag, e.get('name')))
+        keys |= card_keys(e)
     return keys
 
 
@@ -374,7 +452,7 @@ def group_effects(effects):
     return [(g, groups[g]) for g in sorted(groups, key=key)]
 
 
-def preset_key(tag, name, field, game=None):
+def preset_key(tag, name, field, game=None, owner=None):
     """Cache key for a remembered magnitude/preset. `game` is included so the
     same effect can have different remembered values per game — most tags
     already differ by game (naturally separating the cache), but a few (e.g.
@@ -384,8 +462,14 @@ def preset_key(tag, name, field, game=None):
     card-stacking: a remembered magnitude is now the op ONE pick applies, and the
     patcher applies it once per pick (stack_op). Keys end in `||step` so the old
     cumulative values, typed by hand for the whole run so far, are never read as
-    per-pick steps -- they would be multiplied again. They stay in the file."""
-    base = f"{tag}||{name}||{field}"
+    per-pick steps -- they would be multiplied again. They stay in the file.
+
+    `owner`: given only for a card that shares tag AND name with another owner's
+    card of other rows (an effect's `namesake`: the grenades' 'Maximum Count', the
+    equipment 'Brute Drop Chance'). Its numbers are kept under 'name [owner]', so the
+    frag cap's magnitude is not the plasma cap's. Every other card's key is unchanged
+    (review U5 K4)."""
+    base = f"{tag}||{name} [{owner}]||{field}" if owner else f"{tag}||{name}||{field}"
     return (f"{base}||{game}" if game else base) + '||step'
 
 
