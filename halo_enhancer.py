@@ -4299,12 +4299,36 @@ class ModifierDatabase:
             if not key or mission_id not in EQUIPMENT_CARRIER_MISSIONS.get(name, ()):
                 continue
             for m in self.equipment_mods.get(key, []):
-                # Re-tagged as a Brute effect so it groups, labels and blacklists
-                # like any other enemy modifier. Copied so the player-side pool
-                # entry is never mutated.
-                out.append({**m, 'enemy': 'Brute', 'equipment': None,
-                            'name': f'{name} {m["name"]}'})
+                out.append(self._as_brute_card(name, m))
         return out
+
+    @staticmethod
+    def _as_brute_card(piece, m):
+        """A piece of equipment's card re-tagged as a Brute effect, so it groups,
+        labels and blacklists like any other enemy modifier. Copied, so the
+        player-side pool entry is never mutated."""
+        return {**m, 'enemy': 'Brute', 'equipment': None, 'name': f'{piece} {m["name"]}'}
+
+    def denied_equipment_card(self, stamped_name):
+        """The card behind a name _as_brute_card stamped ('<piece> <card>'), stamped
+        the same way, or None.
+
+        A re-stamped card is defined under its PIECE, not under the Brute, and says so
+        nowhere: at patch time _refresh_mod_definition looked '<piece> <card>' up in
+        the Brute's own cards, found nothing, and the pick was reported "no longer in
+        halo.json" and skipped -- every card this option offers, nine of nine on
+        Sierra 117 (review U5, key-contract note). The name is taken apart here
+        instead of a marker being stored, so picks already in a saved run are found
+        too."""
+        # every piece that CAN be denied, whatever the switches say today, and every
+        # Equipment key
+        pieces = {n for names in DENIABLE_EQUIPMENT.values() for n in names}
+        for piece in sorted(pieces | set(self.equipment_mods)):
+            key = self.resolve_equipment(piece)
+            for m in self.equipment_mods.get(key, []):
+                if f'{piece} {m["name"]}' == stamped_name:
+                    return self._as_brute_card(piece, m)
+        return None
 
     def get_enemy_modifiers(self, mission_id, betrayal=False, vanished=(), added=()):
         if mission_id not in self.mission_enemies:
@@ -21118,7 +21142,12 @@ class HaloGUI(QMainWindow):
                             if m['name'] == name), None)
             if mod.get('enemy'):
                 pool = self.db.enemy_mods.get(mod['enemy']) or self.db.boss_mods.get(mod['enemy'], [])
-                return next((m for m in pool if m['name'] == name), None)
+                found = next((m for m in pool if m['name'] == name), None)
+                if found is None and mod.get('enemy') == 'Brute':
+                    # a denied piece of equipment offered as a Brute card
+                    # (denied_equipment_enemy_mods): defined under the piece
+                    found = self.db.denied_equipment_card(name)
+                return found
             # skull_pool included, or a picked skull looks removed-from-halo.json on
             # reload and the patcher warns about a snapshot that's actually current.
             for pool in (self.db.positive_pool, self.db.negative_pool,
