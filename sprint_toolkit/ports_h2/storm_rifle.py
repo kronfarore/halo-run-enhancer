@@ -644,6 +644,25 @@ PORT = {
             'rounds between tracers 0 (source 1) / water gravity / prediction type': "the PR clone's: no tracer, B3's",
             'heat warning threshold 0.8 / manual vent / aim falloffs': 'no such field in Halo 2 (the chevron lights from '
                                                                      '0.8; the overheat is the vent)',
+            # the user's close-out re-check (2026-12-05: 'every ported step, especially 4b'), every list read row by row:
+            # weapon, list 5 (no source counterpart; the yardstick PP differs, the port holds its DONOR's -- the PR's)
+            'acceleration scale 1 / on-ground scales 1.4 / tracking type none / soft recovery 0':
+                "the PR clone's (a spew rifle; the PP's plasma tracking belongs to its charged shot)",
+            "flags'' 133120": "dual wield cleared (Halo 4's two-handed); cannot fire at max age + loop fp firing kept (PR's)",
+            "barrel acceleration / deceleration time' '' 0.8 / 0.6, dual wield damage scale 0.75, error angle' 0.5-2.75":
+                "the PR clone's bloom ramp and its unused dual copy (Halo 4: no bloom acceleration; dual wield cleared)",
+            # weapon, list 3
+            'deviation angle 0 (source 2 first struct, 0 mode block)': "Halo 4's MODE block (the aim Halo 4 plays)",
+            'triggers: spew / spew prediction / fire, ONE trigger, barrel count 1 (PP 2: its charge)': "the PR clone's = Halo 4's",
+            'barrel prediction type continuous': "= Halo 4's (the PR clone's)",
+            'barrel flags / function block / attachments / weapon type / damage reporting type':
+                "the PR clone's: engine enums and Halo 2's own effects (Halo 2's enums have no 'storm' / 'assault carbine')",
+            # projectile
+            "material responses (the PR bolt's 8; the PP's 9)":"the PR bolt's -- Halo 2's plasma bolt convention",
+            'water gravity scale 0.2': "= Halo 4's (the PR clone's)",
+            'attachments / change colors': "the PR bolt's trail + light volume (the look: boots 1-4 'good')",
+            # damage effect, list 5
+            'player responses / wobble period': "the PR bolt's (Halo 2's hit feedback)",
         },
     },
 

@@ -1827,9 +1827,11 @@ ratio HALVES a Halo 4 bolt (Halo 2's uncharged bolt 7 vs Halo 4's 14), where Hal
    `overheated`): base64 `function_definition_data` = type, flags, colour 0 / colour 1 (BGRA). The Storm Rifle's display
    tints every layer by heat; boot 1 missed it ('does not fully light up like Halo 4's'). Halo 2 has a shader input for
    `heat` (the PR gauge), NONE for `overheated`: approximate on heat (the chevron at the warning threshold 0.8).
+   Tool: `h4_material_dump.py --dir <shaders folder>` (every parameter + every function decoded).
 3. **PIN THE FP BASE (`pin_base`) on every kind 'h4' port.** The re-solve leaves `base` far off its bind (Storm Rifle 27.5
    deg, the SAW 52 deg) and Halo 2 hangs the first-person flashlight on the arms' marker on `base` -- boot 2: 'the flashlight
-   is not centred on the Arbiter'. A follow-up card for the SAW was proposed.
+   is not centred on the Arbiter'. Check: `h2_fp_base_check.py <key>` (0 deg after the pin). The SAW (52 deg): the user's
+   call 2026-12-05 -- left until it comes up in play.
 4. **Halo 4 BLENDS, Halo 2 CUTS (B7 rule 4 holds for Halo 4):** h2_fp_anim_seams after every --write; `end_into` (now for kind
    h4, targets earlier in `map`). Halo 4's `overheated` is not between its neighbours: `{'hold': n}` of overheating's end (a
    still pose: tool warns 'no animated nodes'; it plays).
@@ -1842,6 +1844,7 @@ ratio HALVES a Halo 4 bolt (Halo 2's uncharged bolt 7 vs Halo 4's 14), where Hal
 **New to the kit (each opt-in, proven -- FP regenerations of SAW + Flamethrower byte-identical; proof st1 textures + sounds,
 old vs new 0 changed but tool's bitmap noise; reticle dry runs identical):** h2_port_textures `stages` / `levels` 'alpha';
 h2_port_fp_anims `hold` / kind-h4 `end_into`; h2_port_sounds `h4_bank`; h2_port_reticle `px_per_unit` / `canvas`;
+h4_material_dump.py, h2_fp_base_check.py (read-only, promoted at the close-out);
 port_volume 'Storm Rifle' 0.15 (the next port 0.16).
 
 **Closed:** checks on the built Outskirts (refs 0 problems, sounds all OWN, headroom 3.15 dB, check 10, world model, glyph
