@@ -9626,17 +9626,26 @@ class MagnitudeEditorDialog(QDialog):
         one removal has to clear every slot in every round that produced it. The
         run's own copies may still carry a pre-rename name (they were frozen when
         the card was drawn), hence the EFFECT_RENAMES fallback when matching."""
-        name, weapon, enemy = eff['name'], eff.get('weapon'), eff.get('enemy')
-        # An equipment card is its item's own: Sprint, Jet Pack and Active Camouflage
-        # each have a "Recharge", and without this test removing one removed all
-        # three (equipment lines plan, Phase 0 #3).
-        equipment = eff.get('equipment')
+        name = eff['name']
+        # WHOSE card: weapon / enemy / equipment / boss, all four. An equipment card is
+        # its item's own -- Sprint, Jet Pack and Active Camouflage each have a
+        # "Recharge", and without that test removing one removed all three (equipment
+        # lines plan, Phase 0 #3) -- and so is a boss's or a hero's: every hero has a
+        # 'Health'. One effect can stand for SEVERAL cards (collect_effects folds the
+        # same edit drafted from different owners: 'Melee Damage' of two weapons that
+        # share the damage tag, a generic-AI card drafted from two enemies) and lists
+        # them as `members`; all of them go, or the others' picks would be back at the
+        # next patch (review U5 K3).
+        owners = {(w, e, q, b) for w, e, q, b, _n in (eff.get('members') or ())}
+        if not owners:              # an effect that did not come through collect_effects
+            owners = {(eff.get('weapon'), eff.get('enemy'), eff.get('equipment'),
+                       eff.get('boss'))}
 
         def matches(mod):
             if not isinstance(mod, dict):
                 return False
-            if (mod.get('weapon') != weapon or mod.get('enemy') != enemy
-                    or mod.get('equipment') != equipment):
+            if (mod.get('weapon'), mod.get('enemy'), mod.get('equipment'),
+                    mod.get('boss')) not in owners:
                 return False
             n = mod.get('name')
             return n == name or effect_rename(n, mod) == name
@@ -9662,7 +9671,10 @@ class MagnitudeEditorDialog(QDialog):
                         if matches(ident.get(part)):
                             ident[part] = None
                             removed += 1
-            for k in ('enemy1', 'enemy2', 'wildcard', 'wildcard2', 'boss1', 'boss2'):
+            # every slot collect_effects reads: the hero, skull and exhaust slots were
+            # never walked, so Remove on one of those dropped the box, said "0 pick(s)"
+            # and left the card in the run
+            for k in self._hp.ROUND_MOD_SLOTS:
                 if matches(rd.get(k)):
                     rd[k] = None
                     removed += 1

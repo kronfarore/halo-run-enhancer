@@ -191,6 +191,13 @@ def card_owner(mod):
             or mod.get('enemy') or '')
 
 
+# Every round slot that holds a card AS the slot's value (player1 / player2 hold theirs
+# under 'mod' and 'identity'). collect_effects below reads each of them; the patcher's
+# Remove walks this same tuple, so a slot added there is added here.
+ROUND_MOD_SLOTS = ('enemy1', 'enemy2', 'wildcard', 'wildcard2', 'boss1', 'boss2',
+                   'hero1', 'hero2', 'skull1', 'skull2', 'exhaust1', 'exhaust2')
+
+
 def collect_effects(rounds, mission_id=None, valid_bosses=None, levels_done=None):
     """Unique patchable effects from a run's rounds, in first-seen order, each
     with a selection `count`, and a source `group`/`cat` (specific weapon,
