@@ -2659,8 +2659,8 @@
 						"Halo Reach": "weap objects\\weapons\\rifle\\plasma_rifle\\plasma_rifle"
 					},
 					"targets": [
-						{ "step": "-0.2", "field": "Acceleration Time", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "easier_when": "decreased" },
-						{ "step": "-0.2", "field": "Deceleration Time", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "easier_when": "decreased" }
+						{ "step": "-0.2", "field": "Acceleration Time", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "min": 0, "easier_when": "decreased" },
+						{ "step": "-0.2", "field": "Deceleration Time", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "min": 0, "easier_when": "decreased" }
 					]
 				},
 				"Projectiles Per Shot": {
@@ -12800,10 +12800,10 @@
 					"game": ["Halo 1", "Halo 2"],
 					"tag": { "Halo 1": "weap weapons\\plasma repeater\\plasma repeater", "Halo 2": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater" },
 					"targets": [
-						{ "step": "-0.2", "field": "Acceleration Time", "block": "Triggers", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "-0.2", "field": "Deceleration Time", "block": "Triggers", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "-0.2", "field": "Acceleration Time", "block": "Barrels", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "-0.2", "field": "Deceleration Time", "block": "Barrels", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "-0.2", "field": "Acceleration Time", "block": "Triggers", "min": 0, "easier_when": "decreased", "games": ["Halo 1"] },
+						{ "step": "-0.2", "field": "Deceleration Time", "block": "Triggers", "min": 0, "easier_when": "decreased", "games": ["Halo 1"] },
+						{ "step": "-0.2", "field": "Acceleration Time", "block": "Barrels", "min": 0, "easier_when": "decreased", "games": ["Halo 2"] },
+						{ "step": "-0.2", "field": "Deceleration Time", "block": "Barrels", "min": 0, "easier_when": "decreased", "games": ["Halo 2"] }
 					]
 				},
 				"Rider Damage": {
@@ -18422,12 +18422,12 @@
 				"split_from": "Cover Properties",
 				"targets": {
 					"Halo 1": [
-						{ "step": "-0.5", "field": "Hide Behind Cover Time", "group": "Hide Behind Cover Time", "harder_when": "decreased" },
-						{ "step": "-0.5", "field": "Hide Behind Cover Time Max", "group": "Hide Behind Cover Time", "harder_when": "decreased" }
+						{ "step": "-0.5", "field": "Hide Behind Cover Time", "group": "Hide Behind Cover Time", "min": 0, "harder_when": "decreased" },
+						{ "step": "-0.5", "field": "Hide Behind Cover Time Max", "group": "Hide Behind Cover Time", "min": 0, "harder_when": "decreased" }
 					],
 					"default": [
-						{ "step": "-0.5", "field": "Hide Behind Cover Time", "block": "Cover Properties", "index": "all", "group": "Hide Behind Cover Time", "harder_when": "decreased" },
-						{ "step": "-0.5", "field": "Hide Behind Cover Time Max", "block": "Cover Properties", "index": "all", "group": "Hide Behind Cover Time", "harder_when": "decreased" }
+						{ "step": "-0.5", "field": "Hide Behind Cover Time", "block": "Cover Properties", "index": "all", "group": "Hide Behind Cover Time", "min": 0, "harder_when": "decreased" },
+						{ "step": "-0.5", "field": "Hide Behind Cover Time Max", "block": "Cover Properties", "index": "all", "group": "Hide Behind Cover Time", "min": 0, "harder_when": "decreased" }
 					]
 				}
 			},
