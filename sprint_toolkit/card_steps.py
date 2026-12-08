@@ -40,7 +40,11 @@ SKIP_KEYS = ('choice', 'set', 'derived', 'map_swap', 'map_equip', 'sprint',
 PLAYER_SIDE = ('Player Modifiers', 'Equipment', 'Friend modifiers')
 GENERAL_SECTIONS = ('General Modifiers', 'General modifiers')
 LOWER_IS_BETTER = ('time', 'delay', 'error', 'penalty', 'cooldown', 'spread', 'noise',
-                   'timeout', 'heat', 'recovery', 'deviation', 'wind', 'drain')
+                   'timeout', 'heat', 'recovery', 'deviation', 'wind', 'drain',
+                   # a period is the time between two events ('Shield Boost Period');
+                   # 'Spew Frequency' is one too, whatever it is called: 'Min/max time
+                   # between spawning each infection form' (review U5 EN5)
+                   'period', 'spew frequency')
 
 
 def arg(name, default):
@@ -97,6 +101,16 @@ def main():
         if 'field' not in t or any(t.get(k) not in (None, False) for k in SKIP_KEYS):
             report['skipped'] += 1
             continue
+        if t.get('step') is None and '(negative)' in json.dumps(t['field']).lower():
+            # Stored as a negative number ('Maximum Right Turn (Negative)' = -175): a
+            # factor below 1 RAISES it and shrinks what it measures, so neither a
+            # direction key nor the name rule can be turned into a factor blindly --
+            # 'decreased' was written as *0.8 and narrowed the turn (review U5 EN5).
+            report['stored negative, no step written'] += 1
+            lines.append('%-6s %-9s %-11s %-62s %-40s %s' % (
+                'SIGNED', '-', 'by hand', label[:62], str(t['field'])[:40],
+                'a negative number: *1.2 widens it'))
+            continue
         side_player = path[0] in PLAYER_SIDE
         general = (path[1] in GENERAL_SECTIONS or path[0] == 'Friend modifiers'
                    or 'ai\\generic' in json.dumps(card.get('tag')))
@@ -115,6 +129,7 @@ def main():
                 pre = po
                 cnt = counts.get((tag, path[-1]), 1) or 1
                 break
+        inherited = not (t.get('harder_when') or t.get('easier_when'))
         hw = t.get('harder_when') or card.get('harder_when')
         ew = t.get('easier_when') or card.get('easier_when')
         # A per-game direction is resolved for the games THIS ROW applies in: the key
@@ -176,9 +191,18 @@ def main():
         elif have != step:
             form += ' (kept %s)' % have
         report[how] += 1
+        tail = ('preset ' + ('%s %s' % pre if pre else '')) if pre else ''
+        if (how == 'direction' and inherited and up and have is None
+                and any(w in json.dumps(t['field']).lower() for w in LOWER_IS_BETTER)):
+            # One card-level key over rows of opposite meaning: the Skirmisher's 'Body
+            # Recharge' said 'increased' once, for the fraction, and its delay and
+            # its time were stepped up with it (review U5 EN5). The step is still
+            # proposed; the line says a person has to look.
+            tail = (tail + '  ' if tail else '') + \
+                'CHECK: the CARD\'s direction raises a time / delay / error on its holder\'s own card'
+            report['card-level direction against the field name'] += 1
         lines.append('%-6s %-9s %-11s %-62s %-40s %s' % (
-            how, step, form, label[:62], str(t['field'])[:40],
-            ('preset ' + ('%s %s' % pre if pre else '')) if pre else ''))
+            how, step, form, label[:62], str(t['field'])[:40], tail))
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'card_steps_report.txt')
     io.open(out, 'w', encoding='utf-8').write(
         'counts: %s\n\n' % dict(report) + '\n'.join(sorted(lines)) + '\n')

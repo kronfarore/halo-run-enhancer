@@ -23214,12 +23214,13 @@
 				"Spew Frequency": {
 					"color": "utility",
 					"desc": "Spew Frequency, Spew Frequency Max",
+					"debug_desc": "Despite the name the two fields are TIMES: the least and the most time between two infection forms while the tank form spews (0.05 .. 0.15 s stock). Shorter is more forms, so harder is DOWN.",
 					"game": "Halo 3",
 					"tag": "char objects\\characters\\flood*\\ai\\flood_pureform*",
 					"split_from": "Tank Form",
 					"targets": [
-						{ "step": "*1.2", "field": "Spew Frequency", "block": "Morph Properties", "index": "all", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Spew Frequency Max", "block": "Morph Properties", "index": "all", "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Spew Frequency", "block": "Morph Properties", "index": "all", "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Spew Frequency Max", "block": "Morph Properties", "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Stalk Range": {
@@ -25245,10 +25246,10 @@
 					"desc": "Body Recharge Delay Time",
 					"game": "Halo Reach",
 					"tag": "char objects\\characters\\jackal\\ai\\skirmisher*",
-					"harder_when": "increased",
+					"harder_when": "decreased",
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*1.2", "field": "Body Recharge Delay Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Body Recharge Delay Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased" }
 					]
 				},
 				"Body Recharge Time": {
@@ -25256,10 +25257,10 @@
 					"desc": "Body Recharge Time",
 					"game": "Halo Reach",
 					"tag": "char objects\\characters\\jackal\\ai\\skirmisher*",
-					"harder_when": "increased",
+					"harder_when": "decreased",
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*1.2", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased" }
 					]
 				},
 				"Hide Behind Cover": {
@@ -25598,11 +25599,12 @@
 				"Shield Boost Period": {
 					"color": "defensive",
 					"desc": "Shield Boost Period",
+					"debug_desc": "The time between two shield boost pings (ODST 4 s, Reach 15 s): a shorter period shields the Engineer's company more often, so harder is DOWN.",
 					"game": ["Halo 3: ODST", "Halo Reach"],
 					"tag": "char objects\\characters\\engineer\\ai\\engineer*",
 					"split_from": "Shield Boost",
 					"targets": [
-						{ "step": "*1.2", "field": "Shield Boost Period", "block": "Engineer Properties", "index": "all", "harder_when": "increased" }
+						{ "step": "*0.8", "field": "Shield Boost Period", "block": "Engineer Properties", "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Shield Boost Strength": {
@@ -27772,12 +27774,13 @@
 				"Gravity Throne Turn": {
 					"color": "utility",
 					"desc": "Maximum Left Turn, Maximum Right Turn (Negative), Turn Rate",
+					"debug_desc": "The right-turn limit is stored as a NEGATIVE angle (-175 beside +175 for the left turn), so the same *1.2 widens both: left 175 -> 210, right -175 -> -210. Its direction key says increased for the SIZE of the angle; the stored number falls. (The row was *0.8, harder when decreased: it narrowed the right turn to -140 while the left one widened, and five picks wrote 0 -- review U5 EN5.) Not measured in game: whether this vehicle honours the two limits at all. Read on the Halo 2 baselines (05b, 06a): the throne carries Turn Rate 1, the figure every fixed turret and prop there carries, while what steers carries 210 to 540 (Enforcer 210, Phantom and Pelican 360, Banshee 540).",
 					"game": "Halo 2",
 					"tag": "vehi objects\\vehicles\\gravity_throne\\gravity_throne",
 					"split_from": "Gravity Throne",
 					"targets": [
 						{ "step": "*1.2", "field": "Maximum Left Turn", "harder_when": "increased" },
-						{ "step": "*0.8", "field": "Maximum Right Turn (Negative)", "harder_when": "decreased" },
+						{ "step": "*1.2", "field": "Maximum Right Turn (Negative)", "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Turn Rate", "harder_when": "increased" }
 					]
 				}
@@ -28362,12 +28365,13 @@
 				"Enforcer Chassis Turn": {
 					"color": "utility",
 					"desc": "Maximum Left Turn, Maximum Right Turn (Negative), Turn Rate",
+					"debug_desc": "The right-turn limit is stored as a NEGATIVE angle (-175 beside +175 for the left turn), so the same *1.2 widens both: left 175 -> 210, right -175 -> -210. Its direction key says increased for the SIZE of the angle; the stored number falls. (The row was *0.8, harder when decreased: it narrowed the right turn to -140 while the left one widened, and five picks wrote 0 -- review U5 EN5.) Not measured in game: whether this vehicle honours the two limits at all. Read on the Halo 2 baselines (05b, 06a): the Enforcer carries 175 / -175 and Turn Rate 210; Phantom and Pelican 45 / -45 at 360, Banshee 75 / -75 at 540.",
 					"game": "Halo 2",
 					"tag": "vehi objects\\characters\\sentinel_enforcer\\sentinel_enforcer",
 					"split_from": "Enforcer Chassis",
 					"targets": [
 						{ "step": "*1.2", "field": "Maximum Left Turn", "harder_when": "increased" },
-						{ "step": "*0.8", "field": "Maximum Right Turn (Negative)", "harder_when": "decreased" },
+						{ "step": "*1.2", "field": "Maximum Right Turn (Negative)", "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Turn Rate", "harder_when": "increased" }
 					]
 				},
