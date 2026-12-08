@@ -946,6 +946,31 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
                     if sum(a * b for a, b in zip(nq, q)) < 0:
                         nq = tuple(-c for c in nq)
                     f[i] = (nq, tuple(a + w * (b - c) for a, b, c in zip(t, gt, lt)))
+        tail = (cfg.get('end_tail') or {}).get(h2name)
+        if tail and typ != 'overlay':
+            # `end_tail` {Halo 2 animation: (target Halo 2 animation, frame, n)} (opt-in; the Suppressor, C2 boot 2, user:
+            # 'the ready jumps into idle from one moment to the other very quickly'): Halo 4 BLENDS a finished ready into
+            # idle, Halo 2 cuts. `end_into` bends the animation's own last frames (boot 1 without the tail: 'feels sped
+            # up, not completely playing'); this APPENDS n frames after the last one instead, each node slerped from the
+            # last frame to the target's (smoothstep), model space -- the source's whole motion plays, then settles. The
+            # target must come EARLIER in `map`
+            ta, tfi, n = tail
+            if ta not in pre_mo:
+                raise SystemExit('end_tail %s: %s is not built before it (map order)' % (h2name, ta))
+            tgt, last = pre_mo[ta][tfi], rows[-1]
+            rows = [list(f) for f in rows]
+            for k in range(1, n + 1):
+                w = k / float(n)
+                w = w * w * (3 - 2 * w)
+                fr = []
+                for (lq, lt), (gq, gt) in zip(last, tgt):
+                    if sum(a * b for a, b in zip(lq, gq)) < 0:
+                        gq = tuple(-c for c in gq)
+                    nq = qnorm(slerp(lq, gq, w))
+                    if sum(a * b for a, b in zip(nq, lq)) < 0:
+                        nq = tuple(-c for c in nq)
+                    fr.append((nq, tuple(a + w * (b - a) for a, b in zip(lt, gt))))
+                rows.append(fr)
         pre_mo[h2name] = rows
         mo = cfg.get('model_offset')
         if mo and typ != 'overlay':
