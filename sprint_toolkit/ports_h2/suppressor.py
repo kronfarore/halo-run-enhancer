@@ -9,7 +9,7 @@ PORT = {
     'wave': 'C2',
     'name': 'Suppressor',
     'source': 'Halo 4',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg',
     'reservations': {
         'message_prefix': 'su2',
