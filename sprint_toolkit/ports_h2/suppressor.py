@@ -597,6 +597,55 @@ PORT = {
     # SAW's / Halo 1's finding) -- the SMG's, as the SAW (user 2026-10-23)
     'sound_keeps': {r'sound\weapons\smg\smg_ammo': "Halo 4's ammo pickup is in no MCC bank (the SAW's keep)"},
 
+    # BALANCED (step 4a, user 2026-12-08: reports/h2_suppressor_4a.md). make_port_catalog_h2.py suppressor: every
+    # balance row names the tag it was READ from (the yardstick chain's), redirected onto the port's own; melee rows
+    # (shared by every weapon) dropped. value_overrides = the user's picks (Halo 4's speed, the cone by the SAW's rule)
+    # and 'original' where the table's is not what the kit holds (Halo 4's aim MODE block, the SMG clone's 0 fire
+    # recovery / zoom, the one-value damage)
+    'catalog': {
+        'table': 'balance_Suppressor_Halo4_to_Halo2.json',
+        'weapon_tag': SU + r'\suppressor',
+        'port_tags': [(('weap', SMG + r'\smg'), SU + r'\suppressor'),
+                      (('weap', r'objects\weapons\rifle\assault_rifle\assault_rifle'), SU + r'\suppressor'),
+                      (('proj', SMG + r'\projectiles\smg_bullet'), SU + r'\projectiles\suppressor_shard'),
+                      (('proj', r'objects\weapons\rifle\assault_rifle\projectiles\assault_rifle_bullet'),
+                       SU + r'\projectiles\suppressor_shard'),
+                      (('jpt!', SMG + r'\damage_effects\smg_bullet'), DM + r'\suppressor_shard')],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'value_overrides': {
+            # user 4a (second answer): Halo 4's own shard speed -- the chain's x0.0533 (H4 AR 1500 -> H3 AR 80) gave
+            # 3.2 -> 0.8 and the SAW's sibling 16 -> 4, both degenerate for a hardlight shard
+            'Initial Velocity': {'value': 60.0, 'original': 60.0,
+                                 'note': "user 2026-12-08: Halo 4's own (60 -> 15 over 0..2.5 wu): the chain (3.2) and "
+                                         "the SAW's sibling (16) are degenerate for a shard against a near-hitscan AR"},
+            'Final Velocity': {'value': 15.0, 'original': 15.0,
+                               'note': "user 2026-12-08: Halo 4's own (the shard's speed after 2.5 wu)"},
+            # the cone by the SAW's rule: Halo 4's own x the chain's Error Angle Max ratio 1.25 (the minimum error, the
+            # SMG's 1.0 with no ratio from Halo 4's 0, landed ABOVE the cone)
+            **{f: {'value': v, 'original': o,
+                   'note': "user 2026-12-08: the SAW's re-check -- Halo 4's 0 / 0.5-3 x the cone's upper-bound ratio 1.25"}
+               for f, v, o in (('Minimum Error', 0.0, 0.0), ('Error Angle', 0.625, 0.5), ('Error Angle Max', 3.75, 3.0))},
+            # one damage value (the kit writes lower = upper; Halo 4's lower 0 is its no-falloff shard)
+            'Damage Lower Bound': {'value': 5.9375, 'original': 6.25,
+                                   'note': "one value: the upper bound's x0.95 (the kit writes lower = upper)"},
+            # aim: Halo 4's MODE block (7.5 / 15, 10 / 20) x the chain's ratios (the table read the first struct)
+            'Autoaim Angle': {'value': 9.0, 'original': 7.5, 'note': "Halo 4's mode block 7.5 x1.2 (the chain)"},
+            'Autoaim Range': {'value': 14.0625, 'original': 15.0, 'note': "Halo 4's mode block 15 x0.9375 (the chain)"},
+            'Magnetism Angle': {'value': 10.0, 'original': 10.0, 'note': "Halo 4's mode block 10 x1 (the chain)"},
+            'Magnetism Range': {'value': 25.0, 'original': 20.0, 'note': "Halo 4's mode block 20 x1.25 (the chain)"},
+            'Fire Recovery Time': {'value': 0.0, 'original': 0.0,
+                                   'note': "the SMG clone's 0 (Halo 4's 0.133 is a ceiling its 15/s automatic never meets)"},
+            **{f: {'value': 0.0, 'original': 0.0, 'note': "no zoom (Halo 4's range 1 = none; the SMG clone holds 0)"}
+               for f in ('Magnification Range', 'Magnification Range Max')}},
+        'fp_animations': r'objects\characters\*\fp\weapons\rifle\fp_suppressor\fp_suppressor',
+        # built at Halo 4's own 68 frames (reload_empty), the card takes it to the chain's 58 (H4 AR 68 -> H3 AR 58,
+        # H3 SMG 50 -> H2 SMG 50)
+        'reload_mult': round(58.0 / 68.0, 6),
+        'desc': ('%s carried from %s into Halo 2 with its own model, textures, sounds and its own Halo 4 '
+                 'first-person animations for both species; a 48-round Forerunner automatic firing slowing '
+                 'hardlight shards. Balanced through the Assault Rifle into Halo 3 and the SMG out of it.'),
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (48, 192)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',

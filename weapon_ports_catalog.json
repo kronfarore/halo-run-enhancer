@@ -14018,6 +14018,401 @@
     }
    ],
    "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_storm_rifle\\fp_storm_rifle"
+  },
+  {
+   "weapon": "Suppressor",
+   "source": "Halo 4",
+   "donor": "SMG",
+   "default_on": true,
+   "desc": "Suppressor carried from Halo 4 into Halo 2 with its own model, textures, sounds and its own Halo 4 first-person animations for both species; a 48-round Forerunner automatic firing slowing hardlight shards. Balanced through the Assault Rifle into Halo 3 and the SMG out of it.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Magnetism Angle",
+     "block": null,
+     "value": 10.0,
+     "card": "Magnetism",
+     "original": 10.0,
+     "note": "Halo 4's mode block 10 x1 (the chain)",
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 25.0,
+     "card": "Magnetism",
+     "original": 20.0,
+     "note": "Halo 4's mode block 20 x1.25 (the chain)",
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Magnetism Falloff Range",
+     "block": null,
+     "value": 18.75,
+     "card": "Magnetism",
+     "original": 15.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Autoaim Angle",
+     "block": null,
+     "value": 9.0,
+     "card": "Autoaim",
+     "original": 7.5,
+     "note": "Halo 4's mode block 7.5 x1.2 (the chain)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 14.0625,
+     "card": "Autoaim",
+     "original": 15.0,
+     "note": "Halo 4's mode block 15 x0.9375 (the chain)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Autoaim Falloff Range",
+     "block": null,
+     "value": 14.0625,
+     "card": "Autoaim",
+     "original": 15.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Distribution Function",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Distribution Function",
+     "original": 0.0,
+     "index": "all"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Distribution Angle",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Distribution Function",
+     "original": 0.0,
+     "index": "all"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Firing Noise",
+     "block": "Barrels",
+     "value": 2.0,
+     "card": "Firing Noise",
+     "original": 4.0,
+     "index": "all"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Maximum Range",
+     "block": null,
+     "value": 40.0,
+     "card": "Projectile Range",
+     "original": 100.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Air Damage Range",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Range",
+     "original": 0.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Air Damage Range Max",
+     "block": null,
+     "value": 60.0,
+     "card": "Projectile Range",
+     "original": 60.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Water Damage Range",
+     "block": null,
+     "value": 0.0,
+     "card": "Projectile Range",
+     "original": 0.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Water Damage Range Max",
+     "block": null,
+     "value": 10.0,
+     "card": "Projectile Range",
+     "original": 10.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 60.0,
+     "card": "Projectile Velocity",
+     "original": 60.0,
+     "note": "user 2026-12-08: Halo 4's own (60 -> 15 over 0..2.5 wu): the chain (3.2) and the SAW's sibling (16) are degenerate for a shard against a near-hitscan AR"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 15.0,
+     "card": "Projectile Velocity",
+     "original": 15.0,
+     "note": "user 2026-12-08: Halo 4's own (the shard's speed after 2.5 wu)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Minimum Velocity",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Velocity",
+     "original": 0.0
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard",
+     "field": "Autoaim Leading Maximum Lead Time",
+     "block": null,
+     "value": 0,
+     "card": "Projectile Lead Time",
+     "original": 1.0
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 5.9375,
+     "card": "Bullet Damage",
+     "original": 6.25,
+     "note": "one value: the upper bound's x0.95 (the kit writes lower = upper)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 5.9375,
+     "card": "Bullet Damage",
+     "original": 6.25
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 5.9375,
+     "card": "Bullet Damage",
+     "original": 6.25
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Magnification Levels",
+     "block": null,
+     "value": 0,
+     "card": "Zoom",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Magnification Range",
+     "block": null,
+     "value": 0.0,
+     "card": "Zoom",
+     "original": 0.0,
+     "note": "no zoom (Halo 4's range 1 = none; the SMG clone holds 0)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Magnification Range Max",
+     "block": null,
+     "value": 0.0,
+     "card": "Zoom",
+     "original": 0.0,
+     "note": "no zoom (Halo 4's range 1 = none; the SMG clone holds 0)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Weapon Zoom Time",
+     "block": null,
+     "value": 0,
+     "card": "Zoom Time",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Total Initial",
+     "block": "Magazines",
+     "value": 115.2,
+     "card": "Ammo Inventory",
+     "original": 192.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Inventory Maximum",
+     "block": "Magazines",
+     "value": 452.571429,
+     "card": "Ammo Inventory",
+     "original": 288.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Loaded Maximum",
+     "block": "Magazines",
+     "value": 48.0,
+     "card": "Ammo Loaded",
+     "original": 48.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Reloaded",
+     "block": "Magazines",
+     "value": 48.0,
+     "card": "Ammo Loaded",
+     "original": 48.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Per Second",
+     "block": "Barrels",
+     "value": 15.0,
+     "card": "Salvo Shooting",
+     "original": 15.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Per Second Max",
+     "block": "Barrels",
+     "value": 15.0,
+     "card": "Salvo Shooting",
+     "original": 15.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Shots Per Fire",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Salvo Shooting",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Shots Per Fire Max",
+     "block": "Barrels",
+     "value": 0,
+     "card": "Salvo Shooting",
+     "original": 0.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Fire Recovery Time",
+     "block": "Barrels",
+     "value": 0.0,
+     "card": "Fire Recovery Time",
+     "original": 0.0,
+     "note": "the SMG clone's 0 (Halo 4's 0.133 is a ceiling its 15/s automatic never meets)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Projectiles Per Shot",
+     "block": "Barrels",
+     "value": 1.0,
+     "card": "Projectiles Per Shot",
+     "original": 1.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Per Shot",
+     "block": "Barrels",
+     "value": 1.0,
+     "card": "Projectiles Per Shot",
+     "original": 1.0
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Minimum Error",
+     "block": "Barrels",
+     "value": 0.0,
+     "card": "Error Angle",
+     "original": 0.0,
+     "note": "user 2026-12-08: the SAW's re-check -- Halo 4's 0 / 0.5-3 x the cone's upper-bound ratio 1.25",
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Error Angle",
+     "block": "Barrels",
+     "value": 0.625,
+     "card": "Error Angle",
+     "original": 0.5,
+     "note": "user 2026-12-08: the SAW's re-check -- Halo 4's 0 / 0.5-3 x the cone's upper-bound ratio 1.25",
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Error Angle Max",
+     "block": "Barrels",
+     "value": 3.75,
+     "card": "Error Angle",
+     "original": 3.0,
+     "note": "user 2026-12-08: the SAW's re-check -- Halo 4's 0 / 0.5-3 x the cone's upper-bound ratio 1.25",
+     "nth": 1
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\suppressor\\suppressor",
+     "field": "Rounds Total Maximum",
+     "block": "Magazines",
+     "value": 500.571429,
+     "card": "Magazine",
+     "original": null,
+     "note": "derived from Rounds Inventory Maximum + Rounds Loaded Maximum"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_suppressor\\fp_suppressor",
+   "anims": {
+    "reload": 0.852941
+   }
   }
  ],
  "Halo 3: ODST": [
