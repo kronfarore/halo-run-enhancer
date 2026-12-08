@@ -1443,6 +1443,9 @@
 					]
 				},
 				"Ramp Up": {
+					"ignore": "yes",
+					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Acceleration Time] *0.8 on 0.0; [Deceleration Time] *0.8 on 0.0"},
 					"desc": "How long the weapon takes to spin up to full rate, and to wind back down.",
 					"debug_desc": "`Acceleration Time` is how long the weapon takes to reach its full rate of fire, `Deceleration Time` how long it takes to wind back down. Per barrel.\n\nNo card clamps Deceleration against Acceleration any more -- the constraint was removed on 2026-08-26 for retesting. The reasoning behind it was that guns spin up slowly and spin down fast, which holds for the plasma rifle, brute plasma rifle and needler, but is NOT universal: measuring every weapon that sets these fields disproves the stronger claim this text used to make: six weapon-games ship the OPPOSITE. Halo 3 and ODST's machinegun turret and plasma cannon both run 1.25 up / 2.0 down, Reach's plasma launcher 0.7 / 1.0, and Reach's spike rifle 0.0 / 0.2 -- it has no spin-up at all and still takes time to stop.\n\nSo the weapons that ship deceleration above acceleration deliberately carry NO constraint: clamping them would quietly rewrite their vanilla behaviour the first time the card was patched.\n\nAlso note Reach's stringid Rate Of Fire Acceleration/Deceleration fields are dead -- these numeric Time fields are the ones that carry the values.",
 					"game": ["Halo 2"],
@@ -1453,6 +1456,9 @@
 					]
 				},
 				"Recoil": {
+					"ignore": "yes",
+					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Angle Change Per Shot] *0.8 on 0.0; [Angle Change Per Shot Max] *0.8 on 0.0"},
 					"desc": "Angle change added per shot while firing",
 					"game": ["Halo 2"],
 					"tag": { "Halo 2": "weap objects\\weapons\\rifle\\assault_rifle\\assault_rifle" },
@@ -6525,6 +6531,9 @@
 					]
 				},
 				"Error Angle": {
+					"ignore": "yes",
+					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 1": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread",
 					"game": ["Halo 1"],
 					"tag": { "Halo 1": "weap weapons\\sentinel beam\\sentinel beam" },
@@ -8115,6 +8124,9 @@
 					]
 				},
 				"Recoil": {
+					"ignore": "yes",
+					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Angle Change Per Shot] *0.8 on 0.0; [Angle Change Per Shot Max] *0.8 on 0.0"},
 					"desc": "Angle change added per shot while firing",
 					"game": ["Halo 2"],
 					"tag": { "Halo 2": "weap objects\\weapons\\rifle\\spike_rifle\\spike_rifle" },
@@ -8998,6 +9010,8 @@
 					]
 				},
 				"Rider Damage": {
+					"skip_games": ["Halo 2"],
+					"dead_by_value": {"Halo 2": "[Rider Direct Damage Scale] *1.2 on 0.0; [Rider Maximum Transfer Damage Scale] *1.2 on 0.0; [Rider Minimum Transfer Damage Scale] *1.2 on 0.0"},
 					"desc": "How much of this weapon's damage reaches someone sitting in a vehicle.",
 					"debug_desc": "The three `Rider ... Damage Scale` fields on the weapon's damage tag, moved together because they are one question split by how the damage arrives: `Direct` when the shot hits the rider, `Maximum`/`Minimum Transfer` when it hits the vehicle and passes through.\n\nThe split is visible in the shipped values from Halo 3 on: bullet weapons run Direct 1 and explosives Direct 0 -- a rocket does not hit the rider, it transfers (the Halo 3 and ODST rocket carries Minimum Transfer 3). Halo 2 is the odd one out and sets Direct 1 on rockets and needler too, plus fractional 0.75 on both plasma weapons.\n\n**Not offered in Reach.** The fields still exist there but do nothing -- tested in-game on Tip of the Spear, and Assembly documents them as deprecated in Reach. Halo 2 is confirmed working; Halo 3 and ODST use the same names at the same offsets (0x44/0x48/0x4C). Halo 1 has no rider fields at all.\n\nApplied to every damage tag the weapon owns, not one hand-picked tag: the Needler also supercombines, the plasma pistol also fires an overcharged bolt, and the flak round has an impact as well as an explosion. Feedback tags -- trigger kick, overheat, misfire, detach -- are left out, since nothing rides them.\n\nRaising these makes the weapon better at killing drivers and gunners, so the harder direction is DOWN.",
 					"game": ["Halo 2", "Halo 3"],
@@ -13832,6 +13846,9 @@
 					]
 				},
 				"Ramp Up": {
+					"ignore": "yes",
+					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Acceleration Time] *0.8 on 0.0; [Deceleration Time] *0.8 on 0.0"},
 					"desc": "How long the weapon takes to spin up to full rate, and to wind back down.",
 					"debug_desc": "`Acceleration Time` is how long the weapon takes to reach its full rate of fire, `Deceleration Time` how long it takes to wind back down. Per barrel.\n\nNo card clamps Deceleration against Acceleration any more -- the constraint was removed on 2026-08-26 for retesting. The reasoning behind it was that guns spin up slowly and spin down fast, which holds for the plasma rifle, brute plasma rifle and needler, but is NOT universal: measuring every weapon that sets these fields disproves the stronger claim this text used to make: six weapon-games ship the OPPOSITE. Halo 3 and ODST's machinegun turret and plasma cannon both run 1.25 up / 2.0 down, Reach's plasma launcher 0.7 / 1.0, and Reach's spike rifle 0.0 / 0.2 -- it has no spin-up at all and still takes time to stop.\n\nSo the weapons that ship deceleration above acceleration deliberately carry NO constraint: clamping them would quietly rewrite their vanilla behaviour the first time the card was patched.\n\nAlso note Reach's stringid Rate Of Fire Acceleration/Deceleration fields are dead -- these numeric Time fields are the ones that carry the values.",
 					"game": ["Halo 2"],

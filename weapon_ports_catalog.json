@@ -755,7 +755,8 @@
     "Bullet Damage": "Beam Damage"
    },
    "skip_cards": [
-    "Ramp Up"
+    "Ramp Up",
+    "Error Angle"
    ],
    "balance_desc": "11.6 damage per round instead of 4.64, Halo 1-style aim assist (1 deg / 25 wu autoaim, 12 deg / 25 wu magnetism) and Halo 3's battery: 11 s of fire instead of 5.6 s.",
    "hands": "two"
@@ -8303,6 +8304,10 @@
    "donor": "SMG",
    "default_on": true,
    "desc": "Assault Rifle carried from Halo 3 into Halo 2 with its own model, textures, sounds and its own Halo 3 first-person animations for both species, balanced through the SMG.",
+   "skip_cards": [
+    "Ramp Up",
+    "Recoil"
+   ],
    "balance": [
     {
      "class": "weap",
@@ -8673,6 +8678,9 @@
    "donor": "SMG",
    "default_on": true,
    "desc": "Spike Rifle carried from Halo 3 into Halo 2 with its own model, textures, sounds, blade melee and its own Halo 3 first-person animations for both species -- dual wield included -- balanced through the SMG.",
+   "skip_cards": [
+    "Recoil"
+   ],
    "balance": [
     {
      "class": "weap",
@@ -9460,7 +9468,8 @@
    "skip_cards": [
     "Misfire",
     "Ramp Up",
-    "Age Per Round"
+    "Age Per Round",
+    "Rider Damage"
    ]
   },
   {
@@ -11537,6 +11546,9 @@
    "donor": "SMG",
    "default_on": true,
    "desc": "SAW carried from Halo 4 into Halo 2 with its own model, textures, sounds and its own Halo 4 first-person animations for both species, balanced through the Assault Rifle into Halo 3 and the SMG out of it.",
+   "skip_cards": [
+    "Ramp Up"
+   ],
    "balance": [
     {
      "class": "weap",

@@ -115,6 +115,103 @@ class Checker:
             return True
         return self.map is not None and bool(self.map.find_tags(cls, path))
 
+    # ---- what the port's tags HOLD (review U5 WP3) ----------------------------------
+    # ok() asks whether a tag exists; nothing asked what a field holds. Six port cards
+    # copied from the donor stepped fields the port ships at 0 -- the Halo 2 Assault
+    # Rifle's Ramp Up and Recoil, the Spike Rifle's Recoil, the SAW's Ramp Up, the
+    # Flamethrower's Rider Damage, the Halo 1 Sentinel Beam's Error Angle: a multiply on
+    # 0, offered, picked, and nothing changed.
+    _PLAIN = ('choice', 'set', 'derived', 'follows_choice', 'zero_is', 'from_zero', 'add_step',
+              'steps', 'ladder', 'flag', 'set_bit', 'clear_bit', 'placed', 'inverse_steps')
+
+    def _value_map(self, db):
+        """A deployed map that carries the port (kit games too), or None."""
+        if self.map is not None:
+            return self.map
+        if not hasattr(self, '_vmap'):
+            self._vmap = None
+            try:
+                for mid, g in db.mission_games.items():
+                    if g == self.game and self.weapon in db.ports_on_level(mid, scan=True):
+                        import halo_patch
+                        self._vmap = halo_patch.open_map(db._port_level_map(mid), self.game)
+                        break
+            except Exception:
+                self._vmap = None
+        return self._vmap
+
+    def stored(self, db, cls, path, field, block=None, nth=0):
+        """The values `field` holds on the port's tag(s): read on a deployed map that
+        carries the port, else (Halo 2) from the kit tag through tool's export. None
+        when neither can be read -- unknown is not zero."""
+        import halo_enhancer as he
+        m = self._value_map(db)
+        if m is not None:
+            import halo_patch
+            if not hasattr(self, '_reg'):
+                self._reg = halo_patch.PluginRegistry(
+                    he.CONFIG.get('assembly_plugins_dir'),
+                    he.CONFIG.get('plugin_subdirs_by_game', {}).get(self.game, []))
+            plug = self._reg.get(cls)
+            vals = []
+            for _tp, tb in (m.find_tags(cls, path) if plug is not None else ()):
+                # every element from Halo 2 on; Halo 1's reader has no end-of-block answer
+                for i in range(1 if self.game == 'Halo 1' else 16):
+                    v = (m.read_tag_field(tb, field, plug, block, i, nth) if nth
+                         else m.read_tag_field(tb, field, plug, block, i))
+                    if v is None:
+                        break
+                    vals.append(v)
+            return vals or None
+        if self.game == 'Halo 2' and KIT_EXT.get(cls) and '*' not in path:
+            try:
+                import h2_tagfield
+                cache = self.__dict__.setdefault('_xml', {})
+                f = os.path.join(KIT_TAGS['Halo 2'], path + '.' + KIT_EXT[cls])
+                if f not in cache:
+                    xml = h2_tagfield.export(f) if os.path.exists(f) else None
+                    cache[f] = h2_tagfield.read_all(xml) if xml else None
+                if cache[f] is None:
+                    return None
+                # the plugins split a bounds pair into '<name>' and '<name> Max'; the kit
+                # prints it as one field with two numbers
+                name, upper = field.lower(), False
+                if name.endswith(' max'):
+                    name, upper = name[:-4], True
+                row = h2_tagfield.pick(cache[f], name, (block or '').lower())
+                nums = [float(x) for x in h2_tagfield._numbers(row[4])]
+                if upper:
+                    nums = nums[1:2]
+                elif len(nums) == 2:
+                    nums = nums[:1]
+                return nums or None
+            except Exception:
+                return None
+        return None
+
+    def dead_by_value(self, db, tag, targets):
+        """Why a derived card would change nothing on the port, or None. Dead means:
+        every row is a plain multiply and every value read for it is 0. One row that
+        is not a plain multiply, or one field that cannot be read, and the answer is
+        None -- the card is derived as before."""
+        import halo_map as hm
+        said = []
+        for t in targets:
+            op = hm.parse_operator(t.get('step')) if isinstance(t.get('step'), str) else None
+            if not op or op[0] != 'mul' or any(t.get(k) for k in self._PLAIN) \
+                    or not isinstance(t.get('field'), str):
+                return None
+            vals = []
+            for cls, path in _tag_parts(t.get('tag') if isinstance(t.get('tag'), str) else tag):
+                got = self.stored(db, cls, path, t['field'], t.get('block'), t.get('nth') or 0)
+                if got is None:
+                    return None
+                vals += got
+            if any(isinstance(v, (int, float)) and v != 0 for v in vals) or not vals:
+                return None
+            said.append('[%s] %s on 0' % (t['field'], t['step']))
+        return '; '.join(said) if said else None
+
     def zoom(self, wpath):
         """(Magnification Levels, Magnification Range from) of the PORT's own weapon, or
         None when it cannot be read. Halo 1: the kit tag; later games: the built map."""
@@ -322,6 +419,10 @@ def plan(weapon, only_cards=None, only_game=None):
                     report.append((game, name, 'SKIPPED', bad))
                     continue
                 if not new_targets:
+                    continue
+                dead = check.dead_by_value(db, tag, new_targets)
+                if dead:
+                    report.append((game, name, 'SKIPPED', 'dead by value on the port: ' + dead))
                     continue
                 if name == 'Zoom':
                     # the inverse ladder says whether the weapon zooms innately
