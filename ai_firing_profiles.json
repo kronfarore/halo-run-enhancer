@@ -5469,6 +5469,117 @@
     }
    ],
    "balanced_rule": "WDM x 0.84 (BALANCED_BASELINE Halo 2 damage)"
+  },
+  "objects\\weapons\\rifle\\suppressor\\suppressor": {
+   "source": "Halo 4 ai\\generic objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg (weapons properties #22, firing pattern #22, 2 patterns) over Halo 2 objects\\weapons\\rifle\\smg\\smg",
+   "donor_weapon": "objects\\weapons\\rifle\\smg\\smg",
+   "weapon": "objects\\weapons\\rifle\\suppressor\\suppressor",
+   "props": {
+    "Maximum Firing Range": 15.0,
+    "Minimum Firing Range": 0.20000000298023224,
+    "Normal Combat Range": 2.0,
+    "Normal Combat Range Max": 10.0,
+    "Bombardment Range": 0.0,
+    "Maximum Special Target Distance": 2.0,
+    "Super-Ballistic Range": 0.0,
+    "Ballistic Firing Bounds": 0.0,
+    "Ballistic Firing Bounds Max": 0.0,
+    "Ballistic Fraction Bounds": 0.0,
+    "Ballistic Fraction Bounds Max": 0.0,
+    "First Burst Delay Time": 0.75,
+    "First Burst Delay Time Max": 1.0,
+    "Surprise Delay Time": 1.0,
+    "Surprise Fire-Wildly Time": 0.0,
+    "Death Fire-Wildly Chance": 0.20000000298023224,
+    "Death Fire-Wildly Time": 0.5,
+    "Custom Stand Gun Offset i": 0.0,
+    "Custom Stand Gun Offset j": 0.0,
+    "Custom Stand Gun Offset k": 0.0,
+    "Custom Crouch Gun Offset i": 0.0,
+    "Custom Crouch Gun Offset j": 0.0,
+    "Custom Crouch Gun Offset k": 0.0,
+    "Special-Fire Chance": 0.0,
+    "Special-Fire Delay": 0.0,
+    "Special Damage Modifier": 0.0,
+    "Special Projectile Error": 0.0,
+    "Drop Weapon Loaded": 0.699999988079071,
+    "Drop Weapon Loaded Max": 0.8999999761581421,
+    "Drop Weapon Ammo": 0,
+    "Drop Weapon Ammo Max": 0,
+    "Normal Accuracy Bounds": 0.0,
+    "Normal Accuracy Bounds Max": 0.5,
+    "Normal Accuracy Time": 9.0,
+    "Heroic Accuracy Bounds": 0.25,
+    "Heroic Accuracy Bounds Max": 0.75,
+    "Heroic Accuracy Time": 6.0,
+    "Legendary Accuracy Bounds": 0.5,
+    "Legendary Accuracy Bounds Max": 1.0,
+    "Legendary Accuracy Time": 3.0,
+    "Timid Combat Range": 2.6666667461395264,
+    "Timid Combat Range Max": 12.857142448425293,
+    "Aggressive Combat Range": 1.3333333730697632,
+    "Aggressive Combat Range Max": 8.571428298950195
+   },
+   "patterns": [
+    {
+     "Rate Of Fire": 0.0,
+     "Target Tracking": 0.699999988079071,
+     "Target Leading": 0.5,
+     "Burst Origin Radius": 0.0,
+     "Burst Origin Angle": 0.0,
+     "Burst Return Length": 0.0,
+     "Burst Return Length Max": 0.0,
+     "Burst Return Angle": 0.0,
+     "Burst Duration": 1.0,
+     "Burst Duration Max": 2.0,
+     "Burst Separation": 0.5,
+     "Burst Separation Max": 1.2999999523162842,
+     "Weapon Damage Modifier": 0.5,
+     "Projectile Error": 0.0872664600610733,
+     "Burst Angular Velocity": 0.0,
+     "Maximum Error Angle": 0.1745329201221466
+    },
+    {
+     "Rate Of Fire": 0.0,
+     "Target Tracking": 0.8999999761581421,
+     "Target Leading": 0.800000011920929,
+     "Burst Origin Radius": 0.0,
+     "Burst Origin Angle": 0.0,
+     "Burst Return Length": 0.0,
+     "Burst Return Length Max": 0.0,
+     "Burst Return Angle": 0.0,
+     "Burst Duration": 2.0,
+     "Burst Duration Max": 3.0,
+     "Burst Separation": 0.5,
+     "Burst Separation Max": 1.0,
+     "Weapon Damage Modifier": 0.5,
+     "Projectile Error": 0.06981316953897476,
+     "Burst Angular Velocity": 0.0,
+     "Maximum Error Angle": 0.1745329201221466
+    }
+   ],
+   "set": [],
+   "donor_only": [],
+   "not_copied": [
+    "Weapons Flags",
+    "Special-Fire Mode",
+    "Special-Fire Situation"
+   ],
+   "scaled_by_normal_range": [
+    "Timid Combat Range",
+    "Timid Combat Range Max",
+    "Aggressive Combat Range",
+    "Aggressive Combat Range Max"
+   ],
+   "balanced_patterns": [
+    {
+     "Weapon Damage Modifier": 0.42
+    },
+    {
+     "Weapon Damage Modifier": 0.42
+    }
+   ],
+   "balanced_rule": "WDM x 0.84 (BALANCED_BASELINE Halo 2 damage)"
   }
  }
 }
