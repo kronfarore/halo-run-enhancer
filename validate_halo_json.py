@@ -1075,6 +1075,68 @@ def check_layout():
                         + (f' ({child}\'s label: [{there[0]}])' if there else f' ({child}\'s plugin names nothing there)'))
 
 
+_human_parts = {}
+
+
+def human_family_tags(game):
+    """[(class, path)] every char / actv tag part the Human family's cards name in `game`."""
+    if game not in _human_parts:
+        out = {}
+        fam = ((DB.get('Enemy modifiers') or {}).get('Specific Enemy modifier') or {}).get('Human') or {}
+        for eff in fam.values():
+            if not isinstance(eff, dict) or card_ignored(eff) or game not in declared_games(eff):
+                continue
+            tag = resolve_gamed(eff.get('tag'), game)
+            for cls, path in _tag_parts(tag):
+                if cls in ('char', 'actv'):
+                    out[(cls, path)] = None
+        _human_parts[game] = list(out)
+    return _human_parts[game]
+
+
+def check_humans(game, mid, m):
+    """15. Under the Betrayal skull the Human family joins the Enemy slot of every
+    mission that does not say `"humans": false` (ModifierDatabase.get_enemy_modifiers).
+    No mission said it, so the family -- 57 cards, a quarter of the specific-enemy
+    cards on a level -- was dealt on levels that field no human at all, where every
+    pick patches nothing: Midnight, Lone Wolf, Cortana, The Library ... (review U5
+    EN4). The key has to agree with the level: a squad of its scenario (enemy_count.
+    squads, the reader the Spawn Count cards and the skull itself use) fields a
+    character one of the family's cards names in that game. Read on the mission's
+    baseline, with the map this pass has open anyway."""
+    mission = (DB['Missions'].get(game) or {}).get(mid)
+    if not isinstance(mission, dict):
+        return
+    names = set()
+    for cls, path in human_family_tags(game):
+        names |= {tp.lower() for tp, _b in m.find_tags(cls, path)}
+    using = []
+    if names:
+        try:
+            import enemy_count
+            for sq in enemy_count.squads(m, game) or ():
+                hit = [str(c) for c in sq.get('chars') or () if str(c).lower() in names]
+                if hit:
+                    using.append(hit[0].rsplit(BS, 1)[-1])
+        except Exception as ex:
+            report(f'{game} {mid}: its squads could not be read ({type(ex).__name__}: {ex}) -- '
+                   f'"humans" is not checked')
+            return
+    said = mission.get('humans', True)
+    if said is not True and said is not False:
+        report(f'{game} {mid}: "humans" is {said!r} -- true or false')
+    elif bool(using) != said:
+        report(f'{game} {mid} ({mission.get("name")}): "humans" is {str(said).lower()}'
+               + ('' if 'humans' in mission else ' (not set)') + ', but '
+               + (f'{len(using)} of its squads field a Human-family character '
+                  f'({", ".join(sorted(set(using))[:4])})' if using else
+                  'none of its squads fields a Human-family character'
+                  + ('' if names else ' and no such tag is on the map'))
+               + (' -- under Betrayal the family is dealt there and every pick patches '
+                  'nothing; say "humans": false' if not using else
+                  ' -- under Betrayal the family is NOT dealt there'))
+
+
 def _check_placed(label, game, field, t, quiet):
     """A `placed` target (the inverted Stable Grenades, Halo 1 / 2) is a bit on the
     pickup's scnr Equipment PLACEMENTS, written by halo_patch._apply_placed_flag from
@@ -1405,6 +1467,7 @@ def check_resolution():
                 print(f'  (could not open {mn}: {ex})')
                 continue
             n_read += 1
+            check_humans(game, mn, m)       # rule 15
             hits = {}
 
             def tags_for(cls, path):
