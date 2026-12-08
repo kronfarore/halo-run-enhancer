@@ -18024,6 +18024,8 @@
 			"General Retreat Chance": {
 				"color": "defensive",
 				"desc": "Leader Dead Retreat Chance, Peer Dead Retreat Chance, Second Peer Dead Retreat Chance",
+				"ignore": "yes",
+				"note": "Held out (review U5 GE3 / Z1, dead by value): the three chances are 0 on every element of ai\\generic in Halo 2, Halo 3, ODST, Reach and Halo 4, so the card multiplied 0 in every game it was offered in. There is nothing on the shared base for it to scale; the species that retreat carry their own values and their own cards.",
 				"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 				"tag": "char ai\\generic",
 				"split_from": "Retreat",
