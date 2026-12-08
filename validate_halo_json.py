@@ -74,6 +74,9 @@ inert = []
 # something (another row moves, or the row moves on another difficulty). Counted, shown
 # with --all, not a problem.
 dead_rows = []
+# Rule 13's second list: rows of a Halo 3 card that its ODST version does not write at
+# all (the card does less there). Counted, shown with --all, not a problem.
+unmirrored = []
 
 
 def report(msg, quiet=False):
@@ -862,6 +865,140 @@ def _targets_of(eff, game, cls, tpath):
     return out
 
 
+def _layout_rows(eff, game):
+    """{(class, block chain, element sizes, offset): (plugin label, row)} for the rows of
+    a card that write a plugin field INSIDE A BLOCK in `game`, as that game's plugin
+    resolves them. Root fields are left out: two games' tag roots differ in size."""
+    tag = resolve_gamed(eff.get('tag'), game)
+    cls, tpath = hm.split_tag(tag) if isinstance(tag, str) and tag.strip() else (None, None)
+    out = {}
+    for field, block, nth, ucls, _upath, t in _targets_of(eff, game, cls, tpath):
+        plug = plugin(game, ucls) if ucls else None
+        if plug is None or not isinstance(field, str):
+            continue
+        for name in flavors(field, t):
+            fld = plug.find(name, block, nth)
+            if not fld or not fld.get('block_offsets'):
+                continue
+            key = (ucls, tuple(str(b).lower() for b in fld['block_chain']),
+                   tuple(fld['block_sizes']), fld['offset'])
+            out[key] = (fld['name'], t)
+    return out
+
+
+def _step_shape(t):
+    """How a row moves its field, for comparing two rows on the same bytes."""
+    step = t.get('step')
+    return (_step_direction(step) if isinstance(step, str) else None, bool(t.get('inverse')),
+            _num(t.get('min')), _num(t.get('max')))
+
+
+def check_layout():
+    """13. A game that INHERITS another game's cards (CONFIG game_inherits: ODST takes
+    Halo 3's) reads them through its OWN plugin, and the two plugins do not always
+    call the same bytes the same thing (review U5 EN3). ODSTMCC/char.xml labels the
+    Cover Properties block by an older layout: 'Cover Vitality Threshold' is +0x0C
+    there and +0x10 in Halo3MCC/char.xml, 'Cover Chance' is called 'Cover Chance
+    Time', the last float has no name at all -- while the block is the Halo 3 block
+    byte for byte (0x54 an element; all 15 char tags the two games share hold
+    identical bytes). So a shared row landed on another float in ODST, and a row
+    written for ODST's label stepped a chance as if it were a time.
+
+    Compared per card, in every block the two plugins give the same name and the same
+    element size:
+      * a row on a field the parent game's plugin labels DIFFERENTLY at that offset
+        must say which field it is there -- "halo3_field": "<that label>" -- so the
+        label was looked at and not trusted;
+      * where the card is offered in both games, a row of the inheriting game must
+        write an offset the parent game's rows write (in a block they write at all),
+        and move it the same way: same direction, same `inverse`, same min and max.
+    Rows of the parent game that the inheriting game's card does not write are only
+    counted (`--all` lists them): the card does less there, not something else."""
+    for child, parent in (he.CONFIG.get('game_inherits') or {}).items():
+        if child not in GAMES or parent not in GAMES:
+            continue
+        key_name = ''.join(ch for ch in parent.lower() if ch.isalnum()) + '_field'
+        for label, eff, _weapon in iter_effects():
+            if not isinstance(eff, dict) or card_ignored(eff):
+                continue
+            games = declared_games(eff)
+            if child not in games:
+                continue
+            rc = _layout_rows(eff, child)
+            rp = _layout_rows(eff, parent) if parent in games else {}
+            p_blocks = {}
+            for k, v in rp.items():
+                p_blocks.setdefault(k[:3], {})[k[3]] = v
+            for k, (name, t) in sorted(rc.items()):
+                ucls, chain, sizes, off = k
+                pplug, cplug = plugin(parent, ucls), plugin(child, ucls)
+                if pplug is None:
+                    continue
+                theirs = [f for f in pplug.fields
+                          if tuple(str(b).lower() for b in f['block_chain']) == chain
+                          and tuple(f['block_sizes']) == sizes]
+                if not theirs:
+                    continue                # no such block of that size there: no comparison
+                where = f'{"/".join(chain)} +{off:#x}'
+                at = [f['name'] for f in theirs if f['offset'] == off]
+                said = t.get(key_name)
+                if at and name.lower() not in [a.lower() for a in at]:
+                    if not isinstance(said, str) or said.lower() not in [a.lower() for a in at]:
+                        report(f'{label} [{child}]: [{name}] ({where}) is what {parent}\'s plugin '
+                               f'calls [{" / ".join(at)}] -- the same bytes under another label'
+                               + (f'; the row says "{key_name}": {said!r}' if said is not None else '')
+                               + f'. Say which with "{key_name}": "{at[0]}" and step them as '
+                               f'that field is stepped')
+                elif said is not None and (not at or str(said).lower() not in [a.lower() for a in at]):
+                    report(f'{label} [{child}]: [{name}] ({where}) says "{key_name}": {said!r}, '
+                           f'but {parent}\'s plugin '
+                           + (f'calls those bytes [{" / ".join(at)}]' if at else 'has no field there'))
+                mine = p_blocks.get(k[:3])
+                if not mine:
+                    continue                # the card writes nothing in this block in the parent game
+                if off in mine:
+                    pname, pt = mine[off]
+                    if pt is not t and _step_shape(pt) != _step_shape(t):
+                        a, b = _step_shape(t), _step_shape(pt)
+                        report(f'{label} [{child}]: [{name}] ({where}) is stepped {t.get("step")!r}'
+                               f' ({a[0]}, min {a[2]}, max {a[3]}{", inverse" if a[1] else ""}); in '
+                               f'{parent} the card steps the same bytes ([{pname}]) '
+                               f'{pt.get("step")!r} ({b[0]}, min {b[2]}, max {b[3]}'
+                               f'{", inverse" if b[1] else ""})')
+                else:
+                    free = sorted(o for o in mine if (ucls, chain, sizes, o) not in rc)
+                    hint = []
+                    for o in free:
+                        there = [f['name'] for f in (cplug.fields if cplug else [])
+                                 if tuple(str(b).lower() for b in f['block_chain']) == chain
+                                 and tuple(f['block_sizes']) == sizes and f['offset'] == o]
+                        hint.append(f'+{o:#x} [{mine[o][0]}]'
+                                    + (f' = {child}\'s [{there[0]}]' if there else f', which {child}\'s plugin does not name'))
+                    report(f'{label} [{child}]: [{name}] is {where}, bytes the card\'s {parent} '
+                           f'rows do not write'
+                           + (f'; they write {"; ".join(hint)}' if hint else
+                              f' (they write {", ".join("+%#x [%s]" % (o, mine[o][0]) for o in sorted(mine))})'))
+            # the other way round, quietly: what the parent's card writes and this one does not
+            if rp:
+                cplugs = {}
+                for k, (pname, pt) in sorted(rp.items()):
+                    if k in rc:
+                        continue
+                    ucls, chain, sizes, off = k
+                    cplug = cplugs.setdefault(ucls, plugin(child, ucls))
+                    if cplug is None or not any(
+                            tuple(str(b).lower() for b in f['block_chain']) == chain
+                            and tuple(f['block_sizes']) == sizes for f in cplug.fields):
+                        continue
+                    there = [f['name'] for f in cplug.fields
+                             if tuple(str(b).lower() for b in f['block_chain']) == chain
+                             and tuple(f['block_sizes']) == sizes and f['offset'] == off]
+                    unmirrored.append(
+                        f'{label}: {parent} steps [{pname}] ({"/".join(chain)} +{off:#x}); the '
+                        f'{child} card has no row there'
+                        + (f' ({child}\'s label: [{there[0]}])' if there else f' ({child}\'s plugin names nothing there)'))
+
+
 def _check_placed(label, game, field, t, quiet):
     """A `placed` target (the inverted Stable Grenades, Halo 1 / 2) is a bit on the
     pickup's scnr Equipment PLACEMENTS, written by halo_patch._apply_placed_flag from
@@ -1404,6 +1541,9 @@ if __name__ == '__main__':
     print(f'score category checks: {len(problems) - n_before} problem(s)')
     skipped = not os.path.isdir(PLUGINS)
     if not skipped:
+        n_before = len(problems)
+        check_layout()
+        print(f'inherited layout checks: {len(problems) - n_before} problem(s)')
         check_resolution()
     else:
         print(f'  (skipping resolution checks — plugins not found at {PLUGINS})')
@@ -1442,6 +1582,15 @@ if __name__ == '__main__':
         else:
             print(f'({len(dead_rows)} row(s) change nothing in a card whose other rows do '
                   f'-- a multiply on a stored 0, a value at its bound; --all lists them)')
+    if unmirrored:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(unmirrored)} row(s) a card steps in the game its cards are '
+                  f'inherited from and not in the inheriting game -----')
+            for pr in unmirrored:
+                print(' ', pr)
+        else:
+            print(f'({len(unmirrored)} row(s) of a Halo 3 card are not written by its ODST '
+                  f'version -- the card does less there; --all lists them)')
     if inert:
         if '--all' in sys.argv:
             print(f'\n----- {len(inert)} inert card(s): the game does not field this '
