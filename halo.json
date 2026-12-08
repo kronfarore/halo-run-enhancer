@@ -17656,8 +17656,8 @@
 				"game": ["Halo 2", "Halo 3", "Halo Reach"],
 				"tag": "char ai\\generic",
 				"targets": [
-					{ "step": "*0.9","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-					{ "step": "*0.9","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach"], "group": "Scary Threshold"}
+					{ "step": "*1.1","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+					{ "step": "*1.1","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach"], "group": "Scary Threshold"}
 				]
 			},
 			"General Tracking & Leading": {
@@ -18762,8 +18762,8 @@
 					"game": ["Halo 2", "Halo Reach", "Halo 4"],
 					"tag": {"default": "char objects\\characters\\elite\\ai\\elite*", "Halo 4": "char objects\\characters\\storm_elite\\ai\\storm_elite*"},
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach", "Halo 4"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach", "Halo 4"], "group": "Scary Threshold"}
 					]
 				},
 				"Flanking": {
@@ -19638,8 +19638,8 @@
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach"],
 					"tag": "char objects\\characters\\hunter\\ai\\hunter*",
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach"], "group": "Scary Threshold"}
 					]
 				},
 				"Flanking": {
@@ -20284,8 +20284,8 @@
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"tag": {"default": "char objects\\characters\\grunt\\ai\\grunt*", "Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"},
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach", "Halo 4"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach", "Halo 4"], "group": "Scary Threshold"}
 					]
 				},
 				"Flanking": {
@@ -21174,8 +21174,8 @@
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": {"default": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach", "Halo 4"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach", "Halo 4"], "group": "Scary Threshold"}
 					]
 				},
 				"Body Recharge Amount": {
@@ -23440,7 +23440,7 @@
 					"game": ["Halo 2", "Halo 3", "Halo 4"],
 					"tag": {"default": "char objects\\characters\\sentinel_aggressor\\ai\\sentinel_aggressor*", "Halo 4": "char objects\\characters\\storm_sentinel\\ai\\storm_sentinel*"},
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}
 					]
 				},
 				"Vision": {
@@ -23983,8 +23983,8 @@
 					"game": ["Halo Reach"],
 					"tag": "char objects\\characters\\bugger\\ai\\bugger*",
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach"], "group": "Scary Threshold"}
 					]
 				},
 				"Grenade Velocity": {
@@ -24439,8 +24439,8 @@
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach"],
 					"tag": "char objects\\characters\\brute\\ai\\brute*",
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach"], "group": "Scary Threshold"}
 					]
 				},
 				"Flanking": {
@@ -25151,8 +25151,8 @@
 					"game": ["Halo Reach"],
 					"tag": "char objects\\characters\\jackal\\ai\\skirmisher*",
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach"], "group": "Scary Threshold"}
 					]
 				},
 				"Cower Time": {
@@ -25466,8 +25466,8 @@
 					"game": ["Halo 3: ODST", "Halo Reach"],
 					"tag": "char objects\\characters\\engineer\\ai\\engineer*",
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "games": ["Halo Reach"], "group": "Scary Threshold"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "games": ["Halo Reach"], "group": "Scary Threshold"}
 					]
 				},
 				"Flanking": {
@@ -25737,8 +25737,8 @@
 					"game": ["Halo 4"],
 					"tag": "char objects\\characters\\storm_knight\\ai\\storm_knight*",
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "decreased", "min": 0, "index": "all"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "decreased", "min": 0, "index": "all"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "increased", "min": 0, "index": "all"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "increased", "min": 0, "index": "all"}
 					]
 				},
 				"Flanking": {
@@ -26253,8 +26253,8 @@
 					"game": ["Halo 4"],
 					"tag": "char objects\\characters\\storm_pawn\\ai\\storm_pawn*",
 					"targets": [
-						{ "step": "*0.8","field": "Scary Target Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "decreased", "min": 0, "index": "all"},
-						{ "step": "*0.8","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "decreased", "min": 0, "index": "all"}
+						{ "step": "*1.2","field": "Scary Target Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "increased", "min": 0, "index": "all"},
+						{ "step": "*1.2","field": "Always Defensive Scary Threshold", "block": "Cover Properties", "group": "Scary Threshold", "harder_when": "increased", "min": 0, "index": "all"}
 					]
 				},
 				"Flanking": {
@@ -27066,7 +27066,7 @@
 					"desc": "How much it takes to frighten them.",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 2": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_dress & objects\\characters\\marine\\ai\\marine_wounded", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*", "Halo Reach": "char objects\\characters\\marine\\ai\\trooper* & objects\\characters\\marine_female\\ai\\trooper_female & objects\\characters\\spartans_ai\\ai\\spartan_generic", "Halo 4": "char objects\\characters\\storm_marine\\ai\\storm_marine* & objects\\characters\\storm_marine\\ai\\storm_fleet_officer & objects\\characters\\storm_spartans_ai\\ai\\storm_spartan_ai & objects\\characters\\storm_civilian_male\\ai\\storm_scientist_male_armed & objects\\characters\\storm_civilian_female\\ai\\storm_scientist_female_armed"},
-					"targets": {"Halo 2": [{"step": "*0.8", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}], "Halo 3": [{"step": "*0.8", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}], "Halo 3: ODST": [{"step": "*0.8", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}], "Halo Reach": [{"step": "*0.8", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}, {"step": "*0.8", "field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}], "Halo 4": [{"step": "*0.8", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}, {"step": "*0.8", "field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "decreased", "group": "Scary Threshold"}]},
+					"targets": {"Halo 2": [{"step": "*1.2", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}], "Halo 3": [{"step": "*1.2", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}], "Halo Reach": [{"step": "*1.2", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}, {"step": "*1.2", "field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}], "Halo 4": [{"step": "*1.2", "field": "Scary Target Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}, {"step": "*1.2", "field": "Always Defensive Scary Threshold", "block": "Cover Properties", "index": "all", "min": 0, "harder_when": "increased", "group": "Scary Threshold"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 2 Scary Target Threshold: marine 2..8; Halo 3 Scary Target Threshold: marine 2..8; Halo 3: ODST Scary Target Threshold: civilian_police, marine 2..8; Halo Reach Scary Target Threshold: spartan_generic, trooper 1..6; Halo Reach Always Defensive Scary Threshold: spartan_generic, trooper 1..17; Halo 4 Scary Target Threshold: storm_marine, storm_marine_m60, storm_spartan_ai 3..6; Halo 4 Always Defensive Scary Threshold: storm_marine, storm_marine_m60, storm_spartan_ai 6..17."
 				},
 				"Flanking": {
