@@ -291,6 +291,12 @@ PORT = {
             (DM + r'\suppressor_shard.damage_effect', 'forward velocity', '', 0, 0, 3.0),
             (DM + r'\suppressor_shard.damage_effect', 'forward radius', '', 0, 0, 0.2),
             (DM + r'\suppressor_shard.damage_effect', 'forward exponent', '', 0, 0, 0.1),
+        ] + [
+            # the HUD (the BR's clone, step 7) draws the BR's WEAK-SPOT / HEADSHOT indicators inside the crosshair: the
+            # shard has neither -- each widget's [N] condition = its own [Y] one (never shown; the SAW's two rows)
+            (r'ui\hud\suppressor.new_hud_definition', '[N] extra flags', 'bitmap widgets', 13, 0, 25),
+            (r'ui\hud\suppressor.new_hud_definition', '[N] extra flags', 'bitmap widgets', 12, 0, 4,
+             {'anchor': ('[Y] extra flags', 8)}),
         ],
         'skipped': [
             ('fire recovery time 0.1333', "a 7.5/s ceiling Halo 4 never meets at 15/s (its automatic fires by rate): "
@@ -358,6 +364,70 @@ PORT = {
         # FITTED (the Gravity Hammer's): the Suppressor's drum is 2.47x the BR's width -- the clamp would leave it
         # at 1.25
         'fit': True,
+    },
+
+    # step 7 -- the HUD: a clone of the BATTLE RIFLE's (the SAW's: single, two-handed), 48 ticks in Halo 4's own
+    # pips (ammo_forerunnersmg, Halo 1's 'generic-meter audit' pick) on the BR meter's canvas (2 rows of 24), the
+    # plate / backpack from the port's mesh, Halo 4's crosshair
+    'meter': {
+        'donor_meter': NEW_HUD + r'\meters\battle_rifle_meter',
+        'rel': NEW_HUD + r'\meters',
+        'name': 'suppressor_meter',
+        'donor_hud': r'ui\hud\battle_rifle',
+        'port_hud': r'ui\hud\suppressor',
+        'weapon': WP,
+        'rounds': 48, 'rows': 2,
+        'canvas': (197, 34), 'tick_w': 6,
+        'tick_art': {'h3': (H4 + r'ui\hud\weapons\forerunner\forerunner_smg\bitmap\ammo_forerunnersmg', 0), 'h': 16},
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\suppressor_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': SU_JMS,
+        'preview': 'suppressor_meter_preview.png',
+    },
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\battle_rifle_bkd',
+        'other': NEW_HUD + r'\backgrounds\smg_bkd',
+        'name': 'suppressor_bkd',
+        'hud': r'ui\hud\suppressor',
+        'model_3p': SU_JMS,
+        'fallback_box': (105, 191, 5, 34),
+        'stretch': 1.4,
+    },
+    # Halo 4's crosshair, read off its CUI screen (ui\hud\weapons\forerunner\forerunner_smg.cui_screen, h4_cusc_dump
+    # overlay 0): four `outer` corners 24 x 24 (top-left -40, -33; top-right 16, -33 flipped x; bottom-left -39, 8
+    # flipped y; bottom-right 16, 8 both), opacity 0.5; the inner_bracket top / bottom (24 x 16 at -12, -14 / -12, -2,
+    # pivot 12, 8) and inner_carrot left / right (8 x 16 at -17, -8 / 9, -8, pivot 4, 8), each x0.7 about its pivot,
+    # opacity 0.95. Halo 4 spreads the corners with the bloom (reticule_spread): Halo 2's crosshair is still -- the
+    # resting layout. SIZE: C1's px_per_unit 1.343 (1280 x 720 CUI units = 1.5 px at 1080p, / 1.117 B3's rule)
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 16,                 # the BR HUD clone's crosshair (the SAW's)
+        'name': 'suppressor_reticle',
+        'hud': r'ui\hud\suppressor',
+        'px_per_unit': 1.343,
+        'h4_art': r'ui\hud\weapons\forerunner\forerunner_smg\bitmap',
+        'layout': [('outer', -40, -33, 24, 24, False, False, 0.5),
+                   ('outer', 16, -33, 24, 24, True, False, 0.5),
+                   ('outer', -39, 8, 24, 24, False, True, 0.5),
+                   ('outer', 16, 8, 24, 24, True, True, 0.5),
+                   ('inner_bracket', -8.4, -11.6, 16.8, 11.2, False, False, 0.95),
+                   ('inner_bracket', -8.4, 0.4, 16.8, 11.2, False, True, 0.95),
+                   ('inner_carrot', -15.8, -5.6, 5.6, 11.2, False, False, 0.95),
+                   ('inner_carrot', 10.2, -5.6, 5.6, 11.2, True, False, 0.95)],
+        'preview': 'suppressor_reticle_preview.png',
+    },
+    # the port does not zoom (the BR HUD's scope widgets blanked, the SAW's)
+    'scope': {
+        'rel': NEW_HUD + r'\scope_masks',
+        'donor': NEW_HUD + r'\scope_masks\battle_rifle_scope_mask',
+        'name': 'suppressor_blank',
+        'hud': r'ui\hud\suppressor.new_hud_definition',
+        'widgets': ('scope_mask', 'left_crosshair', 'right_crosshair', 'bottom_crosshair',
+                    'top_crosshair', '2x', 'distance_meter'),
+        'size': (8, 8),
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (48, 192)},
