@@ -17724,12 +17724,13 @@
 			"General Melee Chance": {
 				"color": "aggressive",
 				"desc": "Melee Chance",
+				"note": "The step is additive (+0.1, review U5 GE6): the shared base ships Melee Chance 0, a real value the species that fight in melee override with 0.6 to 0.9 -- a multiply left it at 0 and the card did nothing.",
 				"debug_desc": "`Melee Attack Delay Timer` (4.0 on the base) and `Melee Attack Timeout` (2.5) are the pause before and the window of a melee attempt; `Melee Chance` is how willing they are, and the base ships it at 0.\\n\\nThis edits `ai\\\\generic`, the shared AI base, so it moves every character that inherits the field -- which in Reach is nearly all of them. It exists because the per-enemy cards for this field write nothing here: the enemies they name do not define the block, so the edit lands on nobody. Measured over Reach's fielded cast: 25 of 33 tags inherit the melee block.",
 				"game": ["Halo Reach"],
 				"tag": "char ai\\generic",
 				"split_from": "AI Base Melee Behavior",
 				"targets": [
-					{ "step": "*1.1", "field": "Melee Chance", "block": "Charge Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+					{ "step": "+0.1", "field": "Melee Chance", "block": "Charge Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 				]
 			},
 			"General Player Preference": {
@@ -17747,10 +17748,11 @@
 				"color": "aggressive",
 				"desc": "How often AI break off to flank rather than trade fire head-on. Set on the shared `ai\\generic` parent.",
 				"game": "Halo Reach",
+				"note": "The step is additive (+0.1, review U5 GE6): the shared base ships Fight Flank Chance 0 in Reach, so a multiply left it at 0 and the card did nothing.",
 				"tag": "char ai\\generic",
 				"harder_when": "increased",
 				"targets": [
-					{ "step": "*1.1", "field": "Fight Flank Chance", "block": "Engage Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+					{ "step": "+0.1", "field": "Fight Flank Chance", "block": "Engage Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 				]
 			},
 			"General Enemy damage": {
