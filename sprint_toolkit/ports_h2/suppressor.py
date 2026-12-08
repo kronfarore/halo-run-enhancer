@@ -430,6 +430,23 @@ PORT = {
         'size': (8, 8),
     },
 
+    # step 8 -- the pickup icon at the reserved U+E14B, untinted (the H2 ICON RULE); smg_* -> su2_* (all seven lines,
+    # the dual three included, the SAW's)
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': SU_JMS,
+        'tif': 'suppressor_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},
+    },
+    'messages': {
+        'donor_prefix': 'smg', 'donor_icon': '&smg',
+        'donor_name': 'SMG', 'port_name': 'Suppressor',
+        'weapon': WP,
+        # the article changes with the name ('Picked up an SMG')
+        'names': [('an SMG', 'a Suppressor'), ('SMG', 'Suppressor')],
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (48, 192)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
