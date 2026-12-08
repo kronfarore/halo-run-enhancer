@@ -39,8 +39,9 @@ SMG_W, SMG_EX = rc.read('SMG', rc.W + rc.STOCK['SMG'][0], rc.FP + rc.STOCK['SMG'
 # wu/s, range 100, error 0 / 0.5 -> 3 (bloom dec 0.6), aim (first struct) 8/26 8/26, (MODE block) 7.5/15 10/20
 H4_RELOAD = 68 / 30.0
 H4 = mag_auto(6.25, 'plasma_fast', 15.0, 48, H4_RELOAD)
-# the chain's reload: H4 AR 68 f -> H3 AR 58 f, H3 SMG 50 f -> the H2 SMG's own
-CHAIN_RELOAD = H4_RELOAD * (58 / 68.0) * (SMG_W['reload'] / (50 / 30.0))
+# the chain's reload (balance_port's Reload Animation legs, the SAW's reload_mult): H4 AR 68 f -> H3 AR 58 f, H3 SMG
+# 50 f -> H2 SMG 50 f = x0.853 (68 -> 58 f)
+CHAIN_RELOAD = H4_RELOAD * (58 / 68.0) * (50 / 50.0)
 SETS = [
     ('Halo 4 own (Original)', H4, (60, 15), 100, (0, 0.5, 3), (7.5, 15), (10, 20)),
     # SMG via the SAW's chain (provisional): damage x0.95, rate x1, magazine x1, speed x0.0533 (DEGENERATE: Halo 3's AR
@@ -50,6 +51,10 @@ SETS = [
     # the SAW's two re-checks on the chain (its catalog notes): speed by the sibling (Suppressor / H4 AR x H2 SMG =
     # 60/1500 x 400) and the cone = Halo 4's own x the chain's Error Angle Max ratio 1.25 (the minimum error 0)
     ('SMG chain + SAW re-checks', mag_auto(5.938, 'plasma_fast', 15.0, 48, CHAIN_RELOAD), (16, 4), 40,
+     (0, 0.625, 3.75), (9, 14.06), (10, 25)),
+    # THE PICK (user 2026-12-08): the chain, the cone by the SAW's rule, Halo 4's own speed (60 -> 15 over 0..2.5 wu: the
+    # sibling's 16 -> 4 is degenerate for a hardlight shard against a near-hitscan AR -- Halo 1's user call too)
+    ('PICK: chain, SAW cone, H4 speed', mag_auto(5.938, 'plasma_fast', 15.0, 48, CHAIN_RELOAD), (60, 15), 40,
      (0, 0.625, 3.75), (9, 14.06), (10, 25)),
     # the same with the H2 SMG's damage group (bullet_slow: Brute flesh x0.5) instead of Halo 4's plasma_fast
     ('  same, bullet_slow', mag_auto(5.938, 'bullet_slow', 15.0, 48, CHAIN_RELOAD), (16, 4), 40,

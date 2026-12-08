@@ -28,9 +28,10 @@ PORT = {
     'yardstick': {
         'pick': 'SMG',
         'reason': "user 2026-12-08: the SMG via the SAW's chain (H4 AR > H3 AR, H3 SMG > H2 SMG) with the SAW's two "
-                  "re-checks -- bolt speed by the sibling (60/15 / H4 AR 1500 x H2 SMG 400 = 16 -> 4 wu/s) and the cone "
-                  "= Halo 4's x the chain's Error Angle Max ratio 1.25 (0 / 0.625 -> 3.75); Halo 4's damage group "
-                  "plasma_fast KEPT (Brute flesh x1: Brute 2.8 s). reports/h2_suppressor_4a.md",
+                  "re-check of the cone (Halo 4's x the chain's Error Angle Max ratio 1.25: 0 / 0.625 -> 3.75); the "
+                  "SPEED Halo 4's OWN (60 -> 15 over 0..2.5 wu, then 15; the sibling's 16 -> 4 is degenerate for a "
+                  "hardlight shard against Halo 4's near-hitscan AR -- user's second answer, Halo 1's call too); "
+                  "Halo 4's damage group plasma_fast KEPT (Brute flesh x1: Brute 2.8 s). reports/h2_suppressor_4a.md",
         'candidates': {
             'provisional': 'SMG via the SAW\'s chain (--hop "Assault Rifle:Halo 4>Halo 3" --hop "SMG:Halo 3>Halo 2")',
             'alternatives': ['Needler', 'Sentinel Beam'],

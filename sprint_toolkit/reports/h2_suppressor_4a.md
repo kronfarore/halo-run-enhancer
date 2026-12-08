@@ -17,7 +17,7 @@ magazine empties.
 | | Elite | Brute | Grunt | Jackal | rows |
 |---|---|---|---|---|---|
 | **Halo 4 own (Original)** | 24 / 1.53 | 40 / 2.6 | 7 / 0.4 | 10 / 0.6 | 94 dps |
-| **SMG chain (provisional)** | 26 / 1.67 | 43 / 2.8 | 7 / 0.4 | 11 / 0.67 | 5.94 a round (x0.95), 15/s (x1), mag 48 (x1), reload 2.32 s, bolt 3.2 -> 0.8 (x0.0533: DEGENERATE), range 40, cone 1 / 0.27 -> 3.75 (minimum above the cone: BROKEN) |
+| **SMG chain (provisional)** | 26 / 1.67 | 43 / 2.8 | 7 / 0.4 | 11 / 0.67 | 5.94 a round (x0.95), 15/s (x1), mag 48 (x1), reload 1.93 s, bolt 3.2 -> 0.8 (x0.0533: DEGENERATE), range 40, cone 1 / 0.27 -> 3.75 (minimum above the cone: BROKEN) |
 | **chain + the SAW's two re-checks** | 26 / 1.67 | 43 / 2.8 | 7 / 0.4 | 11 / 0.67 | bolt by the sibling 60/1500 x 400 = 16 -> 4; cone = Halo 4's x 1.25 = 0 / 0.625 -> 3.75 |
 | same, the SMG's bullet_slow | 26 / 1.67 | 85 / 7.9 | 7 / 0.4 | 11 / 0.67 | Brute flesh x0.5 |
 | Needler ratio | 24 / 2.3 | 40 / 3.9 | 7 / 0.6 | 10 / 0.9 | no damage row in Halo 4 (own 6.25); 15 -> 10/s; mag 65; bolt 32.7 -> 8.2; range 96; cone 0.5 / 1 -> 1.5 |
@@ -35,7 +35,7 @@ magazine empties.
 | rate | 15 | 10/10, 15/15 | x1 -> **15** (fires 15/s) | |
 | magazine | 48 | 32/32, 60/60 | x1 -> **48** | |
 | ammo initial / max | 192 / 288 | 160/96, 180/180 ; 224/352 | 115 / 453 | the SAW kept its chain's (130 / 339) |
-| reload | 68 f | 58/68, H2 SMG 2.0 s / 50 f | **2.32 s** | |
+| reload | 68 f | 58/68, 50/50 | x0.853 -> **58 f, 1.93 s** | the SAW's reload_mult rule |
 | speed | 60 -> 15 | 1500/80, 400/400 | x0.0533 -> 3.2 -> 0.8 | DEGENERATE (Halo 3's AR is 5x slower than its SMG). SAW re-check: **16 -> 4** |
 | range | 100 | 100/40, 40/40 | x0.4 -> **40** | |
 | cone min | 0 | 0/0.1, 0.25/1 | no ratio -> 1 | lands ABOVE the cone. SAW re-check: Halo 4's x 1.25 = **0 / 0.625 -> 3.75** |
@@ -56,7 +56,12 @@ The Storm Rifle kept Halo 4's group (plasma_fast).
 
 ## The pick
 
-**User, 2026-12-08: the SMG chain with the SAW's two re-checks, Halo 4's damage group (plasma_fast) kept.**
-Balanced = 5.94 a round plasma_fast, 15/s, magazine 48, reload x the chain (2.32 s), ammo 115 / 453 (the chain's, as the
-SAW), bolt 16 -> 4 wu/s (sibling: Halo 4's / its AR x the H2 SMG), range 40, cone 0 / 0.625 -> 3.75 (Halo 4's x 1.25),
-autoaim 9 / 14.06, magnetism 10 / 25 (mode block x the chain), firing noise 2, melee 20 - 60. Elite 1.67 s, Brute 2.8 s.
+**User, 2026-12-08: the SMG chain, the cone by the SAW's rule, Halo 4's damage group (plasma_fast) kept, Halo 4's OWN
+bolt speed.** Balanced = 5.94 a round plasma_fast, 15/s, magazine 48, reload x0.853 (58 f, 1.93 s), ammo 115 / 453 (the
+chain's, as the SAW), bolt 60 -> 15 wu/s over 0..2.5 wu then 15 (Halo 4's; Halo 2 has the acceleration range natively,
+B5), range 40, cone 0 / 0.625 -> 3.75 (Halo 4's x 1.25), autoaim 9 / 14.06, magnetism 10 / 25 (the mode block x the chain),
+firing noise 2, melee 20 - 60. Elite 26 / 1.67 s, Brute 43 / 2.8 s, Grunt 7 / 0.4 s, Jackal 11 / 0.67 s.
+
+THE SPEED RE-CHECK (second question, user): the SAW's sibling rule (Halo 4's / its AR x the H2 SMG) gave 16 -> 4 wu/s --
+degenerate for a hardlight shard against Halo 4's near-hitscan AR (1500), slower than Halo 2's needle (6). Halo 4's own
+shard: 60 -> 15 within 2.5 wu, then 15 (about Halo 2's Plasma Rifle bolt, 14). Halo 1's user kept Halo 4's speed too.
