@@ -74,6 +74,12 @@ inert = []
 # something (another row moves, or the row moves on another difficulty). Counted, shown
 # with --all, not a problem.
 dead_rows = []
+# Rule 16's list: rows with no `index` whose block holds SEVERAL elements on a tag the
+# card names -- the patcher writes element 0 and no other. Counted, shown with --all.
+# Not a verdict: for an attitude set (Evasion / Search / Pre-Search hold a Normal, a
+# Timid and an Aggressive element from Halo 2 to ODST) the other two are simply missed,
+# but the elements of Weapons Properties are one per WEAPON, and the first may be meant.
+first_only = []
 # Rule 13's second list: rows of a Halo 3 card that its ODST version does not write at
 # all (the card does less there). Counted, shown with --all, not a problem.
 unmirrored = []
@@ -1458,6 +1464,7 @@ def check_resolution():
         # did the default pick change ANY element of any matching tag on any baseline?
         moved = {}                  # (row key, flavour field name) -> True
         stock = {}                  # (row key, flavour field name) -> sample of values
+        several = {}                # rule 16: row key -> (elements, tag leaf, map)
         n_read = 0
         for mn, fn in map_paths(game):
             try:
@@ -1507,6 +1514,12 @@ def check_resolution():
                                 break
                             if idx != 'all' and not some.get(key) and elements(b, fld, 'all'):
                                 some[key] = True
+                    if 'index' not in t and fld.get('block_offsets') and key not in several:
+                        for _tp, b in tags_for(ucls, upath):    # rule 16
+                            lv = elements(b, fld, 'all')
+                            if lv and len(lv) > 1:
+                                several[key] = (len(lv), _tp.rsplit(BS, 1)[-1], mn)
+                                break
                     if zop is None:
                         continue
                     for f2 in flds:             # rule 12, per difficulty flavour
@@ -1553,6 +1566,14 @@ def check_resolution():
                 else:
                     report(f'{label} [{game}]: tag resolves on 0 maps  ({tag})', quiet)
                 continue
+            # 16. no `index` on a block of several elements: listed, not judged
+            if not quiet:
+                for row in keep:
+                    hit = several.get((label, row[0], row[1], row[2], repr(row[3]), row[4], row[5]))
+                    if hit:
+                        first_only.append(
+                            f'{label} [{game}]: [{row[0]}] (block {row[1]}) has no `index` -- '
+                            f'element 1 of {hit[0]} is written ({hit[1]} on {hit[2]})')
             # 12. dead by value: every row judged, every flavour of every row read on
             #     some baseline, none moved -> the card is a problem. A single dead row
             #     (or flavour) beside live ones goes to the dead_rows list.
@@ -1721,6 +1742,15 @@ if __name__ == '__main__':
         else:
             print(f'({len(dead_rows)} row(s) change nothing in a card whose other rows do '
                   f'-- a multiply on a stored 0, a value at its bound; --all lists them)')
+    if first_only:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(first_only)} row(s) with no `index` on a block that holds several '
+                  f'elements: only the first is written -----')
+            for pr in first_only:
+                print(' ', pr)
+        else:
+            print(f'({len(first_only)} row(s) have no `index` on a block of several elements '
+                  f'-- only the first is written; --all lists them)')
     if unmirrored:
         if '--all' in sys.argv:
             print(f'\n----- {len(unmirrored)} row(s) a card steps in the game its cards are '
