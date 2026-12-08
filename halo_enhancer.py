@@ -12077,8 +12077,13 @@ class MagnitudeEditorDialog(QDialog):
                 if lo is None and hi is None:
                     ok = False
                     break
+                # by the name the patch REPORTS: a difficulty row is written as
+                # '<difficulty> <field>' / '<field> (<tier>)' (halo_patch.apply_difficulty),
+                # so the bare field name never matched and no matg difficulty card was
+                # ever offered for blacklisting, at its bound or dead (review U5 Z1)
+                want = str(self._hp.apply_difficulty(t['field'], t, self.target_difficulty))
                 mine = [r for r in by_effect.get(eff.get('name'), [])
-                        if str(r.get('field', '')).startswith(str(t['field']))
+                        if str(r.get('field', '')).startswith(want)
                         and self._result_is_mine(r, eff, t)]
                 # a row the card's own constraint held is as far as it goes, too (H1
                 # Burn Duration: Timer Max stops at Timer, not at its min of 0)
