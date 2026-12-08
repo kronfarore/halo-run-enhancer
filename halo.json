@@ -46,24 +46,28 @@
 			},
 			"c20": {
 				"name": "The Library",
+				"humans": false,
 				"enemies": ["Flood Combat Form", "Flood Infection Form", "Flood Carrier Form"],
 				"weapons": ["Pistol", "Assault Rifle", "Plasma Pistol", "Plasma Rifle", "Needler", "Rocket Launcher", "Shotgun", "Flamethrower"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
 			"c40": {
 				"name": "Two Betrayals",
+				"humans": false,
 				"enemies": ["Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Hunter", "Jackal", "Sentinel"],
 				"weapons": ["Pistol", "Assault Rifle", "Plasma Pistol", "Plasma Rifle", "Needler", "Rocket Launcher", "Shotgun", "Sniper Rifle"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
 			"d20": {
 				"name": "Keyes",
+				"humans": false,
 				"enemies": ["Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Hunter", "Jackal"],
 				"weapons": ["Pistol", "Assault Rifle", "Plasma Pistol", "Plasma Rifle", "Needler", "Rocket Launcher", "Shotgun", "Sniper Rifle", "Flamethrower"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
 			"d40": {
 				"name": "The Maw",
+				"humans": false,
 				"enemies": ["Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Hunter", "Sentinel"],
 				"weapons": ["Pistol", "Assault Rifle", "Plasma Pistol", "Plasma Rifle", "Needler", "Rocket Launcher", "Shotgun"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
@@ -90,12 +94,14 @@
 			},
 			"04a": {
 				"name": "The Arbiter",
+				"humans": false,
 				"enemies": ["Elite", "Grunt", "Sentinel"],
 				"weapons": ["Sentinel Beam", "Energy Blade", "Needler", "Plasma Pistol", "Beam Rifle", "Covenant Carbine", "Plasma Rifle", "SMG", "Flak Cannon"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
 			"04b": {
 				"name": "Oracle",
+				"humans": false,
 				"enemies": ["Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Sentinel"],
 				"boss": "Heretic Leader",
 				"weapons": ["Sentinel Beam", "Energy Blade", "Needler", "Plasma Pistol", "Beam Rifle", "Covenant Carbine", "Plasma Rifle", "Flak Cannon"],
@@ -134,12 +140,14 @@
 			},
 			"08a": {
 				"name": "Uprising",
+				"humans": false,
 				"enemies": ["Brute", "Bugger", "Elite", "Grunt", "Hunter", "Jackal"],
 				"weapons": ["Energy Blade", "Needler", "Plasma Pistol", "Beam Rifle", "Brute Plasma Rifle", "Covenant Carbine", "Plasma Rifle", "Shotgun", "Flak Cannon", "Rocket Launcher", "Brute Shot"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
 			"07b": {
 				"name": "High Charity",
+				"humans": false,
 				"enemies": ["Brute", "Bugger", "Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Jackal"],
 				"weapons": ["Energy Blade", "Magnum", "Needler", "Plasma Pistol", "Battle Rifle", "Beam Rifle", "Brute Plasma Rifle", "Covenant Carbine", "Plasma Rifle", "Shotgun", "SMG", "Sniper Rifle", "Flak Cannon", "Rocket Launcher", "Brute Shot"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
@@ -212,6 +220,7 @@
 			},
 			"110": {
 				"name": "Cortana",
+				"humans": false,
 				"enemies": ["Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Flood Pure Form"],
 				"weapons": ["Energy Blade", "Gravity Hammer", "Magnum", "Mauler", "Needler", "Plasma Pistol", "Assault Rifle", "Battle Rifle", "Beam Rifle", "Covenant Carbine", "Plasma Rifle", "Shotgun", "SMG", "Sniper Rifle", "Spike Rifle", "Flak Cannon", "Rocket Launcher", "Brute Shot"],
 				"turrets": ["Flamethrower", "Machine Gun"],
@@ -220,6 +229,7 @@
 			},
 			"120": {
 				"name": "Halo",
+				"humans": false,
 				"enemies": ["Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Flood Pure Form", "Sentinel"],
 				"boss": "343 Guilty Spark",
 				"weapons": ["Energy Blade", "Gravity Hammer", "Magnum", "Needler", "Assault Rifle", "Battle Rifle", "Covenant Carbine", "Plasma Rifle", "Shotgun", "SMG", "Sniper Rifle", "Spike Rifle", "Flak Cannon", "Rocket Launcher", "Spartan Laser", "Brute Shot", "Sentinel Beam"],
@@ -231,6 +241,7 @@
 		"Halo 3: ODST": {
 			"h100": {
 				"name": "Mombasa Streets",
+				"humans": false,
 				"enemies": ["Brute", "Bugger", "Engineer", "Grunt", "Hunter", "Jackal"],
 				"weapons": ["Assault Rifle", "Battle Rifle", "Beam Rifle", "Brute Shot", "Covenant Carbine", "Energy Blade", "Flak Cannon", "Gravity Hammer", "Magnum", "Mauler", "Needler", "Plasma Pistol", "Plasma Rifle", "Rocket Launcher", "Shotgun", "Silenced SMG", "Sniper Rifle", "Spike Rifle"],
 				"turrets": ["Machine Gun"],
@@ -279,6 +290,7 @@
 			},
 			"sc150": {
 				"name": "Kikowani Station",
+				"humans": false,
 				"enemies": ["Brute", "Engineer", "Grunt", "Jackal"],
 				"weapons": ["Battle Rifle", "Brute Shot", "Covenant Carbine", "Energy Blade", "Flak Cannon", "Gravity Hammer", "Magnum", "Mauler", "Needler", "Plasma Pistol", "Plasma Rifle", "Shotgun", "Silenced SMG", "Sniper Rifle", "Spike Rifle"],
 				"turrets": ["Plasma Cannon"],
@@ -321,6 +333,7 @@
 			},
 			"m30": {
 				"name": "Nightfall",
+				"humans": false,
 				"enemies": ["Elite", "Engineer", "Grunt", "Hunter", "Jackal", "Skirmisher"],
 				"boss": "Mule",
 				"weapons": ["Assault Rifle", "Concussion Rifle", "DMR", "Energy Blade", "Flak Cannon", "Focus Rifle", "Magnum", "Needle Rifle", "Needler", "Plasma Launcher", "Plasma Pistol", "Plasma Repeater", "Plasma Rifle", "Rocket Launcher", "Shotgun", "Sniper Rifle"],
@@ -378,6 +391,7 @@
 			},
 			"m70_bonus": {
 				"name": "Lone Wolf",
+				"humans": false,
 				"note": "BONUS mission -- Reach's epilogue, played after The Pillar of Autumn. Endless Covenant waves with no win condition, so it never 'completes'.",
 				"enemies": ["Brute", "Bugger", "Elite", "Engineer", "Grunt", "Hunter", "Jackal", "Skirmisher"],
 				"weapons": ["Assault Rifle", "Concussion Rifle", "DMR", "Energy Blade", "Flak Cannon", "Focus Rifle", "Gravity Hammer", "Grenade Launcher", "Magnum", "Needle Rifle", "Needler", "Plasma Launcher", "Plasma Pistol", "Plasma Repeater", "Plasma Rifle", "Rocket Launcher", "Shotgun", "Sniper Rifle", "Spartan Laser", "Spike Rifle", "Target Locator"],
@@ -389,12 +403,14 @@
 		"Halo 4": {
 			"m10_crash": {
 				"name": "Dawn",
+				"humans": false,
 				"enemies": ["Elite", "Grunt", "Jackal"],
 				"weapons": ["Assault Rifle", "Battle Rifle", "Beam Rifle", "Concussion Rifle", "Covenant Carbine", "Energy Blade", "Magnum", "Needler", "Plasma Pistol", "Storm Rifle"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
 			"m020": {
 				"name": "Requiem",
+				"humans": false,
 				"enemies": ["Elite", "Grunt", "Hunter", "Jackal"],
 				"weapons": ["Assault Rifle", "Battle Rifle", "Beam Rifle", "Concussion Rifle", "Covenant Carbine", "Energy Blade", "Flak Cannon", "Magnum", "Needler", "Plasma Pistol", "Rocket Launcher", "SAW", "Shotgun", "Sniper Rifle", "Storm Rifle"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"],
@@ -403,6 +419,7 @@
 			},
 			"m30_cryptum": {
 				"name": "Forerunner",
+				"humans": false,
 				"enemies": ["Crawler", "Elite", "Grunt", "Hunter", "Jackal", "Knight", "Watcher"],
 				"weapons": ["Assault Rifle", "Boltshot", "Covenant Carbine", "Flak Cannon", "Incineration Cannon", "LightRifle", "Magnum", "Needler", "Plasma Pistol", "Storm Rifle", "Suppressor"],
 				"grenades": ["Frag Grenade", "Plasma Grenade", "Pulse Grenade"],
@@ -441,6 +458,7 @@
 			},
 			"m90_sacrifice": {
 				"name": "Midnight",
+				"humans": false,
 				"enemies": ["Crawler", "Knight", "Watcher"],
 				"weapons": ["Battle Rifle", "Binary Rifle", "Boltshot", "Covenant Carbine", "Gravity Hammer", "Incineration Cannon", "LightRifle", "Scattershot", "Suppressor"],
 				"grenades": ["Frag Grenade", "Plasma Grenade", "Pulse Grenade"],
