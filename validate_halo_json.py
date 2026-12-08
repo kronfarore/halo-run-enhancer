@@ -251,6 +251,9 @@ def check_structure():
     #     `constraints` entry that says something (review U5 V8).
     check_rows()
 
+    # 14. A weapon card's row never writes ANOTHER weapon's tag (review U5 WP1).
+    check_row_tags()
+
 
 # Keys whose value is either a plain value or a dict keyed BY GAME (the app resolves
 # them with resolve_gamed): on a card, on a target row, and in a `constraints` entry.
@@ -464,6 +467,71 @@ def check_rows():
                               + ')' if key[2] != 'None' else '')
                            + (f' on {key[0]}' if key[0] else '')
                            + ' -- each pick is applied once per row')
+                    said.setdefault(msg, []).append(game)
+        for msg, games in said.items():
+            report(f'{label} [{", ".join(games)}]: {msg}')
+
+
+def _tag_parts(tag):
+    """'proj a & b' -> [('proj', 'a'), ('proj', 'b')]; [] for anything that is not a tag."""
+    if not isinstance(tag, str) or not tag.strip():
+        return []
+    cls, _s, rest = tag.partition(' ')
+    return [(cls, p.strip()) for p in rest.split(' & ') if p.strip()]
+
+
+def check_row_tags():
+    """14. A row may carry a `tag` of its own: the write is redirected there, which is
+    how one card sets a value on a weapon AND on its projectile (Firing Noise sets
+    the projectile's Impact and Detonation Noise with it). The patcher follows the
+    row's tag wherever it points -- so it has to be this weapon's.
+
+    sprint_toolkit/port_cards.py re-pointed a donor card's tag at the port and copied
+    its rows as they were, row tags included: the Spartan Laser's Firing Noise (a
+    Halo 2 port carded from the Rocket Launcher) set the ROCKET's noise and left the
+    laser's own beam alone, the Halo 1 SAW's retuned the Assault Rifle's bullet --
+    49 weapon x game cards, seven of them native Halo 4 weapons that had always
+    named their model weapon's projectile (review U5 WP1).
+
+    A row tag is a problem when no card of this weapon names it as its own tag in
+    that game while a card of another weapon does (by name, or by a wildcard). A
+    weapon that really fires another weapon's projectile says so on a card of its
+    own -- its Projectile Range card carries that tag -- and passes."""
+    own, owners = {}, {}
+    for label, eff, weapon in iter_effects():
+        if weapon is None or not isinstance(eff, dict) or card_ignored(eff):
+            continue
+        for game in declared_games(eff):
+            for part in _tag_parts(resolve_gamed(eff.get('tag'), game)):
+                own.setdefault((weapon, game), set()).add(part)
+                owners.setdefault((game,) + part, set()).add(weapon)
+    wild = {}
+    for (game, cls, path), ws in owners.items():
+        if '*' in path:
+            wild.setdefault((game, cls), []).append((hm._wildcard_matcher(path), ws))
+    for label, eff, weapon in iter_effects():
+        if weapon is None or not isinstance(eff, dict) or card_ignored(eff):
+            continue
+        said = {}
+        for game in declared_games(eff):
+            if game not in GAMES:
+                continue
+            mine = own.get((weapon, game), set())
+            for t in he.resolve_targets_for_game(eff.get('targets'), game, GAMES):
+                for cls, path in _tag_parts(t.get('tag')):
+                    if (cls, path) in mine:
+                        continue
+                    theirs = set(owners.get((game, cls, path), ())) - {weapon}
+                    if not theirs and '*' not in path:
+                        for match, ws in wild.get((game, cls), ()):
+                            if match(path):
+                                theirs |= ws - {weapon}
+                    if not theirs:
+                        continue
+                    named = sorted(p for c, p in mine if c == cls)
+                    msg = (f'[{t.get("field")}] is redirected to {cls} {path} -- '
+                           f'{", ".join(sorted(theirs))}\'s, which no {weapon} card names'
+                           + (f'; this weapon\'s own: {" & ".join(named)}' if named else ''))
                     said.setdefault(msg, []).append(game)
         for msg, games in said.items():
             report(f'{label} [{", ".join(games)}]: {msg}')
