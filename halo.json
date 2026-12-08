@@ -1405,6 +1405,8 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"skip_games": ["Halo 2", "Halo 3", "Halo 3: ODST"],
+					"dead_by_value": {"Halo 2": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4", "Halo 2"],
@@ -1584,6 +1586,8 @@
 					]
 				},
 				"Dual Weapon Error": {
+					"skip_games": ["Halo 2"],
+					"dead_by_value": {"Halo 2": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": {
@@ -1600,6 +1604,8 @@
 					"dual_only": true
 				},
 				"Dual Weapon Damage": {
+					"skip_games": ["Halo 2"],
+					"dead_by_value": {"Halo 2": "[Dual Wield Damage Scale] *1.2 on 0.0"},
 					"desc": "Damage dealt while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": {
@@ -2015,6 +2021,9 @@
 					]
 				},
 				"Dual Weapon Error": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0", "Halo 3": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0", "Halo 3: ODST": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": { "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo Reach": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol" },
@@ -2026,6 +2035,9 @@
 					"dual_only": true
 				},
 				"Dual Weapon Damage": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Dual Wield Damage Scale] *1.2 on 0.0", "Halo 3": "[Dual Wield Damage Scale] *1.2 on 0.0", "Halo 3: ODST": "[Dual Wield Damage Scale] *1.2 on 0.0"},
 					"desc": "Damage dealt while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": { "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol" },
@@ -2191,6 +2203,8 @@
 					]
 				},
 				"Misfire": {
+					"skip_games": ["Halo Reach", "Halo 4"],
+					"dead_by_value": {"Halo Reach": "[Age Misfire Start] *1.2 on 0.0; [Age Misfire Chance] *1.2 on 0.0", "Halo 4": "[Age Misfire Start] *1.2 on 0.0; [Age Misfire Chance] *1.2 on 0.0"},
 					"desc": "When Misifirng starts and how likely it is",
 					"tag": { "Halo 1": "weap weapons\\plasma pistol\\plasma pistol", "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo Reach": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 4": "weap objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol & objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol_pve" },
 					"targets": [
@@ -3063,6 +3077,8 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"skip_games": ["Halo 2", "Halo 3", "Halo 3: ODST"],
+					"dead_by_value": {"Halo 2": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
@@ -4056,6 +4072,8 @@
 					]
 				},
 				"Error Angle": {
+					"skip_games": ["Halo 4"],
+					"dead_by_value": {"Halo 4": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread",
 					"tag": { "Halo 1": "weap weapons\\shotgun\\shotgun", "Halo 2": "weap objects\\weapons\\rifle\\shotgun\\shotgun", "Halo 4": "weap objects\\weapons\\rifle\\storm_shotgun\\storm_shotgun" },
 					"targets": [
@@ -4312,6 +4330,9 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 2", "Halo 3"],
@@ -4567,6 +4588,9 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 2"],
@@ -6492,6 +6516,8 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 2", "Halo 3", "Halo 4"],
@@ -6750,6 +6776,9 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.\n\nUPGRADE MIRROR. This card is not offered on its own -- `upgrade_inherits_base` means the Sentinel Beam's card of the same name is what gets drafted, and this entry exists so `upgrade_twin_tag` can find the tag to patch alongside it. Measured against the ordinary beam, the eliminator is the same weapon: the projectile is identical in all 62 fields, the weapon differs only in Heat and Age Generated Per Round (0.040 vs 0.045, 0.0030 vs 0.0035), and the damage effect only in damage (2.0 vs 3.0).",
 					"game": "Halo 2",
@@ -8039,6 +8068,8 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"skip_games": ["Halo 2", "Halo 3", "Halo 3: ODST"],
+					"dead_by_value": {"Halo 2": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 3", "Halo Reach", "Halo 2"],
@@ -8534,6 +8565,8 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
+					"dead_by_value": {"Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "The pause between bursts. Lower is faster.",
 					"debug_desc": "The cooldown on trigger input after a shot, which on a burst weapon is the gap between bursts. The cadence inside a burst is Rounds Per Second, on the More Shooting card.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4", "Halo 2"],
@@ -8581,6 +8614,8 @@
 					]
 				},
 				"Impact Radius": {
+					"skip_games": ["Halo Reach", "Halo 4"],
+					"dead_by_value": {"Halo Reach": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0", "Halo 4": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0"},
 					"desc": "Impact Radius of the Laser",
 					"game": ["Halo 3", "Halo Reach", "Halo 4", "Halo 1", "Halo 2"],
 					"tag": { "Halo 2": "jpt! objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_beam & objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_splash", "Halo 3": "jpt! objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_beam", "Halo Reach": "jpt! objects\\weapons\\support_high\\spartan_laser\\projectiles\\damage_effects\\spartan_laser_beam_impact", "Halo 4": "jpt! objects\\weapons\\support_high\\storm_spartan_laser\\projectiles\\damage_effects\\storm_spartan_laser_beam_impact", "Halo 1": "jpt! weapons\\spartan laser\\beam & weapons\\spartan laser\\splash" },
@@ -8855,6 +8890,9 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 3"],
@@ -9248,6 +9286,8 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
+					"dead_by_value": {"Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
@@ -9518,6 +9558,8 @@
 					"split_from": "More Shooting"
 				},
 				"Fire Recovery Time": {
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
+					"dead_by_value": {"Halo 3": "[Fire Recovery Time] *0.8 on 0.0", "Halo 3: ODST": "[Fire Recovery Time] *0.8 on 0.0"},
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
 					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
@@ -13310,6 +13352,9 @@
 					]
 				},
 				"Misfire": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 4": "[Age Misfire Start] *1.2 on 0.0; [Age Misfire Chance] *1.2 on 0.0"},
 					"desc": "When Misifirng starts and how likely it is",
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine",
@@ -13343,6 +13388,9 @@
 					]
 				},
 				"Ramp Up": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 4": "[Acceleration Time] *0.8 on 0.0; [Deceleration Time] *0.8 on 0.0"},
 					"desc": "How long the weapon takes to spin up to full rate, and to wind back down.",
 					"debug_desc": "`Acceleration Time` is how long the weapon takes to reach its full rate of fire, `Deceleration Time` how long it takes to wind back down. Per barrel.\n\nNo card clamps Deceleration against Acceleration any more -- the constraint was removed on 2026-08-26 for retesting. The reasoning behind it was that guns spin up slowly and spin down fast, which holds for the plasma rifle, brute plasma rifle and needler, but is NOT universal: measuring every weapon that sets these fields disproves the stronger claim this text used to make: six weapon-games ship the OPPOSITE. Halo 3 and ODST's machinegun turret and plasma cannon both run 1.25 up / 2.0 down, Reach's plasma launcher 0.7 / 1.0, and Reach's spike rifle 0.0 / 0.2 -- it has no spin-up at all and still takes time to stop.\n\nSo the weapons that ship deceleration above acceleration deliberately carry NO constraint: clamping them would quietly rewrite their vanilla behaviour the first time the card was patched.\n\nAlso note Reach's stringid Rate Of Fire Acceleration/Deceleration fields are dead -- these numeric Time fields are the ones that carry the values.",
 					"game": ["Halo 4"],
@@ -14971,6 +15019,9 @@
 					]
 				},
 				"Accuracy Penalties": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 4": "[Reload Penalty] *0.8 on 0.0; [Switch Penalty] *0.8 on 0.0"},
 					"desc": "How badly your aim is thrown off after reloading or switching to this weapon.",
 					"debug_desc": "`Reload Penalty` and `Switch Penalty`, per barrel -- the accuracy hit applied after a reload and after bringing the weapon up. New in Reach; no earlier game has either field.\n\nMeasured on every weapon in all five games. Only seven Reach weapons carry values: assault rifle 2.5/1.0, DMR 2.4/1.0, needle rifle 2.35/0.8, magnum 2.35/1.0, plasma rifle 4.0/2.0, sniper rifle 2.5/0.89, spike rifle 2.5/1.0. The plasma rifle is the outlier at nearly double everything else on both.\n\nReach's other two accuracy penalties, `Zoom Penalty` and `Jump Penalty`, are 0 on every weapon and are not offered. The Forward/Sideways Movement penalties are a different mechanic entirely and live on the Movement Penalties card.\n\nThe card is offered only on the seven weapons that ship a value, because an operator on a stored 0 does nothing -- the rest of Reach's weapons have no penalty to scale.",
 					"game": ["Halo 4"],
@@ -15899,6 +15950,9 @@
 					]
 				},
 				"Accuracy Penalties": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 4": "[Reload Penalty] *0.8 on 0.0; [Switch Penalty] *0.8 on 0.0"},
 					"desc": "How badly your aim is thrown off after reloading or switching to this weapon.",
 					"debug_desc": "`Reload Penalty` and `Switch Penalty`, per barrel -- the accuracy hit applied after a reload and after bringing the weapon up. New in Reach; no earlier game has either field.\n\nMeasured on every weapon in all five games. Only seven Reach weapons carry values: assault rifle 2.5/1.0, DMR 2.4/1.0, needle rifle 2.35/0.8, magnum 2.35/1.0, plasma rifle 4.0/2.0, sniper rifle 2.5/0.89, spike rifle 2.5/1.0. The plasma rifle is the outlier at nearly double everything else on both.\n\nReach's other two accuracy penalties, `Zoom Penalty` and `Jump Penalty`, are 0 on every weapon and are not offered. The Forward/Sideways Movement penalties are a different mechanic entirely and live on the Movement Penalties card.\n\nThe card is offered only on the seven weapons that ship a value, because an operator on a stored 0 does nothing -- the rest of Reach's weapons have no penalty to scale.",
 					"game": ["Halo 4"],
@@ -20093,9 +20147,10 @@
 					}
 				},
 				"Target Leading": {
+					"dead_by_value": {"Halo 2": "[Target Leading] *1.2 on 0.0", "Halo 3": "[Target Leading] *1.2 on 0.0", "Halo 3: ODST": "[Target Leading] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Target Leading",
-					"skip_games": ["Halo Reach", "Halo 4"],
+					"skip_games": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 1": "actv characters\\hunter\\*", "Halo 2": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 3": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 4": "char objects\\characters\\storm_hunter\\ai\\storm_hunter*"},
 					"split_from": "Target Tracking & Leading",
 					"targets": {
@@ -20239,6 +20294,9 @@
 					]
 				},
 				"Rate of Fire": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Rate Of Fire] *1.2 on 0.0", "Halo 3": "[Rate Of Fire] *1.2 on 0.0", "Halo 3: ODST": "[Rate Of Fire] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "How fast they fire.",
 					"debug_desc": "The Hunters' own firing pattern -- defined on every Halo 2, Halo 3 and ODST level that fields them, so the general **Firing Patterns** card has never reached them. No Hunter rate-of-fire card existed until 2026-08-31.",
@@ -21493,9 +21551,10 @@
 					"debug_desc": "Jackals define their own Perception block again from Halo 3 on (6 of 6 Halo 3 levels, 9 of 9 ODST), so the general card stopped reaching them there. Halo 2 is deliberately absent: 0 of 9 levels define it, and the general **Perception** card is what covers them."
 				},
 				"Cover Chance": {
+					"dead_by_value": {"Halo 1": "[Dive Into Cover Chance] *1.2 on 0.0; [Emerge From Cover Chance] *1.2 on 0.0"},
 					"color": "defensive",
 					"desc": "How readily they duck into cover instead of standing in the open.",
-					"skip_games": ["Halo Reach", "Halo 4"],
+					"skip_games": ["Halo 1", "Halo Reach", "Halo 4"],
 					"debug_desc": "Halo 1 uses dive-into / emerge-from cover chance; Halo 2 uses a cover-seeking chance. In Halo 2 this edits the shared AI base, so it also moves Jackals and Sentinel Enforcers.",
 					"tag": {
 						"Halo 1": "actr characters\\jackal\\*",
@@ -21627,6 +21686,9 @@
 					]
 				},
 				"Position Avoid Distance": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 1": "[Old Position Avoid Distance] *1.2 on 0.0"},
 					"color": "utility",
 					"desc": "Old Position Avoid Distance",
 					"tag": "actr characters\\jackal\\*",
@@ -21754,6 +21816,8 @@
 					]
 				},
 				"Special-Fire Chance": {
+					"skip_games": ["Halo Reach"],
+					"dead_by_value": {"Halo Reach": "[Special-Fire Chance] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Special-Fire Chance",
 					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
@@ -21763,6 +21827,8 @@
 					]
 				},
 				"Special-Fire Delay": {
+					"skip_games": ["Halo Reach"],
+					"dead_by_value": {"Halo Reach": "[Special-Fire Delay] *0.8 on 0.0"},
 					"color": "aggressive",
 					"desc": "Special-Fire Delay",
 					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
@@ -21855,6 +21921,8 @@
 					]
 				},
 				"Cower Time": {
+					"skip_games": ["Halo 2", "Halo 3", "Halo 3: ODST"],
+					"dead_by_value": {"Halo 2": "[Forced Cower Time Bounds] *0.8 on 0.0; [Forced Cower Time Bounds Max] *0.8 on 0.0", "Halo 3": "[Forced Cower Time Bounds] *0.8 on 0.0; [Forced Cower Time Bounds Max] *0.8 on 0.0", "Halo 3: ODST": "[Forced Cower Time Bounds] *0.8 on 0.0; [Forced Cower Time Bounds Max] *0.8 on 0.0"},
 					"color": "defensive",
 					"desc": "Forced Cower Time Bounds, Forced Cower Time Bounds Max",
 					"debug_desc": "The Jackals' own Retreat Properties -- defined on every Halo 2, Halo 3 and ODST level that fields them, which is why the general **Retreat** card never reached them. They had no Retreat card at all until 2026-08-31. Flee Timeout (Halo 3 on) caps how long a fleeing enemy keeps running before it turns back to fight -- shorter is harder. 0 would mean NO timeout, so the card never goes below 0.1. Only offered where this enemy really ships a value (behaviour_census, every map, 2026-09-17). Measured 2 s in Reach and Halo 4; the Halo 3/ODST Jackals ship none.",
@@ -21867,6 +21935,9 @@
 					]
 				},
 				"Retreat Chance": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Leader Dead Retreat Chance] *1.2 on 0.0; [Peer Dead Retreat Chance] *1.2 on 0.0; [Second Peer Dead Retreat Chance] *1.2 on 0.0", "Halo 3": "[Leader Dead Retreat Chance] *1.2 on 0.0; [Peer Dead Retreat Chance] *1.2 on 0.0; [Second Peer Dead Retreat Chance] *1.2 on 0.0", "Halo 3: ODST": "[Leader Dead Retreat Chance] *1.2 on 0.0; [Peer Dead Retreat Chance] *1.2 on 0.0; [Second Peer Dead Retreat Chance] *1.2 on 0.0", "Halo Reach": "[Leader Dead Retreat Chance] *1.2 on 0.0; [Peer Dead Retreat Chance] *1.2 on 0.0; [Second Peer Dead Retreat Chance] *1.2 on 0.0", "Halo 4": "[Leader Dead Retreat Chance] *1.2 on 0.0; [Peer Dead Retreat Chance] *1.2 on 0.0; [Second Peer Dead Retreat Chance] *1.2 on 0.0"},
 					"color": "defensive",
 					"desc": "Leader Dead Retreat Chance, Peer Dead Retreat Chance, Second Peer Dead Retreat Chance",
 					"debug_desc": "The Jackals' own Retreat Properties -- defined on every Halo 2, Halo 3 and ODST level that fields them, which is why the general **Retreat** card never reached them. They had no Retreat card at all until 2026-08-31. Flee Timeout (Halo 3 on) caps how long a fleeing enemy keeps running before it turns back to fight -- shorter is harder. 0 would mean NO timeout, so the card never goes below 0.1. Only offered where this enemy really ships a value (behaviour_census, every map, 2026-09-17). Measured 2 s in Reach and Halo 4; the Halo 3/ODST Jackals ship none.",
@@ -22204,6 +22275,9 @@
 					]
 				},
 				"Berserk Grenade": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 1": "[Berserk Grenade Chance] *0.8 on 0.0"},
 					"color": "aggressive",
 					"desc": "Berserk Grenade Chance",
 					"debug_desc": "Three triggers: damage taken in a short window, how low health has to be, and a grenade landing nearby.",
@@ -22378,8 +22452,9 @@
 					}
 				},
 				"Shield Vitality": {
+					"dead_by_value": {"Halo 1": "[Shield Vitality] *1.2 on 0.0"},
 					"color": "defensive",
-					"skip_games": ["Halo Reach"],
+					"skip_games": ["Halo 1", "Halo Reach"],
 					"desc": "Shield Capacity",
 					"tag": {
 						"Halo 1": "actv characters\\floodcombat*",
@@ -22456,6 +22531,8 @@
 					]
 				},
 				"Grenade Velocity": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Grenade Velocity] *1.2 on 0.0; [Grenade Ideal Velocity] *1.2 on 0.0", "Halo 3": "[Grenade Velocity] *1.2 on 0.0; [Grenade Ideal Velocity] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Grenade Velocity, Grenade Ideal Velocity",
 					"debug_desc": "The combat forms carry their own Grenades block on every level that fields them, in all three games, so the general **Grenade Properties** card never reached them.",
@@ -22469,6 +22546,8 @@
 					]
 				},
 				"Grenade Range": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Grenade Ranges] *0.8 on 0.0; [Grenade Ranges Max] *1.2 on 0.0", "Halo 3": "[Grenade Ranges] *0.8 on 0.0; [Grenade Ranges Max] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Grenade Ranges, Grenade Ranges Max",
 					"debug_desc": "The combat forms carry their own Grenades block on every level that fields them, in all three games, so the general **Grenade Properties** card never reached them.",
@@ -22655,6 +22734,8 @@
 					}
 				},
 				"Melee Chance": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Melee Chance] *1.2 on 1.0", "Halo 3": "[Melee Chance] *1.2 on 1.0"},
 					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 					"color": "aggressive",
 					"desc": "Melee Chance",
@@ -22670,6 +22751,8 @@
 					}
 				},
 				"Melee Leap Range": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Melee Leap Range] *1.2 on 0.0", "Halo 3": "[Melee Leap Range] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Melee Leap Range",
 					"debug_desc": "Lunge range, velocity, chance and ballistic arc. In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
@@ -22703,6 +22786,8 @@
 					}
 				},
 				"Melee Leap Chance": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Melee Leap Chance] *1.2 on 0.0", "Halo 3": "[Melee Leap Chance] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Melee Leap Chance",
 					"debug_desc": "Lunge range, velocity, chance and ballistic arc. In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
@@ -22777,6 +22862,8 @@
 					]
 				},
 				"Melee Radius": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0", "Halo 3": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Melee Radius from Flood Infection Forms",
 					"tag": {
@@ -22931,9 +23018,10 @@
 					]
 				},
 				"Melee Chance": {
+					"dead_by_value": {"Halo 2": "[Melee Chance] *1.2 on 1.0", "Halo 3": "[Melee Chance] *1.2 on 1.0"},
 					"game": ["Halo 2", "Halo 3"],
 					"color": "aggressive",
-					"skip_games": ["Halo Reach"],
+					"skip_games": ["Halo 2", "Halo 3", "Halo Reach"],
 					"desc": "Melee Chance",
 					"tag": {"Halo 1": "actr characters\\floodcarrier\\*", "Halo 2": "char objects\\characters\\floodcarrier\\ai\\flood_carrier*", "Halo 3": "char objects\\characters\\floodcarrier\\ai\\flood_carrier"},
 					"split_from": "Melee Behavior",
@@ -22965,6 +23053,8 @@
 					]
 				},
 				"Melee Leap Chance": {
+					"skip_games": ["Halo 2", "Halo 3"],
+					"dead_by_value": {"Halo 2": "[Melee Leap Chance] *1.2 on 1.0", "Halo 3": "[Melee Leap Chance] *1.2 on 1.0"},
 					"color": "aggressive",
 					"desc": "Melee Leap Chance",
 					"tag": {"Halo 2": "char objects\\characters\\floodcarrier\\ai\\flood_carrier", "Halo 3": "char objects\\characters\\floodcarrier\\ai\\flood_carrier"},
@@ -23162,6 +23252,8 @@
 					]
 				},
 				"Perception": {
+					"skip_games": ["Halo 3"],
+					"dead_by_value": {"Halo 3": "[Notice Projectile Chance] *1.2 on 1.0; [Notice Vehicle Chance] *1.2 on 1.0; [Perception Time] *0.8 on 0.0"},
 					"color": "utility",
 					"desc": "Notice Projectile, Notice Vehicle, Perception Time",
 					"game": "Halo 3",
@@ -23257,6 +23349,8 @@
 					]
 				},
 				"Melee Chance": {
+					"skip_games": ["Halo 3"],
+					"dead_by_value": {"Halo 3": "[Melee Chance] *1.2 on 0.0 / 1.0"},
 					"color": "aggressive",
 					"desc": "Melee Chance",
 					"game": "Halo 3",
@@ -23777,6 +23871,9 @@
 					}
 				},
 				"Weapon Damage Modifier": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 1": "[Weapon Damage Modifier] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Fraction of damage of the weapon used",
 					"tag": {
@@ -23883,6 +23980,9 @@
 					]
 				},
 				"Rate of Fire": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Rate Of Fire] *1.2 on 0.0"},
 					"color": "aggressive",
 					"skip_games": ["Halo 4"],
 					"desc": "How fast they fire.",
@@ -23948,6 +24048,9 @@
 					"ignore": true
 				},
 				"Sentinel Beam Gravity": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 1": "[Air Gravity Scale] *1.2 on 0.0; [Water Gravity Scale] *1.2 on 0.0", "Halo 4": "[Air Gravity Scale] *1.2 on 0.0; [Water Gravity Scale] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Air Gravity Scale, Water Gravity Scale",
 					"debug_desc": "Halo 1's stock sentinel beam is ENEMY ONLY, so this sits on the enemy. The player Sentinel Beam is a separate Halo 3 port (weapon port, its own weapon and beam tags) with its own Halo 1 weapon cards. The projectile is `proj characters\\sentinel\\beam`, defined on all 4 Halo 1 levels that field Sentinels.",
@@ -24306,6 +24409,9 @@
 					]
 				},
 				"Melee Chance": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Melee Chance] *1.2 on 1.0", "Halo 3": "[Melee Chance] *1.2 on 1.0", "Halo 3: ODST": "[Melee Chance] *1.2 on 1.0"},
 					"color": "aggressive",
 					"desc": "Melee Chance",
 					"debug_desc": "In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
@@ -24317,6 +24423,9 @@
 					]
 				},
 				"Melee Leap Range": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Melee Leap Range] *1.2 on 0.0", "Halo 3": "[Melee Leap Range] *1.2 on 0.0", "Halo 3: ODST": "[Melee Leap Range] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Melee Leap Range",
 					"debug_desc": "Lunge range, velocity, chance and ballistic arc. In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
@@ -24341,6 +24450,9 @@
 					]
 				},
 				"Melee Leap Chance": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Melee Leap Chance] *1.2 on 0.0", "Halo 3": "[Melee Leap Chance] *1.2 on 0.0", "Halo 3: ODST": "[Melee Leap Chance] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Melee Leap Chance",
 					"debug_desc": "Lunge range, velocity, chance and ballistic arc. In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
@@ -24780,7 +24892,8 @@
 					]
 				},
 				"Grenade Velocity": {
-					"skip_games": ["Halo 3: ODST"],
+					"dead_by_value": {"Halo 3": "[Grenade Velocity] *1.2 on 0.0; [Grenade Ideal Velocity] *1.2 on 0.0"},
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
 					"color": "aggressive",
 					"desc": "Grenade Velocity, Grenade Ideal Velocity",
 					"debug_desc": "Halo 2's Brutes carry their own Grenades block on all 5 levels that field them. Halo 3 has it on ONE -- Sierra 117 (010) of 6 -- and ODST on none of its 9, which is why ODST is excluded outright: everywhere else the block is empty and they inherit `ai\\generic`, which the general **Grenade Properties** card edits.",
@@ -24793,7 +24906,8 @@
 					]
 				},
 				"Grenade Range": {
-					"skip_games": ["Halo 3: ODST"],
+					"dead_by_value": {"Halo 3": "[Grenade Ranges] *0.8 on 0.0; [Grenade Ranges Max] *1.2 on 0.0"},
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
 					"color": "aggressive",
 					"desc": "Grenade Ranges, Grenade Ranges Max",
 					"debug_desc": "Halo 2's Brutes carry their own Grenades block on all 5 levels that field them. Halo 3 has it on ONE -- Sierra 117 (010) of 6 -- and ODST on none of its 9, which is why ODST is excluded outright: everywhere else the block is empty and they inherit `ai\\generic`, which the general **Grenade Properties** card edits.",
@@ -24818,7 +24932,8 @@
 					]
 				},
 				"Grenade Chance": {
-					"skip_games": ["Halo 3: ODST"],
+					"dead_by_value": {"Halo 3": "[Grenade Chance] *1.2 on 0.0"},
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
 					"color": "aggressive",
 					"desc": "Grenade Chance",
 					"debug_desc": "Halo 2's Brutes carry their own Grenades block on all 5 levels that field them. Halo 3 has it on ONE -- Sierra 117 (010) of 6 -- and ODST on none of its 9, so ODST is excluded outright; there they inherit `ai\\\\generic` and the general **Grenade Scales** dial is the handle.",
@@ -24830,7 +24945,8 @@
 					]
 				},
 				"Anti-Vehicle Grenade Chance": {
-					"skip_games": ["Halo 3: ODST"],
+					"dead_by_value": {"Halo 3": "[Anti-Vehicle Grenade Chance] *1.2 on 0.0"},
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
 					"color": "aggressive",
 					"desc": "Anti-Vehicle Grenade Chance",
 					"debug_desc": "Halo 2's Brutes carry their own Grenades block on all 5 levels that field them. Halo 3 has it on ONE -- Sierra 117 (010) of 6 -- and ODST on none of its 9, so ODST is excluded outright; there they inherit `ai\\\\generic` and the general **Grenade Scales** dial is the handle.",
@@ -24932,11 +25048,12 @@
 					]
 				},
 				"Melee Leap Chance": {
+					"dead_by_value": {"Halo 3": "[Melee Leap Chance] *1.2 on 1.0"},
 					"color": "aggressive",
 					"desc": "Melee Leap Chance, Melee Leap Prediction Time",
 					"debug_desc": "Lunge range, velocity, chance and ballistic arc, on the Brutes' OWN Charge Properties -- nothing shared. Defined on 1 brute tag in Halo 2, 2 in Halo 3 and 5 in ODST; the rest inherit from those. Added 2026-08-31: the Brutes have carried these fields since Halo 2 and never had a card for them. Melee Leap Prediction Time (Reach on) is how many seconds ahead they aim the lunge at where you are going; 0 lunges at where you stand. Measured: Reach Brutes 0.75, Halo 4 Knights 1.0. The row is Reach's alone: ODST's plugin has the label too, at Charge Properties +0x38, but ODST's block is Halo 3's byte for byte and Halo 3 calls +0x38 `Leader Abandoned Berserk Chance` (the 0.75-1.0 once read as ODST prediction times) -- the bytes the Leader Charge Chance card raises there. The ODST row lowered them (review U5 EN3). Without it the card has nothing to do in ODST: every Brute there ships Melee Leap Chance 1.0, its max, so the card is not offered there (dead by value, validator rule 12).",
 					"game": ["Halo 2", "Halo 3", "Halo Reach"],
-					"skip_games": ["Halo 3: ODST"],
+					"skip_games": ["Halo 3", "Halo 3: ODST"],
 					"tag": {"Halo 2": "char objects\\characters\\brute\\ai\\brute*", "Halo 3": "char objects\\characters\\brute\\ai\\brute*"},
 					"split_from": "Melee Leap",
 					"targets": [
@@ -24945,6 +25062,8 @@
 					]
 				},
 				"Shield-Down Berserk Chance": {
+					"skip_games": ["Halo Reach"],
+					"dead_by_value": {"Halo Reach": "[Shield-Down Berserk Chance] *1.2 on 0.0; [Shield-Down Berserk Chance Max] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Shield-Down Berserk Chance, Shield-Down Berserk Chance Max",
 					"game": ["Halo 3", "Halo Reach"],
@@ -25056,6 +25175,9 @@
 					]
 				},
 				"Rate of Fire": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Rate Of Fire] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "How fast they fire.",
 					"debug_desc": "Halo 2 only, and only The Great Journey (08b) gives its Brutes a firing pattern of their own -- 1 of the 5 Halo 2 levels that field them. On the other four the general **Firing Patterns** card is what reaches them and this card writes nothing.",
@@ -25755,6 +25877,8 @@
 					]
 				},
 				"Detonation Body Vitality": {
+					"skip_games": ["Halo Reach"],
+					"dead_by_value": {"Halo Reach": "[Detonation Body Vitality] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Detonation Body Vitality",
 					"game": ["Halo 3: ODST", "Halo Reach"],
@@ -27867,6 +27991,9 @@
 					]
 				},
 				"Target Leading": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Target Leading] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Target Leading",
 					"game": "Halo 2",
@@ -28296,6 +28423,9 @@
 					]
 				},
 				"Shield Vitality": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Shield Vitality] (Normal, Legendary) *1.2 on 0.0"},
 					"color": "defensive",
 					"desc": "Shield of the Enforcer.",
 					"game": "Halo 2",
@@ -28467,6 +28597,9 @@
 					"split_from": "Rocket"
 				},
 				"Rocket Projectile Range": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 2": "[Maximum Range] *1.2 on 0.0; [Air Damage Range] *1.2 on 0.0; [Air Damage Range Max] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Maximum Range, Air Damage Range, Air Damage Range Max",
 					"game": "Halo 2",
@@ -28641,6 +28774,8 @@
 			},
 			"Brute Chieftain": {
 				"Grenade Chance": {
+					"skip_games": ["Halo Reach"],
+					"dead_by_value": {"Halo Reach": "[Grenade Chance] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "How often the armoured Chieftain throws grenades at you.",
 					"debug_desc": "Only the armoured variant carries its own Grenades block; the other Chieftains inherit and are unaffected.",
@@ -28821,6 +28956,9 @@
 					]
 				},
 				"Shield Vitality": {
+					"ignore": "yes",
+					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"dead_by_value": {"Halo 4": "[Shield Vitality] (Normal, Legendary) *1.2 on 0.0"},
 					"color": "defensive",
 					"desc": "How much shielding Jackal Rangers carry.",
 					"debug_desc": "Halo 4 declares BOTH the ranger and its shielded variant Class 2 = Hero at 45 points, the same tier as the Jackal Sniper, so they are carded as one unit. They are fielded on **Dawn (m10) and Composer (m80)** only.\n\n`storm_jackal_ranger_shield` owns no property blocks at all and inherits from `storm_jackal_ranger`, which is exactly why NO seeding is needed: a tag that inherits reads its parent's block at runtime, so editing the ranger is what the shield variant sees. Giving it its own copy would decouple the pair. The ranger ships 50 body on Normal and 90 on Legendary, against an ordinary Jackal's 40 and 80.",
@@ -29043,6 +29181,8 @@
 					]
 				},
 				"Melee Leap Range": {
+					"skip_games": ["Halo 4"],
+					"dead_by_value": {"Halo 4": "[Melee Leap Range] *1.2 on 0.0"},
 					"color": "aggressive",
 					"desc": "Melee Leap Range",
 					"debug_desc": "This variant inherits the block from its parent rather than carrying its own copy, so it has nothing of its own to edit until the block is inserted. `init_defaults` with `grow` does exactly that, and runs FIRST: it copies the element from the nearest populated ancestor into this character, and the card's operators then scale that fresh copy.\n\nMeasured working -- on Reach's Elite General the melee timers move 3.0 to 6.0 and grenade chance 0.25 to 0.5. A General card on the shared base in the same run does NOT compound with it: with both drafted, in either order, this character lands on the same value as the hero card alone.\n\nOn a level that does not field this character the row reads 'not present in this map', which is expected rather than a failure.",
@@ -29191,6 +29331,8 @@
 					]
 				},
 				"Shield Vitality": {
+					"skip_games": ["Halo 4"],
+					"dead_by_value": {"Halo 4": "[Shield Vitality] (Normal, Legendary) *1.2 on 0.0"},
 					"color": "defensive",
 					"desc": "The Ultra's shield (stock: 50 at every difficulty — Reach's only shielded Grunt).",
 					"game": ["Halo Reach", "Halo 4"],
@@ -29222,6 +29364,8 @@
 					]
 				},
 				"Shield Vitality": {
+					"skip_games": ["Halo 4"],
+					"dead_by_value": {"Halo 4": "[Shield Vitality] (Normal, Legendary) *1.2 on 0.0"},
 					"color": "defensive",
 					"desc": "The sniper Jackal's shield.",
 					"game": ["Halo Reach", "Halo 4"],
