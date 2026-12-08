@@ -44,6 +44,39 @@ def unit_factor(src, dst, field):
 
 
 
+_REGS = {}
+
+
+def enum_options(game, cls, field, block, nth=0):
+    """{option name (lower case): code} when `field` is an enum in that game's plugin, else None."""
+    if game not in _REGS:
+        _REGS[game] = hp.PluginRegistry(he.CONFIG.get('assembly_plugins_dir'),
+                                        he.CONFIG.get('plugin_subdirs_by_game', {}).get(game, []))
+    plugin = _REGS[game].get(cls)
+    f = plugin.find(field, block, nth or 0) if plugin is not None else None
+    if f is None or not str(f.get('type', '')).startswith('enum'):
+        return None
+    return f.get('options') or None
+
+
+def enum_code(src, s_cls, s_field, s_block, s_nth, dst, d_cls, d_field, d_block, d_nth, code):
+    """An enum value carried from one game to another: (option name, the TARGET game's
+    code for that name), or None when the field is not an enum in both plugins.
+
+    A code is not a quantity. Firing Noise is 0 silent / 1 medium / 2 loud / 3 shout /
+    4 quiet in Halo 1, 2, 3 and ODST and 0 silent / 1 quiet / 2 medium / 3 shout /
+    4 loud in Reach and Halo 4, so the SAW's Halo 4 'loud' (4) written as it was into a
+    Halo 2 table is 'quiet': with the port's Balance off the patcher set exactly that
+    (review U5 WP4; the Firing Noise CARD has always gone by name for this reason).
+    The second member is None when the target game has no option of that name."""
+    so = enum_options(src, s_cls, s_field, s_block, s_nth)
+    do = enum_options(dst, d_cls, d_field, d_block, d_nth)
+    if not so or not do or isinstance(code, bool) or not isinstance(code, (int, float)):
+        return None
+    name = next((n for n, v in so.items() if v == int(code)), None)
+    return (name, do.get(name) if name is not None else None)
+
+
 def _listed(game, games):
     """Is this game covered by a card's `game` list -- directly, or by INHERITANCE?
 
@@ -255,6 +288,25 @@ def main(ported, src, dst, hops, overrides=None):
                              for w, g1, g2, f1, v1, f2, v2 in legs])
             if legs:
                 row['donor_src'] = legs[0][4]
+            en = enum_code(src, entry[4] if len(entry) > 4 else cls, field, block,
+                           entry[6] if len(entry) > 6 else 0, dst, cls, f_dst, b_dst, nth_dst, pv)
+            if en is not None:
+                # an enum: no ratio, no unit factor -- the same OPTION in the target game
+                name, code = en
+                row['enum'] = name
+                if code is None:
+                    row['note'] = ('%s is %r in %s, which %s has no option for'
+                                   % (field, name if name is not None else pv, src, dst))
+                else:
+                    row['original'] = code
+                    row['ratio'] = None
+                    # balanced: where the port sat at its donor's level in the source
+                    # game it takes the donor's level in the target game, else its own
+                    row['balanced'] = (ddv if pv == row.get('donor_src')
+                                       and isinstance(ddv, (int, float)) and not isinstance(ddv, bool)
+                                       else code)
+                rows.append(row)
+                continue
             if isinstance(pv, (int, float)) and not isinstance(pv, bool):
                 row['original'] = pv * unit_factor(src, dst, field)
                 row['ratio'] = ratio

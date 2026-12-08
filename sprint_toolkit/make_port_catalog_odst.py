@@ -136,12 +136,22 @@ def measured_rows():
             print('   %-26s cannot measure (%s / %s / %s)' % (field, port, d_src, d_dst))
             continue
         value = port * (d_dst / float(d_src)) if d_src else (d_dst if port == d_src else port)
+        original = port
+        # Impact / Detonation Noise are ENUMS, and Halo 4 numbers them otherwise than
+        # ODST (medium is 2 there and 1 here): the option is carried by NAME, as
+        # balance_port does. `original` was the raw Halo 4 code -- 2, ODST's 'loud'
+        # (review U5 WP4).
+        import balance_port
+        en = balance_port.enum_code(SRC_GAME, cls, field, block, 0, DST_GAME, cls, field, block, 0, port)
+        if en is not None and en[1] is not None:
+            original = en[1]
+            value = d_dst if port == d_src else en[1]
         print('   %-26s port %g, donor %g -> %g, gives %g'
               % (field, port, d_src, d_dst, value))
         out.append({'class': cls, 'tag': PORT_TAGS[MEASURED_DST[role]],
                     'field': field, 'block': block, 'value': round(float(value), 6),
                     'card': 'Projectile' if role == 'proj' else 'Autoaim',
-                    'original': port,
+                    'original': original,
                     'note': 'measured from the donor tags: no card target in ' + DST_GAME})
     return out
 

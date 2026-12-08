@@ -69,7 +69,7 @@
      "block": "Triggers",
      "value": 2.0,
      "card": "Firing Noise",
-     "original": 4.0
+     "original": 2.0
     },
     {
      "class": "proj",
@@ -7963,7 +7963,7 @@
      "block": "Barrels",
      "value": 2.0,
      "card": "Firing Noise",
-     "original": 4.0,
+     "original": 2.0,
      "index": "all"
     },
     {
@@ -10350,7 +10350,7 @@
      "block": "Barrels",
      "value": 3.0,
      "card": "Firing Noise",
-     "original": 4.0,
+     "original": 2.0,
      "index": "all"
     },
     {
@@ -10800,7 +10800,7 @@
      "block": "Barrels",
      "value": 2.0,
      "card": "Firing Noise",
-     "original": 4.0,
+     "original": 2.0,
      "index": "all"
     },
     {
@@ -11621,7 +11621,7 @@
      "block": "Barrels",
      "value": 2.0,
      "card": "Firing Noise",
-     "original": 4.0,
+     "original": 2.0,
      "index": "all"
     },
     {
@@ -13420,7 +13420,7 @@
      "block": "Barrels",
      "value": 2,
      "card": "Firing Noise",
-     "original": 2,
+     "original": 3,
      "note": "Halo 2's loud (Reach's 3 is another enum)",
      "index": "all"
     },
@@ -14113,7 +14113,7 @@
      "block": "Barrels",
      "value": 2.0,
      "card": "Firing Noise",
-     "original": 4.0,
+     "original": 2.0,
      "index": "all"
     },
     {
@@ -14486,7 +14486,7 @@
      "block": "Barrels",
      "value": 2.0,
      "card": "Firing Noise",
-     "original": 4.0,
+     "original": 2.0,
      "index": "all"
     },
     {
@@ -14789,7 +14789,7 @@
      "block": null,
      "value": 1.0,
      "card": "Projectile",
-     "original": 2,
+     "original": 1,
      "note": "measured from the donor tags: no card target in Halo 3: ODST"
     },
     {
@@ -14799,7 +14799,7 @@
      "block": null,
      "value": 1.0,
      "card": "Projectile",
-     "original": 2,
+     "original": 1,
      "note": "measured from the donor tags: no card target in Halo 3: ODST"
     },
     {

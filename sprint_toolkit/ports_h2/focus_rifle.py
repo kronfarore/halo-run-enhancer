@@ -704,8 +704,11 @@ PORT = {
             'Age Generated Per Round': {'value': 0.0016125, 'original': 0.0016125, 'note': "Reach's 620 rounds (x1)"},
             'Initial Velocity': {'value': 4000.0, 'original': 4000.0, 'note': 'an instant beam: the speed changes nothing'},
             'Final Velocity': {'value': 4000.0, 'original': 4000.0, 'note': 'an instant beam'},
-            # Reach's firing noise 3 is another enum (the Repeater's note): the Sentinel Beam clone's loud
-            'Firing Noise': {'value': 2, 'original': 2, 'note': "Halo 2's loud (Reach's 3 is another enum)"},
+            # Reach's firing noise is another enum (the Repeater's note). value: the Sentinel Beam clone's loud.
+            # original: Reach's 3 is SHOUT by name (0 silent 1 quiet 2 medium 3 shout 4 loud there), and Halo 2
+            # numbers shout 3 as well -- it stood at 2, Halo 2's loud (review U5 WP4)
+            'Firing Noise': {'value': 2, 'original': 3,
+                             'note': "value: Halo 2's loud; original: Reach's shout (3 in both enums)"},
         },
         'extra_rows': [{'class': 'jpt!', 'tag': DM + r'\focus_rifle_beam', 'field': f, 'block': None, 'value': 3.0,
                         'card': 'Beam Damage', 'original': 3.0,
