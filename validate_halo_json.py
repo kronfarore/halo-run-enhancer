@@ -907,8 +907,11 @@ def check_layout():
     Compared per card, in every block the two plugins give the same name and the same
     element size:
       * a row on a field the parent game's plugin labels DIFFERENTLY at that offset
-        must say which field it is there -- "halo3_field": "<that label>" -- so the
-        label was looked at and not trusted;
+        must say which field it is there, so the label was looked at and not
+        trusted: either its `field` is a per-game dict whose entry for the parent
+        game is that label (one row for both games: Missile Pod / Target Tracking),
+        or it carries "halo3_field": "<that label>" (a row of the inheriting game's
+        own);
       * where the card is offered in both games, a row of the inheriting game must
         write an offset the parent game's rows write (in a block they write at all),
         and move it the same way: same direction, same `inverse`, same min and max.
@@ -942,6 +945,11 @@ def check_layout():
                 where = f'{"/".join(chain)} +{off:#x}'
                 at = [f['name'] for f in theirs if f['offset'] == off]
                 said = t.get(key_name)
+                if said is None and isinstance(t.get('field'), dict):
+                    # one row for both games: its own entry for the parent game says it
+                    theirs_name = resolve_gamed(t['field'], parent)
+                    if isinstance(theirs_name, str) and theirs_name.lower() in [a.lower() for a in at]:
+                        said = theirs_name
                 if at and name.lower() not in [a.lower() for a in at]:
                     if not isinstance(said, str) or said.lower() not in [a.lower() for a in at]:
                         report(f'{label} [{child}]: [{name}] ({where}) is what {parent}\'s plugin '

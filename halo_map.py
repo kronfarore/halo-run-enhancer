@@ -346,6 +346,8 @@ class Plugin:
         root = ET.parse(path).getroot()
         bs = root.get('baseSize')
         self.base_size = int(bs, 16) if bs else None
+        _p = Path(self.path)
+        self._types = self.FIELD_TYPES.get((_p.parent.name.lower(), _p.stem.lower())) or {}
         self._walk(root, [], [], [])
         self._rename_fields()
 
@@ -359,6 +361,22 @@ class Plugin:
         # as the Halo 2+ field so one card target serves every game.
         ('halo1mcc', 'proj'): {0x1F2: ('Unknown', 'Super Detonation Projectile Count')},
         ('halo1', 'proj'): {0x1F2: ('Unknown', 'Super Detonation Projectile Count')},
+    }
+
+    # A leaf Assembly lists WITHOUT A TYPE inside a block (`<undefined name="Unknown">`)
+    # although the game reads it: a card cannot address an untyped leaf. Keyed like
+    # FIELD_RENAMES, {(block chain, offset): (assembly name, our name, type)}, and
+    # applied only while the plugin still lists the leaf untyped under that name.
+    FIELD_TYPES = {
+        # ODST's char Cover Properties is Halo 3's block byte for byte (0x54 an element;
+        # the 15 char tags both games carry hold identical bytes), but ODSTMCC/char.xml
+        # labels it by an older layout that is one float short: its last leaf, +0x50,
+        # is what Halo3MCC/char.xml calls 'Recent Damage Shield Equipment' (1.5 on the
+        # Brute). ODST's own 'Recent Damage Shield Equipment' is +0x4C -- Halo 3's
+        # 'Vitality Fraction Shield Equipment' -- so the name says where it is
+        # (review U5 EN3).
+        ('odstmcc', 'char'): {(('Cover Properties',), 0x50):
+                              ('Unknown', 'Recent Damage Shield Equipment (0x50)', 'float32')},
     }
 
     def _rename_fields(self):
@@ -376,6 +394,11 @@ class Plugin:
             t = ch.tag.lower()
             name = ch.get('name')
             off = ch.get('offset')
+            if (self._types and off is not None and t not in TYPE_FMT
+                    and t not in RANGE_TYPES and t not in BLOCK_TAGS):
+                fix = self._types.get((tuple(chain), int(off, 16)))
+                if fix and name == fix[0]:
+                    name, t = fix[1], fix[2]        # FIELD_TYPES: an untyped leaf, typed
             if t in BLOCK_TAGS and off is not None:
                 es = ch.get('elementSize')
                 sz = int(es, 16) if es else 0

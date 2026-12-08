@@ -18214,7 +18214,7 @@
 			"General Cover Threshold": {
 				"color": "defensive",
 				"desc": "Cover Vitality Threshold",
-				"debug_desc": "The species Cover Properties cards, aimed at the shared base instead: `Hide Behind Cover Time` (a range, 3..5s on ai\\generic from Halo 2 on, 1s in ODST) and `Cover Vitality Threshold` (1.0; 0 in ODST), clamped to 0..1. It reaches every character that has no cover block of its own -- in Halo 4 that is the Hunter, the Sentinel and the rest of the inheriting cast, whose species cards were gated out because their own block is empty.\\n\\nAimed at the shared `ai\\generic` base, so it moves every character that inherits these fields rather than defining its own -- and that includes the player's allies (in Halo 4, 12 of 13 ally tags inherit them). Halo 1 keeps the hide time on each `actr` (1.5..4s), so its row targets every actor, and it has no vitality threshold.",
+				"debug_desc": "The species Cover Properties cards, aimed at the shared base instead: `Hide Behind Cover Time` (a range, 3..5s on ai\\generic from Halo 2 on, 1s in ODST) and `Cover Vitality Threshold` (1.0), clamped to 0..1. In ODST the row names `Cover Shield Fraction`: oDSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float, and +0x10 -- the 1.0 this card scales -- is called that there. Until review U5 EN3 the ODST row went by the name and scaled +0x0C, which is 0 on the shared base. It reaches every character that has no cover block of its own -- in Halo 4 that is the Hunter, the Sentinel and the rest of the inheriting cast, whose species cards were gated out because their own block is empty.\\n\\nAimed at the shared `ai\\generic` base, so it moves every character that inherits these fields rather than defining its own -- and that includes the player's allies (in Halo 4, 12 of 13 ally tags inherit them). Halo 1 keeps the hide time on each `actr` (1.5..4s), so its row targets every actor, and it has no vitality threshold.",
 				"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 				"tag": {"Halo 1": "actr *", "default": "char ai\\generic"},
 				"split_from": "Cover Properties",
@@ -18222,7 +18222,7 @@
 					"Halo 1": [
 					],
 					"default": [
-						{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": 0, "max": 1, "harder_when": "decreased" }
+						{ "step": "*0.9", "field": {"default": "Cover Vitality Threshold", "Halo 3: ODST": "Cover Shield Fraction"}, "block": "Cover Properties", "index": "all", "min": 0, "max": 1, "harder_when": "decreased" }
 					]
 				}
 			},
@@ -18888,8 +18888,8 @@
 							{ "step": "*1.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" }
 						],
 						"Halo 3: ODST": [
-							{ "step": "*1.2", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"},
-							{ "step": "*1.2", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"}
+							{ "step": "*1.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"},
+							{ "step": "*1.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}
 						]
 					}
 				},
@@ -18943,8 +18943,8 @@
 							{ "step": "*1.1", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "inverse": true, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*0.9", "field": "Cover Shield Fraction", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "decreased" },
-							{ "step": "*1.1", "field": "Emerge From Cover When Shield Fraction Reaches Threshold", "inverse": true, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "increased" }
+							{ "step": "*0.9", "field": {"default": "Cover Shield Fraction", "Halo 3: ODST": "Cover Vitality Threshold"}, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "decreased" },
+							{ "step": "*1.1", "field": {"default": "Emerge From Cover When Shield Fraction Reaches Threshold", "Halo 3: ODST": "Proximity Self-Preserve"}, "inverse": true, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "group": "Shield Fractions", "harder_when": "increased" }
 						]
 					}
 				},
@@ -20362,8 +20362,8 @@
 							{ "step": "+0.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" }
 						],
 						"Halo 3: ODST": [
-							{ "step": "+0.2", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"},
-							{ "step": "+0.2", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"}
+							{ "step": "+0.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"},
+							{ "step": "+0.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}
 						]
 					}
 				},
@@ -20406,6 +20406,7 @@
 					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 					"color": "defensive",
 					"desc": "Cover Vitality Threshold",
+					"debug_desc": "ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float: Halo 3's `Cover Vitality Threshold` (+0x10, 1.0 on the unshielded) is called `Cover Shield Fraction` there. Until review U5 EN3 the ODST row went by the name and scaled +0x0C, Halo 3's shield fraction -- 0 on most tags, a write that changed nothing.",
 					"tag": {"Halo 1": "actr characters\\grunt\\*", "Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt", "Halo 3": "char objects\\characters\\grunt\\ai\\grunt*", "Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"},
 					"split_from": "Cover Properties",
 					"targets": {
@@ -20415,7 +20416,7 @@
 							{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
 						],
 						"Halo 2": [
-							{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
+							{ "step": "*0.9", "field": {"default": "Cover Vitality Threshold", "Halo 3: ODST": "Cover Shield Fraction"}, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
 						]
 					}
 				},
@@ -21345,8 +21346,8 @@
 							{ "step": "*1.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" }
 						],
 						"Halo 3: ODST": [
-							{ "step": "*1.2", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"},
-							{ "step": "*1.2", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"}
+							{ "step": "*1.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"},
+							{ "step": "*1.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}
 						]
 					}
 				},
@@ -23013,8 +23014,8 @@
 					"targets": [
 						{ "step": "*1.2", "field": "Cover Chance", "block": "Cover Properties", "index": "all", "games": ["Halo 2", "Halo 3"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "games": ["Halo 2", "Halo 3"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" },
-						{ "step": "*0.8", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "harder_when": "decreased"},
-						{ "step": "*0.8", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "harder_when": "decreased"}
+						{ "step": "*1.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"},
+						{ "step": "*1.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}
 					]
 				},
 				"Hide Behind Cover": {
@@ -23031,11 +23032,12 @@
 				"Cover Threshold": {
 					"color": "defensive",
 					"desc": "Cover Vitality Threshold",
+					"debug_desc": "ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float: Halo 3's `Cover Vitality Threshold` (+0x10, 1.0 on the unshielded) is called `Cover Shield Fraction` there. Until review U5 EN3 the ODST row went by the name and scaled +0x0C, Halo 3's shield fraction -- 0 on most tags, a write that changed nothing.",
 					"game": "Halo 3",
 					"tag": "char objects\\characters\\flood*\\ai\\flood_pureform*",
 					"split_from": "Cover Properties",
 					"targets": [
-						{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
+						{ "step": "*0.9", "field": {"default": "Cover Vitality Threshold", "Halo 3: ODST": "Cover Shield Fraction"}, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
 					]
 				},
 				"Body Vitality": {
@@ -23514,6 +23516,7 @@
 					"color": "defensive",
 					"skip_games": ["Halo 4"],
 					"desc": "Cover Vitality Threshold",
+					"debug_desc": "ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float: Halo 3's `Cover Vitality Threshold` (+0x10, 1.0 on the unshielded) is called `Cover Shield Fraction` there. Until review U5 EN3 the ODST row went by the name and scaled +0x0C, Halo 3's shield fraction -- 0 on most tags, a write that changed nothing.",
 					"tag": {"Halo 1": "actr characters\\sentinel\\*", "Halo 2": "char objects\\characters\\sentinel_aggressor\\ai\\sentinel_aggressor*", "Halo 3": "char objects\\characters\\sentinel_aggressor\\ai\\sentinel_aggressor*", "Halo 4": "char objects\\characters\\storm_sentinel\\ai\\storm_sentinel*"},
 					"split_from": "Cover Properties",
 					"targets": {
@@ -23523,7 +23526,7 @@
 							{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": 0, "min": "0", "max": "1", "harder_when": "decreased" }
 						],
 						"Halo 2": [
-							{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": 0, "min": "0", "max": "1", "harder_when": "decreased" }
+							{ "step": "*0.9", "field": {"default": "Cover Vitality Threshold", "Halo 3: ODST": "Cover Shield Fraction"}, "block": "Cover Properties", "index": 0, "min": "0", "max": "1", "harder_when": "decreased" }
 						]
 					}
 				},
@@ -24058,8 +24061,8 @@
 					"targets": [
 						{ "step": "*1.2", "field": "Cover Chance", "block": "Cover Properties", "index": "all", "games": ["Halo 2", "Halo 3"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "games": ["Halo 2", "Halo 3"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" },
-						{ "step": "*0.8", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "harder_when": "decreased"},
-						{ "step": "*0.8", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "harder_when": "decreased"}
+						{ "step": "*1.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"},
+						{ "step": "*1.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}
 					]
 				},
 				"Hide Behind Cover": {
@@ -24076,11 +24079,12 @@
 				"Cover Threshold": {
 					"color": "defensive",
 					"desc": "Cover Vitality Threshold",
+					"debug_desc": "ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float: Halo 3's `Cover Vitality Threshold` (+0x10, 1.0 on the unshielded) is called `Cover Shield Fraction` there. Until review U5 EN3 the ODST row went by the name and scaled +0x0C, Halo 3's shield fraction -- 0 on most tags, a write that changed nothing.",
 					"game": ["Halo 2", "Halo 3", "Halo Reach"],
 					"tag": {"Halo 2": "char objects\\characters\\bugger\\ai\\bugger*", "Halo 3": "char objects\\characters\\bugger\\ai\\bugger*"},
 					"split_from": "Cover Properties",
 					"targets": [
-						{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
+						{ "step": "*0.9", "field": {"default": "Cover Vitality Threshold", "Halo 3: ODST": "Cover Shield Fraction"}, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
 					]
 				},
 				"Dive From Grenade Chance": {
@@ -24541,8 +24545,8 @@
 						{ "step": "*1.2", "field": "Shielded Cover Chance", "block": "Cover Properties", "index": "all", "games": ["Halo 3"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Shielded Cover Chance Max", "block": "Cover Properties", "index": "all", "games": ["Halo 3"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Shield Depleted Cover Chance", "block": "Cover Properties", "index": "all", "games": ["Halo 3"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased" },
-						{ "step": "*0.8", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "harder_when": "decreased"},
-						{ "step": "*0.8", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "harder_when": "decreased"}
+						{ "step": "*1.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"},
+						{ "step": "*1.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}
 					]
 				},
 				"Hide Behind Cover": {
@@ -24559,11 +24563,12 @@
 				"Cover Threshold": {
 					"color": "defensive",
 					"desc": "Cover Vitality Threshold",
+					"debug_desc": "ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float: Halo 3's `Cover Vitality Threshold` (+0x10, 1.0 on the unshielded) is called `Cover Shield Fraction` there. Until review U5 EN3 the ODST row went by the name and scaled +0x0C, Halo 3's shield fraction -- 0 on most tags, a write that changed nothing.",
 					"game": ["Halo 2", "Halo 3", "Halo Reach"],
 					"tag": {"Halo 2": "char objects\\characters\\brute\\ai\\brute*", "Halo 3": "char objects\\characters\\brute\\ai\\brute*"},
 					"split_from": "Cover Properties",
 					"targets": [
-						{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
+						{ "step": "*0.9", "field": {"default": "Cover Vitality Threshold", "Halo 3: ODST": "Cover Shield Fraction"}, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
 					]
 				},
 				"Body Vitality": {
@@ -24763,13 +24768,14 @@
 				"Melee Leap Chance": {
 					"color": "aggressive",
 					"desc": "Melee Leap Chance, Melee Leap Prediction Time",
-					"debug_desc": "Lunge range, velocity, chance and ballistic arc, on the Brutes' OWN Charge Properties -- nothing shared. Defined on 1 brute tag in Halo 2, 2 in Halo 3 and 5 in ODST; the rest inherit from those. Added 2026-08-31: the Brutes have carried these fields since Halo 2 and never had a card for them. Melee Leap Prediction Time (ODST on) is how many seconds ahead they aim the lunge at where you are going; 0 lunges at where you stand. Measured: ODST Brutes 0.75-1.0, Reach Brutes 0.75, Halo 4 Knights 1.0.",
+					"debug_desc": "Lunge range, velocity, chance and ballistic arc, on the Brutes' OWN Charge Properties -- nothing shared. Defined on 1 brute tag in Halo 2, 2 in Halo 3 and 5 in ODST; the rest inherit from those. Added 2026-08-31: the Brutes have carried these fields since Halo 2 and never had a card for them. Melee Leap Prediction Time (Reach on) is how many seconds ahead they aim the lunge at where you are going; 0 lunges at where you stand. Measured: Reach Brutes 0.75, Halo 4 Knights 1.0. The row is Reach's alone: ODST's plugin has the label too, at Charge Properties +0x38, but ODST's block is Halo 3's byte for byte and Halo 3 calls +0x38 `Leader Abandoned Berserk Chance` (the 0.75-1.0 once read as ODST prediction times) -- the bytes the Leader Charge Chance card raises there. The ODST row lowered them (review U5 EN3). Without it the card has nothing to do in ODST: every Brute there ships Melee Leap Chance 1.0, its max, so the card is not offered there (dead by value, validator rule 12).",
 					"game": ["Halo 2", "Halo 3", "Halo Reach"],
+					"skip_games": ["Halo 3: ODST"],
 					"tag": {"Halo 2": "char objects\\characters\\brute\\ai\\brute*", "Halo 3": "char objects\\characters\\brute\\ai\\brute*"},
 					"split_from": "Melee Leap",
 					"targets": [
 						{ "step": "*1.2", "field": "Melee Leap Chance", "block": "Charge Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
-						{ "step": "*0.8", "field": "Melee Leap Prediction Time", "block": "Charge Properties", "index": "all", "min": 0, "games": ["Halo 3: ODST", "Halo Reach"], "harder_when": "decreased" }
+						{ "step": "*0.8", "field": "Melee Leap Prediction Time", "block": "Charge Properties", "index": "all", "min": 0, "games": ["Halo Reach"], "harder_when": "decreased" }
 					]
 				},
 				"Shield-Down Berserk Chance": {
@@ -24849,25 +24855,27 @@
 				},
 				"Shield Use Vitality": {
 					"color": "defensive",
-					"desc": "Vitality Fraction Shield Equipment, Vitality Fraction Bubbleshield",
+					"desc": "Vitality Fraction Shield Equipment",
+					"debug_desc": "The vitality fraction below which a Brute deploys its shield equipment: Halo 3's `Vitality Fraction Shield Equipment`, Cover Properties +0x4C (0.51 on the Brute). ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float, and for +0x4C that label is `Recent Damage Shield Equipment`. Until review U5 EN3 the ODST row named `Vitality Fraction Bubbleshield`, which is +0x48 -- Halo 3's Shield Depleted Cover Chance.",
 					"game": ["Halo 3", "Halo Reach"],
 					"harder_when": "increased",
 					"tag": "char objects\\characters\\brute\\ai\\brute*",
 					"split_from": "Deployable Shield Use",
 					"targets": [
 						{ "step": "*1.2", "field": "Vitality Fraction Shield Equipment", "block": "Cover Properties", "index": "all", "games": ["Halo 3", "Halo Reach"], "min": 0, "max": 1, "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Vitality Fraction Bubbleshield", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Recent Damage Shield Equipment", "halo3_field": "Vitality Fraction Shield Equipment", "block": "Cover Properties", "index": "all", "games": ["Halo 3: ODST"], "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Shield Use Recent Damage": {
 					"color": "defensive",
 					"desc": "Recent Damage Shield Equipment",
+					"debug_desc": "The recent body damage a Brute must be under before it may deploy its shield equipment: Halo 3's `Recent Damage Shield Equipment`, Cover Properties +0x50 (1.5 on the Brute). ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float. ODST's plugin gives +0x50 no name at all (an untyped Unknown), so halo_map.Plugin.FIELD_TYPES names it `Recent Damage Shield Equipment (0x50)`; ODST's own `Recent Damage Shield Equipment` is +0x4C, the vitality fraction, which this card scaled there until review U5 EN3.",
 					"game": ["Halo 3", "Halo Reach"],
 					"harder_when": "increased",
 					"tag": "char objects\\characters\\brute\\ai\\brute*",
 					"split_from": "Deployable Shield Use",
 					"targets": [
-						{ "step": "*1.2", "field": "Recent Damage Shield Equipment", "block": "Cover Properties", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": {"default": "Recent Damage Shield Equipment", "Halo 3: ODST": "Recent Damage Shield Equipment (0x50)"}, "block": "Cover Properties", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Equipment Use Chance": {
@@ -25504,21 +25512,23 @@
 				"Cover Threshold": {
 					"color": "defensive",
 					"desc": "Cover Vitality Threshold",
+					"debug_desc": "ODSTMCC's char plugin labels the Cover Properties block by an older layout, shifted against Halo 3's, while the bytes ARE Halo 3's (0x54 an element in both; the 15 char tags the two games share hold identical bytes). So in ODST a row names ODST's label for the same float: Halo 3's `Cover Vitality Threshold` (+0x10, 1.0 on the unshielded) is called `Cover Shield Fraction` there. Until review U5 EN3 the ODST row went by the name and scaled +0x0C, Halo 3's shield fraction -- 0 on most tags, a write that changed nothing.",
 					"game": ["Halo 3: ODST", "Halo Reach"],
 					"tag": "char objects\\characters\\engineer\\ai\\engineer*",
 					"split_from": "Cover Properties",
 					"targets": [
-						{ "step": "*0.9", "field": "Cover Vitality Threshold", "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
+						{ "step": "*0.9", "field": {"default": "Cover Vitality Threshold", "Halo 3: ODST": "Cover Shield Fraction"}, "block": "Cover Properties", "index": "all", "min": "0", "max": "1", "harder_when": "decreased" }
 					]
 				},
 				"Cover Chance": {
 					"color": "defensive",
 					"desc": "Chance of seeking cover.",
+					"debug_desc": "ODST's plugin calls the two floats `Cover Chance Time`; they are the bounds on the CHANCE of seeking cover (Halo 3's `Cover Chance`, the same bytes: 0.1 .. 0.6 on the Engineer), a fraction that tops out at 1. The rows were stepped down as if they were a time and had lost their max (review U5 EN3).",
 					"game": "Halo 3: ODST",
 					"tag": "char objects\\characters\\engineer\\ai\\engineer*",
 					"targets": [
-						{ "step": "*0.8", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "decreased"},
-						{ "step": "*0.8", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "decreased"}
+						{ "step": "*1.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"},
+						{ "step": "*1.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}
 					]
 				},
 				"Cower Time": {
@@ -27143,7 +27153,7 @@
 					"desc": "How often they run for cover.",
 					"game": ["Halo 1", "Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": {"Halo 1": "actr characters\\marine* & characters\\crewman\\*", "Halo 2": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_dress & objects\\characters\\marine\\ai\\marine_wounded", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*"},
-					"targets": {"Halo 1": [{"step": "*1.2", "field": "Dive Into Cover Chance", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}, {"step": "*1.2", "field": "Emerge From Cover Chance", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}], "Halo 2": [{"step": "+0.2", "field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}, {"step": "+0.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}], "Halo 3": [{"step": "+0.2", "field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}, {"step": "+0.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}], "Halo 3: ODST": [{"step": "+0.2", "field": "Cover Chance Time", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"}, {"step": "+0.2", "field": "Cover Chance Time Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "harder_when": "increased"}]},
+					"targets": {"Halo 1": [{"step": "*1.2", "field": "Dive Into Cover Chance", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}, {"step": "*1.2", "field": "Emerge From Cover Chance", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}], "Halo 2": [{"step": "+0.2", "field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}, {"step": "+0.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}], "Halo 3": [{"step": "+0.2", "field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}, {"step": "+0.2", "field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}], "Halo 3: ODST": [{"step": "+0.2", "field": "Cover Chance Time", "halo3_field": "Cover Chance", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}, {"step": "+0.2", "field": "Cover Chance Time Max", "halo3_field": "Cover Chance Max", "block": "Cover Properties", "index": "all", "group": "Cover Chance", "min": 0, "max": 1.0, "harder_when": "increased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Dive Into Cover Chance: crewman, crewman set, marine major, marine_armored +1 more 0..0.25; Halo 1 Emerge From Cover Chance: crewman, crewman set, marine major, marine_armored +1 more 0..0.25; Halo 2 Cover Chance: marine 0.5..0.6; Halo 2 Cover Chance Max: marine 0.8..1; Halo 3 Cover Chance: marine 0.5..0.6; Halo 3 Cover Chance Max: marine 0.8..1; Halo 3: ODST Cover Chance Time: civilian_police, marine 0.5..0.6; Halo 3: ODST Cover Chance Time Max: civilian_police, marine 0.8..1."
 				},
 				"Dive From Grenade Chance": {
