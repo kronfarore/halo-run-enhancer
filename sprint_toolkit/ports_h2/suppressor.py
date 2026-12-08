@@ -143,7 +143,12 @@ PORT = {
                       'storm_forerunner_smg_didact_supressor': None},
         'world_permutation': 'base', 'world_region': 'gun',       # the BR .model's variants (the SAW's)
         'node_names': NODES_JMS,
-        'markers': {'primary_trigger_muzzle': 'primary_trigger', 'right_hand': 'flashlight',
+        # BOOT 3 (user: 'the Arbiter's flashlight is not centred -- check the previous fixes'): pin_base held (0 deg, both
+        # species), so the Flamethrower's SECOND fix (2026-11-04): no gun `flashlight` marker -- the light hangs on the
+        # arms' pinned `base`, the same spot for every weapon (the kit gives the Arbiter's FP arms that marker,
+        # h2_arbiter_flashlight.py; the engine takes it from a first-person model that has one). Boots 1-3 mapped
+        # Halo 4's right_hand (the grip) to `flashlight` (the 'Arbiter-flashlight rule' of B3-C1)
+        'markers': {'primary_trigger_muzzle': 'primary_trigger',
                     'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite'},
         'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
         # BOOT 1 (user: the flash 'is not on the muzzle' -- 'too low'): the FP marker sits dead centre on the barrel
