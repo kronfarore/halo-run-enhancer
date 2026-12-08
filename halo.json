@@ -20962,6 +20962,8 @@
 					]
 				},
 				"Retreat Chance": {
+					"skip_games": ["Halo 1"],
+					"dead_by_value": {"Halo 1": "[Friend Killed Panic Chance] *1.2 on 0.0 / 1.0; [Leader Killed Panic Chance] *1.2 on 0.0 / 1.0"},
 					"color": "defensive",
 					"desc": "Friend Killed Panic Chance, Leader Killed Panic Chance",
 					"debug_desc": "Flee Timeout (Halo 3 on) caps how long a fleeing enemy keeps running before it turns back to fight -- shorter is harder. 0 would mean NO timeout, so the card never goes below 0.1. Only offered where this enemy really ships a value (behaviour_census, every map, 2026-09-17). Measured: Halo 3/ODST 2-20 s, Reach and Halo 4 4 s. Halo 1's counterpart is the actr Retreat Time range (how long they retreat from an unopposable enemy, 8-20 s on grunts).",
@@ -20969,8 +20971,8 @@
 					"split_from": "Retreat",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Friend Killed Panic Chance", "harder_when": "increased" },
-							{ "step": "*1.2", "field": "Leader Killed Panic Chance", "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Friend Killed Panic Chance", "min": 0, "max": 1, "harder_when": "increased" },
+							{ "step": "*1.2", "field": "Leader Killed Panic Chance", "min": 0, "max": 1, "harder_when": "increased" }
 						],
 						"Halo 4": [
 							{ "step": "*1.2", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased" },
@@ -22318,7 +22320,7 @@
 					"tag": {"Halo 1": "actr characters\\floodcombat*", "Halo 2": "char objects\\characters\\floodcombat*", "Halo 3": "char objects\\characters\\floodcombat*"},
 					"split_from": "Melee Leap",
 					"targets": [
-						{ "step": "*1.2", "field": "Melee Leap Chance", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "min": 0, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Melee Leap Chance", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Crouch Chance": {
@@ -24868,7 +24870,7 @@
 					"tag": {"Halo 2": "char objects\\characters\\brute\\ai\\brute*", "Halo 3": "char objects\\characters\\brute\\ai\\brute*"},
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*1.2", "field": "Body Recharge Fraction", "block": "Vitality Properties", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Body Recharge Fraction", "block": "Vitality Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Body Recharge Delay": {
@@ -24954,7 +24956,7 @@
 					"tag": {"Halo 2": "char objects\\characters\\brute\\ai\\brute*", "Halo 3": "char objects\\characters\\brute\\ai\\brute*"},
 					"split_from": "Grenades Chance",
 					"targets": [
-						{ "step": "*1.2", "field": "Anti-Vehicle Grenade Chance", "block": "Grenades Properties", "index": "all", "skip_games": ["Halo 3: ODST"], "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Anti-Vehicle Grenade Chance", "block": "Grenades Properties", "index": "all", "skip_games": ["Halo 3: ODST"], "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Dive From Grenade Chance": {
@@ -28249,7 +28251,7 @@
 					"tag": "char objects\\characters\\brute\\ai\\brute_tartarus",
 					"split_from": "Melee Behavior",
 					"targets": [
-						{ "step": "*1.2", "field": "Melee Chance", "block": "Charge Properties", "index": "all", "min": 0, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Melee Chance", "block": "Charge Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Melee Leap Range": {
@@ -28281,7 +28283,7 @@
 					"tag": "char objects\\characters\\brute\\ai\\brute_tartarus",
 					"split_from": "Melee Leap",
 					"targets": [
-						{ "step": "*1.2", "field": "Melee Leap Chance", "block": "Charge Properties", "index": "all", "min": 0, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Melee Leap Chance", "block": "Charge Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Cover Chance": {
