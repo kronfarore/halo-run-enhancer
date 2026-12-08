@@ -17838,10 +17838,12 @@
 			"General Target Tracking": {
 				"color": "aggressive",
 				"desc": "Target Tracking",
+				"debug_desc": "Halo 1's matg dial is an ADDITIONAL target tracking fraction for enemies, one per difficulty: 0 / 0 / 0.2 / 0.4 from Easy to Legendary. It is added to what the enemy has, so 0 is a real value and the card steps +0.1 -- as a multiply it did nothing on Easy and Normal. From Halo 2 on the dial ships 0 on all four difficulties in every game: the card wrote 0 -> 0 there and is no longer offered (review U5 GE1). Whether those engines still read the dial is not known; an additive step there would need an in-game test first.",
+				"game": "Halo 1",
 				"tag": "matg globals\\globals",
 				"split_from": "Target Tracking & Leading",
 				"targets": [
-					{ "step": "*1.1", "field": "Target Tracking", "block": "Difficulty", "difficulty": true, "min": "0", "harder_when": "increased" }
+					{ "step": "+0.1", "field": "Target Tracking", "block": "Difficulty", "difficulty": true, "min": "0", "max": 1, "harder_when": "increased" }
 				]
 			},
 			"General Target Leading": {
