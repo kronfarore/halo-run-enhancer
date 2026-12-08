@@ -56,4 +56,7 @@ The Storm Rifle kept Halo 4's group (plasma_fast).
 
 ## The pick
 
-(pending, the user)
+**User, 2026-12-08: the SMG chain with the SAW's two re-checks, Halo 4's damage group (plasma_fast) kept.**
+Balanced = 5.94 a round plasma_fast, 15/s, magazine 48, reload x the chain (2.32 s), ammo 115 / 453 (the chain's, as the
+SAW), bolt 16 -> 4 wu/s (sibling: Halo 4's / its AR x the H2 SMG), range 40, cone 0 / 0.625 -> 3.75 (Halo 4's x 1.25),
+autoaim 9 / 14.06, magnetism 10 / 25 (mode block x the chain), firing noise 2, melee 20 - 60. Elite 1.67 s, Brute 2.8 s.
