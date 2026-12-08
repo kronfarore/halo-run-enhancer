@@ -1083,6 +1083,53 @@ COMMON DONE: as "Step 8", "C1: what the Storm Rifle taught" last, written for th
 > from Halo 4's m020 entry, its arc by B5 rule 1 if the bolt is ballistic.
 > Then the COMMON DONE of "Step 9", "C1: what the Storm Rifle taught" last.
 
+### Step 10: C2 Suppressor ALONE (prepared 2026-12-08)
+
+User, 2026-12-08: "Storm Rifle Port is done. Prepare the next." ONE session, with no other port session on the H2 kit.
+Done before it: 15 ports (wave A, S1, the SAW rework, wave B, C1). The 13-level rebuild has still NOT run (the user's go).
+C1 proved the Halo 4 route into Halo 2 end to end: C2 is its first FOLLOWER, so "C1: what the Storm Rifle taught" is the
+recipe and `ports_h2/storm_rifle.py` the section-by-section example. The Suppressor is a MAGAZINE automatic (no heat):
+the Storm Rifle's heat rules do not apply, the SAW's (a Halo 4 magazine automatic on Halo 2's SMG) do.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C2 Suppressor | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 9", plus "C1: what the Storm Rifle taught" (its six route points apply from the start: above all
+READ THE MATERIALS' FUNCTIONS and PIN THE FP BASE), the shared notes' `c1_halo4_route.md` (in the coordinator's notes
+folder, beside `b1_reach_route.md`), "SAW rework: what it taught" (the chained yardstick and its two Balanced re-checks),
+H1_PORT_PLAN "C2: what the Suppressor taught" and PORTING "Halo 1: the Suppressor, wave C2". COMMON DONE: as "Step 9",
+"C2: what the Suppressor taught" last; the route's points that held for a second port become rules there
+(port-findings-are-observations).
+
+### The Suppressor (C2), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the SUPPRESSOR into Halo 2 (H2_PORT_PLAN.md wave C, #C2, "Step 10"). Source: Halo 4,
+> `objects\weapons\rifle\storm_forerunner_smg\storm_forerunner_smg` (H4EK), on the Storm Rifle's Halo 4 route
+> (`c1_halo4_route.md`, PORTING "Halo 2: the Storm Rifle, wave C1"; copy `ports_h2/storm_rifle.py` section by section).
+> Your config: ports_h2/suppressor.py (a stub). Reserved: prefix `su2`, glyph U+E14B (DECIMAL 57675),
+> `objects\weapons\rifle\suppressor`, effects `effects\objects\weapons\rifle\suppressor`, FP graph
+> `weapons\rifle\fp_suppressor\fp_suppressor`, HUD `ui\hud\suppressor` + `suppressor_*`, sounds
+> `sound\weapons\suppressor_port`, catalog name `Suppressor`, port_volume 0.16.
+> STEP 4a WITH ME first: candidates in the config (provisional the SMG via the SAW's chain, --hop "Assault Rifle:Halo 4>
+> Halo 3" --hop "SMG:Halo 3>Halo 2"; alternatives the Needler, the Sentinel Beam; peers SMG, Plasma Rifle, Needler, SAW).
+> Halo 1 picked the Assault Rifle, which Halo 2 lacks. Show the chained rows beside the direct ones and re-check the two
+> the SAW had to fix by hand (projectile speed: Halo 3's AR is 5x slower than its SMG; the cone by the sibling ratio).
+> NEW for this port: (1) THE FIRST FOLLOWER of the Halo 4 route: every C1 point is an observation until it holds here
+> (the materials' functions, `pin_base` + h2_fp_base_check, Halo 4 blends / Halo 2 cuts, h4_bank, the CUI px_per_unit,
+> the rifle plate's `boxes`); say which held and which did not; (2) THE MATERIAL: Halo 1 found the Suppressor has NO
+> colour map anywhere (`srf_char_forerunner_andrew`: diffuse = control df x albedo tint) and that the cache's shipped
+> material is not H4EK's default (h4_cache_refs, h4_material_dump); the hardlight glow strips in Halo 2's own way
+> (Halo 1's halo cards were a no-bloom workaround: check what Halo 2's shaders give first); (3) A MAGAZINE AUTOMATIC
+> under the reset rule: 15/s on Halo 2's 30 Hz ticks, measure it (Halo 1 never ran its probe); the DECELERATING
+> hardlight projectile (Halo 4's initial / final velocity over its range: Halo 2's projectile has both, read A3's slow
+> bolt); (4) donor the SMG (spew, 1 magazine, 48 rounds), DUAL WIELD CLEARED, two-handed: Elites must hold it as a
+> rifle, not the SMG's one-handed `smg` class (the Storm Rifle's Armed rule 6 and the SAW's `rifle` label); (5) the AI
+> from Halo 4's m020 entry; the Armed set as C1 (shieldless Jackals, the Grunt half rate).
+> Then the COMMON DONE of "Step 10", "C2: what the Suppressor taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
