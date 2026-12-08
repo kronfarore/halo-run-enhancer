@@ -90,7 +90,7 @@ def main():
 
     edits, report = [], collections.Counter()
     lines = []
-    for path, s, e in json_spans.target_spans(text):
+    for path, s, e, game_key in json_spans.target_spans_keyed(text):
         t = json.loads(text[s:e])
         card = card_at(path)
         label = ' / '.join(str(p) for p in path[1:])
@@ -117,8 +117,32 @@ def main():
                 break
         hw = t.get('harder_when') or card.get('harder_when')
         ew = t.get('easier_when') or card.get('easier_when')
-        hw = resolve(hw, 'Halo 4') if isinstance(hw, dict) else hw
-        ew = resolve(ew, 'Halo 4') if isinstance(ew, dict) else ew
+        # A per-game direction is resolved for the games THIS ROW applies in: the key
+        # of the per-game `targets` entry it sits in, else its own `games`, else the
+        # card's. It used to be resolved for 'Halo 4' whatever the row, which answers
+        # with the nearest earlier game's entry: the Halo 1 rows of seven 'Projectile
+        # Error' cards ({"Halo 1": "decreased", "Halo 2": "increased"}) got Halo 2's
+        # direction and were stepped *1.2, less accurate (review U5 EN1). Where the
+        # row's games disagree no step is written: the row is reported, for a person.
+        if game_key and game_key != 'default':
+            row_games = [game_key]
+        else:
+            rg = t.get('games') or card_games(card)
+            row_games = [g for g in ([rg] if isinstance(rg, str) else list(rg))
+                         if g not in (t.get('skip_games') or ())]
+
+        def one_direction(v):
+            if not isinstance(v, dict):
+                return v
+            said = {resolve(v, g) for g in row_games if g in GAMES} - {None}
+            return said.pop() if len(said) == 1 else ('PER-GAME' if said else None)
+        hw, ew = one_direction(hw), one_direction(ew)
+        if 'PER-GAME' in (hw, ew):
+            report['per-game direction, no step written'] += 1
+            lines.append('%-6s %-9s %-11s %-62s %-40s %s' % (
+                'PERGAME', '-', 'by hand', label[:62], str(t['field'])[:40],
+                'the direction differs between ' + ', '.join(row_games)))
+            continue
         how = 'direction'
         if hw in ('increased', 'decreased') or ew in ('increased', 'decreased'):
             harder_up = (hw == 'increased') if hw else (ew == 'decreased')

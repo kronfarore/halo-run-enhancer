@@ -36,8 +36,12 @@ def _value(t, i, path, in_targets, out):
                 key, i = _dec.raw_decode(t, i)
                 i = _skip(t, i)
                 assert t[i] == ':', (i, t[i - 20:i + 20])
+                if game_map:
+                    _GAME_KEY[0] = key
                 i = _value(t, i + 1, path + [key] if not game_map else path,
                            key == 'targets' or game_map, out)
+                if game_map:
+                    _GAME_KEY[0] = None
                 i = _skip(t, i)
                 if t[i] == ',':
                     i += 1
@@ -48,6 +52,8 @@ def _value(t, i, path, in_targets, out):
         if in_targets and not game_map:
             out.append((tuple(path[:-1]) if path and path[-1] == 'targets' else tuple(path),
                         start, end))
+            if _KEYS is not None:
+                _KEYS.append(_GAME_KEY[0])
         elif _CARDS is not None and '"targets"' in t[start:end]:
             _CARDS.append((tuple(path), start, end))
         return end
@@ -90,3 +96,23 @@ def target_spans(text):
     out = []
     _value(text, 0, [], False, out)
     return out
+
+
+_GAME_KEY = [None]      # the key of the per-game `targets` map being parsed
+_KEYS = None
+
+
+def target_spans_keyed(text):
+    """[(path, start, end, game)] like target_spans, plus the key of the per-game
+    `targets` map the row sits in ('Halo 1', ..., 'default'); None for a row of a plain
+    list. A row inside {"Halo 1": [...]} belongs to that game alone, which a tool
+    that works per row has to know (card_steps resolved such a row's per-game
+    direction for another game: review U5 EN1)."""
+    global _KEYS
+    _KEYS = []
+    try:
+        out = []
+        _value(text, 0, [], False, out)
+        return [(p, s, e, k) for (p, s, e), k in zip(out, _KEYS)]
+    finally:
+        _KEYS = None

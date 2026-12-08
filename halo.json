@@ -19077,11 +19077,11 @@
 					"desc": "Projectile Error",
 					"game": ["Halo 1"],
 					"tag": {"Halo 1": "actv characters\\elite\\*", "Halo 2": "char objects\\characters\\elite\\ai\\elite* & objects\\characters\\heretic\\ai\\heretic & objects\\characters\\heretic\\ai\\heretic_leader & objects\\characters\\heretic\\ai\\heretic_major"},
-					"harder_when": "increased",
+					"harder_when": "decreased",
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Projectile Error", "harder_when": "increased" }
+							{ "step": "*0.8", "field": "Projectile Error", "harder_when": "decreased" }
 						],
 						"Halo 2": [
 						]
@@ -19857,16 +19857,18 @@
 				},
 				"Projectile Error": {
 					"game": ["Halo 1"],
+					"ignore": "yes",
+					"note": "Held out (review U5 EN1 / Z1, dead by value): its only game is Halo 1 and every Halo 1 Hunter actv ships Projectile Error 0 -- a multiply changes nothing there. The step and direction are the right ones (lower error = harder) should a value ever be given to it.",
 					"color": "aggressive",
 					"skip_games": ["Halo 4", "Halo Reach"],
 					"desc": "Projectile Error",
 					"desc_overrides": {"Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Accuracy modifier."},
 					"tag": {"Halo 1": "actv characters\\hunter\\*", "Halo 2": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 3": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 4": "char objects\\characters\\storm_hunter\\ai\\storm_hunter*"},
-					"harder_when": "increased",
+					"harder_when": "decreased",
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Projectile Error", "harder_when": "increased" }
+							{ "step": "*0.8", "field": "Projectile Error", "harder_when": "decreased" }
 						],
 						"Halo 2": [
 						]
@@ -20517,11 +20519,11 @@
 					"desc": "Projectile Error",
 					"desc_overrides": {"Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Accuracy modifier."},
 					"tag": {"Halo 1": "actv characters\\grunt\\*", "Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt", "Halo 3": "char objects\\characters\\grunt\\ai\\grunt*"},
-					"harder_when": "increased",
+					"harder_when": "decreased",
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Projectile Error", "harder_when": "increased" }
+							{ "step": "*0.8", "field": "Projectile Error", "harder_when": "decreased" }
 						],
 						"Halo 2": [
 						]
@@ -21528,11 +21530,11 @@
 					"desc": "Projectile Error",
 					"desc_overrides": {"Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Accuracy modifier."},
 					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*"},
-					"harder_when": "increased",
+					"harder_when": "decreased",
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Projectile Error", "harder_when": "increased" }
+							{ "step": "*0.8", "field": "Projectile Error", "harder_when": "decreased" }
 						],
 						"Halo 2": [
 						]
@@ -22622,12 +22624,13 @@
 					"color": "aggressive",
 					"desc": "Projectile Error",
 					"debug_desc": "Halo 1 uses projectile error; Halo 2 uses accuracy bounds/time plus projectile error. In Halo 2 this edits the shared AI base, so it also moves Brutes, Buggers, Heretics, Sentinel Enforcers and the Flood forms.",
-					"game": ["Halo 1", "Halo 2"],
+					"game": ["Halo 2"],
+					"note": "Not in Halo 1 (review U5 EN1 / Z1, dead by value): every Halo 1 Infection Form actv ships Projectile Error 0. The Halo 1 tag and row stay for the record, with the right direction.",
 					"tag": {"Halo 1": "actv characters\\flood_infection\\*", "Halo 2": "char ai\\generic"},
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Projectile Error", "harder_when": "increased" }
+							{ "step": "*0.8", "field": "Projectile Error", "harder_when": "decreased" }
 						],
 						"Halo 2": [
 							{ "step": "*0.8", "field": "Projectile Error", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "decreased" }
@@ -22862,12 +22865,13 @@
 					"color": "aggressive",
 					"desc": "Projectile Error",
 					"debug_desc": "Halo 1 uses projectile error; Halo 2 uses accuracy bounds/time plus projectile error. In Halo 2 this edits the shared AI base, so it also moves Brutes, Buggers, Heretics, Sentinel Enforcers and the Flood forms.",
-					"game": ["Halo 1", "Halo 2"],
+					"game": ["Halo 2"],
+					"note": "Not in Halo 1 (review U5 EN1 / Z1, dead by value): every Halo 1 Carrier Form actv ships Projectile Error 0. The Halo 1 tag and row stay for the record, with the right direction.",
 					"tag": {"Halo 1": "actv characters\\floodcarrier\\*", "Halo 2": "char ai\\generic"},
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Projectile Error", "harder_when": "increased" }
+							{ "step": "*0.8", "field": "Projectile Error", "harder_when": "decreased" }
 						],
 						"Halo 2": [
 							{ "step": "*0.8", "field": "Projectile Error", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "decreased" }
@@ -27203,12 +27207,12 @@
 				},
 				"Projectile Error": {
 					"color": "aggressive",
-					"harder_when": "increased",
+					"harder_when": "decreased",
 					"split_from": "Accuracy",
 					"desc": "How much their shots spread.",
 					"game": ["Halo 1"],
 					"tag": {"Halo 1": "actv characters\\marine* & characters\\crewman\\*"},
-					"targets": {"Halo 1": [{"step": "*1.2", "field": "Projectile Error", "harder_when": "increased"}]},
+					"targets": {"Halo 1": [{"step": "*0.8", "field": "Projectile Error", "harder_when": "decreased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Projectile Error: crewman pistol, crewman security pistol, marine assault rifle, marine assault rifle major +10 more 0..20."
 				},
 				"Accuracy Bounds": {
