@@ -5481,7 +5481,14 @@ class ModifierDatabase:
         self.__dict__.pop('_port_pending_done', None)
 
     def port_card_ok(self, card, mission_id):
-        """False for a port card whose tag (any part) the level's map lacks."""
+        """False for a port card whose tag (any part) the level's map lacks.
+
+        The CARD's tag only. A row may redirect its write to a tag of its own (Firing
+        Noise's follower rows: the weapon's projectile); neither this nor the `gone`
+        scan in ports_on_level looks at those. Such a tag has to be the port's own --
+        validator rule 14 holds that, after port cards had been setting their DONOR's
+        projectile (review U5 WP1) -- and apply_run takes a row tag the level lacks as
+        a skip, not a failure."""
         if not card.get('weapon') or not mission_id:
             return True
         self.ports_on_level(mission_id)

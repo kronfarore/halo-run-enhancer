@@ -256,36 +256,41 @@ def plan(weapon, only_cards=None, only_game=None):
                 tag = _resolve(dcard.get('tag'), game, db.games)
                 if not isinstance(tag, str) or not tag:
                     continue
-                mapped, bad = [], None
                 tag_map = port.get('tag_map') or {}
-                for cls, path in _tag_parts(tag):
-                    # the catalog's explicit donor -> port tag map wins (names that share no
-                    # word: Halo 1's rocket -> the fuel rod's 'grunt fuel rod'); it only has
-                    # to EXIST -- a damage effect reached through an effect tag is not named
-                    # by the weapon or its projectile, so the reference check would refuse it
-                    explicit = tag_map.get('%s %s' % (cls, path))
-                    m = explicit or he.ModifierDatabase._port_tag(
-                        '%s %s' % (cls, path), dpath, dfolder, dbase, wpath, ptags,
-                        port.get('fp_animations'))
-                    if m is None:
-                        bad = 'no %s counterpart for %s' % (weapon, path)
-                        break
-                    mc, _s, mp = m.partition(' ')
-                    # an explicit map may name several tags ('jpt! a & b': the Halo 1 Spartan
-                    # Laser's damage is its beam's direct hit AND its splash)
-                    if not all(check.ok(mc, x.strip(), exists_only=bool(explicit))
-                               for x in mp.split(' & ')):
-                        bad = '%s %s does not exist in %s' % (mc, mp, game)
-                        break
-                    mapped.append(m)
+
+                def map_tag(dtag):
+                    """A donor tag ('cls a & b') as the PORT's own: (tag, None), or
+                    (None, why not). Used for the card's tag and for a row's."""
+                    mapped = []
+                    for cls, path in _tag_parts(dtag):
+                        # the catalog's explicit donor -> port tag map wins (names that share
+                        # no word: Halo 1's rocket -> the fuel rod's 'grunt fuel rod'); it
+                        # only has to EXIST -- a damage effect reached through an effect tag
+                        # is not named by the weapon or its projectile, so the reference
+                        # check would refuse it
+                        explicit = tag_map.get('%s %s' % (cls, path))
+                        m = explicit or he.ModifierDatabase._port_tag(
+                            '%s %s' % (cls, path), dpath, dfolder, dbase, wpath, ptags,
+                            port.get('fp_animations'))
+                        if m is None:
+                            return None, 'no %s counterpart for %s' % (weapon, path)
+                        mc, _s, mp = m.partition(' ')
+                        # an explicit map may name several tags ('jpt! a & b': the Halo 1
+                        # Spartan Laser's damage is its beam's direct hit AND its splash)
+                        if not all(check.ok(mc, x.strip(), exists_only=bool(explicit))
+                                   for x in mp.split(' & ')):
+                            return None, '%s %s does not exist in %s' % (mc, mp, game)
+                        mapped.append(m)
+                    # two donor parts mapped onto ONE port tag (Halo 2's strike + smash melee
+                    # onto the Spike Rifle's own blade) are written once
+                    mapped = list(dict.fromkeys(mapped))
+                    # halo.json's form: the class once, on the first part
+                    return ' & '.join([mapped[0]] + [x.partition(' ')[2] for x in mapped[1:]]), None
+
+                tag, bad = map_tag(tag)
                 if bad:
                     report.append((game, name, 'SKIPPED', bad))
                     continue
-                # two donor parts mapped onto ONE port tag (Halo 2's strike + smash melee onto
-                # the Spike Rifle's own blade) are written once
-                mapped = list(dict.fromkeys(mapped))
-                # halo.json's form: the class once, on the first part
-                tag = ' & '.join([mapped[0]] + [x.partition(' ')[2] for x in mapped[1:]])
                 dtargets = _resolve(dcard.get('targets'), game, db.games) or []
                 new_targets = []
                 for t in dtargets:
@@ -293,6 +298,18 @@ def plan(weapon, only_cards=None, only_game=None):
                         continue
                     t = {k: (_resolve(v, game, db.games) if isinstance(v, dict) and k != 'set' else v)
                          for k, v in t.items() if k not in ('games', 'skip_games')}
+                    if isinstance(t.get('tag'), str) and t['tag'].strip():
+                        # A row that redirects its write names a DONOR tag too (Firing
+                        # Noise sets the projectile's Impact / Detonation Noise): it is
+                        # mapped like the card's. Copied as it was, the port's card set
+                        # the donor's projectile -- the Halo 2 Spartan Laser quietened
+                        # the Rocket Launcher's rocket (review U5 WP1). A row that
+                        # cannot be mapped takes the whole card with it: a card that
+                        # writes another weapon's tag is worse than no card.
+                        t['tag'], bad = map_tag(t['tag'])
+                        if bad:
+                            bad = 'row [%s]: %s' % (t.get('field'), bad)
+                            break
                     t['games'] = list(targets_games)
                     # catalog 'trigger_index': a port whose triggers are one gun (the Halo 1
                     # Grenade Launcher's tap and charged release) gets its Triggers cards on
@@ -301,6 +318,9 @@ def plan(weapon, only_cards=None, only_game=None):
                             and t.get('block') in ('Triggers', 'Barrels')):
                         t['index'] = port['trigger_index']
                     new_targets.append(t)
+                if bad:
+                    report.append((game, name, 'SKIPPED', bad))
+                    continue
                 if not new_targets:
                     continue
                 if name == 'Zoom':

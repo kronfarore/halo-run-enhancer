@@ -1201,8 +1201,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 1": "proj weapons\\assault rifle\\bullet", "Halo 3": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo Reach": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet" }, "follows_choice": true, "games": ["Halo 1", "Halo 3", "Halo Reach", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 1": "proj weapons\\assault rifle\\bullet", "Halo 3": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo Reach": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet" }, "follows_choice": true, "games": ["Halo 1", "Halo 3", "Halo Reach", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Projectile Range": {
@@ -4123,8 +4123,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "Halo 3": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "Halo 3: ODST": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 3: ODST"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "Halo 3": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "Halo 3: ODST": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 3: ODST"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\smg\\bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\smg\\bullet", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Bullet Damage": {
@@ -4720,8 +4720,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\battle_rifle\\projectiles\\battle_rifle_bullet", "Halo 3": "proj objects\\weapons\\rifle\\battle_rifle\\projectiles\\battle_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_br\\projectiles\\storm_br_bullet" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\battle_rifle\\projectiles\\battle_rifle_bullet", "Halo 3": "proj objects\\weapons\\rifle\\battle_rifle\\projectiles\\battle_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_br\\projectiles\\storm_br_bullet" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\battle rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\battle rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -5010,8 +5010,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 2": "proj objects\\weapons\\support_low\\brute_shot\\projectiles\\grenade\\grenade", "Halo 3": "proj objects\\weapons\\support_low\\brute_shot\\projectiles\\grenade\\grenade" }, "follows_choice": true, "games": ["Halo 2", "Halo 3"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 2": "proj objects\\weapons\\support_low\\brute_shot\\projectiles\\grenade\\grenade", "Halo 3": "proj objects\\weapons\\support_low\\brute_shot\\projectiles\\grenade\\grenade" }, "follows_choice": true, "games": ["Halo 2", "Halo 3"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\brute shot\\grenade", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\brute shot\\grenade", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -5328,8 +5328,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\beam_rifle\\projectiles\\beam_rifle_beam", "Halo 3": "proj objects\\weapons\\rifle\\beam_rifle\\projectiles\\beam_rifle_beam", "Halo 4": "proj objects\\weapons\\rifle\\storm_beam_rifle\\projectiles\\storm_beam_rifle_beam" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\beam_rifle\\projectiles\\beam_rifle_beam", "Halo 3": "proj objects\\weapons\\rifle\\beam_rifle\\projectiles\\beam_rifle_beam", "Halo 4": "proj objects\\weapons\\rifle\\storm_beam_rifle\\projectiles\\storm_beam_rifle_beam" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\sniper rifle\\sniper bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\sniper rifle\\sniper bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\beam rifle\\beam", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\beam rifle\\beam", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -5629,8 +5629,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\covenant_carbine\\projectiles\\carbine_slug\\carbine_slug", "Halo 3": "proj objects\\weapons\\rifle\\covenant_carbine\\projectiles\\carbine_slug\\carbine_slug", "Halo 4": "proj objects\\weapons\\rifle\\storm_covenant_carbine\\projectiles\\storm_covenant_carbine_bullet" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 2": "proj objects\\weapons\\rifle\\covenant_carbine\\projectiles\\carbine_slug\\carbine_slug", "Halo 3": "proj objects\\weapons\\rifle\\covenant_carbine\\projectiles\\carbine_slug\\carbine_slug", "Halo 4": "proj objects\\weapons\\rifle\\storm_covenant_carbine\\projectiles\\storm_covenant_carbine_bullet" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\covenant carbine\\slug", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\covenant carbine\\slug", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -5938,8 +5938,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 3": "proj objects\\weapons\\support_high\\flak_cannon\\projectiles\\flak_bolt\\flak_bolt", "Halo 4": "proj objects\\weapons\\support_high\\storm_fuel_rod_cannon\\projectiles\\flak_bolt" }, "follows_choice": true, "games": ["Halo 3", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 3": "proj objects\\weapons\\support_high\\flak_cannon\\projectiles\\flak_bolt\\flak_bolt", "Halo 4": "proj objects\\weapons\\support_high\\storm_fuel_rod_cannon\\projectiles\\flak_bolt" }, "follows_choice": true, "games": ["Halo 3", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\fuel rod gun\\grunt fuel rod", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\fuel rod gun\\grunt fuel rod", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Homing Leading": {
@@ -6264,8 +6264,8 @@
 						{ "field": "Impact Noise", "tag": { "Halo 2": "proj objects\\characters\\sentinel_aggressor\\weapons\\beam\\sentinel_aggressor_beam & objects\\characters\\sentinel_aggressor\\weapons\\welder\\sentinel_aggressor_welder", "Halo 3": "proj objects\\weapons\\support_low\\sentinel_gun\\projectiles\\sentinel_gun_beam & objects\\characters\\sentinel_aggressor\\weapons\\welder\\sentinel_aggressor_welder", "Halo 4": "proj objects\\weapons\\pistol\\storm_sentinel_beam\\projectiles\\storm_sentinel_beam_beam_enemy & objects\\weapons\\pistol\\storm_sentinel_beam\\projectiles\\storm_sentinel_beam_beam_friendly" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 2": "proj objects\\characters\\sentinel_aggressor\\weapons\\beam\\sentinel_aggressor_beam & objects\\characters\\sentinel_aggressor\\weapons\\welder\\sentinel_aggressor_welder", "Halo 3": "proj objects\\weapons\\support_low\\sentinel_gun\\projectiles\\sentinel_gun_beam & objects\\characters\\sentinel_aggressor\\weapons\\welder\\sentinel_aggressor_welder", "Halo 4": "proj objects\\weapons\\pistol\\storm_sentinel_beam\\projectiles\\storm_sentinel_beam_beam_enemy & objects\\weapons\\pistol\\storm_sentinel_beam\\projectiles\\storm_sentinel_beam_beam_friendly" }, "follows_choice": true, "games": ["Halo 2", "Halo 3", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\sentinel beam\\beam", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\sentinel beam\\beam", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -7379,11 +7379,11 @@
 						{ "field": "Impact Noise", "tag": { "Halo 3": "proj objects\\weapons\\pistol\\excavator\\projectiles\\excavator_shard" }, "follows_choice": true, "games": ["Halo 3"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 3": "proj objects\\weapons\\pistol\\excavator\\projectiles\\excavator_shard" }, "follows_choice": true, "games": ["Halo 3"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\shotgun\\pellet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\shotgun\\pellet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\mauler\\pellet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\mauler\\pellet", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\shotgun\\projectiles\\shotgun_bullet", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\shotgun\\projectiles\\shotgun_bullet", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\pistol\\excavator\\projectiles\\excavator_shard", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\pistol\\excavator\\projectiles\\excavator_shard", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Melee Damage": {
@@ -7780,11 +7780,11 @@
 						{ "field": "Impact Noise", "tag": { "Halo 3": "proj objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_shard\\spike_shard" }, "follows_choice": true, "games": ["Halo 3"] },
 						{ "field": "Detonation Noise", "tag": { "Halo 3": "proj objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_shard\\spike_shard" }, "follows_choice": true, "games": ["Halo 3"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\spiker\\spike", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\spiker\\spike", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_rifle_spike", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_rifle_spike", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Melee Damage": {
@@ -8361,11 +8361,11 @@
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\spartan laser\\beam", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\spartan laser\\beam", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\spartan_laser\\projectiles\\spartan_laser_beam", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\spartan_laser\\projectiles\\spartan_laser_beam", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Heat Threshold": {
@@ -8642,8 +8642,8 @@
 						{ "field": "Impact Noise", "tag": "proj weapons\\flamethrower\\flame", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Detonation Noise", "tag": "proj weapons\\flamethrower\\flame", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_low\\flamethrower\\projectiles\\flame", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_low\\flamethrower\\projectiles\\flame", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Flame Damage": {
@@ -9985,8 +9985,8 @@
 						{ "field": "Impact Noise", "tag": { "default": "proj objects\\weapons\\rifle\\concussion_rifle\\projectiles\\concussion_rifle_grenade", "Halo 4": "proj objects\\weapons\\rifle\\storm_concussion_rifle\\projectiles\\storm_concussion_rifle_grenade" }, "follows_choice": true, "games": ["Halo Reach", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "default": "proj objects\\weapons\\rifle\\concussion_rifle\\projectiles\\concussion_rifle_grenade", "Halo 4": "proj objects\\weapons\\rifle\\storm_concussion_rifle\\projectiles\\storm_concussion_rifle_grenade" }, "follows_choice": true, "games": ["Halo Reach", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\concussion rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\concussion rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Ammo Inventory": {
@@ -10314,11 +10314,11 @@
 						{ "field": "Impact Noise", "tag": { "default": "proj objects\\weapons\\rifle\\dmr\\projectiles\\dmr_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_dmr\\projectiles\\storm_dmr_bullet" }, "follows_choice": true, "games": ["Halo Reach", "Halo 4"] },
 						{ "field": "Detonation Noise", "tag": { "default": "proj objects\\weapons\\rifle\\dmr\\projectiles\\dmr_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_dmr\\projectiles\\storm_dmr_bullet" }, "follows_choice": true, "games": ["Halo Reach", "Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\sniper rifle\\sniper bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\sniper rifle\\sniper bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\dmr\\bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\dmr\\bullet", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\sniper_rifle\\projectiles\\sniper_bullet", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\sniper_rifle\\projectiles\\sniper_bullet", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\dmr\\projectiles\\dmr_bullet", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\dmr\\projectiles\\dmr_bullet", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Zoom": {
@@ -10757,14 +10757,14 @@
 						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_sniper_rifle\\projectiles\\storm_sniper_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_sniper_rifle\\projectiles\\storm_sniper_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\focus rifle\\beam", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\focus rifle\\beam", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Zoom": {
@@ -11173,11 +11173,11 @@
 						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_grenade", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_grenade", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\grenade launcher\\grenade & weapons\\grenade launcher\\grenade release", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\grenade launcher\\grenade & weapons\\grenade launcher\\grenade release", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_grenade & objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_tethered_grenade", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_grenade & objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_tethered_grenade", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Ammo Inventory": {
@@ -11605,11 +11605,11 @@
 						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\needler\\needle", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\needler\\needle", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\needle rifle\\needle", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\needle rifle\\needle", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Zoom": {
@@ -12013,13 +12013,13 @@
 						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_grenade", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_grenade", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\plasma pistol\\bolt", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma pistol\\bolt", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\plasma rifle\\charged bolt", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma rifle\\charged bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\plasma launcher\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma launcher\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\plasma launcher\\bolt guided", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma launcher\\bolt guided", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt & objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt & objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt_guided", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Zoom": {
@@ -12440,11 +12440,11 @@
 						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\plasma_repeater\\projectiles\\plasma_repeater_bolt", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\plasma_repeater\\projectiles\\plasma_repeater_bolt", "follows_choice": true, "games": ["Halo Reach"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\plasma repeater\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma repeater\\bolt", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "follows_choice": true, "games": ["Halo 2"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\plasma_repeater\\projectiles\\plasma_repeater_bolt", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\plasma_repeater\\projectiles\\plasma_repeater_bolt", "follows_choice": true, "games": ["Halo 2"] }
 					]
 				},
 				"Salvo Shooting": {
@@ -13069,8 +13069,8 @@
 						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_assault_carbine\\projectiles\\storm_assault_carbine_bolt", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_assault_carbine\\projectiles\\storm_assault_carbine_bolt", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\plasma rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\storm rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\storm rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -13401,20 +13401,20 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_lmg\\storm_lmg", "Halo 1": "weap weapons\\saw\\saw", "Halo 2": "weap objects\\weapons\\rifle\\saw\\saw", "Halo 3": "weap objects\\weapons\\rifle\\saw\\saw", "Halo Reach": "weap objects\\weapons\\rifle\\saw\\saw" },
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_lmg\\projectiles\\storm_lmg_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_lmg\\projectiles\\storm_lmg_bullet", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Impact Noise", "tag": "proj weapons\\saw\\bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\saw\\bullet", "follows_choice": true, "games": ["Halo 1"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 2"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "follows_choice": true, "games": ["Halo 2"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet", "follows_choice": true, "games": ["Halo 2"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet", "follows_choice": true, "games": ["Halo 2"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 3", "Halo 3: ODST"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "follows_choice": true, "games": ["Halo 3", "Halo 3: ODST"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "follows_choice": true, "games": ["Halo 3", "Halo 3: ODST"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers", "follows_choice": true, "games": ["Halo 3", "Halo 3: ODST"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers", "follows_choice": true, "games": ["Halo 3", "Halo 3: ODST"] },
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo Reach"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "follows_choice": true, "games": ["Halo Reach"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "follows_choice": true, "games": ["Halo Reach"] }
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers", "follows_choice": true, "games": ["Halo Reach"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers", "follows_choice": true, "games": ["Halo Reach"] }
 					]
 				},
 				"Projectile Range": {
@@ -13858,11 +13858,11 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_spread_gun\\storm_spread_gun & objects\\weapons\\rifle\\storm_spread_gun\\storm_spread_gun_npc", "Halo 1": "weap weapons\\scattershot\\scattershot" },
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_shotgun\\projectiles\\storm_shotgun_bullet", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_shotgun\\projectiles\\storm_shotgun_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_spread_gun\\projectiles\\storm_spread_gun_shard", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_spread_gun\\projectiles\\storm_spread_gun_shard", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\shotgun\\pellet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\shotgun\\pellet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\scattershot\\shard", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\scattershot\\shard", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -14204,11 +14204,11 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_forerunner_rifle\\storm_forerunner_rifle & objects\\weapons\\rifle\\storm_forerunner_rifle\\storm_forerunner_rifle_npc", "Halo 1": "weap weapons\\light rifle\\light rifle" },
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_covenant_carbine\\projectiles\\storm_covenant_carbine_bullet", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_covenant_carbine\\projectiles\\storm_covenant_carbine_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_forerunner_rifle\\projectiles\\storm_forerunner_rifle & objects\\weapons\\rifle\\storm_forerunner_rifle\\projectiles\\storm_forerunner_rifle_combined", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_forerunner_rifle\\projectiles\\storm_forerunner_rifle & objects\\weapons\\rifle\\storm_forerunner_rifle\\projectiles\\storm_forerunner_rifle_combined", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\light rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\light rifle\\bolt", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -14497,11 +14497,11 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg & objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg_npc & objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg_pawnhead", "Halo 1": "weap weapons\\suppressor\\suppressor" },
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_forerunner_smg\\projectiles\\storm_forerunner_smg_shard", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_forerunner_smg\\projectiles\\storm_forerunner_smg_shard", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\assault rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\suppressor\\shard", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\suppressor\\shard", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -14866,11 +14866,11 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\pistol\\storm_stasis_pistol\\storm_stasis_pistol & objects\\weapons\\pistol\\storm_stasis_pistol\\storm_stasis_pistol_pawnhead", "Halo 1": "weap weapons\\boltshot\\boltshot" },
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\pistol\\storm_magnum\\projectiles\\storm_magnum_bullet", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\pistol\\storm_magnum\\projectiles\\storm_magnum_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_bolt & objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_bolt_npc & objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_charged_blast", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_bolt & objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_bolt_npc & objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_charged_blast", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\pistol\\bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\boltshot\\bolt & weapons\\boltshot\\pellet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\boltshot\\bolt & weapons\\boltshot\\pellet", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -15204,8 +15204,8 @@
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\railgun\\slug", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\railgun\\slug", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Heat Threshold": {
@@ -15780,11 +15780,11 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\storm_forerunner_sniper_rifle & objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\storm_forerunner_sniper_rifle_npc", "Halo 1": "weap weapons\\binary rifle\\binary rifle" },
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_sniper_rifle\\projectiles\\storm_sniper_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_sniper_rifle\\projectiles\\storm_sniper_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\projectiles\\storm_forerunner_sniper_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\projectiles\\storm_forerunner_sniper_rifle_bullet", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\sniper rifle\\sniper bullet", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\sniper rifle\\sniper bullet", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\binary rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\binary rifle\\bullet", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
@@ -16096,11 +16096,11 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\storm_forerunner_incineration_launcher & objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\storm_forerunner_incineration_launcher_knight", "Halo 1": "weap weapons\\incineration cannon\\incineration cannon" },
 					"targets": [
 						{ "field": "Firing Noise", "block": "Barrels", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 4"] },
-						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\storm_rocket_launcher\\projectiles\\storm_rocket_launcher_rocket", "follows_choice": true, "games": ["Halo 4"] },
-						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\storm_rocket_launcher\\projectiles\\storm_rocket_launcher_rocket", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Impact Noise", "tag": "proj objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\projectiles\\storm_forerunner_incineration_launcher", "follows_choice": true, "games": ["Halo 4"] },
+						{ "field": "Detonation Noise", "tag": "proj objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\projectiles\\storm_forerunner_incineration_launcher", "follows_choice": true, "games": ["Halo 4"] },
 						{ "field": "Firing Noise", "block": "Triggers", "index": "all", "choice": true, "ladder": ["Silent", "Quiet", "Medium", "Loud", "Shout"], "games": ["Halo 1"] },
-						{ "field": "Impact Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] },
-						{ "field": "Detonation Noise", "tag": "proj weapons\\rocket launcher\\rocket", "follows_choice": true, "games": ["Halo 1"] }
+						{ "field": "Impact Noise", "tag": "proj weapons\\incineration cannon\\shell", "follows_choice": true, "games": ["Halo 1"] },
+						{ "field": "Detonation Noise", "tag": "proj weapons\\incineration cannon\\shell", "follows_choice": true, "games": ["Halo 1"] }
 					]
 				},
 				"Projectile Range": {
