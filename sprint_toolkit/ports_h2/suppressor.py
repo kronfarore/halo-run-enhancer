@@ -146,6 +146,11 @@ PORT = {
         'markers': {'primary_trigger_muzzle': 'primary_trigger', 'right_hand': 'flashlight',
                     'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite'},
         'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
+        # BOOT 1 (user: the flash 'is not on the muzzle' -- 'too low'): the FP marker sits dead centre on the barrel
+        # front (h2_fp_marker_pose: 0.12 cm), the game draws 0.03 wu below it -- the Focus Rifle's liquid arc (B7 rule
+        # 2) and Halo 1's Suppressor flash (3 units up) measured the same. Both FP markers lifted 0.03 (world untouched)
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.0, 0.0, 0.03)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.0, 0.0, 0.03))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['suppressor', r'suppressor\fp_suppressor'],
@@ -167,14 +172,19 @@ PORT = {
                     (H4 + SBM + 'storm_forerunner_smg_default_control.bitmap', 'suppressor_glow',
                      r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('tint', ORANGE, 0), (1024, 512))],
         # METAL on the SMG's bare metal (tex_bump_env: the base map's alpha masks the monochrome gunmetal
-        # reflection -- Halo 4's specular R there); GLOW on the plasma cannon's additive illum (the Storm Rifle's)
+        # reflection -- Halo 4's specular R there). GLOW: boot 1 on the plasma cannon's additive illum (the Storm
+        # Rifle's) -- user: 'pretty good, enhance the light effects if H2 supports it'. Halo 2 HAS bloom: the
+        # opaque\tex_bump_illum_bloom template (self-illum map + a BLOOM map), on Bungie's own weapon glow = the fuel
+        # rod gun's flak_cannon_glowing (Halo 1's halo cards were a no-bloom workaround: not needed here)
         'shaders': [
             ('suppressor_metal', SMG + r'\shaders\smg_bare_metal', {
                 SMG + r'\bitmaps\smg_bump_active_camo': SU + r'\bitmaps\suppressor_bump',
                 SMG + r'\bitmaps\smg_bump': SU + r'\bitmaps\suppressor_bump',
                 SMG + r'\bitmaps\smg': SU + r'\bitmaps\suppressor'}),
-            ('suppressor_glow', r'objects\weapons\fixed\plasma_cannon\shaders\plasma_illum',
-             {r'objects\weapons\fixed\plasma_cannon\bitmaps\plasma_cannon': SU + r'\bitmaps\suppressor_glow'}),
+            ('suppressor_glow', r'objects\weapons\support_high\flak_cannon\shaders\flak_cannon_glowing', {
+                r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_illum': SU + r'\bitmaps\suppressor_glow',
+                r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_bump': SU + r'\bitmaps\suppressor_bump',
+                r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon': SU + r'\bitmaps\suppressor'}),
         ],
         'report_rows': [(SU + r'\bitmaps\suppressor_bump', 'the port'), (SMG + r'\bitmaps\smg_bump', 'Bungie SMG')],
     },
@@ -202,6 +212,18 @@ PORT = {
         'string_ids_done': ('weapon name', 'br'),
         # step 4a (user): the shard is Halo 4's plasma_fast -- Halo 2 has that group (the Storm Rifle's rename)
         'string_id_renames': [(DM + r'\suppressor_shard.damage_effect', {'plasma_slow': 'plasma_fast'})],
+        # BOOT 1 (user: 'the projectiles are plasma projectiles -- orange shards?'; 'the muzzle flash should be
+        # adjusted'): Halo 4's hardlight ORANGE (its firing light 239 / 110 / 12, the strips' 214 / 161 / 29) on the
+        # colour functions (byte 1 flags 0x10 / 0x20: colour A at +4, colour B at +16, B G R): the PR streak's light
+        # volume (79,148,232 -> 118,198,245 blue) and the SMG flash's sprite tints (white / grey -> white) -- the
+        # third-person smoke (system 2) left grey. The contrail's own point-state colours are plain fields (numbers)
+        'byte_edits': [
+            (FX + r'\suppressor_streak.light_volume', '05210000e8944f000000000000000000f5c67600',
+             '052100000f6ee600000000000000000050c8ff00'),
+            (FX + r'\suppressor_fire.effect', '01100000ffffffff0000803f00000000ffffffff0000803f0000803f',
+             '0110000028aaffff0000803f0000000028aaffff0000803f0000803f'),
+            (FX + r'\suppressor_fire.effect', '01200000c1c6c6000000803f00000000ffffffff0000803f0000803f',
+             '012000001f83c4000000803f0000000028aaffff0000803f0000803f')],
         'wiring': [
             (WP, 'hlmt', SMG + r'\smg', SU + r'\suppressor', 'world model'),
             (SU + r'\suppressor.model', 'mode', BR + r'\battle_rifle', SU + r'\suppressor',
@@ -275,6 +297,22 @@ PORT = {
             (DM + r'\suppressor_shard.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.125),
             # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # BOOT 1 (user: 'the projectiles are plasma projectiles'): the SMG's barrel first person offset 0, 0, 0 started
+            # every FP shard AT THE CAMERA -> the posed FP muzzle (h2_fp_marker_pose: view 0.332 / -0.026 / -0.063,
+            # forward / left / up; the Focus Rifle's rule). The shard is a world object: the true muzzle, not the lift
+            # the clone's 0, 0, 0 is a zero run: placed by its neighbour, illumination recovery time - 52 bytes (measured on
+            # the Focus Rifle's barrel: 0xC08 -> +52)
+            (WP, 'first person offset', 'barrels', 0, 0, [0.332, -0.026, -0.063],
+             {'anchor': ('illumination recovery time', -52)}),
+            # the shard's streak (the PR's contrail, point states 0 / 1: cyan 0.36 / 0.83 / 0.93) -> Halo 4's orange,
+            # each state's alpha kept (0.5 head, 0.1 tail)
+            (FX + r'\suppressor_streak.contrail', 'color lower bound', 'point states', 0, 0, [0.5, 1.0, 0.75, 0.13]),
+            (FX + r'\suppressor_streak.contrail', 'color upper bound', 'point states', 0, 0, [0.5, 1.0, 0.75, 0.13]),
+            (FX + r'\suppressor_streak.contrail', 'color lower bound', 'point states', 1, 0, [0.1, 1.0, 0.45, 0.05]),
+            (FX + r'\suppressor_streak.contrail', 'color upper bound', 'point states', 1, 0, [0.1, 1.0, 0.45, 0.05]),
+            # the GLOW's bloom shader (textures: the fuel rod's flak_cannon_glowing, reseeded every textures run -- so this
+            # row after it): its emissive colour is the fuel rod's green 0.25 / 1 / 0.25 -> Halo 4's hardlight orange
+            (SU + r'\shaders\suppressor_glow.shader', 'const color', 'parameters', 2, 0, [1.0, 0.75, 0.13]),
         ] + [
             # step 4b (port_field_audit --port h2:suppressor, list 2: the chain's ratio Halo 4 Suppressor / its AR x
             # the H2 SMG): illumination recovery 0.04 / 0.1 x 0.05; the air damage range 0..60 (by name; inert without
@@ -488,9 +526,12 @@ PORT = {
         # C1 rule 4 (Halo 4 blends, Halo 2 CUTS): h2_fp_anim_seams on the first write, both species -- melee 2 5.27 deg
         # (left fingers 36.5), ready 2.55, melee 1 1.37, reload_full 0.55 deg off idle's first frame -> their last
         # frames eased onto it (posing, throw, reload_empty already land on it). Fire left as it is (15/s loops it)
-        'end_into': dict({a: ('first_person:idle', 0, 8) for a in (
+        # BOOT 1 (user: 'is the ready animation sped up? it feels like it's not completely playing'): Halo 4's own 20
+        # frames at Halo 4's rate (its ready playback scale 1; Halo 2's readies are 19-24), the gun on screen from frame 8
+        # only -- and the 6-frame ease sat on its last third (the shells closing). The ready's ease REMOVED (a 2.55 deg cut
+        # at its end, Halo 4's whole motion)
+        'end_into': {a: ('first_person:idle', 0, 8) for a in (
             'first_person:melee_strike_1', 'first_person:melee_strike_2', 'first_person:reload_full')},
-            **{'first_person:ready': ('first_person:idle', 0, 6)}),
         # Halo 4's FRAME events (its .frame_event_list: melee hit 4, reload keyframes 29 / 32, grenade release 8, allow
         # interruption ...) and one sound per Halo 4 cue at its frame (the SAW's rule; the frame_event_list's sound
         # events): posing var1 a / b @0 / 46, var2 a / b / c @0 / 38 / 82, every other animation one foley @0 (the
@@ -588,7 +629,10 @@ PORT = {
         # the SMG seed's 17 references, all repointed (the dual ones unused: a single-wield weapon)
         'graph_sounds': SMG_GRAPH_SOUNDS,
         'graph_sound_dir': r'sound\weapons\smg' + '\\',
-        'gain': {},
+        # BOOT 1 (user: 'volume is too high compared to vanilla weapons on firing'): su_fire's active RMS -11 dB (the
+        # Storm Rifle's / AR's -14 / -15) and each shot's body rings 1.1 s -- at 15/s they stack. -6 dB on both fire sounds
+        # against the default -3 (`gain` is the absolute gain base, not an offset: -9)
+        'gain': {'su_fire': -9.0, 'su_fire_lod': -9.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_suppressor_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_suppressor_graphs_before_sounds',
