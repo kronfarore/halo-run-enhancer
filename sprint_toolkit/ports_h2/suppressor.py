@@ -75,7 +75,7 @@ DROP = (['pedestal', 'aim_pitch', 'aim_yaw'] +
 # point at the ready)
 SMG_GRAPH_SOUNDS = (('smg_melee1', 'su_melee1'), ('smg_ready', 'su_ready'), ('smg_reload', 'su_reload_empty'),
                     ('smg_reload_full', 'su_reload_full'), ('smg_dual_ready', 'su_melee2'),
-                    ('smg_dual_reload_left', 'su_throw'), ('smg_dual_reload_right', 'su_ready'),
+                    ('smg_dual_reload_left', 'su_ready'), ('smg_dual_reload_right', 'su_ready'),
                     ('smg_dual_posing_0_l', 'su_pose1_a'), ('smg_dual_posing_0_r', 'su_pose1_b'),
                     ('smg_dual_posing_1_l', 'su_pose2_a'), ('smg_dual_posing_1_r', 'su_pose2_b'),
                     ('smg_dual_posing_2_l', 'su_pose2_c'), ('smg_dual_posing_2_r', 'su_ready'),
@@ -493,14 +493,14 @@ PORT = {
             **{'first_person:ready': ('first_person:idle', 0, 6)}),
         # Halo 4's FRAME events (its .frame_event_list: melee hit 4, reload keyframes 29 / 32, grenade release 8, allow
         # interruption ...) and one sound per Halo 4 cue at its frame (the SAW's rule; the frame_event_list's sound
-        # events): posing var1 a / b @0 / 46, var2 a / b / c @0 / 38 / 82, every other animation one foley @0
+        # events): posing var1 a / b @0 / 46, var2 a / b / c @0 / 38 / 82, every other animation one foley @0 (the
+        # throw_grenade foley plays nothing in MCC's bank: no cue)
         'source_events': {'cues': {
             'first_person:ready': [('su_ready', 0)],
             'first_person:melee_strike_1': [('su_melee1', 0)],
             'first_person:melee_strike_2': [('su_melee2', 0)],
             'first_person:reload_empty': [('su_reload_empty', 0)],
             'first_person:reload_full': [('su_reload_full', 0)],
-            'first_person:throw_grenade': [('su_throw', 0)],
             'first_person:posing:var1': [('su_pose1_a', 0), ('su_pose1_b', 46)],
             'first_person:posing:var2': [('su_pose2_a', 0), ('su_pose2_b', 38), ('su_pose2_c', 82)]}},
         'drop_ik': ['masterchief'],
@@ -556,7 +556,6 @@ PORT = {
             'su_melee2': [FOLEY + 'melee_strike_2'],
             'su_reload_empty': [FOLEY + 'reload_empty'],
             'su_reload_full': [FOLEY + 'reload_full'],
-            'su_throw': [FOLEY + 'throw_grenade'],
             'su_pose1_a': ['play_smg_first_person_posing_var1_player_a'],
             'su_pose1_b': ['play_smg_first_person_posing_var1_player_b'],
             'su_pose2_a': ['play_smg_first_person_posing_var2_player_a'],
@@ -572,7 +571,6 @@ PORT = {
                    'su_melee1': ('su_melee1', 'weapon_melee'), 'su_melee2': ('su_melee2', 'weapon_melee'),
                    'su_reload_empty': ('su_reload_empty', 'weapon_reload'),
                    'su_reload_full': ('su_reload_full', 'weapon_reload'),
-                   'su_throw': ('su_throw', 'weapon_animation'),
                    'su_pose1_a': ('su_pose1_a', 'weapon_animation'), 'su_pose1_b': ('su_pose1_b', 'weapon_animation'),
                    'su_pose2_a': ('su_pose2_a', 'weapon_animation'), 'su_pose2_b': ('su_pose2_b', 'weapon_animation'),
                    'su_pose2_c': ('su_pose2_c', 'weapon_animation'),
