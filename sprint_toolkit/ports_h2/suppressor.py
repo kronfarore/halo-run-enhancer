@@ -275,6 +275,22 @@ PORT = {
             (DM + r'\suppressor_shard.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.125),
             # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+        ] + [
+            # step 4b (port_field_audit --port h2:suppressor, list 2: the chain's ratio Halo 4 Suppressor / its AR x
+            # the H2 SMG): illumination recovery 0.04 / 0.1 x 0.05; the air damage range 0..60 (by name; inert without
+            # Halo 4's distance flag, ported for list 2 = 0)
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.02),
+            (PJ, 'air damage range', '', 0, 0, [0.0, 60.0]),
+            # list 5: the PR bolt's flags' = 'faster when owned by player' (1024) -- it would speed the player's shard
+            # past Halo 4's 60 / 15 -> Halo 4's 'oriented along velocity' (Halo 2's bit 0, the Spike Rifle's)
+            (PJ, 'flags', '', 0, 1, 1),
+            # list 3: Halo 4's bounding radius 0.5 (its AR 0: no ratio, the source's -- the Spike Rifle's)
+            (PJ, 'bounding radius', '', 0, 0, 0.5),
+            # list 4: the source pair agrees (Halo 4's shard = its AR's = the H2 SMG's 3 / 0.2 / 0.1), the PR bolt
+            # clone held 35 / 0.12 / 8
+            (DM + r'\suppressor_shard.damage_effect', 'forward velocity', '', 0, 0, 3.0),
+            (DM + r'\suppressor_shard.damage_effect', 'forward radius', '', 0, 0, 0.2),
+            (DM + r'\suppressor_shard.damage_effect', 'forward exponent', '', 0, 0, 0.1),
         ],
         'skipped': [
             ('fire recovery time 0.1333', "a 7.5/s ceiling Halo 4 never meets at 15/s (its automatic fires by rate): "
@@ -284,6 +300,64 @@ PORT = {
                             "68 / 59-frame animations do"),
             ('aim assist first struct 8 / 26, 8 / 26', "Halo 4's mode block is the one it plays (Halo 1's reading)"),
         ],
+    },
+
+    # step 4b -- port_field_audit.py --port h2:suppressor: every field NO card covers where Halo 4's Suppressor differs
+    # from Halo 4's AR (the yardstick chain's first game), through the SAW's two hops -- list 2 must say 0 to port
+    'field_audit': {
+        'source_kit': 'H4EK',
+        'source': {'weapon': (SW + r'\storm_forerunner_smg.weapon',
+                              r'objects\weapons\rifle\storm_assault_rifle\storm_assault_rifle.weapon'),
+                   'projectile': (SW + r'\projectiles\storm_forerunner_smg_shard.projectile',
+                                  r'objects\weapons\rifle\storm_assault_rifle\projectiles\storm_assault_rifle_bullet.projectile'),
+                   'damage_effect': (SW + r'\projectiles\storm_forerunner_smg_shard.damage_effect',
+                                     r'objects\weapons\rifle\storm_assault_rifle\projectiles\storm_assault_rifle_bullet.damage_effect')},
+        'target': {'weapon': (WP, SMG + r'\smg.weapon'),
+                   'projectile': (PJ, SMG + r'\projectiles\smg_bullet.projectile'),
+                   'damage_effect': (DM + r'\suppressor_shard.damage_effect', SMG + r'\damage_effects\smg_bullet.damage_effect')},
+        'hops': [('H4EK', {'weapon': r'objects\weapons\rifle\storm_assault_rifle\storm_assault_rifle.weapon',
+                           'projectile': r'objects\weapons\rifle\storm_assault_rifle\projectiles\storm_assault_rifle_bullet.projectile',
+                           'damage_effect': r'objects\weapons\rifle\storm_assault_rifle\projectiles\storm_assault_rifle_bullet.damage_effect'},
+                  'H3EK', {'weapon': r'objects\weapons\rifle\assault_rifle\assault_rifle.weapon',
+                           'projectile': r'objects\weapons\rifle\assault_rifle\projectiles\assault_rifle_bullet.projectile',
+                           'damage_effect': r'objects\weapons\rifle\assault_rifle\damage_effects\assault_rifle_bullet.damage_effect'}),
+                 ('H3EK', {'weapon': r'objects\weapons\rifle\smg\smg.weapon',
+                           'projectile': r'objects\weapons\rifle\smg\projectiles\smg_bullet.projectile',
+                           'damage_effect': r'objects\weapons\rifle\smg\damage_effects\smg_bullet.damage_effect'},
+                  'H2EK', {'weapon': SMG + r'\smg.weapon',
+                           'projectile': SMG + r'\projectiles\smg_bullet.projectile',
+                           'damage_effect': SMG + r'\damage_effects\smg_bullet.damage_effect'})],
+        # the first run (2026-12-08, after steps 3-4); list 2 written in numbers but the 4a rows (card-covered)
+        'decisions': {
+            'autoaim / magnetism / magazine initial + maximum / initial + final velocity / damage upper bound (list 2)':
+                "card-covered: Original = Halo 4's own (aim from the MODE block), Balanced = the catalog rows (4a)",
+            "barrels error angle (nth 0, list 2)": "the SMG's DUAL copy, unused once dual wield is cleared (the live "
+                                                   "cone is nth 1: Halo 4's 0.5 -> 3)",
+            "flags'' 131072 (list 5)": "the SMG's minus 'can be dual wielded' (Halo 4's Suppressor is two-handed)",
+            'material responses (the PR bolt\'s 8; the SMG\'s 10, list 5)': "the PR bolt's -- Halo 2's plasma bolt "
+                "convention (the Storm Rifle's); Halo 4's shard bounces only at 20-30 wu/s, never at its 15",
+            'deviation angle (source 8 first struct, 0 mode block)': "Halo 4's MODE block (the aim Halo 4 plays)",
+            'fire recovery time 0.133 (list 3)': 'skipped in numbers: Halo 2 paces automatic fire with rounds per second',
+            'damage category plasma / flags 0 (damage effect, list 3)': "the PR bolt clone's (plasma; group plasma_fast)",
+            'sweetener size / damage reporting type (weapon, projectile)': "the SMG's / PR bolt's (enums; kill feed only)",
+            'aim falloffs, ai properties, ammopack, low ammo threshold, fov / dof, rtpcs, unit scales': 'no Halo 2 field',
+        },
+    },
+
+    # step 5 -- h2_port_collision.py: the BATTLE RIFLE's authored hull (its .model is the port's, the SAW's) on the
+    # port's own world skeleton
+    'collision': {
+        'donor': BR + r'\battle_rifle',
+        'port': SU + r'\suppressor',
+        'src': r'battle_rifle\collision\battle_rifle_collision.jms',
+        'out': SU + r'\collision\suppressor.jms',
+        'port_render_jms': SU + r'\render\suppressor.jms',
+        'donor_render_jms': r'battle_rifle\render\battle_rifle_L5.jms',
+        'max_growth': 1.25,
+        'nodes_from_render': True,
+        # FITTED (the Gravity Hammer's): the Suppressor's drum is 2.47x the BR's width -- the clamp would leave it
+        # at 1.25
+        'fit': True,
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (48, 192)},
