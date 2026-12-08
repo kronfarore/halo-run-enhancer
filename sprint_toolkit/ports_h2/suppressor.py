@@ -447,6 +447,158 @@ PORT = {
         'names': [('an SMG', 'a Suppressor'), ('SMG', 'Suppressor')],
     },
 
+    # step 9 -- h2_port_fp_anims.py kind 'h4' (the SAW rework's route, C1's): Halo 4's OWN FP animations (the Foundry
+    # dump out\h4_fp\storm_fp_forerunner_smg.json, Halo 1's C2), the arms RE-SOLVED onto Halo 1's = Halo 2's
+    # masterchief, the Dervish re-posed from the Chief's frames with the SAW's three Dervish rules from the start
+    # (repose 'direction', the wrist offset faded at the edges, the fidgets' idle finger grip); C1's pin_base. 19
+    # Halo 4 animations; not reproduced: sprint / jump / land / fall / acceleration_screens / ready_initial /
+    # first_time_pickup (no Halo 2 slot)
+    'fp_anims': {
+        # the FP position (the DMR's rule: arms and gun together, the weapon field 0): the SAW's / Storm Rifle's start
+        'model_offset': (0.0, 0.0, -0.03),
+        'kind': 'h4',
+        # C1 rule 3 (every kind 'h4' port): the FP flashlight hangs on the arms' marker on `base`; the re-solve turns base
+        # off its bind -> held at its bind every frame (both species); check h2_fp_base_check.py suppressor
+        'pin_base': True,
+        'retarget': {
+            'graph': H4 + SFP + '.model_animation_graph',
+            'render_model': RM,
+            'nodes': dict((n, 'frame ' + n) for n in GUN),
+            'drop_nodes': tuple(DROP),
+        },
+        'chief_arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+        'weapon_nodes': list(GUN),
+        'clear_verify': True,
+        # (the targets of `end_into` first: idle)
+        'map': [('first_person:idle', 'first_person:idle', {'loop': True}),
+                ('first_person:posing:var1', 'first_person:posing:var1', {'loop': True}),
+                ('first_person:posing:var2', 'first_person:posing:var2', {'loop': True}),
+                ('first_person:ready', 'first_person:ready'),
+                ('first_person:put_away', 'first_person:put_away'),
+                ('first_person:fire_1:var1', 'first_person:fire_1:var1'),
+                ('first_person:reload_empty', 'first_person:reload_empty'),
+                ('first_person:reload_full', 'first_person:reload_full'),
+                ('first_person:melee_strike_1', 'first_person:melee_strike_1'),
+                ('first_person:melee_strike_2', 'first_person:melee_strike_2'),
+                ('first_person:throw_grenade', 'first_person:throw_grenade'),
+                ('first_person:moving', 'first_person:moving'),
+                ('first_person:look', 'first_person:overlays'),
+                ('first_person:look', 'first_person:pitch_and_turn')],
+        'overlay_reference': 'first_person:idle',
+        # C1 rule 4 (Halo 4 blends, Halo 2 CUTS): h2_fp_anim_seams on the first write, both species -- melee 2 5.27 deg
+        # (left fingers 36.5), ready 2.55, melee 1 1.37, reload_full 0.55 deg off idle's first frame -> their last
+        # frames eased onto it (posing, throw, reload_empty already land on it). Fire left as it is (15/s loops it)
+        'end_into': dict({a: ('first_person:idle', 0, 8) for a in (
+            'first_person:melee_strike_1', 'first_person:melee_strike_2', 'first_person:reload_full')},
+            **{'first_person:ready': ('first_person:idle', 0, 6)}),
+        # Halo 4's FRAME events (its .frame_event_list: melee hit 4, reload keyframes 29 / 32, grenade release 8, allow
+        # interruption ...) and one sound per Halo 4 cue at its frame (the SAW's rule; the frame_event_list's sound
+        # events): posing var1 a / b @0 / 46, var2 a / b / c @0 / 38 / 82, every other animation one foley @0
+        'source_events': {'cues': {
+            'first_person:ready': [('su_ready', 0)],
+            'first_person:melee_strike_1': [('su_melee1', 0)],
+            'first_person:melee_strike_2': [('su_melee2', 0)],
+            'first_person:reload_empty': [('su_reload_empty', 0)],
+            'first_person:reload_full': [('su_reload_full', 0)],
+            'first_person:throw_grenade': [('su_throw', 0)],
+            'first_person:posing:var1': [('su_pose1_a', 0), ('su_pose1_b', 46)],
+            'first_person:posing:var2': [('su_pose2_a', 0), ('su_pose2_b', 38), ('su_pose2_c', 82)]}},
+        'drop_ik': ['masterchief'],
+        'clear_sound_ref_flags': True,
+        'weights': {'first_person:posing:var1': 0.5, 'first_person:posing:var2': 0.5},
+        'species': {
+            'masterchief': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+                'source': r'objects\characters\masterchief\fp\weapons\rifle\fp_suppressor',
+                # the SMG for its 17 sound slots (the SAW's / DMR's reason)
+                'seed': r'objects\characters\masterchief\fp\weapons\rifle\fp_smg\fp_smg'},
+            'dervish': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_dervish\dervish_fp_arms.jms',
+                'source': r'objects\characters\dervish\fp\weapons\rifle\fp_suppressor',
+                'seed': r'objects\characters\dervish\fp\weapons\rifle\fp_smg\fp_smg',
+                # the SAW's three Dervish rules (H2_PORT_PLAN "SAW rework" 1-3), from the start
+                'repose': 'direction',
+                'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
+                                 'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
+                'retarget': {'hand_offset_anims': dict(
+                    {a: {'l': DERVISH_LEFT} for a in (
+                        'first_person:idle', 'first_person:posing:var1', 'first_person:posing:var2',
+                        'first_person:fire_1:var1', 'first_person:moving', 'first_person:look')},
+                    **{a: {'l': DERVISH_LEFT, 'edges': e} for a, e in (
+                        ('first_person:reload_empty', {'in': 10, 'out': 10}),
+                        ('first_person:reload_full', {'in': 10, 'out': 10}),
+                        ('first_person:melee_strike_1', {'in': 6, 'out': 8}),
+                        ('first_person:melee_strike_2', {'in': 6, 'out': 8}),
+                        ('first_person:throw_grenade', {'in': 8, 'out': 8}),
+                        ('first_person:ready', {'out': 8}),
+                        ('first_person:put_away', {'in': 3}))})}},
+        },
+        'weapon_dir': SU + r'\fp_suppressor',
+    },
+
+    # step 10 -- h2_port_sounds.py: Halo 4's OWN sounds from MCC's Wwise packages (`h4_bank`, C1's), the player bank
+    # forerunner_smg_player (Halo 1's C2 events). Fire = Halo 4's 'single shot fire for automatics', THREE layers at
+    # once (body 1.09 s, crack 0.33 s, sweetener 0.29 s: Halo 1's C2) -> mixed per permutation. One sound per Halo 4
+    # cue (the SAW's rule). The drop (wea_drop_pistol_fr_bolt_pistol, bank forerunner_bolt_pistol_player), the flyby
+    # (proj_forerunner_whizby_small) and the impact (plasma impact dirt + the forerunner sweetener) from shared banks
+    'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\suppressor_fire.effect',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'suppressor'),
+        'audio_key': 'Suppressor',
+        'wwise_bank': 'forerunner_smg_player',
+        'h4_bank': {
+            'su_fire': [FIRE + ':0', FIRE + ':1', FIRE + ':2'],
+            'su_fire_lod': [FIRE + ':0'],
+            'su_dryfire': ['play_wea_forerunner_smg_player_dry_fire'],
+            'su_ready': [FOLEY + 'ready'],
+            'su_melee1': [FOLEY + 'melee_strike_1'],
+            'su_melee2': [FOLEY + 'melee_strike_2'],
+            'su_reload_empty': [FOLEY + 'reload_empty'],
+            'su_reload_full': [FOLEY + 'reload_full'],
+            'su_throw': [FOLEY + 'throw_grenade'],
+            'su_pose1_a': ['play_smg_first_person_posing_var1_player_a'],
+            'su_pose1_b': ['play_smg_first_person_posing_var1_player_b'],
+            'su_pose2_a': ['play_smg_first_person_posing_var2_player_a'],
+            'su_pose2_b': ['play_smg_first_person_posing_var2_player_b'],
+            'su_pose2_c': ['play_smg_first_person_posing_var2_player_c'],
+            'su_drop': ['play_wea_drop_pistol_fr_bolt_pistol_nonplayer@forerunner_bolt_pistol_player'],
+            'su_flyby': ['play_proj_forerunner_whizby_small@proj_forerunner_whizby_small'],
+            'su_impact': ['play_wea_plasma_impact_dirt@plasma_impact_generic',
+                          'play_wea_forerunner_impact_generic@forerunner_impact_sweetener']},
+        'sounds': {'su_fire': ('su_fire', 'weapon_fire'), 'su_fire_lod': ('su_fire_lod', 'weapon_fire'),
+                   'su_dryfire': ('su_dryfire', 'weapon_empty'),
+                   'su_ready': ('su_ready', 'weapon_ready'),
+                   'su_melee1': ('su_melee1', 'weapon_melee'), 'su_melee2': ('su_melee2', 'weapon_melee'),
+                   'su_reload_empty': ('su_reload_empty', 'weapon_reload'),
+                   'su_reload_full': ('su_reload_full', 'weapon_reload'),
+                   'su_throw': ('su_throw', 'weapon_animation'),
+                   'su_pose1_a': ('su_pose1_a', 'weapon_animation'), 'su_pose1_b': ('su_pose1_b', 'weapon_animation'),
+                   'su_pose2_a': ('su_pose2_a', 'weapon_animation'), 'su_pose2_b': ('su_pose2_b', 'weapon_animation'),
+                   'su_pose2_c': ('su_pose2_c', 'weapon_animation'),
+                   'su_drop': ('su_drop', 'object_impacts'),
+                   'su_flyby': ('su_flyby', 'projectile_flyby'), 'su_impact': ('su_impact', 'projectile_impact')},
+        'repoint_fx': [(r'sound\weapons\smg\fire', 'su_fire'),
+                       (r'sound_remastered\weapons\smg\fire_lod', 'su_fire_lod')],
+        'repoint_weapon': [(r'sound\weapons\smg\dryfire', 'su_dryfire')],
+        'repoint_tags': [(PJ, r'sound\weapons\plasma_rifle\plasma_proj', 'su_flyby'),
+                         (FX + r'\suppressor.material_effects', r'sound\weapons\smg\smg_drop', 'su_drop'),
+                         (FX + r'\suppressor.material_effects', r'sound\weapons\smg\smg_drop_soft', 'su_drop'),
+                         (FX + r'\suppressor_shard.material_effects', r'sound\weapons\plasma_rifle\plasma_rifle_drop', 'su_drop'),
+                         (FX + r'\suppressor_shard.material_effects', r'sound\weapons\plasma_rifle\plasma_rifle_drop_soft', 'su_drop'),
+                         (FX + r'\suppressor_shard.material_effects', r'sound\weapons\plasma_rifle\plasma_hit', 'su_impact')],
+        # the SMG seed's 17 references, all repointed (the dual ones unused: a single-wield weapon)
+        'graph_sounds': SMG_GRAPH_SOUNDS,
+        'graph_sound_dir': r'sound\weapons\smg' + '\\',
+        'gain': {},
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_suppressor_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_suppressor_graphs_before_sounds',
+    },
+    # BORROWED sounds kept ON PURPOSE (port_sound_refs prints them KEEP): Halo 4's ammo pickup is in no MCC bank (the
+    # SAW's / Halo 1's finding) -- the SMG's, as the SAW (user 2026-10-23)
+    'sound_keeps': {r'sound\weapons\smg\smg_ammo': "Halo 4's ammo pickup is in no MCC bank (the SAW's keep)"},
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (48, 192)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
