@@ -149,8 +149,9 @@ PORT = {
         # BOOT 1 (user: the flash 'is not on the muzzle' -- 'too low'): the FP marker sits dead centre on the barrel
         # front (h2_fp_marker_pose: 0.12 cm), the game draws 0.03 wu below it -- the Focus Rifle's liquid arc (B7 rule
         # 2) and Halo 1's Suppressor flash (3 units up) measured the same. Both FP markers lifted 0.03 (world untouched)
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.0, 0.0, 0.03)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.0, 0.0, 0.03))},
+        # BOOT 2 (user: 'too far up now -- halfway down and slightly away from the camera'): up 0.015, forward 0.01
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['suppressor', r'suppressor\fp_suppressor'],
@@ -205,7 +206,15 @@ PORT = {
                    (MAT + r'\smg.material_effects', FX + r'\suppressor.material_effects'),
                    (MAT + r'\plasma_rifle.material_effects', FX + r'\suppressor_shard.material_effects'),
                    (PRFX + r'\plasma_streak.contrail', FX + r'\suppressor_streak.contrail'),
-                   (PRFX + r'\plasma_streak.light_volume', FX + r'\suppressor_streak.light_volume')],
+                   (PRFX + r'\plasma_streak.light_volume', FX + r'\suppressor_streak.light_volume'),
+                   # BOOT 2 (user: 'only the impact effect is left plasma blue'): the PR bolt's impact (48 materials) and
+                   # fizzle (5), with the fizzle's two coloured decals, as the shard's own (recoloured below). The
+                   # per-material impact_plasma_medium\* are grey dust / warm sparks and the plasma_burn scorch is
+                   # white-tinted: Bungie's, kept
+                   (r'effects\impact\plasma_fast\plasma_rifle\impact.effect', FX + r'\suppressor_impact.effect'),
+                   (r'effects\impact\plasma_fast\plasma_rifle\fizzle.effect', FX + r'\suppressor_fizzle.effect'),
+                   (r'effects\decals\bullet_holes\plasma_blue_fizzle.decal', FX + r'\suppressor_fizzle.decal'),
+                   (r'effects\decals\bullet_holes\plasma_green_outer_glow_large.decal', FX + r'\suppressor_fizzle_glow.decal')],
         # THE 3P LABEL: the BATTLE RIFLE's (`rifle` / `br`, the SAW's / AR's) -- every character's 3P graph holds the
         # two-handed BR; the SMG's `smg` is one-handed in the Elite's (the Storm Rifle's Armed rule 6)
         'string_ids': {'rifle': 'rifle', 'smg': 'br'},
@@ -223,7 +232,22 @@ PORT = {
             (FX + r'\suppressor_fire.effect', '01100000ffffffff0000803f00000000ffffffff0000803f0000803f',
              '0110000028aaffff0000803f0000000028aaffff0000803f0000803f'),
             (FX + r'\suppressor_fire.effect', '01200000c1c6c6000000803f00000000ffffffff0000803f0000803f',
-             '012000001f83c4000000803f0000000028aaffff0000803f0000803f')],
+             '012000001f83c4000000803f0000000028aaffff0000803f0000803f')] + [
+            # BOOT 2: the impact's cyan (128,255,255 -> 0,255,255) and the fizzle's light blues / green -> Halo 4's orange
+            # (A bright 255,200,80 / 255,170,60; B deep 255,120,20); the white smoke left. Runs of type 0 are STORED 20
+            # bytes long (tool's export pads them to 28: the Concussion Rifle's trap) -- matched at the stored length
+            (FX + r'\suppressor_impact.effect', '00200000ffff80000000803f00000000ffff0000',
+             '0020000050c8ff000000803f000000001478ff00'),
+            (FX + r'\suppressor_fizzle.effect', '01200800efcd56000000803f00000000e98c69000000803f0000803f',
+             '0120080050c8ff000000803f000000001478ff000000803f0000803f'),
+            (FX + r'\suppressor_fizzle.effect', '00200000ec8d79000000803f00000000f3c27200',
+             '002000003caaff000000803f000000001478ff00'),
+            (FX + r'\suppressor_fizzle.effect', '00200000e8937d000000803f00000000ecbb7900',
+             '002000003caaff000000803f0000000050c8ff00'),
+            (FX + r'\suppressor_fizzle.effect', '0020000080ff80000000803f0000000080ff0000',
+             '0020000050c8ff000000803f000000001478ff00'),
+            (FX + r'\suppressor_fizzle.effect', '0020000071ff86d90000803f0000000077ff85cc',
+             '002000003caaffd90000803f000000001478ffcc')],
         'wiring': [
             (WP, 'hlmt', SMG + r'\smg', SU + r'\suppressor', 'world model'),
             (SU + r'\suppressor.model', 'mode', BR + r'\battle_rifle', SU + r'\suppressor',
@@ -251,6 +275,13 @@ PORT = {
             # the trail and the light volume pool ONE path (two classes): each by nth (B3's)
             (PJ, 'cont', PRFX + r'\plasma_streak', FX + r'\suppressor_streak', 'the trail', {'nth': 0}),
             (PJ, 'MGS2', PRFX + r'\plasma_streak', FX + r'\suppressor_streak', 'the light volume', {'nth': 0}),
+            # boot 2: the fizzle's decals. The shard's own impact / fizzle in its material effects is the config's own
+            # step (the two 46-character paths pool together): `python ports_h2\suppressor.py --repoint-impacts`
+
+            (FX + r'\suppressor_fizzle.effect', 'deca', r'effects\decals\bullet_holes\plasma_blue_fizzle',
+             FX + r'\suppressor_fizzle', 'the fizzle decal'),
+            (FX + r'\suppressor_fizzle.effect', 'deca', r'effects\decals\bullet_holes\plasma_green_outer_glow_large',
+             FX + r'\suppressor_fizzle_glow', 'the fizzle glow decal'),
         ],
         'shared': [(r'objects\weapons\damage_effects\*_melee', 'shared by every Halo 2 weapon (Halo 4 names strike_melee too)'),
                    (r'objects\powerups\smg_ammo\smg_ammo', "the SMG's ammo pickup item (unused in campaign)"),
@@ -313,6 +344,14 @@ PORT = {
             # the GLOW's bloom shader (textures: the fuel rod's flak_cannon_glowing, reseeded every textures run -- so this
             # row after it): its emissive colour is the fuel rod's green 0.25 / 1 / 0.25 -> Halo 4's hardlight orange
             (SU + r'\shaders\suppressor_glow.shader', 'const color', 'parameters', 2, 0, [1.0, 0.75, 0.13]),
+            # BOOT 2 (user: 'slightly more glow, ramp it up if possible'): the fuel rod's bloom 1 -> 2, emissive power 5 -> 10
+            (SU + r'\shaders\suppressor_glow.shader', 'const value', 'parameters', 8, 0, 2.0),
+            (SU + r'\shaders\suppressor_glow.shader', 'const value', 'parameters', 4, 0, 10.0),
+            # boot 2: the fizzle's decals (clones of Bungie's blue fizzle / green glow) -> Halo 4's orange
+            (FX + r'\suppressor_fizzle.decal', 'color lower bounds', '', 0, 0, [1.0, 0.6, 0.15]),
+            (FX + r'\suppressor_fizzle.decal', 'color upper bounds', '', 0, 0, [1.0, 0.6, 0.15]),
+            (FX + r'\suppressor_fizzle_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.55, 0.1]),
+            (FX + r'\suppressor_fizzle_glow.decal', 'color upper bounds', '', 0, 0, [1.0, 0.5, 0.08]),
         ] + [
             # step 4b (port_field_audit --port h2:suppressor, list 2: the chain's ratio Halo 4 Suppressor / its AR x
             # the H2 SMG): illumination recovery 0.04 / 0.1 x 0.05; the air damage range 0..60 (by name; inert without
@@ -532,6 +571,10 @@ PORT = {
         # at its end, Halo 4's whole motion)
         'end_into': {a: ('first_person:idle', 0, 8) for a in (
             'first_person:melee_strike_1', 'first_person:melee_strike_2', 'first_person:reload_full')},
+        # BOOT 2 (user: 'it jumps into idle from one moment to the other very quickly'): Halo 4 BLENDS the finished ready
+        # into idle, Halo 2 cuts -> 8 frames APPENDED after Halo 4's own 20, slerped onto idle's first frame
+        # (h2_port_fp_anims `end_tail`, new for C2); the weapon's ready time 1.3 s covers the longer animation
+        'end_tail': {'first_person:ready': ('first_person:idle', 0, 8)},
         # Halo 4's FRAME events (its .frame_event_list: melee hit 4, reload keyframes 29 / 32, grenade release 8, allow
         # interruption ...) and one sound per Halo 4 cue at its frame (the SAW's rule; the frame_event_list's sound
         # events): posing var1 a / b @0 / 46, var2 a / b / c @0 / 38 / 82, every other animation one foley @0 (the
@@ -632,7 +675,8 @@ PORT = {
         # BOOT 1 (user: 'volume is too high compared to vanilla weapons on firing'): su_fire's active RMS -11 dB (the
         # Storm Rifle's / AR's -14 / -15) and each shot's body rings 1.1 s -- at 15/s they stack. -6 dB on both fire sounds
         # against the default -3 (`gain` is the absolute gain base, not an offset: -9)
-        'gain': {'su_fire': -9.0, 'su_fire_lod': -9.0},
+        # BOOT 2 (user: 'much better, just a tad quieter: 1 dB lower') -> -10
+        'gain': {'su_fire': -10.0, 'su_fire_lod': -10.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_suppressor_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_suppressor_graphs_before_sounds',
@@ -696,3 +740,59 @@ PORT = {
                        'from_weapon': SW + r'\storm_forerunner_smg',
                        'donor_weapon': SMG + r'\smg'},
 }
+
+
+# ------------------------------------------------------------------------------------------------- the impact repoint
+# BOOT 2 (user: 'only the impact effect is left plasma blue'): the shard's material effects name the PR bolt's impact
+# (48 materials) and fizzle (5). Both paths are 46 characters, so h2_tagref.retarget_all refuses either one (53 'effe'
+# records of that length, not every copy the one path): a loose tag never says which record owns which pooled string.
+# The two NEW paths are the same length too (57), so every one of those records takes the new length, and each pooled
+# string is replaced by its own name -- which record owns which string no longer matters. Proved by tool.exe: the
+# reference list = the old one with exactly these swaps, every numeric field as before; else the tag is put back.
+#     python ports_h2\suppressor.py --repoint-impacts        (after h2_port_weapon; a re-run says 'already')
+IMPACTS = [(r'effects\impact\plasma_fast\plasma_rifle\impact', FX + r'\suppressor_impact'),
+           (r'effects\impact\plasma_fast\plasma_rifle\fizzle', FX + r'\suppressor_fizzle')]
+
+
+def repoint_impacts():
+    import struct
+    import sys
+    sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    import h2_tagfield as tf
+    import h2_tagref
+    path = _os.path.join(h2_tagref.H2EK, 'tags', FX + r'\suppressor_shard.material_effects')
+    before = h2_tagref.references(path)
+    if not any(r == ('effe', old) for old, _new in IMPACTS for r in before):
+        print('   suppressor_shard.material_effects   impacts already repointed')
+        return
+    olds = set(len(o) for o, _n in IMPACTS)
+    news = set(len(n) for _o, n in IMPACTS)
+    assert len(olds) == 1 and len(news) == 1, 'the trick needs one old and one new length'
+    old_len, new_len = olds.pop(), news.pop()
+    data = open(path, 'rb').read()
+    recs = h2_tagref.records(data, old_len, 'effe')
+    at = sorted((a, old, new) for old, new in IMPACTS for a in h2_tagref.pooled(data, old))
+    want_count = sum(before.count(('effe', old)) for old, _n in IMPACTS)
+    if len(recs) != len(at) or len(at) != want_count:
+        raise SystemExit('records %d, pooled strings %d, tool reports %d: not the expected pool' % (
+            len(recs), len(at), want_count))
+    rows = tf.read_all(tf.export(path))
+    out = bytearray(data)
+    for rec in recs:
+        struct.pack_into('<I', out, rec + 8, new_len)         # lengths first (h2_tagref's rule)
+    for start, old, new in reversed(at):
+        out[start:start + len(old)] = new.encode('latin-1')
+    open(path, 'wb').write(bytes(out))
+    after = h2_tagref.references(path)
+    expect = [('effe', dict(IMPACTS)[p]) if (c == 'effe' and p in dict(IMPACTS)) else (c, p) for c, p in before]
+    ok = after == expect and [r for r in tf.read_all(tf.export(path))] == rows
+    if not ok:
+        open(path, 'wb').write(data)
+        raise SystemExit('tool.exe disagrees -- the material effects put back')
+    print('   suppressor_shard.material_effects   %d impact / fizzle references repointed (tool-verified)' % len(at))
+
+
+if __name__ == '__main__':
+    import sys as _sys
+    if '--repoint-impacts' in _sys.argv:
+        repoint_impacts()
