@@ -19615,26 +19615,26 @@
 							{ "step": "*0.8", "field": "Evasion Delay Time", "harder_when": "decreased", "min": 0 }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 }
 						],
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*1.2", "field": "Evasion Proximity Threshold", "block": "Evasion Properties", "harder_when": "increased", "min": 0 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*1.2", "field": "Evasion Proximity Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0 }
 						],
 						"Halo 4": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*1.2", "field": "Evasion Proximity Threshold", "block": "Evasion Properties", "harder_when": "increased", "min": 0 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*1.2", "field": "Evasion Proximity Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0 }
 						]
 					}
 				},
@@ -19656,34 +19656,34 @@
 							{ "step": "*1.2", "field": "Target Search Time Max", "group": "Search Time", "harder_when": "increased", "min": 0 }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo 4": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						]
 					}
 				},
@@ -21125,28 +21125,28 @@
 							{ "step": "*0.8", "field": "Evasion Delay Time", "harder_when": "decreased", "min": 0 }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 }
 						],
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 }
 						],
 						"Halo 4": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 }
 						]
 					}
 				},
@@ -21168,34 +21168,34 @@
 							{ "step": "*1.2", "field": "Target Search Time Max", "group": "Search Time", "harder_when": "increased", "min": 0 }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo 4": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						]
 					}
 				},
@@ -22026,34 +22026,34 @@
 							{ "step": "*1.2", "field": "Target Search Time Max", "group": "Search Time", "harder_when": "increased", "min": 0 }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo 4": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						]
 					}
 				},
@@ -22295,7 +22295,7 @@
 					"tag": {"Halo 1": "actr characters\\floodcombat*", "Halo 2": "char objects\\characters\\floodcombat*", "Halo 3": "char objects\\characters\\floodcombat*"},
 					"split_from": "Melee Leap",
 					"targets": [
-						{ "step": "*1.2", "field": "Melee Leap Range", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Melee Leap Range", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Melee Leap Velocity": {
@@ -22306,9 +22306,9 @@
 					"split_from": "Melee Leap",
 					"targets": [
 						{ "step": "*1.2", "field": "Melee Leap Velocity", "games": ["Halo 1"], "group": "Leap Velocity", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Ideal Leap Velocity", "block": "Charge Properties", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"], "group": "Leap Velocity", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Maximum Leap Velocity", "block": "Charge Properties", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"], "group": "Leap Velocity", "harder_when": "increased" },
-						{ "step": "*1.2", "field": "Melee Leap Ballistic", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Ideal Leap Velocity", "block": "Charge Properties", "index": "all", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"], "group": "Leap Velocity", "harder_when": "increased" },
+						{ "step": "*1.2", "field": "Maximum Leap Velocity", "block": "Charge Properties", "index": "all", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"], "group": "Leap Velocity", "harder_when": "increased" },
+						{ "step": "*1.2", "field": "Melee Leap Ballistic", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Melee Leap Chance": {
@@ -22318,7 +22318,7 @@
 					"tag": {"Halo 1": "actr characters\\floodcombat*", "Halo 2": "char objects\\characters\\floodcombat*", "Halo 3": "char objects\\characters\\floodcombat*"},
 					"split_from": "Melee Leap",
 					"targets": [
-						{ "step": "*1.2", "field": "Melee Leap Chance", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "min": 0, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Melee Leap Chance", "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "min": 0, "harder_when": "increased" }
 					]
 				},
 				"Crouch Chance": {
@@ -25202,19 +25202,19 @@
 					},
 					"targets": {
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 }
 						],
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 }
+							{ "step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 }
 						],
 						"Halo Reach": [
-							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0 },
-							{ "step": "*1.2", "field": "Evasion Proximity Threshold", "block": "Evasion Properties", "harder_when": "increased", "min": 0 }
+							{ "step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0 },
+							{ "step": "*1.2", "field": "Evasion Proximity Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0 }
 						]
 					}
 				},
@@ -25230,28 +25230,28 @@
 					},
 					"targets": {
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0 },
-							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0 },
-							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0 },
+							{ "step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0 },
+							{ "step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased" }
 						]
 					}
 				},
@@ -25283,12 +25283,12 @@
 					},
 					"targets": {
 						"Halo 3": [
-							{ "step": "*1.2", "field": "Leader Abandoned Berserk Chance", "block": "Charge Properties", "harder_when": "increased", "min": 0, "max": 1 }
+							{ "step": "*1.2", "field": "Leader Abandoned Berserk Chance", "block": "Charge Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Leader Killed Berserk Chance", "block": "Charge Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*1.2", "field": "Peer Killed Berserk Chance", "block": "Charge Properties", "harder_when": "increased", "min": 0, "max": 1 },
-							{ "step": "*1.2", "field": "Friendly Killed Maximum Berserk Distance", "block": "Charge Properties", "harder_when": "increased", "min": 0 }
+							{ "step": "*1.2", "field": "Leader Killed Berserk Chance", "block": "Charge Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*1.2", "field": "Peer Killed Berserk Chance", "block": "Charge Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1 },
+							{ "step": "*1.2", "field": "Friendly Killed Maximum Berserk Distance", "block": "Charge Properties", "index": "all", "harder_when": "increased", "min": 0 }
 						]
 					}
 				},
@@ -27749,7 +27749,7 @@
 					"desc": "How readily they dodge -- chance, how much danger sets it off, and how soon they try again.",
 					"game": ["Halo 1", "Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 1": "actr characters\\marine* & characters\\crewman\\*", "Halo 2": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_dress & objects\\characters\\marine\\ai\\marine_wounded", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*", "Halo Reach": "char objects\\characters\\marine\\ai\\trooper & objects\\characters\\marine\\ai\\trooper_odst & objects\\characters\\marine\\ai\\trooper_odst_jetpack & objects\\characters\\marine\\ai\\trooper_pilot & objects\\characters\\marine\\ai\\trooper_pilot_flying & objects\\characters\\marine\\ai\\trooper_sgt & objects\\characters\\marine\\ai\\trooper_space & objects\\characters\\marine_female\\ai\\trooper_female", "Halo 4": "char objects\\characters\\storm_marine\\ai\\storm_marine* & objects\\characters\\storm_marine\\ai\\storm_fleet_officer & objects\\characters\\storm_spartans_ai\\ai\\storm_spartan_ai & objects\\characters\\storm_civilian_male\\ai\\storm_scientist_male_armed & objects\\characters\\storm_civilian_female\\ai\\storm_scientist_female_armed"},
-					"targets": {"Halo 1": [{"step": "*0.8", "field": "Attacking Evasion Threshold", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Defending Evasion Threshold", "harder_when": "decreased", "min": 0}, {"step": "*1.2", "field": "Evasion Seek-Cover Chance", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Delay Time", "harder_when": "decreased", "min": 0}], "Halo 2": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}], "Halo 3": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}], "Halo 3: ODST": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}], "Halo Reach": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}, {"step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1}], "Halo 4": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "harder_when": "decreased", "min": 0}, {"step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "harder_when": "increased", "min": 0, "max": 1}]},
+					"targets": {"Halo 1": [{"step": "*0.8", "field": "Attacking Evasion Threshold", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Defending Evasion Threshold", "harder_when": "decreased", "min": 0}, {"step": "*1.2", "field": "Evasion Seek-Cover Chance", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Delay Time", "harder_when": "decreased", "min": 0}], "Halo 2": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}], "Halo 3": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}], "Halo 3: ODST": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}], "Halo Reach": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}, {"step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1}], "Halo 4": [{"step": "*1.2", "field": "Evasion Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1}, {"step": "*0.8", "field": "Evasion Danger Threshold", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}, {"step": "*0.8", "field": "Evasion Delay Timer", "block": "Evasion Properties", "index": "all", "harder_when": "decreased", "min": 0}, {"step": "*1.2", "field": "Dive Retreat Chance", "block": "Evasion Properties", "index": "all", "harder_when": "increased", "min": 0, "max": 1}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Attacking Evasion Threshold: crewman, crewman set, marine, marine major +2 more 0..1.55; Halo 1 Defending Evasion Threshold: crewman, crewman set, marine, marine major +2 more 0..0.9; Halo 1 Evasion Seek-Cover Chance: crewman, crewman set, marine, marine major +2 more 0..0.9; Halo 1 Evasion Delay Time: crewman, crewman set, marine, marine major +2 more 0..4; Halo 2 Evasion Chance: marine 0.25..0.75; Halo 2 Evasion Danger Threshold: marine 4..6; Halo 2 Evasion Delay Timer: marine 1.5..4.5; Halo 3 Evasion Chance: marine 0.25..0.75; Halo 3 Evasion Danger Threshold: marine 4..6; Halo 3 Evasion Delay Timer: marine 1.5..4.5; Halo 3: ODST Evasion Chance: marine 0.25..0.75; Halo 3: ODST Evasion Danger Threshold: marine 4..6; Halo 3: ODST Evasion Delay Timer: marine 1.5..4.5; Halo Reach Evasion Chance: trooper 0.5; Halo Reach Evasion Danger Threshold: trooper 5; Halo Reach Evasion Delay Timer: trooper 3; Halo Reach Dive Retreat Chance: trooper 0; Halo 4 Evasion Chance: storm_marine, storm_marine_m60, storm_spartan_ai 0.2..0.5; Halo 4 Evasion Danger Threshold: storm_marine, storm_marine_m60, storm_spartan_ai 1.8..5; Halo 4 Evasion Delay Timer: storm_marine, storm_marine_m60, storm_spartan_ai 3..4; Halo 4 Dive Retreat Chance: storm_spartan_ai 0..0.25."
 				},
 				"Search": {
@@ -27757,7 +27757,7 @@
 					"desc": "How long and how far they hunt for you once they lose track of you.",
 					"game": ["Halo 1", "Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 1": "actr characters\\marine* & characters\\crewman\\*", "Halo 2": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_dress & objects\\characters\\marine\\ai\\marine_wounded", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*", "Halo Reach": "char objects\\characters\\marine\\ai\\trooper & objects\\characters\\marine\\ai\\trooper_odst & objects\\characters\\marine\\ai\\trooper_odst_jetpack & objects\\characters\\marine\\ai\\trooper_pilot & objects\\characters\\marine\\ai\\trooper_pilot_flying & objects\\characters\\marine\\ai\\trooper_sgt & objects\\characters\\marine\\ai\\trooper_space & objects\\characters\\marine_female\\ai\\trooper_female", "Halo 4": "char objects\\characters\\storm_marine\\ai\\storm_marine* & objects\\characters\\storm_marine\\ai\\storm_fleet_officer & objects\\characters\\storm_spartans_ai\\ai\\storm_spartan_ai & objects\\characters\\storm_civilian_male\\ai\\storm_scientist_male_armed & objects\\characters\\storm_civilian_female\\ai\\storm_scientist_female_armed"},
-					"targets": {"Halo 1": [{"step": "*1.2", "field": "Target Search Time", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Target Search Time Max", "group": "Search Time", "harder_when": "increased", "min": 0}], "Halo 2": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo 3": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo Reach": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo 4": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Distance", "block": "Search Properties", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}]},
+					"targets": {"Halo 1": [{"step": "*1.2", "field": "Target Search Time", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Target Search Time Max", "group": "Search Time", "harder_when": "increased", "min": 0}], "Halo 2": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo 3": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Minimum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Minimum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Minimum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo Reach": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}], "Halo 4": [{"step": "*1.2", "field": "Search Time", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Time Max", "block": "Search Properties", "index": "all", "group": "Search Time", "harder_when": "increased", "min": 0}, {"step": "*1.2", "field": "Search Distance", "block": "Search Properties", "index": "all", "harder_when": "increased", "min": 0}, {"step": "*0.8", "field": "Maximum Presearch Time", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}, {"step": "*0.8", "field": "Maximum Presearch Time Max", "block": "Pre-Search Properties", "index": "all", "group": "Maximum Presearch Time", "min": 0, "harder_when": "decreased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Target Search Time: crewman, crewman set, marine, marine major +2 more 0..5; Halo 1 Target Search Time Max: crewman, crewman set, marine, marine major +2 more 0..7; Halo 2 Search Time: marine 10..30; Halo 2 Search Time Max: marine 15..45; Halo 2 Minimum Presearch Time: marine 2..6; Halo 2 Minimum Presearch Time Max: marine 4..8; Halo 2 Maximum Presearch Time: marine 4..10; Halo 2 Maximum Presearch Time Max: marine 8..16; Halo 3 Search Time: marine 10..30; Halo 3 Search Time Max: marine 15..45; Halo 3 Minimum Presearch Time: marine 2..6; Halo 3 Minimum Presearch Time Max: marine 4..8; Halo 3 Maximum Presearch Time: marine 4..10; Halo 3 Maximum Presearch Time Max: marine 8..16; Halo 3: ODST Search Time: marine 10..30; Halo 3: ODST Search Time Max: marine 15..45; Halo 3: ODST Minimum Presearch Time: marine 2..6; Halo 3: ODST Minimum Presearch Time Max: marine 4..8; Halo 3: ODST Maximum Presearch Time: marine 4..10; Halo 3: ODST Maximum Presearch Time Max: marine 8..16; Halo Reach Search Time: trooper 25; Halo Reach Search Time Max: trooper 30; Halo Reach Search Distance: trooper 5; Halo Reach Maximum Presearch Time: trooper 12; Halo Reach Maximum Presearch Time Max: trooper 12; Halo 4 Search Time: storm_marine, storm_marine_m60, storm_spartan_ai 25; Halo 4 Search Time Max: storm_marine, storm_marine_m60, storm_spartan_ai 30; Halo 4 Search Distance: storm_marine, storm_marine_m60, storm_spartan_ai 5; Halo 4 Maximum Presearch Time: storm_marine, storm_marine_m60, storm_spartan_ai 12; Halo 4 Maximum Presearch Time Max: storm_marine, storm_marine_m60, storm_spartan_ai 12."
 				},
 				"Defensive Cover": {

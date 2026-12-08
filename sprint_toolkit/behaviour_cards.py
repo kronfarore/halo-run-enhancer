@@ -100,6 +100,12 @@ def tgt(field, block=None, **kw):
     d = {'field': field}
     if block:
         d['block'] = block
+        # Every element of the block, unless the caller names one. From Halo 2 to ODST
+        # the Evasion, Search, Pre-Search and Charge Properties blocks hold THREE
+        # elements -- the Normal / Timid / Aggressive sets a squad's style selects --
+        # and a row with no index writes element 0 only: 'Elite: Evasion Properties'
+        # took Evasion Chance [0.5, 0.75, 0.25] to [0.6, 0.75, 0.25] (review U5 EN6).
+        d['index'] = 'all'
     d.update(kw)
     return d
 

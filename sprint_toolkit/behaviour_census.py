@@ -221,14 +221,24 @@ def main():
                         continue
                     g['tags'].setdefault(fm, set()).add(tp)
                     for name, blk in fields:
+                        # EVERY element of the block: read_tag_field answers with the
+                        # first leaf whatever the index says, so the census saw one of
+                        # the three attitude sets Halo 2 / 3 / ODST keep in these blocks
+                        # and the cards were written for that one (review U5 EN6)
+                        vals = []
                         try:
-                            v = m.read_tag_field(base, name, plug, blk, 'all', 0)
+                            for i in range(32 if blk else 1):
+                                v = m.read_tag_field(base, name, plug, blk, i, 0)
+                                if v is None:
+                                    break
+                                vals.append(v)
                         except Exception:
-                            v = None
-                        if isinstance(v, (int, float)) and v and v != -1:
-                            key = '%s: %s' % (cls, name if not blk else blk + '/' + name)
-                            g['fields'].setdefault(key, {}).setdefault(fm, []).append(
-                                (tp.rsplit(S, 1)[-1], round(float(v), 3)))
+                            vals = []
+                        for v in vals:
+                            if isinstance(v, (int, float)) and v and v != -1:
+                                key = '%s: %s' % (cls, name if not blk else blk + '/' + name)
+                                g['fields'].setdefault(key, {}).setdefault(fm, []).append(
+                                    (tp.rsplit(S, 1)[-1], round(float(v), 3)))
                     if cls == 'char' and flag_fields and by_index:
                         try:
                             bits = berserk_style_bits(m, refs, flag_fields, base, by_index)
