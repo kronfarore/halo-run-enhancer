@@ -290,6 +290,19 @@ def build(key, level, profiles, rounds, keep_kit_map=False, armed=None, share=1.
                 if armed:
                     print('   (Armed = %s AI rows; shieldless Jackals, Grunt teach + half '
                           'rate, species skill)' % ('BALANCED' if balanced else 'DEFAULT'))
+                # THE ARBITER'S FLASHLIGHT AS THE ENHANCER SHIPS IT (the Suppressor, C2 boots 3-4, 2026-12-08; user:
+                # 'this is the flashlight fix and should be part of the tooling'): the kit gives his FP arms the Chief's
+                # marker spot (-0.03, 0.06, 0.09: above and left of the crosshair) and only the patcher's
+                # h2_arbiter_flashlight.apply moves it onto the view axis (and his 3P lights head -> flashlight). A test
+                # map is never patched, so every Arbiter flashlight check saw the kit spot; ON here = the option's ON
+                import h2_arbiter_flashlight
+                import halo2_map
+                tm = os.path.join(TEST_DIR, level + '.map')
+                fm = halo2_map.Halo2Map(tm)
+                line = h2_arbiter_flashlight.apply(fm, True)
+                if line:
+                    fm.save(tm)
+                print('   %s' % (line or 'Arbiter flashlight: nothing to switch (no Arbiter in this level)'))
         finally:
             for f, k in keep.items():
                 if f == kit_map and keep_kit_map:
