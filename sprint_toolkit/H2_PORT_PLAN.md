@@ -1878,7 +1878,10 @@ ratio HALVES a Halo 4 bolt (Halo 2's uncharged bolt 7 vs Halo 4's 14), where Hal
 3. **PIN THE FP BASE (`pin_base`) on every kind 'h4' port.** The re-solve leaves `base` far off its bind (Storm Rifle 27.5
    deg, the SAW 52 deg) and Halo 2 hangs the first-person flashlight on the arms' marker on `base` -- boot 2: 'the flashlight
    is not centred on the Arbiter'. Check: `h2_fp_base_check.py <key>` (0 deg after the pin). The SAW (52 deg): the user's
-   call 2026-12-05 -- left until it comes up in play.
+   call 2026-12-05 -- left until it comes up in play. **GUN `flashlight` MARKERS ARE HARMLESS (2026-12-09, one boot on The
+   Arbiter, all 15 done ports at enhancer_marker1 + the patch):** barrel (AR, DMR, Needle Rifle) and grip markers alike sit
+   'only slightly off' the vanilla Plasma Rifle, as do the ports with none; ONLY the SAW is 'completely mispositioned' -- its
+   unpinned 52-59 deg `base` (every other port reads 0 deg). Nothing dropped; the SAW needs `pin_base` (it has now come up).
 4. **Halo 4 BLENDS, Halo 2 CUTS (B7 rule 4 holds for Halo 4):** h2_fp_anim_seams after every --write; `end_into` (now for kind
    h4, targets earlier in `map`). Halo 4's `overheated` is not between its neighbours: `{'hold': n}` of overheating's end (a
    still pose: tool warns 'no animated nodes'; it plays).
