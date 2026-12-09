@@ -1898,3 +1898,56 @@ port_volume 'Storm Rifle' 0.15 (the next port 0.16).
 U+E14A captured 4a61482, resident), 4b re-run (8 decisions), 5b reports/h2_storm_rifle_5b.txt, fire rule k 1.000, catalog
 35 rows (7d93c0d), AI entry (ace9d11), port_backup F:\HaloPortBackups\2026-12-05_storm-rifle-h2-final, enhancer hand-off
 in the shared notes (`c1_storm_rifle_progress.md`).
+
+## C2: what the Suppressor taught (2026-12-08 / 12-09, Step 10 alone, the Halo 4 route's first follower, DONE) -- for the seven Halo 4 ports after it
+
+Halo 4's Suppressor is a complete Halo 2 port: `ports_h2/suppressor.py`. Tested in game, CLASSIC, 7 boots: Outskirts
+(Original, boot 1; Marine trade), The Arbiter (Balanced, boot 2; Armed Elite / Grunt + trades), Sacred Icon (Armed Sentinel,
+boot 3; Armed Flood + the Arbiter's flashlight, boots 4 / 4b), Outskirts (Armed Jackal shieldless, boot 5; Brute / Drone at
+share 1, boot 6). Every item confirmed by the user. Residency: palette entry in all 13; ships with the batched rebuild.
+PORTING "Halo 2: the Suppressor, wave C2" is the recipe; the shared notes' `c2_suppressor_progress.md` the log.
+
+**Step 4a (user):** the SAW's chain (AR Halo 4 > Halo 3, SMG Halo 3 > Halo 2) with its cone re-check, plasma_fast kept,
+and the shard at HALO 4'S OWN SPEED (60 -> 15 wu/s over 0..2.5 wu): a decelerating projectile keeps its own curve -- the
+sibling-ratio re-check (16 -> 4) is for a CONSTANT-speed bolt. Read the source's initial / final velocity AND its
+acceleration range before ratioing a speed.
+
+**The C1 route, second port -- what HELD (now RULES for the seven after it):**
+1. **No new reader** (`h4:` through the Halo 3 tools, kind 'h3' geometry / textures, `h3_weapon_values --kit h4`). RULE.
+2. **PIN THE FP BASE** (`pin_base`; base 0 deg after, both species). RULE.
+3. **Halo 4 BLENDS, Halo 2 CUTS** -- held, and wider than C1 saw: it is not only the cuts INTO an animation (`end_into`)
+   but the END of one that Halo 4 blends into idle (ready: 'jumps into idle'). RULE: run h2_fp_anim_seams on every
+   --write and give every non-overlay animation whose end sits off idle an `end_tail` (NEW, h2_port_fp_anims:
+   `{anim: (target, frame, n)}`, n frames slerped onto the target's frame; 8 frames at 30 fps were right).
+4. **`h4_bank` sounds, one per Halo 4 cue.** RULE. A cue whose foley is not in MCC's bank plays nothing (the throw
+   cue): drop it. `gain` is the ABSOLUTE gain base (default -3): -3 dB = gain -6, not -3.
+5. **The CUI crosshair at px_per_unit 1.343.** 'Good' first time again. RULE.
+6. **The Armed rules for a two-handed port** (shieldless Jackals, the Grunt half rate, replace the start squads). RULE;
+   plus: `--share` < 1 is a per-unit random draw, so a start squad can come out all-unarmed (boot 5's Brutes / Drones)
+   -- test each species at `--share 1`.
+NOT exercised here (still C1 observations): the materials' heat functions (a magazine weapon), the rifle plate `boxes`
+(the BR plate's box is rifle-sized already).
+
+**New observations (one port each, unless said):**
+- **The FP flash ~0.03 wu low**: THIRD port (B7's arc, Halo 1's C2 flash, this) -> RULE: lift FP `primary_trigger` /
+  `muzzle_flash` by marker_offsets from the start; here (0.01 forward, 0, 0.015 up) after +0.03 was 'too high'.
+- **Barrel `first person offset` = the FP shot trace's start**: a clone donor's 0,0,0 starts the projectiles at the
+  camera. Set it to the posed muzzle (h2_port_numbers, `anchor` on a zero run).
+- **The cache's shipped material can be a SHATTER material with no colour map**: build the diffuse from its control
+  (h4_standin_diffuse.py). Halo 2's bloom shader (tex_bump_illum_bloom) gives little: not worth a boot.
+- **A cloned impact / fizzle look**: type-0 colour runs are STORED 20 bytes (match 20, not the export's 28); pooled paths
+  of one length refuse `retarget_all` -- a same-length new path set on every record + each string swapped by name (the
+  config's `--repoint-impacts`) is exact and tool-verifiable.
+- **THE ARBITER FLASHLIGHT ON TEST MAPS**: the kit's Arbiter FP light is the Chief's spot (above-left); only the
+  enhancer's h2_arbiter_flashlight puts it on the axis. h2_port_test_map now applies it to every test map (edda574):
+  an Arbiter flashlight seen on an older test map was the kit spot, whatever the port did. Whether a gun's own FP
+  `flashlight` marker overrides it: the h2-gun-flashlight session.
+
+**New to the kit (opt-in, proven):** h2_port_fp_anims `end_tail` (SAW / Storm Rifle / Flamethrower FP sources regenerate,
+94 files 0 changed; 6065be4); h2_port_test_map's Arbiter flashlight step (edda574); port_volume 'Suppressor' 0.16 (the next
+port 0.17).
+
+**Closed:** checks on the built Outskirts (refs 0 problems, sounds all OWN but the KEEP smg_ammo pickup, headroom 3.16 dB,
+check 10, world model, glyph U+E14B captured d36adcf, resident), 4b re-run (list 2 = 0, lists 4 / 5 decided), 5b
+reports/h2_suppressor_5b.txt, fire rule k 1.000, catalog 40 rows (936a520, unchanged), AI entry, port_backup
+F:\HaloPortBackups (suppressor-h2-final), enhancer hand-off in the shared notes (`c2_suppressor_progress.md`).

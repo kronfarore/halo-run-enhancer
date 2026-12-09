@@ -32,6 +32,12 @@
   "point states[1].width": 503,
   "point velocity": 88
  },
+ "contrail@effects\\objects\\weapons\\rifle\\suppressor\\suppressor_streak": {
+  "point states[0].color lower bound": 530,
+  "point states[0].color upper bound": 546,
+  "point states[1].color lower bound": 634,
+  "point states[1].color upper bound": 650
+ },
  "contrail@effects\\objects\\weapons\\support_high\\spartan_laser\\spartan_laser_inner": {
   "point states[0].color lower bound": 537,
   "point states[0].color upper bound": 553,
@@ -162,6 +168,9 @@
   "instantaneous acceleration": 144
  },
  "damage_effect@objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt": {
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard": {
   "instantaneous acceleration": 144
  },
  "damage_effect@objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion": {
@@ -324,6 +333,7 @@
   "animations[4].production flags": 3880,
   "animations[5].production flags": 4004,
   "animations[6].production flags": 4023,
+  "animations[7].production flags": 4427,
   "animations[8].production flags": 4376,
   "animations[8].weight": 4101,
   "animations[9].production flags": 3956,
@@ -493,6 +503,24 @@
   "sound references[7].flags": 2029,
   "sound references[8].flags": 2049,
   "sound references[9].flags": 2069
+ },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_suppressor\\fp_suppressor": {
+  "animations[10].production flags": 4535,
+  "animations[11].production flags": 4659,
+  "animations[12].production flags": 4783,
+  "animations[13].production flags": 4907,
+  "animations[2].production flags": 3543,
+  "animations[7].production flags": 4163,
+  "sound references[10].flags": 2453,
+  "sound references[11].flags": 2473,
+  "sound references[12].flags": 2493,
+  "sound references[13].flags": 2513,
+  "sound references[14].flags": 2533,
+  "sound references[5].flags": 2353,
+  "sound references[6].flags": 2373,
+  "sound references[7].flags": 2393,
+  "sound references[8].flags": 2413,
+  "sound references[9].flags": 2433
  },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
   "animations[11].production flags": 4883,
@@ -698,6 +726,24 @@
   "sound references[8].flags": 2313,
   "sound references[9].flags": 2333
  },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_suppressor\\fp_suppressor": {
+  "animations[10].production flags": 4799,
+  "animations[11].production flags": 4923,
+  "animations[12].production flags": 5047,
+  "animations[13].production flags": 5171,
+  "animations[2].production flags": 3807,
+  "animations[7].production flags": 4427,
+  "sound references[10].flags": 2717,
+  "sound references[11].flags": 2737,
+  "sound references[12].flags": 2757,
+  "sound references[13].flags": 2777,
+  "sound references[14].flags": 2797,
+  "sound references[5].flags": 2617,
+  "sound references[6].flags": 2637,
+  "sound references[7].flags": 2657,
+  "sound references[8].flags": 2677,
+  "sound references[9].flags": 2697
+ },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
   "animations[11].production flags": 5147,
   "animations[14].production flags": 5519,
@@ -898,6 +944,9 @@
   "bitmap widgets[8].flags": 1146,
   "bitmap widgets[8].input 1": 1120,
   "bitmap widgets[9].flags": 1266
+ },
+ "new_hud_definition@ui\\hud\\suppressor": {
+  "bitmap widgets[12].[N] extra flags": 1614
  },
  "projectile": {
   "acceleration range": 656,
@@ -1176,6 +1225,9 @@
   "water damage range": 832,
   "water gravity scale": 828
  },
+ "projectile@objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard": {
+  "acceleration range": 856
+ },
  "projectile@objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt": {
   "acceleration range": 656,
   "air damage range": 620,
@@ -1224,12 +1276,19 @@
   "parameters[2].const color": 395,
   "parameters[3].const color": 447,
   "parameters[4].const color": 499,
+  "parameters[4].const value": 501,
   "parameters[5].const color": 555,
-  "parameters[6].const color": 607
+  "parameters[6].const color": 607,
+  "parameters[8].const value": 709
  },
  "shader@objects\\weapons\\rifle\\concussion_rifle\\shaders\\cr_bolt_luminous": {
   "parameters[5].const color": 555,
   "parameters[6].const color": 607
+ },
+ "shader@objects\\weapons\\rifle\\suppressor\\shaders\\suppressor_glow": {
+  "parameters[2].const color": 401,
+  "parameters[4].const value": 501,
+  "parameters[8].const value": 709
  },
  "shader@objects\\weapons\\support_high\\spartan_laser\\shaders\\spartan_laser_luminous": {
   "data[4].Value": 783,
@@ -1422,6 +1481,7 @@
   "barrels[0].first person offset": 3080,
   "barrels[0].heat generated per round": 3136,
   "barrels[0].illumination recovery time": 3132,
+  "barrels[0].projectiles per shot": 3062,
   "barrels[0].rounds per second": 2960,
   "magnification levels": 830,
   "magnification range": 832
@@ -1526,6 +1586,20 @@
   "barrels[0].illumination recovery time": 3311,
   "barrels[0].minimum error": 3223,
   "barrels[0].rounds per second": 3139
+ },
+ "weapon@objects\\weapons\\rifle\\suppressor\\suppressor": {
+  "barrels[0].acceleration time": 3021,
+  "barrels[0].deceleration time": 3025,
+  "barrels[0].deceleration time#1": 3069,
+  "barrels[0].error angle#1": 3125,
+  "barrels[0].first person offset": 3133,
+  "barrels[0].illumination recovery time": 3185,
+  "barrels[0].minimum error#1": 3121,
+  "barrels[0].rounds per second": 3013,
+  "magazines[0].rounds loaded maximum": 2626,
+  "magazines[0].rounds reloaded": 2636,
+  "magazines[0].rounds total initial": 2622,
+  "magazines[0].rounds total maximum": 2624
  },
  "weapon@objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher": {
   "active camo ding": 996,

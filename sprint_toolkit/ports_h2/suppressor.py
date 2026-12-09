@@ -87,7 +87,7 @@ PORT = {
     'wave': 'C2',
     'name': 'Suppressor',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': SW + r'\storm_forerunner_smg',
     'reservations': {
         'message_prefix': 'su2',
@@ -429,6 +429,14 @@ PORT = {
             'damage category plasma / flags 0 (damage effect, list 3)': "the PR bolt clone's (plasma; group plasma_fast)",
             'sweetener size / damage reporting type (weapon, projectile)': "the SMG's / PR bolt's (enums; kill feed only)",
             'aim falloffs, ai properties, ammopack, low ammo threshold, fov / dof, rtpcs, unit scales': 'no Halo 2 field',
+            # the closing re-run (2026-12-09, after boot 6): list 2 = 0 to port in all three tags
+            'barrels acceleration / deceleration time 0 (list 4)': "Halo 4's (both 0): no spin-up, the ramps are 0",
+            'first person weapon offset 0,0,0 (list 4)': "Halo 4's; the FP pose is pinned by fp_anims (pin_base, "
+                                                         "model_offset z -0.03), confirmed in game",
+            'barrels first person offset 0.332,-0.026,-0.063 (list 5)': 'the shot trace start at the FP muzzle (the '
+                "SMG's 0,0,0 started the shards at the camera; boot 1)",
+            'projectile flags / material responses (list 5, 49 rows)': "the PR bolt clone's 8 responses (above)",
+            'damage effect active camouflage damage 0.2 (list 4)': "Halo 4's (both 0.2; the SMG 0.1)",
         },
     },
 
@@ -746,6 +754,24 @@ PORT = {
                        'donor_weapon': SMG + r'\smg'},
 }
 
+
+# CLOSE-OUT RECORD (2026-12-09, DONE). Boots, every item confirmed by the user, CLASSIC:
+#   boot 1 Outskirts ORIGINAL (Marines half armed, --no-replace): pickup prompt + icon, world model, Chief FP + anims,
+#     look, firing, HUD meter / icons / crosshair, sounds, Marine trade; fixed: fire volume, ready, shards (orange; the
+#     barrel FP offset), glow (bloom shader), FP flash on the muzzle
+#   boot 2 The Arbiter BALANCED: Arbiter FP + anims, Balanced, Armed Elite / Grunt, trades; fixed: fire -1 dB, ready
+#     end_tail, own impact / fizzle (orange), flash (0.01, 0, 0.015)
+#   boot 3 Sacred Icon BALANCED: volume / ready / impact / flash good, Armed Sentinel, drops pickable
+#   boot 4 + 4b Sacred Icon: Armed Flood (Sentinel spawns replaced); the Arbiter flashlight centred once the enhancer's
+#     h2_arbiter_flashlight ran on the test map (now in h2_port_test_map, edda574)
+#   boot 5 Outskirts BALANCED: Armed Jackal (shieldless) pass; boot 6 (share 1): Armed Brute / Drone pass
+# Closing checks on the built Outskirts test map: port_refs_audit 0 problems (own shard + trigger + shard damage, melee
+#   GLOBAL); port_sound_refs all OWN but the pickup (KEEP smg_ammo); port_volume entries #106 (fire, -10.16) / #109,
+#   headroom 3.16 dB, none shared; check 10 (flash = the SMG's on primary_trigger, lifted); world model (boot 1);
+#   port_glyphs --capture --game halo2 (U+E14B, eight fonts byte for byte, d36adcf); resident in the built 03a
+#   (palette in all 13). 4b re-run: list 2 = 0 in all three tags, lists 4 / 5 in the decisions above. 5b:
+#   reports/h2_suppressor_5b.txt (Balanced 89 dps: Elite 1.67 s, Brute 2.80 s). Fire rule 15/s k 1.000. Catalog
+#   unchanged by the re-run (40 rows). Not rebuilt into the 13 levels (the batched rebuild is the user's go).
 
 # ------------------------------------------------------------------------------------------------- the impact repoint
 # BOOT 2 (user: 'only the impact effect is left plasma blue'): the shard's material effects name the PR bolt's impact

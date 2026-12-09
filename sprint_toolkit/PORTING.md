@@ -4332,6 +4332,50 @@ after it: the shared notes' c1_halo4_route.md.
 * ARMED: Halo 4 m020's entry over the PR's (flags 0); two-handed (class rifle, dual cleared) -> shieldless Jackals, Grunt
   half rate. Outskirts has NO Brute squads: the Armed rule REPLACES the start squads (`--no-replace` is for the Marine trade).
 
+### Halo 2: the Suppressor, wave C2 (2026-12-08 / 12-09) -- the Halo 4 route's first follower: a decelerating shard, a ready that blends, the test maps' Arbiter light
+
+Halo 4's Suppressor (`ports_h2/suppressor.py`), alone, on the Storm Rifle's route (C1's config copied section by
+section). Weapon donor Halo 2's SMG (spew, one magazine, 48 rounds), dual wield cleared, the Battle Rifle's `.model`
+(rifle-sized plate box); the Plasma Rifle's bolt cloned for the shard; Halo 4's model, FP animations (both species),
+Wwise sounds, CUI crosshair and numbers. Tested in 7 boots, CLASSIC: Outskirts (Original; Marine trade), The Arbiter
+(Balanced; Armed Elite / Grunt + trades), Sacred Icon x2 + 1 hand-patched (Armed Sentinel, then Flood alone; the Arbiter
+flashlight), Outskirts x2 (Armed Jackal, then Brute / Drone at share 1). Every point confirmed by the user.
+
+* 4a (user): the SAW's chain (`--hop "Assault Rifle:Halo 4>Halo 3" --hop "SMG:Halo 3>Halo 2"`) with its cone re-check
+  (0 / 0.625 -> 3.75), damage group plasma_fast kept (Halo 4's), and the shard at HALO 4'S OWN SPEED: 60 wu/s
+  decelerating to 15 over 0..2.5 wu (Halo 2's projectile has initial / final velocity + acceleration range; the
+  sibling ratio 16 -> 4 was rejected -- the shard is fast only for its first metres). 15/s fires 15/s (k 1.000).
+  Balanced: Elite 1.7 s, Brute 2.8 s (reports/h2_suppressor_5b.txt).
+* THE MATERIAL: the cache's shipped material is the SHATTER one, with no colour map -> a stand-in diffuse from the
+  shatter control (G x 0.494, h4_standin_diffuse.py; a local PNG goes through h3_hud_art.decode). The hardlight glow on
+  the fuel rod's tex_bump_illum_bloom shader (flak_cannon_glowing), emissive Halo 4 orange; Halo 2's bloom is weak
+  ('didn't change much, not important').
+* THE SHARD: the PR bolt's look recoloured Halo 4 orange with `byte_edits` (contrail point states, light volume
+  function, the SMG flash sprites) -- type-0 colour runs are STORED 20 bytes (export pads to 28: match 20). Impact /
+  fizzle effects + two decals cloned and recoloured; the material effects' 53 references repointed by the config's
+  `--repoint-impacts` step (both pooled paths were 46 chars, so `retarget_all` refuses: set each record's length to the
+  new 57 and swap each pooled string by name, tool-verified). A zero-run field needs an `anchor` in h2_port_numbers:
+  acceleration range (final velocity +12), barrel first person offset (illumination recovery time -52).
+* BARREL `first person offset` IS THE SHOT TRACE START: the SMG's 0,0,0 started the FP shards at the camera (boot 1) ->
+  the posed muzzle 0.332 / -0.026 / -0.063.
+* THE FP FLASH sat ~0.03 wu low (boot 1: 'not on the muzzle') -- the third port with that drop (B7's arc, Halo 1's C2
+  flash) -> FP `primary_trigger` / `muzzle_flash` marker_offsets (0.01 forward, 0, 0.015 up) after 'too high' at +0.03.
+* THE READY ANIMATION: Halo 4 BLENDS ready into idle, Halo 2 CUTS (boot 2: 'jumps into idle') -> NEW h2_port_fp_anims
+  `end_tail` {anim: (target anim, frame, n)}: n frames appended, slerped (smoothstep) from the last pose onto the
+  target's frame (ready 21 -> 29 frames). Opt-in; SAW / Storm Rifle / Flamethrower FP sources regenerate byte-identical.
+* THE ARBITER FLASHLIGHT: the KIT gives the Arbiter's FP arms the Chief's spot (-0.03, 0.06, 0.09: above-left of the
+  crosshair); only the enhancer's h2_arbiter_flashlight.apply (every patch) puts it on the view axis. Test maps never
+  had it -> h2_port_test_map now applies it ON to every test map (edda574). The gun's own FP `flashlight` marker
+  (right_hand) was dropped on the way (boot 3); whether a gun marker overrides the arms' is the h2-gun-flashlight session.
+* SOUNDS: h4_bank + wwise_bank `forerunner_smg_player`, 16 own sounds (the throw_grenade foley cue plays nothing in MCC:
+  no sound). h2_port_sounds `gain` is the ABSOLUTE gain base (default -3): fire -10 after 'too loud' (-9 = 'a tad
+  quieter'). port_volume 'Suppressor' 0.16, headroom 3.16 dB; pickup keeps smg_ammo.
+* HUD: meter 48 ticks in 2 rows (H4 ammo_forerunnersmg art), the BR plate, CUI crosshair at px_per_unit 1.343 (C1's
+  value held), glyph U+E14B.
+* ARMED: Halo 4 m020's entry over the SMG (flags 0); two-handed (class rifle / br) -> shieldless Jackals, Grunt half
+  rate; Elite, Grunt, Jackal, Brute, Drone, Sentinel, Flood all carry, fire and drop it. `--share` < 1 is a per-unit
+  random draw: a start squad can draw all-unarmed -- test each species at share 1.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

@@ -1886,6 +1886,103 @@
   "k": 1.0
  },
  {
+  "game": "Halo 2",
+  "port": "Storm Rifle",
+  "source": "Halo 4",
+  "balanced": {
+   "Rounds Per Second": 10.0,
+   "Rounds Per Second Max": 10.0,
+   "Shots Per Fire": 0.0,
+   "Fire Recovery Time": 0.0
+  },
+  "damage rows": [
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt",
+    "field": "Damage Upper Bound",
+    "block": null,
+    "value": 6.0,
+    "card": "Bullet Damage",
+    "original": 8.0,
+    "note": "user 4a: damage by 1.5 Plasma Pistols (x0.75): the plain ratio halved the bolt (Halo 2's uncharged pistol bolt 7 is half Halo 4's 14)"
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt",
+    "field": "Damage Upper Bound Max",
+    "block": null,
+    "value": 6.0,
+    "card": "Bullet Damage",
+    "original": 8.0,
+    "note": "user 4a: damage by 1.5 Plasma Pistols (x0.75): the plain ratio halved the bolt (Halo 2's uncharged pistol bolt 7 is half Halo 4's 14)"
+   }
+  ],
+  "notes": [
+   "rate SET BY HAND (catalog 10.0, ratio rule 0.0 / recovery 0.033333332588275366): tested as it fires, no correction"
+  ],
+  "port fires": [
+   10.0,
+   10.0
+  ],
+  "chain": "balance_Storm_Rifle_Halo4_to_Halo2.json"
+ },
+ {
+  "game": "Halo 2",
+  "port": "Suppressor",
+  "source": "Halo 4",
+  "balanced": {
+   "Rounds Per Second": 15.0,
+   "Rounds Per Second Max": 15.0,
+   "Shots Per Fire": 0,
+   "Fire Recovery Time": 0.0
+  },
+  "damage rows": [
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard",
+    "field": "Damage Upper Bound",
+    "block": null,
+    "value": 5.9375,
+    "card": "Bullet Damage",
+    "original": 6.25
+   },
+   {
+    "class": "jpt!",
+    "tag": "objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard",
+    "field": "Damage Upper Bound Max",
+    "block": null,
+    "value": 5.9375,
+    "card": "Bullet Damage",
+    "original": 6.25
+   }
+  ],
+  "notes": [],
+  "port fires": [
+   15.0,
+   15.0
+  ],
+  "chain": "balance_Suppressor_Halo4_to_Halo2.json",
+  "source fires": 15.0,
+  "legs": [
+   [
+    "Assault Rifle",
+    "Halo 4",
+    "Halo 3",
+    10.0,
+    10.0
+   ],
+   [
+    "SMG",
+    "Halo 3",
+    "Halo 2",
+    15.0,
+    15.0
+   ]
+  ],
+  "intended": 15.0,
+  "k": 1.0
+ },
+ {
   "game": "Halo 3: ODST",
   "port": "SAW",
   "source": "Halo 4",
