@@ -406,6 +406,19 @@ class Halo3Map:
             index + static_total - (self.str_tbl_count - self._sid_strip)))
         if static_total and index >= self._SID_DYNAMIC_FROM:
             return dynamic()
+        # A STATIC id at or past this map's stripped tail sits at slot index - tail
+        # (2026-12-10). The tail is only as long as the map's build left it -- 134 slots on
+        # Kikowani Station, 165 on The Ark, 948 at most -- and its rebuild names ids 1 ..
+        # tail-1 (its last slot stays empty); id `tail` is slot 0 and the rest of the
+        # static set follows. Measured on all 18 Halo 3 / ODST baselines: every static id
+        # up to 0x489 then names the same string on every map of a game (before, an id
+        # past the tail came back None: 'combat' (140) and 'any' (211) on Kikowani, so the
+        # Armed gate refused every card there in the 2026-11-28 run, and on Mombasa
+        # Streets). Ids below the tail, and every id that resolved before, are unchanged.
+        if static_total and index <= self._SID_STATIC_LAST:
+            tail = self.str_tbl_count - self._sid_strip
+            if index >= tail:
+                return self._string_at(index - tail)
         s = self._string_at(self._sid_strip + index - 1)
         # 050_floodvoi's designer zones are dynamic ids BELOW 0x800 (0x7C0..0x7C6,
         # dz_pureforms .. dz_enhancer, 2026-11-07): the tail rule has nothing there and
