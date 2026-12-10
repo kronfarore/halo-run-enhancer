@@ -437,6 +437,41 @@ PORT = {
                 "SMG's 0,0,0 started the shards at the camera; boot 1)",
             'projectile flags / material responses (list 5, 49 rows)': "the PR bolt clone's 8 responses (above)",
             'damage effect active camouflage damage 0.2 (list 4)': "Halo 4's (both 0.2; the SMG 0.1)",
+            # the user's close-out re-check (2026-12-10: 'every ported step, especially 4b'), every list-3 row read:
+            # every value h2_port_numbers wrote reads back as written (`h2_port_numbers.py suppressor --show`)
+            # weapon, list 3 (57)
+            'object acceleration scales 2 / 0 / 0, water density, ai properties, unit scales (small / medium / large '
+            'unit armed / stowed), secondary flags, aim falloff ranges (both structs), first time pickup type, low '
+            'ammo threshold, fov scale / dof distance, ammopack rounds, sound rtpcs': 'no such field in Halo 2',
+            "first person weapon offset OVERRIDE 0,-0.005,-0.015 (no Halo 2 field)": "the FP position is fp_anims "
+                "model_offset (0, 0, -0.03) + pin_base, set against Halo 4's renders and confirmed in game (boots 1-2)",
+            "object functions 4 (Halo 4: ammo, visable <- primary_barrel_firing, ground, energy_core) / the SMG's 3":
+                "Halo 4's functions only drive its three attachments (below); the SMG clone's drive the SMG's",
+            "attachments 3 (Halo 4: fr_smg_firing by visable, ready by energy_core, reload by is_reloading) / 1":
+                "NOT CARRIED: Halo 4's hardlight firing / ready / reload particle effects on the gun. The port keeps "
+                "the SMG clone's one attachment (its muzzle light on primary_trigger, by illumination); the gun's own "
+                "hardlight glow is the bloom shader by primary_firing. The look was judged 'pretty good' (boot 1) and the "
+                "glow 'not that important' (boot 3)",
+            "object flags 6656 (Halo 4) / item flags": "the SMG clone's (Halo 4's bits mean other things; world model "
+                                                         "confirmed in game)",
+            'old message index 14': "the port's own pickup line (su2_*, h2_port_messages): not a number to port",
+            'deviation angle 8 (first struct; 0 in the mode block)': "Halo 4's MODE block (0), as the aim",
+            'sweetener size / barrel damage effect reporting type': "the SMG clone's enums (Halo 2 has no 'forerunner "
+                                                                   "smg'; kill feed only)",
+            # projectile, list 3 (166)
+            'bounding radius 0.5 / air gravity scale 0 / acceleration range 0..2.5': "Halo 4's, written in numbers (the "
+                                                                                   "range by anchor; read back)",
+            "flags 131073": "bit 0 (oriented along velocity) written; bit 17 has no Halo 2 meaning",
+            'object functions 2 / change colors (Halo 4 tints the shard by change colour)': "the look is the PR bolt "
+                "clone's effects recoloured orange (byte_edits; 'shards are good', boot 2)",
+            'multiplayer object, ai velocity scales, autoaim leading max lead time': 'no such field in Halo 2',
+            'damage reporting type': "the PR bolt clone's enum (kill feed only)",
+            "old material responses (Halo 4's 15: bounce at 20-30 wu/s within 30 / 60 deg)": "the PR bolt's 8 (Halo 2's "
+                "plasma bolt convention); Halo 4's shard is above 20 wu/s only in its first ~2 wu (60 -> 15 over 2.5), so "
+                "its glancing bounce is not carried",
+            # damage effect, list 3 (4)
+            'category plasma / flags 0': "the PR bolt clone's = Halo 4's (plasma; damage group plasma_fast)",
+            'damage stun / soft ping pain screen scale': 'no such field in Halo 2',
         },
     },
 

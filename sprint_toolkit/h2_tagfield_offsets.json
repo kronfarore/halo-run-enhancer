@@ -1052,6 +1052,7 @@
   "material responses[9].maximum distance": 2752
  },
  "projectile@objects\\weapons\\rifle\\concussion_rifle\\projectiles\\concussion_rifle_bolt": {
+  "air damage range": 620,
   "collision radius": 348,
   "danger radius": 356,
   "detonation noise": 376,
@@ -1060,6 +1061,7 @@
   "initial velocity": 640,
   "maximum range": 372,
   "minimum velocity": 368,
+  "water damage range": 632,
   "water gravity scale": 628
  },
  "projectile@objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_emp_burst": {

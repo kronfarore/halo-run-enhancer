@@ -4355,7 +4355,8 @@ flashlight), Outskirts x2 (Armed Jackal, then Brute / Drone at share 1). Every p
   fizzle effects + two decals cloned and recoloured; the material effects' 53 references repointed by the config's
   `--repoint-impacts` step (both pooled paths were 46 chars, so `retarget_all` refuses: set each record's length to the
   new 57 and swap each pooled string by name, tool-verified). A zero-run field needs an `anchor` in h2_port_numbers:
-  acceleration range (final velocity +12), barrel first person offset (illumination recovery time -52).
+  acceleration range (final velocity +12), barrel first person offset (illumination recovery time -52);
+  `h2_field_anchor.py <port tag> <field> --ref <a tag where it is not zero>` measures them.
 * BARREL `first person offset` IS THE SHOT TRACE START: the SMG's 0,0,0 started the FP shards at the camera (boot 1) ->
   the posed muzzle 0.332 / -0.026 / -0.063.
 * THE FP FLASH sat ~0.03 wu low (boot 1: 'not on the muzzle') -- the third port with that drop (B7's arc, Halo 1's C2

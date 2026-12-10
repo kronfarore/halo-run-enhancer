@@ -8,7 +8,8 @@ export confirms the write). The config's `numbers` section:
     numbers   [(tag file, field, block, element, nth, value or [values][, opt])] -- `nth` because
               tool flattens nested structs (a barrel prints two "minimum error"s; the live one is
               1); opt {'anchor': (field, byte delta)} places a field still reading ZERO by a
-              non-zero neighbour (pin(): probed, then remembered)
+              non-zero neighbour (pin(): probed, then remembered); h2_field_anchor.py measures the delta on a
+              tag where the field is not zero
     skipped   [(field, why)] -- source values deliberately NOT carried (printed)
 
     python h2_port_numbers.py <key> [--show]

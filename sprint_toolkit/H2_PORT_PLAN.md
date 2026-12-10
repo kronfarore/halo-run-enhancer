@@ -1941,7 +1941,7 @@ NOT exercised here (still C1 observations): the materials' heat functions (a mag
 - **The FP flash ~0.03 wu low**: THIRD port (B7's arc, Halo 1's C2 flash, this) -> RULE: lift FP `primary_trigger` /
   `muzzle_flash` by marker_offsets from the start; here (0.01 forward, 0, 0.015 up) after +0.03 was 'too high'.
 - **Barrel `first person offset` = the FP shot trace's start**: a clone donor's 0,0,0 starts the projectiles at the
-  camera. Set it to the posed muzzle (h2_port_numbers, `anchor` on a zero run).
+  camera. Set it to the posed muzzle (h2_port_numbers, `anchor` on a zero run: h2_field_anchor.py measures it).
 - **The cache's shipped material can be a SHATTER material with no colour map**: build the diffuse from its control
   (h4_standin_diffuse.py). Halo 2's bloom shader (tex_bump_illum_bloom) gives little: not worth a boot.
 - **A cloned impact / fizzle look**: type-0 colour runs are STORED 20 bytes (match 20, not the export's 28); pooled paths
@@ -1952,11 +1952,13 @@ NOT exercised here (still C1 observations): the materials' heat functions (a mag
   an Arbiter flashlight seen on an older test map was the kit spot, whatever the port did. Whether a gun's own FP
   `flashlight` marker overrides it: the h2-gun-flashlight session.
 
-**New to the kit (opt-in, proven):** h2_port_fp_anims `end_tail` (SAW / Storm Rifle / Flamethrower FP sources regenerate,
+**New to the kit (opt-in, proven):** h2_field_anchor.py (read-only, promoted at the close-out re-check: the
+anchor of a zero-run field, measured on a tag where it is not zero -- both of this port's anchors reproduced); h2_port_fp_anims `end_tail` (SAW / Storm Rifle / Flamethrower FP sources regenerate,
 94 files 0 changed; 6065be4); h2_port_test_map's Arbiter flashlight step (edda574); port_volume 'Suppressor' 0.16 (the next
 port 0.17).
 
 **Closed:** checks on the built Outskirts (refs 0 problems, sounds all OWN but the KEEP smg_ammo pickup, headroom 3.16 dB,
-check 10, world model, glyph U+E14B captured d36adcf, resident), 4b re-run (list 2 = 0, lists 4 / 5 decided), 5b
+check 10, world model, glyph U+E14B captured d36adcf, resident), 4b re-run (list 2 = 0; lists 3 / 4 / 5 recorded row by row, 30 decisions; NOT carried: Halo 4's three hardlight
+attachment effects on the gun), 5b
 reports/h2_suppressor_5b.txt, fire rule k 1.000, catalog 40 rows (936a520, unchanged), AI entry, port_backup
 F:\HaloPortBackups (suppressor-h2-final), enhancer hand-off in the shared notes (`c2_suppressor_progress.md`).
