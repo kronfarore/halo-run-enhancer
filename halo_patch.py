@@ -4418,8 +4418,10 @@ def _apply_equipment_swaps(m, game, swaps):
     if str(game).strip() in THIRD_GEN_GAMES:
         slot_masks = [struct.unpack_from('<H', m.data, ibase + i * ies + _EQ_ATTACH)[0]
                       for i in elig]
+        _spawning = set(_swap_eligible(m, ibase, ies, N, game))
         slots = _spread_slots_bsp(NE, slot_masks,
-                                  [(a[0], a[1], _h3_stream_mask(m, ioff, ies, a[0])) for a in assign])
+                                  [(a[0], a[1], _h3_stream_mask(m, ioff, ies, a[0], _spawning))
+                                   for a in assign])
     else:
         slots = _spread_slots(NE, [(a[0], a[1]) for a in assign])
     slots = {elig[k]: v for k, v in slots.items()}
@@ -5508,14 +5510,23 @@ def _h3_mask_at(m, pos, game='Halo 3'):
     return best
 
 
-def _h3_stream_mask(m, block_off, elem, pal_idx):
+def _h3_stream_mask(m, block_off, elem, pal_idx, spawning=None):
     """BSP mask where a palette entry is known to stream — the union of attach masks of
     every vanilla placement in the block at `block_off` (equipment or weapon) using it.
-    A placement only renders where the model streams, i.e. where vanilla puts it."""
+    A placement only renders where the model streams, i.e. where vanilla puts it.
+
+    `spawning` (a set of placement indices) limits the union to placements that really
+    spawn. A rebuilt Halo 3 map's hidden residency placement -- there only so tool loads
+    the tag, its BSP arbitrary -- otherwise confined the piece to that BSP: Sierra 117's
+    only Bubble Shield is one (BSP 0, where no equipment placement spawns), so a Bubble
+    Shield Map Presence pick placed nothing (2026-12-10). No spawning placement = 0 = not
+    confined, as for any piece the level never places."""
     scnr = _scnr_base(m)
     N, base = max(0, m.i32(scnr + block_off)), _block_base(m, scnr + block_off)
     mask = 0
     for i in range(N) if base else []:
+        if spawning is not None and i not in spawning:
+            continue
         e = base + i * elem
         if struct.unpack_from('<h', m.data, e)[0] == pal_idx:   # palette index @0x0
             mask |= struct.unpack_from('<H', m.data, e + _EQ_ATTACH)[0]
@@ -7995,6 +8006,52 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
     return out
 
 
+# scnr Editor Folders (parent int32 +0x0, name ascii[256] +0x4) per game -- Halo3MCC /
+# ODSTMCC plugins; a placement's Editor Folder Index is eqo['folder']
+_EDITOR_FOLDERS = {'Halo 3': (0x614, 0x104), 'Halo 3: ODST': (0x654, 0x104)}
+_FOLDER_CREATE_CALLS = ('object_create_folder', 'object_create_folder_anew')
+
+
+def _script_created_folders(m, game):
+    """Editor folder indices the level's compiled scripts create by name (any call of
+    object_create_folder / object_create_folder_anew), so the Not Automatically placements
+    in them do spawn. Halo 3 / ODST only; empty elsewhere or when the scripts cannot be
+    read. Remembered on the map object (the folders and these calls never change)."""
+    game = str(game).strip()
+    cached = getattr(m, '_enh_script_folders', None)
+    if cached is not None and cached[0] == game:
+        return cached[1]
+    out = set()
+    lay = _EDITOR_FOLDERS.get(game)
+    scnr = _scnr_base(m) if lay else None
+    if lay and scnr is not None:
+        try:
+            import enemy_count as ec
+            off, es = lay
+            fb, fn = _block_base(m, scnr + off), max(0, min(4096, m.i32(scnr + off)))
+            index = {}
+            for i in range(fn) if fb else []:
+                raw = bytes(m.data[fb + i * es + 4: fb + i * es + 4 + 0x100])
+                index.setdefault(raw.split(b'\0', 1)[0].decode('latin1').lower(), i)
+            t = ec._tree(m, game)
+            for i in range(t.n):
+                r = t.at(i)
+                if not r or r['vtype'] != 2 or (r['string'] or '').lower() not in \
+                        _FOLDER_CREATE_CALLS:
+                    continue
+                a = ec._args(t, r, limit=1)
+                name = ((a[0].get('string') or '') if a else '').lower()
+                if name in index:
+                    out.add(index[name])
+        except Exception:
+            out = set()
+    try:
+        m._enh_script_folders = (game, out)
+    except Exception:
+        pass
+    return out
+
+
 def _swap_eligible(m, base, es, N, game):
     """Placement indices a Map Presence swap may land on: the ones that really spawn.
 
@@ -8002,12 +8059,14 @@ def _swap_eligible(m, base, es, N, game):
     unnamed: the enhancer's own residency placements, and Bungie's never-placed ones --
     and spreading over all N put most swaps where nothing appears (Halo, play session
     2026-11-21: 32 of 53 placements, 10 of 16 swaps). A NAMED Not Automatically
-    placement stays eligible: a script creates it by name. Halo 1 / Halo 2 keep every
-    slot (their layouts differ and their maps carry few such placements)."""
+    placement stays eligible: a script creates it by name -- and so does one in an editor
+    folder a script creates (_script_created_folders; Halo 3 / ODST). Halo 1 / Halo 2 keep
+    every slot (their layouts differ and their maps carry few such placements)."""
     if str(game).strip() not in THIRD_GEN_GAMES or not base:
         return list(range(N))
     eqo = _eq_offsets(game)
     never = 1 << eqo['never_bit']
+    made = _script_created_folders(m, game)
     out = []
     for i in range(N):
         e = base + i * es
@@ -8015,7 +8074,13 @@ def _swap_eligible(m, base, es, N, game):
         if fl & never:
             continue
         if fl & _PLACE_NOT_AUTO and struct.unpack_from('<h', m.data, e + _EQ_NAME)[0] == -1:
-            continue
+            # ...unless a script creates its editor FOLDER (object_create_folder /
+            # _anew): ODST's supply caches are all spawned that way -- ONI Alpha Site has
+            # no other equipment placement, the Mombasa Streets hub no other placement at
+            # all (user, 2026-12-10). Folder -1 (the enhancer's residency placements) and
+            # folders no script creates stay out.
+            if struct.unpack_from('<h', m.data, e + eqo['folder'])[0] not in made:
+                continue
         ty = _placement_type(m, e, game)
         if ty is not None and ty < 0:
             continue
