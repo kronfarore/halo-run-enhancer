@@ -57,6 +57,7 @@ PORT = {
     'source_tag': H4SAW + r'\storm_lmg',
     # REWORK (user, 2026-10-20) DONE 2026-10-26: every item confirmed by the user in game (03a Chief,
     # 04a Arbiter, Armed --armed all on 03a)
+    # REWORK 2 (2026-12-10) DONE: pin_base -- the FP flashlight confirmed on The Arbiter (user: 'everything is correct')
     'status': 'done',
     'reservations': {
         'message_prefix': 'saw2',              # hud_messages ids saw2_* (h2_port_messages)
@@ -390,6 +391,11 @@ PORT = {
         # the hands -- the FP position moved here, arms and gun together; the weapon field 0
         'model_offset': (0.0, 0.0, -0.03),
         'kind': 'h4',
+        # REWORK 2026-12-10 (one boot on The Arbiter, all 15 done ports + the Arbiter flashlight patch, user: the
+        # SAW's flashlight 'completely mispositioned', every other port only slightly off the Plasma Rifle): the
+        # re-solve left `base` turned 52-59 deg (h2_fp_base_check; every other port 0 deg) and Halo 2 hangs the FP
+        # light on the arms' marker on `base` -> held at its bind every frame (both species), C1's / C2's rule
+        'pin_base': True,
         'retarget': {
             'graph': H4 + H4FP + '.model_animation_graph',
             'render_model': H4 + H4SAW + r'\storm_lmg.render_model',

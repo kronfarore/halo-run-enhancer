@@ -1881,7 +1881,7 @@ ratio HALVES a Halo 4 bolt (Halo 2's uncharged bolt 7 vs Halo 4's 14), where Hal
    call 2026-12-05 -- left until it comes up in play. **GUN `flashlight` MARKERS ARE HARMLESS (2026-12-09, one boot on The
    Arbiter, all 15 done ports at enhancer_marker1 + the patch):** barrel (AR, DMR, Needle Rifle) and grip markers alike sit
    'only slightly off' the vanilla Plasma Rifle, as do the ports with none; ONLY the SAW is 'completely mispositioned' -- its
-   unpinned 52-59 deg `base` (every other port reads 0 deg). Nothing dropped; the SAW needs `pin_base` (it has now come up).
+   unpinned 52-59 deg `base` (every other port reads 0 deg). Nothing dropped; the SAW got `pin_base` (rework 2026-12-10: 52-59 -> 0 deg, the flashlight confirmed on The Arbiter) -- every kind 'h4' port is now pinned.
    **A TAUGHT 3P CLASS CARRIES ITS SOURCE'S EFFECT EVENTS (Gravity Hammer rework, 2026-12-10, confirmed on The Arbiter):**
    `h2_graph_teach --clone sword=melee` shares the sword's animations, and the sword's `ready` (Elite + Chief, frame 8) and
    the Elite's `draw` (frame 5) fire the ignite (blade_activate: a PINK lens flare at the weapon) -- seen in first person
