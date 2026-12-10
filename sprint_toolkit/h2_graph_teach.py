@@ -235,15 +235,157 @@ def drop_ik(path, write=False, classes=('any',)):
     return sum(c[3] for c in cuts)
 
 
+def _owner(elems, at):
+    """The innermost element whose data holds the chunk at `at`."""
+    cands = [e for e in elems if e[4] <= at < e[5]]
+    return min(cands, key=lambda e: e[5] - e[4]) if cands else None
+
+
+def _rows(d, elems, cls, labels):
+    """[(mode, type element, block field offset 4 = actions / 16 = overlays, action element)] for
+    every action / overlay labelled one of `labels` in weapon class `cls`, every mode."""
+    out = []
+    for e in elems:
+        if e[0] != 'action' or label(d, e) not in labels:
+            continue
+        t = _owner(elems, e[1])
+        c = _owner(elems, t[1])
+        if label(d, c) != cls:
+            continue
+        m = _owner(elems, c[1])
+        # actions come before overlays in the type's data: the first action chunk is `actions`
+        # when the actions count is non-zero
+        mine = sorted(ch for ch in {x[1] for x in elems if x[0] == 'action'} if t[4] <= ch < t[5])
+        has_actions = struct.unpack_from('<I', d, t[3] + 4)[0] > 0
+        field = 4 if has_actions and e[1] == mine[0] else 16
+        out.append((label(d, m), t, field, e))
+    return out
+
+
+def _prove(path, before, original, lose, gain):
+    """tool's export as a MULTISET: exactly `lose` rows fewer and `gain` rows more (Counters of
+    (field, type, value)), our walk still ends on the modes block; else the original is restored."""
+    from collections import Counter
+    bad = []
+    try:
+        modes_chunk(open(path, 'rb').read())
+    except SystemExit as e:
+        bad.append('walk: %s' % e)
+    after = h2_stringid.export(path)
+    lost = Counter(before) - Counter(after)
+    gained = Counter(after) - Counter(before)
+    if lost != lose or gained != gain:
+        bad.append('lost %s (want %s) gained %s (want %s)' % (dict(lost), dict(lose), dict(gained), dict(gain)))
+    if bad:
+        open(path, 'wb').write(original)
+        raise SystemExit('refused, restored: %s' % '; '.join(bad))
+    return lost, gained
+
+
+def _backup(path, tag):
+    keep = os.path.join(BACKUP, tag, os.path.basename(path))
+    os.makedirs(os.path.dirname(keep), exist_ok=True)
+    if not os.path.exists(keep):
+        shutil.copy(path, keep)
+
+
+def retarget(path, cls, lab, anim, write=False, backup_tag='pre_retarget'):
+    """Point every `lab` action / overlay of weapon class `cls` (every mode) at animation `anim`.
+    The Gravity Hammer (2026-12-10): the `melee` class TAUGHT from `sword` shares the sword's
+    `ready` -- an animation whose EFFECT EVENT is the sword ignite (blade_activate: a pink lens
+    flare + plasma wisps, at frame 8) -- so the Arbiter / Chief flashed pink while readying a
+    hammer. Only the clone's rows change; Bungie's sword rows keep their animation."""
+    d = bytearray(open(path, 'rb').read())
+    _at, _end, elems, _ch = modes_chunk(bytes(d))
+    rows = _rows(d, elems, cls, (lab,))
+    print('%s: %s/%s in %d mode(s)' % (os.path.basename(path), cls, lab, len(rows)))
+    todo = []
+    for mode, _t, _f, e in rows:
+        old = struct.unpack_from('<h', d, e[3] + 6)[0]
+        print('   %-12s %s %d -> %d' % (mode, lab, old, anim))
+        if old != anim:
+            todo.append(e)
+    if not todo or not write:
+        return len(todo)
+    # proof by tool's full export (paths kept; h2_stringid's row list skips block indices):
+    # exactly the repointed rows differ, old -> anim, every other field and every path the same
+    import ttk_common
+    rel = os.path.relpath(path, os.path.join(ttk_common.STEAM, 'H2EK', 'tags'))
+    ttk_common._CACHE.clear()
+    before = dict(ttk_common.flatten('H2EK', rel))
+    original = bytes(d)
+    _backup(path, backup_tag)
+    olds = {struct.unpack_from('<h', d, e[3] + 6)[0] for e in todo}
+    for e in todo:
+        struct.pack_into('<h', d, e[3] + 6, anim)
+    open(path, 'wb').write(bytes(d))
+    ttk_common._CACHE.clear()
+    after = ttk_common.flatten('H2EK', rel)
+    diff = [k for k in set(before) | set(after) if before.get(k) != after.get(k)]
+    ok = (set(before) == set(after) and len(diff) == len(todo)
+          and all(k.endswith('/animation') and int(before[k][1]) in olds and int(after[k][1]) == anim
+                  for k in diff))
+    if not ok or len(before) < 1000:
+        open(path, 'wb').write(original)
+        raise SystemExit('refused, restored: %d fields differ %s' % (len(diff), sorted(diff)[:4]))
+    print('   written: %d row(s) repointed (%s), tool reads every other field unchanged'
+          % (len(todo), ', '.join(sorted(diff))))
+    return len(todo)
+
+
+def drop(path, cls, lab, write=False, backup_tag='pre_retarget'):
+    """Remove every `lab` ACTION of weapon class `cls` (every mode): its struct, its data (label
+    string + animation-index descriptor), the chunk's and the type's counts minus one. The Elite's
+    `draw` is the sword's alone (no other Elite class has one) and carries the same ignite effect
+    event at frame 5; a class without `draw` just plays `ready`, as every other Elite class does."""
+    d = bytearray(open(path, 'rb').read())
+    _at, _end, elems, chunks = modes_chunk(bytes(d))
+    rows = [r for r in _rows(d, elems, cls, (lab,)) if r[2] == 4]
+    print('%s: %s/%s action in %d mode(s)' % (os.path.basename(path), cls, lab, len(rows)))
+    if not rows or not write:
+        return len(rows)
+    before = h2_stringid.export(path)
+    original = bytes(d)
+    _backup(path, backup_tag)
+    for _mode, t, _f, e in sorted(rows, key=lambda r: -r[3][1]):
+        _k, c, _i, so, ds, de = e
+        _kind, n, sz, _cend = chunks[c]
+        if n < 2:
+            raise SystemExit('the last action of its block: not handled')
+        del d[ds:de]                                   # data (after every struct of the chunk)
+        del d[so:so + sz]                              # struct
+        struct.pack_into('<I', d, c + 8, n - 1)
+        struct.pack_into('<I', d, t[3] + 4, n - 1)    # the type's actions count
+    open(path, 'wb').write(bytes(d))
+    from collections import Counter
+    graph_ix = [struct.unpack_from('<h', original, e[3] + 4)[0] for _m, _t, _f, e in rows]
+    lose = Counter([('label', 'string id', lab)] * len(rows)
+                   + [('graph index', 'short integer', str(g)) for g in graph_ix])
+    _prove(path, before, original, lose, Counter())
+    print('   removed: -%d bytes, tool reads every other row unchanged (%d %s rows gone)'
+          % (len(original) - len(d), len(rows), lab))
+    return len(rows)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('graph')
-    ap.add_argument('--clone', required=True, help='SOURCE=NEW weapon class label')
+    ap.add_argument('--clone', help='SOURCE=NEW weapon class label')
     ap.add_argument('--type', action='append', default=[], help='OLD=NEW weapon type label (same length)')
+    ap.add_argument('--retarget', help='CLASS:LABEL=ANIMATION INDEX (every mode)')
+    ap.add_argument('--drop', help='CLASS:LABEL action to remove (every mode)')
     ap.add_argument('--write', action='store_true')
     a = ap.parse_args()
-    src, dst = a.clone.split('=')
-    teach(a.graph, src, dst, dict(t.split('=') for t in a.type), a.write)
+    if a.retarget:
+        k, anim = a.retarget.split('=')
+        cls, lab = k.split(':')
+        retarget(a.graph, cls, lab, int(anim), a.write)
+    if a.drop:
+        cls, lab = a.drop.split(':')
+        drop(a.graph, cls, lab, a.write)
+    if a.clone:
+        src, dst = a.clone.split('=')
+        teach(a.graph, src, dst, dict(t.split('=') for t in a.type), a.write)
 
 
 if __name__ == '__main__':

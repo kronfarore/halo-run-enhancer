@@ -641,6 +641,20 @@ PORT = {
                     # ally trade (Outskirts, user: 'no swing animation'): the patch-time ally teach gives
                     # a `gh` copy of the `any` row, whose fire_1 is the rifle's: the tag's row carries it
                     (r'objects\characters\marine\marine.model_animation_graph', 'rifle=melee', {'pr': 'gh'})],
+    # REWORK 2026-12-10 (user, The Arbiter: a big PINK-PURPLE glow at leg height in front, moving left to right
+    # while the hammer READIES, flashlight on or off, no sound): the taught `melee` class shares the SWORD's 3P
+    # animations, and the sword's `ready` (Elite var0-2 frame 8, Chief frame 8) and the Elite's `draw` (frame 5)
+    # carry an EFFECT EVENT = the sword ignite (blade_activate[_elite]: lens flare effects\lens_flares\
+    # blade_activate, colour 0.82 / 0.47 / 1.0, + plasma wisps + arcs) at the weapon. The Arbiter's combat >
+    # melee holds 4 actions; draw / ready come from the Elite parent. Fix on the CLONE only (Bungie's sword rows
+    # keep theirs): ready -> the class's pistol ready (same 'replacement' type, no events); the Elite's draw
+    # dropped (no other Elite class has one: they play ready alone). Under the H2 kit lock; the taught graphs
+    # before this in E:\HaloBackups\h2_graph_teach\pre_retarget
+    #     python h2_graph_teach.py <elite graph> --retarget melee:ready=214 --drop melee:draw --write
+    #     python h2_graph_teach.py <masterchief graph> --retarget melee:ready=163 --write
+    'graph_retarget': [(r'objects\characters\elite\elite.model_animation_graph', 'melee:ready', 214, 'combat:pistol:ready'),
+                       (r'objects\characters\elite\elite.model_animation_graph', 'melee:draw', None, 'dropped'),
+                       (r'objects\characters\masterchief\masterchief.model_animation_graph', 'melee:ready', 163, 'combat:pistol:ready')],
     'backup': {'extra': [H2EK + r'\tags\objects\characters\masterchief\masterchief.model_animation_graph',
                          H2EK + r'\tags\objects\characters\dervish\dervish.model_animation_graph',
                          r'E:\HaloBackups\h2_graph_teach\masterchief.model_animation_graph',
@@ -697,7 +711,10 @@ BLANKS = [(FX + r'\gravity_hammer_port_impact.effect', 'snd!', r'sound\weapons\g
           # Armed test 2: the firing damage (the wielder shove) off -- it moved into the blast, below
           (GH + r'\gravity_hammer_port.weapon', 'jpt!', GH + r'\damage_effects\gravity_hammer_port_trigger', 0),
           # closing check (port_sound_refs): the beam rifle's overheat loop, the one BORROW; the hammer has no heat
-          (GH + r'\gravity_hammer_port.weapon', 'lsnd', r'sound\weapons\beam_rifle\beam_rifle_overheat\beam_rifle_overheat', 0)]
+          (GH + r'\gravity_hammer_port.weapon', 'lsnd', r'sound\weapons\beam_rifle\beam_rifle_overheat\beam_rifle_overheat', 0),
+          # REWORK 2026-12-10, a beam rifle leftover (the hammer has no heat): its `overheated` effect (the vent lens
+          # flare). Blanking it did NOT fix the pink glow the user saw -- that was the 3P sword ignite, see 'graph_teach'
+          (GH + r'\gravity_hammer_port.weapon', 'effe', r'effects\objects\weapons\rifle\beam_rifle\overheated', 0)]
 
 
 def blank(rel, cls, path, keep):
