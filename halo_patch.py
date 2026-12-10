@@ -4378,7 +4378,11 @@ def _apply_equipment_swaps(m, game, swaps):
                             'field': want[datum].rsplit(chr(92), 1)[-1], 'ok': True,
                             'old': 'not in this level', 'new': 'added to the palette'})
 
-    elig = _swap_eligible(m, ibase, ies, N, game)
+    # Only placements a swap may TAKE: the enhancer markers are protected (below), and
+    # counting them made ONI Alpha Site read as '2 placements' when both were its
+    # markers -- the level has no equipment placement that spawns on its own.
+    _prot = reach_protected_slots(m, game, block='equipment')
+    elig = [i for i in _swap_eligible(m, ibase, ies, N, game) if i not in _prot]
     NE = len(elig)
     assign = []
     for tag, rate in (swaps or {}).items():
@@ -4392,11 +4396,14 @@ def _apply_equipment_swaps(m, game, swaps):
             out.append({'effect': 'map equipment', 'field': short, 'ok': False,
                         'reason': "equipment not in this level's palette"})
             continue
-        c = int(round(rate * NE))
+        # at least ONE per pick (user, 2026-12-10): a share of a level with only 2-3
+        # placements rounded to 0, so the pick placed nothing (Bubble Shield on ONI
+        # Alpha Site, 2026-11-28 run)
+        c = max(1, int(round(rate * NE))) if NE > 0 else 0
         if c <= 0:
             out.append({'effect': 'map equipment', 'field': short, 'ok': True,
                         'skip': True,
-                        'reason': f'rate too low for {NE} placements (rounds to 0)'})
+                        'reason': 'no placement on this level it could take'})
             continue
         assign.append((pi, c, short))
 
@@ -4568,6 +4575,9 @@ _H3_ZONE_SET_NAME, _H3_ZONE_REQ_POOL, _H3_ZONE_OPT_POOL = 0x44, 0x54, 0x60
 _H3_SCNR_DESIGNER_ZONES = (0x6E4, 0xBC)
 _H3_SCNR_ZONE_SETS = (0x58, 0x28)
 _H3_ZS_LOADED_DZ = 0x10
+# per game: (designer zones, zone sets) in the scenario; ODST's from the ODSTMCC plugin
+_START_ZONE_SCNR = {'Halo 3': (_H3_SCNR_DESIGNER_ZONES, _H3_SCNR_ZONE_SETS),
+                    'Halo 3: ODST': ((0x724, 0xC8), (0x74, 0x28))}
 
 
 def map_start_weapons(m, game, paths):
@@ -4586,6 +4596,18 @@ def map_start_weapons(m, game, paths):
         return {p.lower() for p in paths if m.find_tags('weap', p)}
     if game != 'Halo 3':
         return None
+    return map_start_resident(m, game, 'weap', paths)
+
+
+def map_start_resident(m, game, cls, paths):
+    """Halo 3 / ODST: which of `paths` (tags of class `cls`) are loaded from the level
+    start on a map REBUILT with dz_enhancer -- the tag and a render model in its folder in
+    the zone tag's GLOBAL set, or in dz_enhancer with every zone set loading it. None for
+    a map without a live dz_enhancer (or another game). Returns a set, lower case."""
+    game = str(game).strip()
+    if game not in _START_ZONE_SCNR:
+        return None
+    dz_lay, zs_lay = _START_ZONE_SCNR[game]
     rows = {}
     for t in m.tags:
         if t.get('name'):
@@ -4595,7 +4617,7 @@ def map_start_weapons(m, game, paths):
     if scnr is None or zb is None:
         return None
     # dz_enhancer: which designer zone it is, and does every zone set load it?
-    off, es = _H3_SCNR_DESIGNER_ZONES
+    off, es = dz_lay
     base, n = _block_base(m, scnr + off), max(0, m.i32(scnr + off))
     names = []
     for i in range(n) if base else []:
@@ -4606,7 +4628,7 @@ def map_start_weapons(m, game, paths):
     if 'dz_enhancer' not in names:
         return None
     dz = names.index('dz_enhancer')
-    off, es = _H3_SCNR_ZONE_SETS
+    off, es = zs_lay
     base, n = _block_base(m, scnr + off), max(0, m.i32(scnr + off))
     if not base or not n or any(not (m.u32(base + i * es + _H3_ZS_LOADED_DZ) >> dz & 1)
                                 for i in range(n)):
@@ -4638,7 +4660,7 @@ def map_start_weapons(m, game, paths):
     out = set()
     for p in paths:
         lp = p.lower()
-        if not resident(rows.get(('weap', lp))):
+        if not resident(rows.get((cls, lp))):
             continue
         folder = lp.rsplit(chr(92), 1)[0] + chr(92)
         models = [r for (c, nm), r in rows.items() if c == 'mode' and nm.startswith(folder)]
@@ -8263,7 +8285,9 @@ def _apply_weapon_swaps(m, game, registry, swaps):
                             'field': want[datum].rsplit(chr(92), 1)[-1], 'ok': True,
                             'old': 'not in this level', 'new': 'added to the palette'})
 
-    elig = _swap_eligible(m, wbase, wes, N, game)
+    # only placements a swap may take: named weapon markers are protected (below)
+    _prot = reach_protected_slots(m, game, block='weapons')
+    elig = [i for i in _swap_eligible(m, wbase, wes, N, game) if i not in _prot]
     NE = len(elig)
     assign = []          # (palette_index, count, rounds_left, rounds_loaded, short)
     for tag, rate in swaps.items():
@@ -8277,10 +8301,12 @@ def _apply_weapon_swaps(m, game, registry, swaps):
             out.append({'effect': 'map weapons', 'field': short, 'ok': False,
                         'reason': 'weapon not in this map\'s palette'})
             continue
-        c = int(round(rate * NE))
+        # at least ONE per pick (user, 2026-12-10): a share of a level with only 2-3
+        # placements rounded to 0 (the Flamethrower on Kikowani, 2026-11-28 run)
+        c = max(1, int(round(rate * NE))) if NE > 0 else 0
         if c <= 0:
             out.append({'effect': 'map weapons', 'field': short, 'ok': True, 'skip': True,
-                        'reason': f'rate too low for {NE} placements (rounds to 0)'})
+                        'reason': 'no placement on this level it could take'})
             continue
         rl = rd = -1
         wb = _weap_base(m, name)
