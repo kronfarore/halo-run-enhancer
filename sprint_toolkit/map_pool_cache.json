@@ -1,5 +1,50 @@
 {
  "entries": {
+  "Halo Reach|m10|equipment": {
+   "names": [
+    "Armor Lock",
+    "Drop Shield",
+    "Active Camouflage",
+    "Hologram",
+    "Jet Pack",
+    "Sprint"
+   ],
+   "stamp": [
+    882135040,
+    "8c687f3272efd4f8d0877c7634c9177d01c3049ac3cd3f241ac6fac8dbe50f15"
+   ]
+  },
+  "Halo Reach|m10|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Energy Blade",
+    "Magnum",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Plasma Rifle",
+    "Shotgun",
+    "Sniper Rifle",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Gravity Hammer",
+    "Grenade Launcher",
+    "Machine Gun",
+    "Plasma Cannon",
+    "Plasma Launcher",
+    "Rocket Launcher",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Target Locator"
+   ],
+   "stamp": [
+    882135040,
+    "8c687f3272efd4f8d0877c7634c9177d01c3049ac3cd3f241ac6fac8dbe50f15"
+   ]
+  },
   "Halo Reach|m20|equipment": {
    "names": [
     "Armor Lock",
@@ -11,7 +56,7 @@
    ],
    "stamp": [
     843624448,
-    "628515d2da09191f70a924a970849cc4caaa26ff3a4ff59ab4b2432834cea23c"
+    "bc34484b3b60eea6403504f76d110ce50fc1538278a6036ea66d94940ef98285"
    ]
   },
   "Halo Reach|m20|weapons": {
@@ -43,9 +88,369 @@
    ],
    "stamp": [
     843624448,
-    "628515d2da09191f70a924a970849cc4caaa26ff3a4ff59ab4b2432834cea23c"
+    "bc34484b3b60eea6403504f76d110ce50fc1538278a6036ea66d94940ef98285"
+   ]
+  },
+  "Halo Reach|m30|equipment": {
+   "names": [
+    "Active Camouflage",
+    "Armor Lock",
+    "Drop Shield",
+    "Hologram",
+    "Jet Pack",
+    "Sprint"
+   ],
+   "stamp": [
+    782381056,
+    "b8d14ea22fe30b2fa8ac0555789aae884980efda430cc16804381ad9affc859e"
+   ]
+  },
+  "Halo Reach|m30|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Energy Blade",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Magnum",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Launcher",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Plasma Rifle",
+    "Rocket Launcher",
+    "Shotgun",
+    "Sniper Rifle",
+    "Gravity Hammer",
+    "Grenade Launcher",
+    "Machine Gun",
+    "Plasma Cannon",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Target Locator"
+   ],
+   "stamp": [
+    782381056,
+    "b8d14ea22fe30b2fa8ac0555789aae884980efda430cc16804381ad9affc859e"
+   ]
+  },
+  "Halo Reach|m35|equipment": {
+   "names": [
+    "Armor Lock",
+    "Drop Shield",
+    "Hologram",
+    "Jet Pack",
+    "Sprint",
+    "Active Camouflage"
+   ],
+   "stamp": [
+    894156800,
+    "99e9a08ff12547333297a978ec03c086125a0f4dc70ec73c10ab96659d6503a7"
+   ]
+  },
+  "Halo Reach|m35|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Energy Blade",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Grenade Launcher",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Launcher",
+    "Plasma Pistol",
+    "Plasma Rifle",
+    "Gravity Hammer",
+    "Machine Gun",
+    "Pistol",
+    "Plasma Cannon",
+    "Plasma Repeater",
+    "Rocket Launcher",
+    "Shotgun",
+    "Sniper Rifle",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Target Locator"
+   ],
+   "stamp": [
+    894156800,
+    "99e9a08ff12547333297a978ec03c086125a0f4dc70ec73c10ab96659d6503a7"
+   ]
+  },
+  "Halo Reach|m45|equipment": {
+   "names": [
+    "Armor Lock",
+    "Drop Shield",
+    "Hologram",
+    "Jet Pack",
+    "Sprint",
+    "Active Camouflage"
+   ],
+   "stamp": [
+    952946688,
+    "cfb54a633396bfa59840577be6d5dbde43819ecfc2b7d0174ec6f2a8e67c2e08"
+   ]
+  },
+  "Halo Reach|m45|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Energy Blade",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Magnum",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Launcher",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Plasma Rifle",
+    "Rocket Launcher",
+    "Shotgun",
+    "Sniper Rifle",
+    "Gravity Hammer",
+    "Grenade Launcher",
+    "Machine Gun",
+    "Plasma Cannon",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Target Locator"
+   ],
+   "stamp": [
+    952946688,
+    "cfb54a633396bfa59840577be6d5dbde43819ecfc2b7d0174ec6f2a8e67c2e08"
+   ]
+  },
+  "Halo Reach|m50|equipment": {
+   "names": [
+    "Armor Lock",
+    "Drop Shield",
+    "Jet Pack",
+    "Sprint",
+    "Active Camouflage",
+    "Hologram"
+   ],
+   "stamp": [
+    836042752,
+    "965ab4ddcae5efae2112bc9e616d29ec596985a1895c85e861c96c8a289fa160"
+   ]
+  },
+  "Halo Reach|m50|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Gravity Hammer",
+    "Magnum",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Launcher",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Rocket Launcher",
+    "Shotgun",
+    "Sniper Rifle",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Energy Blade",
+    "Grenade Launcher",
+    "Machine Gun",
+    "Plasma Cannon",
+    "Plasma Rifle",
+    "Target Locator"
+   ],
+   "stamp": [
+    836042752,
+    "965ab4ddcae5efae2112bc9e616d29ec596985a1895c85e861c96c8a289fa160"
+   ]
+  },
+  "Halo Reach|m52|equipment": {
+   "names": [
+    "Active Camouflage",
+    "Armor Lock",
+    "Drop Shield",
+    "Hologram",
+    "Jet Pack",
+    "Sprint"
+   ],
+   "stamp": [
+    774381568,
+    "4868f4b8193b9735e46b62db4cb2a22fc2184fc3cd6765da8fd796963bd77a27"
+   ]
+  },
+  "Halo Reach|m52|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Magnum",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Plasma Rifle",
+    "Rocket Launcher",
+    "Shotgun",
+    "Spike Rifle",
+    "Energy Blade",
+    "Gravity Hammer",
+    "Grenade Launcher",
+    "Machine Gun",
+    "Plasma Cannon",
+    "Plasma Launcher",
+    "Sniper Rifle",
+    "Spartan Laser",
+    "Target Locator"
+   ],
+   "stamp": [
+    774381568,
+    "4868f4b8193b9735e46b62db4cb2a22fc2184fc3cd6765da8fd796963bd77a27"
+   ]
+  },
+  "Halo Reach|m60|equipment": {
+   "names": [
+    "Active Camouflage",
+    "Armor Lock",
+    "Drop Shield",
+    "Hologram",
+    "Sprint",
+    "Jet Pack"
+   ],
+   "stamp": [
+    1022058496,
+    "1311ec24252dc2c3811df7587586954a53aa5a25bfb5c931e53d7b9e38996094"
+   ]
+  },
+  "Halo Reach|m60|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Energy Blade",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Grenade Launcher",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Plasma Rifle",
+    "Rocket Launcher",
+    "Shotgun",
+    "Sniper Rifle",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Gravity Hammer",
+    "Machine Gun",
+    "Pistol",
+    "Plasma Cannon",
+    "Plasma Launcher",
+    "Target Locator"
+   ],
+   "stamp": [
+    1022058496,
+    "1311ec24252dc2c3811df7587586954a53aa5a25bfb5c931e53d7b9e38996094"
+   ]
+  },
+  "Halo Reach|m70_bonus|equipment": {
+   "names": [
+    "Armor Lock",
+    "Drop Shield",
+    "Jet Pack",
+    "Active Camouflage",
+    "Hologram",
+    "Sprint"
+   ],
+   "stamp": [
+    558309376,
+    "ebffd465c84034716506da62af6b94acb6a3d9a8500d0d06fe4a043396364746"
+   ]
+  },
+  "Halo Reach|m70_bonus|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Energy Blade",
+    "Flak Cannon",
+    "Focus Rifle",
+    "Gravity Hammer",
+    "Grenade Launcher",
+    "Magnum",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Launcher",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Plasma Rifle",
+    "Rocket Launcher",
+    "Shotgun",
+    "Sniper Rifle",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Target Locator",
+    "Machine Gun",
+    "Plasma Cannon"
+   ],
+   "stamp": [
+    558309376,
+    "ebffd465c84034716506da62af6b94acb6a3d9a8500d0d06fe4a043396364746"
+   ]
+  },
+  "Halo Reach|m70|equipment": {
+   "names": [
+    "Armor Lock",
+    "Drop Shield",
+    "Hologram",
+    "Sprint",
+    "Active Camouflage",
+    "Jet Pack"
+   ],
+   "stamp": [
+    914681856,
+    "9641132a2406fee4acc6d101253f3c80c6524b8acee610793f372f501141ce55"
+   ]
+  },
+  "Halo Reach|m70|weapons": {
+   "names": [
+    "Assault Rifle",
+    "Concussion Rifle",
+    "DMR",
+    "Energy Blade",
+    "Flak Cannon",
+    "Gravity Hammer",
+    "Grenade Launcher",
+    "Magnum",
+    "Needle Rifle",
+    "Needler",
+    "Plasma Launcher",
+    "Plasma Pistol",
+    "Plasma Repeater",
+    "Plasma Rifle",
+    "Rocket Launcher",
+    "Shotgun",
+    "Sniper Rifle",
+    "Spartan Laser",
+    "Spike Rifle",
+    "Focus Rifle",
+    "Machine Gun",
+    "Plasma Cannon",
+    "Target Locator"
+   ],
+   "stamp": [
+    914681856,
+    "9641132a2406fee4acc6d101253f3c80c6524b8acee610793f372f501141ce55"
    ]
   }
  },
- "version": 4
+ "version": 5
 }
