@@ -1,0 +1,341 @@
+# Enemy replacement (Incursion cards + faction skulls) in every game: plan
+
+Written 2026-12-11. **Plan only: nothing is built.** It carries Halo 1's finished
+system to Halo 2, Halo 3, ODST, Reach and Halo 4.
+
+Halo 1 is the reference: `VARIANT_RECIPE.md` (the recipe), `h1_species_swap.py` (the
+patch-time pass), `h1_all_enemies.py` (residency). It was confirmed in game on
+2026-10-07. Halo 1's faction skulls are built but were never singled out in a boot.
+
+---
+
+## 1. What Halo 1 settled (carried over unchanged unless a game forces it)
+
+| rule | Halo 1 value | carried to the other games |
+|---|---|---|
+| Share per pick | 10% of the level's enemies, for the rest of the run | same |
+| Counted on | the highest difficulty (squad Insane count) | the Legendary count, per game's field (§3.2) |
+| Draw | seeded by scenario tag name + card name, so co-op machines agree; a unit is taken while it brings the total closer to the share | same |
+| Unit converted | the whole ENCOUNTER (team lives there) | the whole SQUAD: from Halo 2 on, the team lives on the squad (§3.1) |
+| Team | set on conversion, so the new species fights the level's enemies too | same, per game's team enum |
+| Never converted | allies, bosses / story characters, vehicle and turret drivers, script-seated squads, set pieces | same, from `enemy_count` + a per-game `setpiece_names` |
+| Rank | each actor is ranked 1-4 by its own variant and becomes the same tier of the card's species | same, with per-game ladders (§4) |
+| Weapon | carried over when the target tier holds it, else a seeded draw | same; the Armed gate decides "holds it" (§3.5) |
+| Ratio (headcount) | Flood infection 0.2, carrier 0.5, Flood combat 2/3 of an ordinary enemy; arriving Hunters 1.5 | same table, plus entries for the new species (§3.4) |
+| Faction skulls | The Flood / Guardians of the Galaxy / The Great Journey / Insurrection: every enemy AND allied unit becomes the faction; several skulls SPLIT the units, balanced by actors, and fight each other | same; one new faction for Halo 4 (Prometheans) |
+| Faction position | Covenant Grunt 1 / Jackal 2 / Elite 3 / Hunter 4; Flood infection 1 / carrier 2 / combat Human 3 / combat Elite 4 | per-game positions (§4) |
+| Ally twin | Human Incursion (Friend modifiers): enemies become Marines on your side; Betrayal turns them | same in every game |
+| Patch order | faction skulls -> Thunderstorm / Downpour -> Incursion -> Betrayal / Schism -> Assassins -> Armed -> plan ops (Spawn Count etc.) | same |
+| Offers | an Incursion card puts its species on every level's offer list (`swapped_in_enemies`); a faction skull drops the other factions' cards (`vanished_enemies`) | same, made per game |
+| Residency | every variant built into every level: slot anchors, palette appends, and the CHAIN (kit copies linked through Major Variant, one slot = unlimited) | per game (§3.6), the chain concept tested once per game |
+
+---
+
+## 2. What already exists for Halo 2 - Halo 4 (reuse, do not rebuild)
+
+- **Squad readers, all six games:** `enemy_count.py` (`h2_squads`, `h3_squads`,
+  `cell_squads` for ODST / Reach / Halo 4): counts per difficulty, enemy / ally sides
+  from compiled `ai_allegiance`, bosses (`BOSS_WORDS`, `BOSS_SPECIES`), script-seated
+  squads (`bound`), script refs (`h3_script_refs`, Halo 4 per hsdt).
+- **The unit writer, Halo 2 - Halo 4:** Thunderstorm / Downpour (`halo_patch`):
+  `_ts_units` lists every place a squad names a character (squad, starting location,
+  fire-team, spawn point, cell Character Type) with its weapon fields, protecting
+  vehicle seats and script-loaded squads; `_ts_unshare_cells` gives moved cells private
+  arrays (the tools store shared arrays once); `_TsWeapons` draws a weapon from the
+  species' loadout with a stable hash; `_TS_NO_RIDE` keeps non-riders out of Phantom
+  seats. `enemies_to.py` already swaps whole levels with it. The Incursion pass is this
+  writer with a different "who becomes what" (the ladders) and a team write.
+- **Weapons on new species:** the Armed machinery confirmed in all four later games
+  (`h2_enemy_weapons.py`; `h3_enemy_weapons.py` bound per game): teaching every weapon
+  but melee, sorted Weapon Lists, pose donors and grips, shieldless Jackal clones (Reach
+  / Halo 4 retreat threshold -1), spare-palette character clones.
+- **Teams:** Betrayal and Schism already write squad teams in all six games
+  (`_apply_betrayal`, `_apply_schism`, team enums `TEAM_NAMES` / `REACH_TEAMS`).
+- **Residency tools:** Halo 2 palette appends to the scenario AND the master AI
+  resource (`h2_port_test_map.py --armed all`) and `h2_rebuild_all.py`; Halo 3
+  `h3_build_all.py`, `h3_map_audit.py`; ODST `odst_dz_enhancer.py` + `h3_loosetag.py`
+  (its notes already name "KINDS takes biped / character" as the next pass); Halo 4
+  `h4_dz_add.py` (`--kind`); Reach `reach_pools.py` (patch-time pool bits, proven for
+  weapons). `dz_enhancer` exists in every zone set of every Halo 3, ODST and Halo 4
+  level.
+
+---
+
+## 3. Shared design for Halo 2 - Halo 4
+
+### 3.1 The unit and its team
+Halo 1 needed whole encounters because the team lives on the encounter. From Halo 2 on
+the squad carries the team (H2 squad Team field; H3 / ODST / Reach / Halo 4 squad +0x24).
+So **a squad converts as a whole** (every location / fire-team / spawn point / cell of
+it), and gets the target faction's team when the faction differs.
+
+- **ODST trap:** every sc150 squad reads team 0 (Default) and the team comes from the
+  biped. Writing a squad team there must be proven to override the biped (the first
+  ODST boot tests it). If it does not, an other-faction ODST conversion needs a team-only
+  character clone.
+- **Halo 3 Elites** are on the Covenant team, which the player is allied with on most
+  levels. A hostile Elite squad takes team Prophet (where the Brutes fight). The same
+  care for any species whose own biped team is allied on that level.
+
+### 3.2 Counting the share
+On the highest difficulty, per game's field: H2 squad Insane count (+0x2E); H3
+fire-team count where its Place On mask includes Legendary; ODST / Reach / Halo 4 cell
+count where its difficulty mask includes Legendary, spawn points 1 each. The ODST / Reach
+shared cell blocks count once per user squad (`enemy_count`'s `mult`).
+
+### 3.3 Eligibility
+As in Halo 1: every live unit of the squad is a plain enemy (no ally, boss, story
+character, vehicle / turret seat), the squad is not script-seated, not a set piece, not
+already converted. Set pieces need a per-game `setpiece_names`: Halo 2 / 3 / ODST / Reach
+compiled trees via `enemy_count._tree` and `_is_call`, Halo 4 per hsdt. The word list
+starts as Halo 1's (command lists, vehicle, attach, detach, teleport, animation,
+set_team); the later games' own candidates (`cs_` command scripts, objective / task
+calls) are sorted out per game against the compiled scripts, the way Halo 1's
+`magic` / `ai_erase` exclusions were.
+
+**Dropships:** Halo 1's Spirit let out only Grunts and Jackals, so seated squads stay
+excluded. The Phantom test (recipe §8c "Next game") is folded into each game's first
+boot (§6): seats filled with every species, see who leaves.
+
+### 3.4 Ladders and ratios
+Rank detection reuses Thunderstorm's rank words (`_TS_RANKS`: minor, major, ultra,
+captain, general, zealot, ranger, spec_ops, stealth, commander, chieftain, heavy,
+sniper, officer), extended per game. The headcount table grows:
+
+| species | headcount | why |
+|---|---|---|
+| Flood infection | 0.2 | as Halo 1 |
+| Flood carrier | 0.5 | as Halo 1 |
+| Flood combat (all forms) | 2/3 | as Halo 1 |
+| Flood pure forms (H3 / ODST) | 1 (tank 1.5 arriving, like Hunters) | proposal |
+| Hunter (arriving) | 1.5 | as Halo 1 |
+| Drone / Bugger (arriving) | 0.75 | proposal: they come in swarms |
+| Crawler (Halo 4, arriving) | 0.75 | proposal: packs |
+| Knight (Halo 4, arriving) | 1.5 | proposal: like Hunters |
+
+Infection x5 / x10 and carriers x2 stay explicit count entries. Halo 3, ODST, Reach and
+Halo 4 spawn past their starting locations (confirmed for Spawn Count); Halo 2 does not
+reliably, so H2 multiplied counts copy locations (`enemy_count._copies`, as Spawn Count
+does there).
+
+### 3.5 Weapons
+The replaced unit's weapon carries over when the target variant can hold it: the Armed
+gate decides (`unit_can_use_weapon` replay for H3+, the H2 module's gate). Otherwise a
+seeded draw from the target species' loadout. A species absent from the level has no
+loadout there, so the loadout comes from a WHOLE-GAME index (Halo 1's `build_index`
+idea), read once from the baselines and cached. Hunters keep their own gun (-1).
+
+### 3.6 Residency per game
+Halo 1's answer was a kit pass + full rebuild. The later games add zone sets: a tag is
+usable only in zone sets that load it. Since `dz_enhancer` is switched on in every zone
+set of every H3 / ODST / Halo 4 level, **the character goes into `dz_enhancer`**.
+
+Two ways, decided per game by the census and one test boot:
+1. **Direct:** every variant gets a character-palette entry and its index in
+   `dz_enhancer` (Halo 2: scenario + master AI resource palette).
+2. **The chain (Halo 1's link trick):** one anchor character per species in the palette
+   / zone; the other variants are kit copies, each naming the next as its **Major
+   Character** (H2 / H3 / ODST / Reach / Halo 4 all have the field; ODST +0x44). Before a
+   copy spawns, the pass sets its Major Character to the real major (Halo 1's
+   `chain_major`). Needed only where the palette has a cap that direct entries break.
+
+Patch time then only RE-INDEXES squads: no palette growth, which from Halo 3 on would
+need block relocation into zero runs (`_h3_reserve`, Halo 4's 4 KB rule).
+
+**The real limit to measure is memory per zone set**, not tag space: putting every
+species in every zone set raises each set's resource total. Halo 4 zone sets carry a
+precomputed memory figure. The census measures it before any kit edit.
+
+### 3.7 Code shape
+- New `species_swap.py` (tool root) for Halo 2 - Halo 4: `apply(m, game, cards)` and
+  `apply_factions(m, game, factions)`, the same signatures and patch-log rows as
+  `h1_species_swap`. Built on `_ts_units` / `_ts_unshare_cells` / `_TsWeapons`, the
+  `enemy_count` readers, and per-game tables (`LADDERS[game]`, `TEAMS[game]`,
+  `POSITIONS[game]`).
+- Shared pieces move out of `h1_species_swap` into it (headcount table, seeded draw,
+  share rule), and Halo 1 imports them. Halo 1's pass otherwise stays as it is: it is
+  confirmed.
+- `species_swap_check.py`: `eligible`, `dry`, `e2e` per game, as `h1_species_swap_check.py`.
+- `halo_patch.apply_run`: the existing Halo 1 hooks dispatch by game.
+- `halo_enhancer.py`: `swapped_in_enemies`, `vanished_enemies` and `FACTION_TYPES`
+  become per game; the plan op `species_swap` stays.
+- `halo.json`: the cards' `game` lists and per-game `tag`; new cards for the new species;
+  faction skulls per game. `validate_halo_json.py` passes.
+
+---
+
+## 4. Per game
+
+Ladders below are DRAFTS from the kit rosters (`<kit>\tags\objects\characters`). The
+census (§5, phase 0) confirms which variants the shipped levels really use; the user
+signs off the ladders before the cards are written.
+
+### 4.1 Halo 2
+- **Species:** Grunt (minor, major, ultra, spec-ops, heavy, heretic), Jackal (minor,
+  major, sniper), Elite (minor, major, ranger, spec-ops, spec-ops commander, stealth,
+  stealth major, ultra, honor guard, zealot, councilor; Heretic), Hunter, Brute (minor,
+  major, captain, honor guard), Drone, Sentinel (aggressor, major, eliminator, halo1,
+  enforcer), Flood infection / carrier / combat Human / combat Elite (+ shielded); unused
+  `flood_juggernaut` exists in the kit.
+- **Draft ladders:** Grunt minor | major | spec-ops / heavy | ultra. Jackal minor | major
+  | sniper | sniper. Elite minor | major | spec-ops / ranger / stealth | ultra / zealot /
+  spec-ops commander / stealth major. Brute minor | major | honor guard | captain.
+  Drone minor | minor | major? (census) | major. Sentinel aggressor | major | eliminator |
+  enforcer. Flood as Halo 1. Human: marine | marine sgt | ODST | ODST (H2's
+  `marine_odst`).
+- **Factions:** Covenant (Grunt 1, Jackal / Drone 2, Elite / Brute 3, Hunter 4), Flood,
+  Sentinel, Human; Heretics are Elites/Grunts on the Heretic team (they count as
+  Covenant species, team kept).
+- **Residency:** whole cache, no zone sets (`_ts_resident_gate`: Halo 2 loads the whole
+  palette). Kit pass: character palette entries in each level's scenario AND master AI
+  resource (`tool` stomps the scenario's with the resource's), rebuild all 13
+  (`h2_rebuild_all.py`). Palette cap to measure (the weapon palette is 256). Watch map
+  size and the out-of-commit-memory crash (`halo2.dll+c8697`).
+- **Team:** squad Team; Covenant, Flood, Sentinel, Human, Heretic, Prophet per
+  `TEAM_NAMES`. Arbiter levels ally the Covenant: a converted Covenant squad there stays
+  allied unless Schism, as Sentinels did on c10 / c20.
+- **Risk:** count past locations unproven (copy locations instead).
+
+### 4.2 Halo 3
+- **Species:** Grunt (minor, major, ultra, heavy), Jackal (minor, major, sniper), Brute
+  (minor, major, ultra, captain + majors, bodyguard, jumppack, stalker, chieftain), Drone
+  (minor, major), Hunter, Elite (minor, major, spec-ops, commander: allied by default),
+  Flood infection / carrier / combat Human / Elite / Brute, pure forms (stalker, ranged,
+  tank), Sentinel aggressor (+ major, captain).
+- **Draft ladders:** Grunt minor | major | heavy | ultra. Brute minor | major / jumppack
+  | captain / stalker | chieftain (weapon) / captain ultra. Drone minor | minor | major |
+  major. Elite minor | major | spec-ops | commander. Flood Combat Human | Elite / Brute |
+  heavy Human | heavy Elite / Brute. **Flood Pure** (new card): stalker | ranged | tank |
+  tank. Sentinel aggressor | major | captain | captain. Human: marine | sgt | ODST | ODST
+  sgt.
+- **Factions:** Covenant (Grunt 1, Jackal / Drone 2, Brute / Elite 3, Hunter 4), Flood
+  (infection 1, carrier 2, combat 3, pure 4), Sentinel, Human.
+- **Residency:** `dz_enhancer` (all nine, every zone set, audited) + `h3_build_all.py`.
+  Extend the dz script to characters (bipeds come with their characters; check the
+  closure lands in the zone pool, as the weapon proof did).
+- **Team:** squad team (fire-teams have none). Elites hostile = team Prophet.
+- **Risk:** zone-set memory with Flood + Covenant + Sentinels everywhere; 020 had a
+  `dz_enhancer` that no zone set loaded (fixed; the audit catches it).
+
+### 4.3 ODST
+- **Species shipped in the campaign:** Grunt (+ spec-ops), Jackal (+ sniper far), Brute
+  (+ jumppack major / ultra, tracker, pilot), Drone (minor, major, captain, captain major,
+  ultra), Hunter (+ classic, shielded), Engineer.
+- **In the ODST kit but never fielded:** the whole Halo 3 Flood (incl. `flood_combat_odst`,
+  `floodcombat_brute_heavy` / `_stealth`, `floodcombat_civilian`), Elites, Sentinels.
+  Option: Flood / Elite / Sentinel Incursion and The Flood skull in ODST too (§7 question).
+- **Draft ladders:** as Halo 3, Drone minor | major | captain | ultra, Hunter hunter |
+  hunter | shielded | shielded.
+- **Residency:** `odst_dz_enhancer.py` extended to the character kind, rebuild all nine.
+  Firefight shares the maps: `sq_sur_*` squads are never converted.
+- **Team:** see the ODST trap in §3.1. Engineers: hostile `engineer_slaveform` only;
+  `engineer_freeform` (Data Hive's friendly one) is a boss word already.
+
+### 4.4 Reach
+- **Species:** Grunt (minor, major, heavy, spec-ops, ultra), Jackal (minor, major,
+  sniper), Skirmisher (minor, major, commando, champion, murmillone), Elite (minor,
+  officer, spec-ops, ultra, general, jetpack), Brute (minor, captain, chieftain armor /
+  weapon), Drone (minor, major, captain, captain major, ultra), Hunter, Engineer. No Flood,
+  no Sentinels in Reach.
+- **Draft ladders:** Grunt minor | major | heavy / spec-ops | ultra. Jackal minor | major
+  | sniper | sniper. Skirmisher minor | major | commando | champion. Elite minor | officer
+  / jetpack | spec-ops / ultra | general. Brute minor | captain | captain | chieftain.
+  Human: trooper | trooper sgt | ODST | ODST jetpack.
+- **Factions:** Covenant (Grunt 1, Jackal / Skirmisher / Drone 2, Elite / Brute 3, Hunter
+  4), Human. A second hostile side for infighting needs a team the level does not use
+  (Brute 4 or Spare 6 in `REACH_TEAMS`).
+- **Residency: the one open route.** Reach has no `dz_enhancer` and no campaign rebuild
+  pipeline (HREK is extracted now; no Reach campaign map was ever rebuilt; Reach has no
+  `.map.bak` baselines). Two stages:
+  1. **Patch time, no rebuild:** a species whose tags ARE in the level's cache but not in
+     every zone set gets the pool bits copied from a donor (`reach_pools`, proven for
+     weapons on m10). The census says which species each level carries.
+  2. **Species absent from a level's cache:** needs a Reach campaign rebuild pipeline
+     (a new `reach_build_map.py`, a `dz_enhancer` per level, baselines). Large; a separate
+     decision (§7).
+- **Shieldless Jackals** already solved (threshold -1); Moas are allies (ambient_life).
+
+### 4.5 Halo 4
+- **Species:** Grunt (minor, imperial, space, ultra), Jackal (minor, major, ranger,
+  ranger shield, sniper), Elite (minor, officer, ranger, zealot, general, spec-ops
+  stimuli), Hunter, Knight (minor, ranger, commander, battlewagon), Crawler
+  (`storm_pawn`: minor, prime, sniper), Watcher (`storm_bishop`). Sentinel stays PARKED
+  (static in every test, 2026-09-15).
+- **Draft ladders:** Grunt minor | imperial | ultra | ultra. Jackal minor | major |
+  ranger / sniper | ranger shield. Elite minor | officer | ranger / zealot | general.
+  Knight minor | ranger | commander | battlewagon. Crawler minor | prime | sniper | prime.
+  Watcher on every tier. Human: marine | marine | spartan (Infinity levels) | spartan.
+- **Factions:** Covenant (Grunt 1, Jackal 2, Elite 3, Hunter 4), **Prometheans** (new
+  faction skull, name by the user: Crawler 1, Watcher 2, Knight 3, Knight commander /
+  battlewagon 4), Human. Promethean squads team Forerunner 8, Covenant 3.
+- **Residency:** `h4_dz_add.py --kind character` (palette entry in the LAST scenario of
+  the depth-first walk, as the measured rule says), rebuild all eight (13-23 min each).
+  Forerunner had `dz_enhancer` in only 4 of 24 sets once: re-check.
+- **Risks:** Watchers fly (air-volume nav) and Crawlers climb walls: on Covenant
+  levels' areas they may hold still like the Sentinels did. That is the first Halo 4
+  boot's question.
+
+---
+
+## 5. Phases
+
+**Phase 0 - census, all five games (read-only, one session).** One script,
+`sprint_toolkit/species_census.py --game G`, on the E: baselines. Per level: species and
+variants fielded (roots vs majors, promotions via cell Major Upgrade / H2 squad
+upgrade), character palette size and any cap, the team enum in use and who is allied,
+per-zone-set resource totals (H3 / ODST / Halo 4) and what all species would add, Reach
+cache contents per level. Output `reports/species_census_<game>.md`. Settles the draft
+ladders, direct vs chain, and Reach's stage-2 need.
+
+**Phase 1 - shared module (one session, offline).** `species_swap.py`,
+`species_swap_check.py`, the shared tables moved out of `h1_species_swap`, Halo 1 still
+passing its own checks (`h1_species_swap_check.py` e2e lines in the recipe).
+
+**Phase 2 - per game, one at a time.** For each game:
+1. Kit residency on ONE level, built, kit put back (Halo 1's `test` step).
+2. **Test boot A** (the user's rules: all species at the START, a god shield, a
+   deploy / restore `.cmd`, level names the user knows): every species spawns and acts;
+   squads of different factions with their teams set FIGHT each other; a Phantom near
+   the start seated with every species (who leaves it); for the chain route, a copy
+   spawns and promotes into its real major.
+3. Kit pass on all levels + rebuild + audit (residency check per zone set).
+4. Cards + faction skulls + Human Incursion + offers; `species_swap_check.py e2e` on
+   copies with Betrayal / Schism / Armed together.
+5. **Test boot B:** a normal run with several Incursion cards and a faction skull.
+
+Suggested order: **Halo 2** (closest to Halo 1: whole cache, kit rebuild proven, squad
+team) -> **Halo 3** -> **ODST** (shares Halo 3's code) -> **Halo 4** -> **Reach** stage 1
+(stage 2 only if the user wants it).
+
+Budget: about two boots per game; Halo 4's flying / climbing Prometheans may need one
+more.
+
+---
+
+## 6. Patch order (all games)
+
+```
+weapon ports / difficulty baseline / weapon swaps
+skulls loop                                    -- Betrayal / Schism only RECORDED
+faction skulls (apply_factions)                -- who is what, 1
+Thunderstorm / Downpour                        -- who is what, 2
+Incursion cards (apply)                        -- who is what, 3
+Betrayal, Schism                               -- who fights for whom
+Assassins
+Armed cards (H2 h2_enemy_weapons, H3+ h3_enemy_weapons)
+plan loop: Spawn Count, stats, colours ...     -- species_swap ops skipped (done)
+```
+Spawn Count runs after, so it grows the converted squads with their new species.
+
+---
+
+## 7. Decisions for the user
+
+1. **Game order:** Halo 2 first, then Halo 3, ODST, Halo 4, Reach (recommended), or
+   another order.
+2. **Reach stage 2** (a campaign rebuild pipeline for species a level does not carry),
+   or Reach limited to what each level's cache holds.
+3. **ODST:** also offer Flood / Elite / Sentinel Incursion and The Flood skull (the tags
+   are in the ODST kit, never fielded), or only ODST's own species.
+4. **Halo 4's Promethean faction skull:** its name.
+5. The draft ladders (§4) and the new headcount entries (§3.4), after the census.
