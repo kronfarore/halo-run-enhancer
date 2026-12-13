@@ -1130,6 +1130,53 @@ H1_PORT_PLAN "C2: what the Suppressor taught" and PORTING "Halo 1: the Suppresso
 > from Halo 4's m020 entry; the Armed set as C1 (shieldless Jackals, the Grunt half rate).
 > Then the COMMON DONE of "Step 10", "C2: what the Suppressor taught" last.
 
+### Step 11: C3 Boltshot ALONE (prepared 2026-12-13)
+
+User, 2026-12-13: "The Suppressor port is done, prepare the next." ONE session, with no other port session on the H2 kit.
+Done before it: 16 ports (wave A, S1, the SAW rework, wave B, C1, C2). The 13-level rebuild has still NOT run (the user's
+go). The Halo 4 route is now RULES (C2's list); the Boltshot is its first PISTOL and its first CHARGED PAIR: a 10-round
+magazine bolt and a charged 5-round blast that overheats the gun.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C3 Boltshot | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 10", plus "C2: what the Suppressor taught" (its six RULES and the FP-flash rule apply from the
+start), the shared notes' `c2_suppressor_progress.md`, "A2: what the Spartan Laser taught" (Halo 2's charge trigger on a
+player weapon), "B6: what the Plasma Launcher taught" (B6 rule 1: an AI cannot fire a charge trigger on a timed burst),
+H1_PORT_PLAN "C3: what the Boltshot taught" and PORTING "Halo 1: the Boltshot, wave C3". COMMON DONE: as "Step 10", "C3:
+what the Boltshot taught" last.
+
+### The Boltshot (C3), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the BOLTSHOT into Halo 2 (H2_PORT_PLAN.md wave C, #C3, "Step 11"). Source: Halo 4,
+> `objects\weapons\pistol\storm_stasis_pistol\storm_stasis_pistol` (H4EK), on the Halo 4 route (`c1_halo4_route.md`,
+> C2's RULES; copy `ports_h2/suppressor.py` / `storm_rifle.py` section by section).
+> Your config: ports_h2/boltshot.py (a stub). Reserved: prefix `bsh2`, glyph U+E14C (DECIMAL 57676),
+> `objects\weapons\pistol\boltshot`, effects `effects\objects\weapons\pistol\boltshot`, FP graph
+> `weapons\pistol\fp_boltshot\fp_boltshot`, HUD `ui\hud\boltshot` + `boltshot_*`, sounds `sound\weapons\boltshot_port`,
+> catalog name `Boltshot`, port_volume 0.17.
+> STEP 4a WITH ME first: candidates in the config (provisional ONE YARDSTICK PER MODE, Halo 1's pick: the Magnum for the
+> bolt, the Shotgun for the charged blast; alternative the Plasma Pistol, whose uncharged / overcharged pair is the same
+> shape and exists in both games; peers Magnum, Plasma Pistol, Shotgun, Mauler). Show the per-mode rows beside the Plasma
+> Pistol's pair.
+> NEW for this port: (1) THE CHARGED PAIR on a MAGAZINE: donor the Plasma Pistol (latch-autofire 0.6 s, two barrels =
+> Halo 4's trigger) + ONE magazine element (10 rounds; the one block insert), or the Magnum + a second barrel: say which
+> is cheaper after reading both. Halo 1 found the blast's heat 1.0 a shot = an overheat after EVERY blast, and that
+> Halo 1 auto-reloads under the costliest trigger's rounds per shot (5 of 10): read how Halo 2 counts a second barrel's
+> rounds and heat before boot 1 and ask me if a blast takes bolts out of the magazine; (2) THE BLAST'S PELLETS live in
+> the Halo 4 projectile's `conical spread`, not the barrel; Halo 2 has both (the Shotgun's barrel), so choose; (3) THE
+> CHARGE LOOK: Halo 4's plate `flaps` are a charge-driven overlay; read what Halo 2's FP graph does with overlays before
+> baking the end pose into the full-charge animation (Halo 1's `node_from`); charge glows at the source effect's markers;
+> and the materials' heat functions (C1 rule 2, not yet exercised by a magazine weapon) if the Boltshot's shader reads heat;
+> (4) A PISTOL: one-handed, dual wield cleared, Halo 2's `pistol` class for Elites and the Chief; the FP base pin, the
+> flash lift and the barrel's first person offset from C2 from the start; (5) THE AI: Halo 2's Elites already overcharge
+> the Plasma Pistol (special fire), which is B6 rule 1's fix built in: read the stock Plasma Pistol's AI rows first, then
+> Halo 4's m020 entry. The gun's own FP flashlight question belongs to the h2-gun-flashlight session: leave it there.
+> Then the COMMON DONE of "Step 11", "C3: what the Boltshot taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
