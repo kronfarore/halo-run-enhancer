@@ -9,7 +9,7 @@ PORT = {
     'wave': 'C3',
     'name': 'Boltshot',
     'source': 'Halo 4',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\pistol\\storm_stasis_pistol\\storm_stasis_pistol',
     'reservations': {
         'message_prefix': 'bsh2',
