@@ -159,6 +159,16 @@ PORT = {
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's (the Mauler's)
         'render': ['boltshot', r'boltshot\fp_boltshot'],
         'fine_weld': True,
+        # BOOT 1 (user: 'the gun itself doesn't glow, the glow is in front of the muzzle like the plasma pistol's'):
+        # Halo 4's charging effect glows at seven markers (primary_trigger, fx_vent x2, bottom / top plate x2 each,
+        # beam_origin = the core); Halo 2 draws attachments at the WORLD model's markers even in first person (the
+        # Flamethrower) -> Halo 1's glow_points: crossed cards IN the FP model on those markers' nodes (the plate
+        # glows open with the plates), sizes Halo 1's (cm), on the additive boltshot_charge_glow faded by the charge
+        'fp_cards': ([{'marker': 'primary_trigger', 'material': 'boltshot_charge_glow', 'size': 4.0, 'forward': 0.5}] +
+                     [{'marker': mk, 'material': 'boltshot_charge_glow', 'size': 2.5}
+                      for mk in ('top_plate', 'bottom_plate')] +
+                     [{'marker': 'fx_vent', 'material': 'boltshot_charge_glow', 'size': 1.5},
+                      {'marker': 'beam_origin', 'material': 'boltshot_charge_glow', 'size': 2.0}]),
     },
 
     # step 2 -- kind 'h3' with prepared PNGs for the metals (Halo 1's Boltshot rule: Halo 4's colour map has a SOLID
@@ -179,7 +189,11 @@ PORT = {
                     (H4 + SBM + 'storm_stasis_pistol_normal.bitmap', 'boltshot_bump',
                      r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'bump_snorm', None),
                     (H4 + SBM + 'storm_stasis_pistol_diff.bitmap', 'boltshot_glow',
-                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('tint', ORANGE, 0), None)],
+                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('tint', ORANGE, 0), None),
+                    # BOOT 1 (user: 'the gun itself doesn't glow'): the charge glow cards' sprite = Halo 4's own
+                    # charging_glow_1p bitmap (fx\reach\...\glow_soft: a white soft disc, alpha the same)
+                    (H4 + r'fx\reach\bitmaps\flash\glow_soft.bitmap', 'boltshot_charge_glow',
+                     r'objects\weapons\rifle\assault_rifle\bitmaps\assault_rifle_compass', None, (64, 64))],
         'shaders': [
             ('boltshot_alien_metal', r'objects\weapons\rifle\smg\shaders\smg_bare_metal', {
                 r'objects\weapons\rifle\smg\bitmaps\smg_bump_active_camo': BS + r'\bitmaps\boltshot_bump',
@@ -193,6 +207,11 @@ PORT = {
                 r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_illum': BS + r'\bitmaps\boltshot_glow',
                 r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_bump': BS + r'\bitmaps\boltshot_bump',
                 r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon': BS + r'\bitmaps\boltshot'}),
+            # the charge glow cards (geometry `fp_cards`): the AR compass (two_add_env_illum, additive -- the
+            # template Bungie's FP glow parts use; the Flamethrower's pilot), its colour driven by primary_charged
+            # (step 3: function_edits + string_id_fills)
+            ('boltshot_charge_glow', r'objects\weapons\rifle\assault_rifle\shaders\assault_rifle_compass',
+             {r'objects\weapons\rifle\assault_rifle\bitmaps\assault_rifle_compass': BS + r'\bitmaps\boltshot_charge_glow'}),
         ],
         'report_rows': [(BS + r'\bitmaps\boltshot_bump', 'the port'),
                         (r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'Bungie SMG')],
@@ -229,6 +248,11 @@ PORT = {
                    (SUFX + r'\suppressor_fizzle.effect', FX + r'\boltshot_fizzle.effect'),
                    (SUFX + r'\suppressor_fizzle.decal', FX + r'\boltshot_fizzle.decal'),
                    (SUFX + r'\suppressor_fizzle_glow.decal', FX + r'\boltshot_fizzle_glow.decal'),
+                   # BOOT 1 (Outskirts, user: 'the impact is still blue plasma'): beside the orange impact the material
+                   # effects play Bungie's per-material impact_plasma_medium; SOFT TERRAIN (Outskirts' sand / dirt) is the
+                   # one plasma-coloured one (green-cyan flash + the green burn decal; C2's boots were on Sacred Icon's
+                   # metal). The rest: shield / water / blood colours, dust and sparks -- Bungie's, kept
+                   (r'effects\impact\impact_plasma_medium\soft_terrain.effect', FX + r'\boltshot_impact_soft.effect'),
                    # the charge cue (the plasma pistol's: its charging loop + overcharge lights and their flares)
                    (r'sound\weapons\plasma_pistol\charging.sound_looping', FX + r'\bs_charging.sound_looping'),
                    (r'effects\generic_lights\overcharge.light', FX + r'\bs_charge.light'),
@@ -244,7 +268,21 @@ PORT = {
                        # check 10: the shotgun firing clone's SHELL (event 2, primary_ejection: none on the port; Halo 4's
                        # blast ejects nothing) -> skip fraction 1 (the Mauler's edit on the same clone, confirmed in game)
                        (FX + r'\boltshot_blast_fire.effect', '01000000f0b3f005d8520f01' + '00000000' * 2,
-                        '01000000f0b3f005d8520f01' + '00000000' + '0000803f', ('skip fraction',))],
+                        '01000000f0b3f005d8520f01' + '00000000' + '0000803f', ('skip fraction',)),
+                       # boot 1: the soft-terrain flash's green-cyan (157,255,189 -> 91,255,96) -> C2's impact orange
+                       # (255,200,80 -> 255,120,20); its grey dust / smoke left
+                       (FX + r'\boltshot_impact_soft.effect', '00200000bdff9d000000803f0000000060ff5b00',
+                        '0020000050c8ff000000803f000000001478ff00')],
+        # the charge glow cards' colour (boot 1): the compass clone's CONSTANT white (type 1 ignores its input) ->
+        # a type-2 TRANSITION (the Flamethrower's digits): input 0 black (additive: nothing), input 1 Halo 4's
+        # hardlight orange 255,140,20 (BGRA); the input = primary_charged (string_id_fills below)
+        'function_edits': [
+            (BS + r'\shaders\boltshot_charge_glow.shader', '01200000ffffffff0000000000000000ffffff000000803f0000803f',
+             '02200300000000ff0000000000000000148cffff000000000000803f000000000000803f')],
+        # its input: the compass has ONE animation property (self_illum_color's), its input name empty -> the
+        # weapon's charge (the value the plasma pistol's overcharge lights scale by)
+        'string_id_fills': [(BS + r'\shaders\boltshot_charge_glow.shader', 'input name', 'animation properties', 0, 0,
+                             'primary_charged')],
         # the pellets: an orange streak as their first attachment (the shotgun pellet draws nothing). The donor must
         # share the pellet's STRUCT VERSION: the shotgun bullet's root is 604 bytes (32-byte attachment elements), the
         # bolt clone's 852 (44) -- with that donor the search ran 2 h without a hit. The brute plasma rifle bolt is a
@@ -293,6 +331,12 @@ PORT = {
             (FX + r'\boltshot_fizzle.effect', 'deca', SUFX + r'\suppressor_fizzle', FX + r'\boltshot_fizzle', 'the fizzle decal'),
             (FX + r'\boltshot_fizzle.effect', 'deca', SUFX + r'\suppressor_fizzle_glow', FX + r'\boltshot_fizzle_glow',
              'the fizzle glow decal'),
+            # boot 1: the soft-terrain impact (one reference in the material effects) and its scorch (the orange
+            # impact's own white-tinted plasma_burn, not the green burn)
+            (FX + r'\boltshot_bolt.material_effects', 'effe', r'effects\impact\impact_plasma_medium\soft_terrain',
+             FX + r'\boltshot_impact_soft', "soft terrain: Bungie's green plasma flash -> the port's orange"),
+            (FX + r'\boltshot_impact_soft.effect', 'deca', r'effects\decals\bullet_holes\plasma_green_burn_large',
+             r'effects\decals\bullet_holes\plasma_burn', 'the scorch (shared, white-tinted)'),
             # the pellets
             (PJB, 'jpt!', SG + r'\damage_effects\shotgun_bullet', DM + r'\boltshot_blast', 'impact damage (the pellet)'),
             (PJB, 'cont', r'effects\objects\weapons\rifle\brute_plasma_rifle\red_plasma_streak', FX + r'\boltshot_streak', "the pellet's streak (the attachment)"),
@@ -306,7 +350,8 @@ PORT = {
         # (the GL's: the n-th `firing effects` chunk). The bolt's impact / fizzle: `--repoint-impacts` (C2's trick)
         'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "every pistol's melee (Halo 4: strike_melee)"),
                    (MAT + r'\shotgun', "the pellet's impact material effects (Bungie's shotgun pellet)"),
-                   (r'effects\impact\plasma_slow\*', "the bolt's per-material detonation effects (Bungie's, the PR bolt's)")],
+                   (r'effects\impact\plasma_slow\*', "the bolt's per-material detonation effects (Bungie's, the PR bolt's)"),
+                   (r'effects\decals\bullet_holes\plasma_burn', "the soft-terrain impact's scorch (the orange impact's own)")],
     },
 
     # step 4 -- h2_port_numbers.py: Halo 4's OWN numbers (the ORIGINAL; Balanced = the 4a ratios in the catalog).
@@ -352,6 +397,11 @@ PORT = {
             (WP, 'rounds per second', 'barrels', 1, 0, [0.0, 0.0]),     # the fuel rod's 2 -> the GL's 0 (one release)
             (WP, 'rounds per shot', 'barrels', 1, 0, 5),
             (WP, 'minimum rounds loaded', 'barrels', 1, 0, 5, {'anchor': ('rounds per shot', 2)}),
+            # BOOT 1 (Outskirts, user: 'below 5 loaded it reloads by itself -- as in Halo 1; if Halo 2 has a setting,
+            # test it'): Halo 2 reloads once fewer rounds are loaded than the blast takes. Boot 2 tries barrel 1's
+            # 'can fire with partial ammo' (bit 2; the fuel rod's 1537 = cant fire when others firing / recovering +
+            # tracks fired projectile): Outskirts with the minimum 5 kept, The Arbiter with Halo 4's minimum 0
+            (WP, 'flags', 'barrels', 1, 0, 1541),
             (WP, 'projectiles per shot', 'barrels', 1, 0, 15),
             (WP, 'minimum error', 'barrels', 1, 1, 3.5, {'anchor': ('projectiles per shot', 6)}),   # zero run (the GL's)
             (WP, 'error angle', 'barrels', 1, 1, [3.5, 3.5]),
@@ -756,7 +806,9 @@ PORT = {
                          ('plaspistol_dual_posing_l', 'bs_ready'), ('plaspistol_dual_posing_r', 'bs_ready'),
                          ('plaspistol_dual_ready', 'bs_ready')),
         'graph_sound_dir': r'sound\weapons\plasma_pistol' + '\\',
-        'gain': {},
+        # BOOT 1 (user: 'volume can be tuned down a bit'): the bolt's fire -2 dB against the default -3 (`gain` is
+        # the absolute gain base, C2's note)
+        'gain': {'bs_fire': -5.0, 'bs_fire_lod': -5.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_boltshot_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_boltshot_graphs_before_sounds',
