@@ -215,7 +215,10 @@ PORT = {
                    (SG + r'\damage_effects\shotgun_bullet.damage_effect', DM + r'\boltshot_blast.damage_effect'),
                    (MAG + r'\damage_effects\magnum_trigger.damage_effect', DM + r'\boltshot_trigger.damage_effect'),
                    (SG + r'\damage_effects\shotgun_trigger.damage_effect', DM + r'\boltshot_blast_trigger.damage_effect'),
-                   (r'effects\objects\weapons\pistol\magnum\fire_bullet.effect', FX + r'\boltshot_fire.effect'),
+                   # check 10 (2026-12-14): the magnum's fire threw CASINGS + smoke at primary_ejection (no such marker on the
+                   # port: the gun's origin) -- Halo 4's firing.effect is first-person flash / rings / vent only -> C2's own
+                   # Forerunner flash (one FP burst at primary_trigger, Halo 4's orange) for the bolt
+                   (SUFX + r'\suppressor_fire.effect', FX + r'\boltshot_fire.effect'),
                    (r'effects\objects\weapons\rifle\shotgun\shotgun_firing.effect', FX + r'\boltshot_blast_fire.effect'),
                    (r'effects\objects\weapons\pistol\magnum\muzzle_flash.light', FX + r'\boltshot_muzzle_flash.light'),
                    (MAT + r'\magnum.material_effects', FX + r'\boltshot.material_effects'),
@@ -237,7 +240,11 @@ PORT = {
         'byte_edits': [(FX + r'\bs_light_flare.lens_flare', '0320090036481c00000000000000000000ff0000',
                         '03200900052850000000000000000000148cff00'),
                        (FX + r'\bs_light_flare_fp.lens_flare', '0320090036481c00000000000000000000ff0000',
-                        '03200900052850000000000000000000148cff00')],
+                        '03200900052850000000000000000000148cff00'),
+                       # check 10: the shotgun firing clone's SHELL (event 2, primary_ejection: none on the port; Halo 4's
+                       # blast ejects nothing) -> skip fraction 1 (the Mauler's edit on the same clone, confirmed in game)
+                       (FX + r'\boltshot_blast_fire.effect', '01000000f0b3f005d8520f01' + '00000000' * 2,
+                        '01000000f0b3f005d8520f01' + '00000000' + '0000803f', ('skip fraction',))],
         # the pellets: an orange streak as their first attachment (the shotgun pellet draws nothing). The donor must
         # share the pellet's STRUCT VERSION: the shotgun bullet's root is 604 bytes (32-byte attachment elements), the
         # bolt clone's 852 (44) -- with that donor the search ran 2 h without a hit. The brute plasma rifle bolt is a
@@ -723,9 +730,8 @@ PORT = {
                    'bs_pose_c': ('bs_pose_c', 'weapon_animation'), 'bs_oh_exit': ('bs_oh_exit', 'weapon_animation'),
                    'bs_drop': ('bs_drop', 'object_impacts'),
                    'bs_flyby': ('bs_flyby', 'projectile_flyby'), 'bs_impact': ('bs_impact', 'projectile_impact')},
-        'repoint_fx': [(r'sound\weapons\magnum\magnum_fire', 'bs_fire'),
-                       (r'sound_remastered\weapons\magnum\magnum_fire_lod', 'bs_fire_lod'),
-                       (r'sound_remastered\weapons\magnum\magnum_lfe', 'bs_fire_lod')],       # the Mauler's lfe rule
+        'repoint_fx': [(r'sound\weapons\suppressor_port\su_fire', 'bs_fire'),          # the C2 flash clone's (check 10)
+                       (r'sound\weapons\suppressor_port\su_fire_lod', 'bs_fire_lod')],
         'repoint_weapon': [],
         'repoint_tags': [(FX + r'\boltshot_blast_fire.effect', r'sound\weapons\shotgun\fire', 'bs_blast'),
                          (FX + r'\boltshot_blast_fire.effect', r'sound_remastered\weapons\shotgun\fire_lod', 'bs_blast_lod'),
