@@ -442,6 +442,21 @@ PORT = {
                    'damage_effect': (DM + r'\boltshot_blast.damage_effect', SG + r'\damage_effects\shotgun_bullet.damage_effect')},
     },
 
+    # step 5 -- h2_port_collision.py: the BATTLE RIFLE's authored hull (its .model is the port's, the Suppressor's) on
+    # the port's own world skeleton, FITTED to the pistol (the BR is ~2.5x its length: the 1.25 clamp would leave the
+    # hull far past the gun)
+    'collision': {
+        'donor': BR + r'\battle_rifle',
+        'port': BS + r'\boltshot',
+        'src': r'battle_rifle\collision\battle_rifle_collision.jms',
+        'out': BS + r'\collision\boltshot.jms',
+        'port_render_jms': BS + r'\render\boltshot.jms',
+        'donor_render_jms': r'battle_rifle\render\battle_rifle_L5.jms',
+        'max_growth': 1.25,
+        'nodes_from_render': True,
+        'fit': True,
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (10, 30)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
