@@ -254,6 +254,12 @@ PORT = {
                    # metal). The rest: shield / water / blood colours, dust and sparks -- Bungie's, kept
                    (r'effects\impact\impact_plasma_medium\soft_terrain.effect', FX + r'\boltshot_impact_soft.effect'),
                    (r'effects\decals\bullet_holes\plasma_burn.decal', FX + r'\boltshot_burn.decal'),
+                   # BOOT 3 (user: 'dirt shows orange AND blue, same on glass; the rest orange'): the projectile's own
+                   # material-response slots name Bungie's plasma_slow soft_terrain (default_material: dirt) and
+                   # hard_metal_thick (the FIZZLE responses: glass) -- both cyan (128,255,255). The Flamethrower read
+                   # those slots as unused; this port's hits say otherwise (an observation): orange copies
+                   (r'effects\impact\plasma_slow\soft_terrain.effect', FX + r'\boltshot_slow_soft.effect'),
+                   (r'effects\impact\plasma_slow\hard_metal_thick.effect', FX + r'\boltshot_slow_metal.effect'),
                    (r'effects\decals\bullet_holes\plasma_burn_inner_glow.decal', FX + r'\boltshot_burn_inner_glow.decal'),
                    (r'effects\decals\bullet_holes\plasma_burn_outer_glow.decal', FX + r'\boltshot_burn_outer_glow.decal'),
                    # the charge cue (the plasma pistol's: its charging loop + overcharge lights and their flares)
@@ -275,7 +281,14 @@ PORT = {
                        # boot 1: the soft-terrain flash's green-cyan (157,255,189 -> 91,255,96) -> C2's impact orange
                        # (255,200,80 -> 255,120,20); its grey dust / smoke left
                        (FX + r'\boltshot_impact_soft.effect', '00200000bdff9d000000803f0000000060ff5b00',
-                        '0020000050c8ff000000803f000000001478ff00')],
+                        '0020000050c8ff000000803f000000001478ff00'),
+                       # boot 3: the plasma_slow copies' cyan / light cyan -> C2's impact orange (their greys left)
+                       (FX + r'\boltshot_slow_soft.effect', '00200000ffff80000000803f00000000ffff0000',
+                        '0020000050c8ff000000803f000000001478ff00'),
+                       (FX + r'\boltshot_slow_metal.effect', '00200000ffff80000000803f00000000ffff0000',
+                        '0020000050c8ff000000803f000000001478ff00'),
+                       (FX + r'\boltshot_slow_metal.effect', '01210000ffeb8c000000803f00000000ffff9d00',
+                        '0121000050c8ff000000803f000000003caaff00')],
         # the charge glow cards' colour (boot 1): the compass clone's CONSTANT white (type 1 ignores its input) ->
         # a type-2 TRANSITION (the Flamethrower's digits): input 0 black (additive: nothing), input 1 Halo 4's
         # hardlight orange 255,140,20 (BGRA); the input = primary_charged (string_id_fills below)
@@ -350,6 +363,19 @@ PORT = {
             # decals draw on the level's structure only, hence 'some surfaces'. The chain cloned as the port's own
             (FX + r'\boltshot_impact.effect', 'deca', r'effects\decals\bullet_holes\plasma_burn',
              FX + r'\boltshot_burn', "the orange impact's scorch"),
+            # boot 3: the projectile's response slots (7 references) and the copies' scorches; the fizzle's plasma
+            # TWIRL draws on particle_additive (no tint: its own blue bitmap whatever the effect's colour) -> the
+            # tintable generic flash the fizzle already uses
+            (PJ, 'effe', r'effects\impact\plasma_slow\soft_terrain', FX + r'\boltshot_slow_soft',
+             'response slots: default_material / liquids', {'every': True}),
+            (PJ, 'effe', r'effects\impact\plasma_slow\hard_metal_thick', FX + r'\boltshot_slow_metal',
+             'response slots: the fizzles (metal thick / solid, flood, glass)', {'every': True}),
+            (FX + r'\boltshot_slow_soft.effect', 'deca', r'effects\decals\bullet_holes\plasma_burn',
+             FX + r'\boltshot_burn', 'its scorch'),
+            (FX + r'\boltshot_slow_metal.effect', 'deca', r'effects\decals\bullet_holes\plasma_burn',
+             FX + r'\boltshot_burn', 'its scorch'),
+            (FX + r'\boltshot_fizzle.effect', 'prt3', r'effects\generic\energy\plasma_twirl',
+             r'effects\generic\energy\flash_c_generic_med', 'the untintable blue twirl -> a tinted flash'),
             (FX + r'\boltshot_burn.decal', 'deca', r'effects\decals\bullet_holes\plasma_burn_inner_glow',
              FX + r'\boltshot_burn_inner_glow', 'the scorch chain: its inner glow'),
             (FX + r'\boltshot_burn_inner_glow.decal', 'deca', r'effects\decals\bullet_holes\plasma_burn_outer_glow',
@@ -366,8 +392,7 @@ PORT = {
         # barrel 1's firing effect + firing damage are EMPTY in the fuel rod: `python ports_h2\boltshot.py --barrel1`
         # (the GL's: the n-th `firing effects` chunk). The bolt's impact / fizzle: `--repoint-impacts` (C2's trick)
         'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "every pistol's melee (Halo 4: strike_melee)"),
-                   (MAT + r'\shotgun', "the pellet's impact material effects (Bungie's shotgun pellet)"),
-                   (r'effects\impact\plasma_slow\*', "the bolt's per-material detonation effects (Bungie's, the PR bolt's)")],
+                   (MAT + r'\shotgun', "the pellet's impact material effects (Bungie's shotgun pellet)")],
     },
 
     # step 4 -- h2_port_numbers.py: Halo 4's OWN numbers (the ORIGINAL; Balanced = the 4a ratios in the catalog).
