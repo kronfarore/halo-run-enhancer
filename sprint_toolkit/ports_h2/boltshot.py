@@ -382,6 +382,9 @@ PORT = {
              FX + r'\boltshot_burn_outer_glow', 'the scorch chain: its outer glow (the cyan one)'),
             # the pellets
             (PJB, 'jpt!', SG + r'\damage_effects\shotgun_bullet', DM + r'\boltshot_blast', 'impact damage (the pellet)'),
+            # BOOT 4 (user: 'the blast does not have the orange impacts at all'): Halo 4's pellets are hardlight like
+            # the bolt -> the bolt's material effects (orange impact / fizzle / scorch), not Bungie's shotgun pellet's
+            (PJB, 'foot', MAT + r'\shotgun', FX + r'\boltshot_bolt', "the pellets' hits: the bolt's orange ones"),
             (PJB, 'cont', r'effects\objects\weapons\rifle\brute_plasma_rifle\red_plasma_streak', FX + r'\boltshot_streak', "the pellet's streak (the attachment)"),
             # the charge cue's flares
             (FX + r'\bs_charge.light', 'lens', r'effects\objects\weapons\pistol\plasma_pistol\overcharge', FX + r'\bs_light_flare', "the light's own flare"),
@@ -391,8 +394,7 @@ PORT = {
         ],
         # barrel 1's firing effect + firing damage are EMPTY in the fuel rod: `python ports_h2\boltshot.py --barrel1`
         # (the GL's: the n-th `firing effects` chunk). The bolt's impact / fizzle: `--repoint-impacts` (C2's trick)
-        'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "every pistol's melee (Halo 4: strike_melee)"),
-                   (MAT + r'\shotgun', "the pellet's impact material effects (Bungie's shotgun pellet)")],
+        'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "every pistol's melee (Halo 4: strike_melee)")],
     },
 
     # step 4 -- h2_port_numbers.py: Halo 4's OWN numbers (the ORIGINAL; Balanced = the 4a ratios in the catalog).
@@ -506,6 +508,13 @@ PORT = {
             (BS + r'\shaders\boltshot_charge_glow.shader', 'const color', 'parameters', 3, 0, [0.0, 0.0, 0.0]),
             (FX + r'\boltshot_burn_outer_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.55, 0.1]),
             (FX + r'\boltshot_burn_outer_glow.decal', 'color upper bounds', '', 0, 0, [1.0, 0.5, 0.08]),
+            # BOOT 4 (user's screenshots: the scorch orange with a pale BLUE-WHITE ring, on dirt and glass): the
+            # scorch's own bitmap carries a blue-white rim (colour white) and its inner glow is grey on a bluish map
+            # (layer max) -> both warm: the scorch a warm white, the inner glow Halo 4's orange at its own brightness
+            (FX + r'\boltshot_burn.decal', 'color lower bounds', '', 0, 0, [1.0, 0.75, 0.55]),
+            (FX + r'\boltshot_burn.decal', 'color upper bounds', '', 0, 0, [1.0, 0.75, 0.55]),
+            (FX + r'\boltshot_burn_inner_glow.decal', 'color lower bounds', '', 0, 0, [0.81, 0.5, 0.12]),
+            (FX + r'\boltshot_burn_inner_glow.decal', 'color upper bounds', '', 0, 0, [0.68, 0.4, 0.1]),
         ] + [
             # step 4b (port_field_audit --port h2:boltshot, 2026-12-14; the blast pair by field_audit_blast: nothing
             # beyond the card-covered rows). List 2, the ratio Halo 4 Boltshot / its peer x the H2 peer:
