@@ -138,3 +138,91 @@ def skip_tutorial(m, mission, block_base, scnr_base):
     else:
         done.append('map (PDA) at pod exit already on, or not found')
     return {'ok': True, 'reason': '; '.join(done)}
+
+
+# COASTAL HIGHWAY'S LAST DEFENCE NEVER ENDS (play session 2026-12-12; user, 2026-12-14:
+# add timeouts). enc_cell13_reinf (l300) waits, with no time limit, first until the
+# cell13_gr group is down to 4 and then until BOTH Hunter squads (cell_13_hunter_a /
+# cell_13_hunter_b) are dead before Phantom 3, the Wraiths and highway door 25 come. The
+# Hunters are placed behind the closed highway doors and seated in a Phantom; one that
+# misses its seat stays alive out of reach, and the level stops there. Each of the two
+# waits gets a time limit (the sleep_until's third argument), written into an unused slot
+# of the expression table -- free slots carry salt 0 -- so no block grows.
+#
+# l300 gates, from the EK source (l300_mission.hsc):
+#   B (sleep_until (<= (ai_living_count cell13_gr) 4) 5)
+#   C (sleep_until (and (<= (ai_living_count cell_13_hunter_a) 0)
+#                       (<= (ai_living_count cell_13_hunter_b) 0)) 5)
+HUNTER_GATE_TIMEOUT_S = 240
+
+
+def _subtree(t, i, limit=4000):
+    """Every record under record i (the record itself, its children and their siblings)."""
+    out, stack, seen = [], [i], set()
+    while stack and len(seen) < limit:
+        x = stack.pop()
+        if x in seen or not (0 <= x < t.n):
+            continue
+        seen.add(x)
+        r = t.at(x)
+        out.append(r)
+        if r['next'] != T and x != i:
+            stack.append(r['next'] & 0xFFFF)
+        if r['vtype'] != ht.T_FUNCNAME and not t.primitive(x) and r['value'] != T:
+            stack.append(r['value'] & 0xFFFF)
+    return out
+
+
+def hunter_gate_timeouts(m, mission, block_base, scnr_base, seconds=HUNTER_GATE_TIMEOUT_S):
+    """Give Coastal Highway's two untimed final-defence waits a time limit."""
+    if mission != 'l300':
+        return {'skip': True, 'quiet': True, 'reason': 'not Coastal Highway'}
+    t = ht.Tree(m, G, block_base, scnr_base)
+    if not t.ok():
+        return {'skip': True, 'reason': 'no compiled scripts'}
+    parent, _pred = RS._index(t)
+    calls = RS._calls(t, 'sleep_until', parent)
+
+    def strings(rec):
+        return {r['string'] for r in _subtree(t, rec['i']) if r['string']}
+
+    def numbers(rec):
+        return {t.number(r) for r in _subtree(t, rec['i'])
+                if r['vtype'] in (ht.T_SHORT, ht.T_LONG) and t.primitive(r['i'])}
+    gates = []
+    for g, args in calls:
+        if len(args) != 2:
+            continue                       # already timed (or no interval to hang it on)
+        s = strings(args[0])
+        if {'cell_13_hunter_a', 'cell_13_hunter_b', 'ai_living_count'} <= s:
+            gates.append(('C', args))
+        elif ({'cell13_gr', 'ai_living_count', '<='} <= s and 4.0 in numbers(args[0])
+              and len(s & {'cell13_phantoms', 'cell_13_phantom_hunter'}) == 0):
+            gates.append(('B', args))
+    if not gates:
+        return {'skip': True, 'reason': 'the final-defence waits were not found (or are timed)'}
+    # a long literal to copy: the third argument of a timed sleep_until on this level
+    tmpl = next((a[2] for _g, a in calls if len(a) >= 3 and a[2]['vtype'] == ht.T_LONG
+                 and t.primitive(a[2]['i'])), None)
+    if tmpl is None:
+        return {'skip': True, 'reason': 'no timed sleep_until to copy a timeout from'}
+    used = next((r for r in (t.at(i) for i in range(t.n)) if r and r['salt']), None)
+    salt0 = (used['salt'] - used['i']) & 0xFFFF
+    free = [i for i in range(t.n - 1, -1, -1) if t.at(i)['salt'] == 0]
+    if len(free) < len(gates):
+        return {'skip': True, 'reason': 'no free expression slot'}
+    size = t.size
+    src = t.base + tmpl['i'] * size
+    ticks = int(seconds * 30)
+    done = []
+    for (name, args), k in zip(sorted(gates), free):
+        e = t.base + k * size
+        m.data[e:e + size] = m.data[src:src + size]
+        salt = (salt0 + k) & 0xFFFF
+        m.data[e:e + 2] = salt.to_bytes(2, 'little')
+        t.set_next(k, T)
+        t.set_value(k, ticks)
+        t.set_next(args[1]['i'], (salt << 16) | k)      # interval -> timeout
+        done.append(name)
+    return {'ok': True, 'reason': 'waits %s end after %d s at the latest'
+            % (' and '.join(sorted(done)), seconds)}

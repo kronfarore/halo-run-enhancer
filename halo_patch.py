@@ -8269,8 +8269,13 @@ def _apply_crate_weapon_swaps(m, game, swaps):
         short = name.rsplit(chr(92), 1)[-1]
         src = pal.get(name)
         if src is None:
-            out.append({'effect': 'crate weapons', 'field': short, 'ok': False,
-                        'reason': "weapon not in this map's palette"})
+            # a weapon this level does not carry at all (a Flamethrower carried into
+            # Reach) is a quiet skip; one the map holds but the palette lacks stays a fault
+            absent = not m.find_tags('weap', name)
+            out.append({'effect': 'crate weapons', 'field': short, 'ok': absent,
+                        'skip': absent or None,
+                        'reason': ('no such weapon on this level' if absent
+                                   else "weapon not in this map's palette")})
             continue
         target = min(total, rate * total)
         got, chosen = 0, []
@@ -8363,8 +8368,11 @@ def _apply_weapon_swaps(m, game, registry, swaps):
         short = name.rsplit(chr(92), 1)[-1]
         pi = next((i for i, n in pal.items() if n == name), None)
         if pi is None:                          # SAFETY NET: not in the map's palette
-            out.append({'effect': 'map weapons', 'field': short, 'ok': False,
-                        'reason': 'weapon not in this map\'s palette'})
+            absent = not m.find_tags('weap', name)   # the level has no such weapon at all
+            out.append({'effect': 'map weapons', 'field': short, 'ok': absent,
+                        'skip': absent or None,
+                        'reason': ('no such weapon on this level' if absent
+                                   else 'weapon not in this map\'s palette')})
             continue
         # at least ONE per pick (user, 2026-12-10): a share of a level with only 2-3
         # placements rounded to 0 (the Flamethrower on Kikowani, 2026-11-28 run)
@@ -9859,6 +9867,73 @@ def _airs_launch_count(m):
     return None
 
 
+def _drop_target_locator_gate(m):
+    """ONI Sword Base: open the gatehouse without the Target Locator (user, 2026-12-14).
+
+    `f_gatehouse_door_control` waits `(sleep_until (or (>= s_objcon_valley 20)
+    (unit_has_weapon (playerN) ...target_laser) x4))` before opening the gatehouse doors,
+    and the objcon branch can never come first -- holding a Target Locator is the only way
+    through. Map Presence swapped the level's only one (wp_valley_targetlaser) for a Sniper
+    Rifle in the 2026-12-12 run and the level could not be finished. The wait is skipped,
+    so the doors open once the courtyard is defended; the Locator stays placed and blipped.
+    Found by pattern (a sleep_until whose condition tests unit_has_weapon on a
+    target_laser tag), so every other level finds nothing and says nothing."""
+    import hud_titles as ht
+    import reach_scripts as RS
+    t = RS._tree(m, _block_base, _scnr_base(m))
+    if t is None:
+        return []
+    parent, _pred = RS._index(t)
+
+    def subtree(i, seen):
+        """Every record under the expression at `i` (a call group's children, each
+        sibling chain followed)."""
+        out = []
+        while i not in seen and 0 <= i < t.n:
+            seen.add(i)
+            r = t.at(i)
+            if r is None:
+                break
+            out.append(r)
+            child = r['value'] & 0xFFFF if r['value'] != 0xFFFFFFFF else None
+            if child is not None and r['vtype'] != ht.T_FUNCNAME and ht.is_group(t, i, child):
+                out += subtree(child, seen)
+            nx = r['next']
+            if nx == 0xFFFFFFFF:
+                break
+            i = nx & 0xFFFF
+        return out
+
+    # the Target Locator's exact tag datums (index AND salt), so no literal whose low
+    # word happens to equal its index can pass for it
+    locators = {d for d in (_tag_id_by_name(m, 'weap', p) for p, _b in
+                            m.find_tags('weap', '*target_laser*')) if d is not None}
+    if not locators:
+        return []
+
+    def tests_locator(cond):
+        recs = subtree(cond['i'], set())
+        return (any(r['vtype'] == ht.T_FUNCNAME and r['string'] == 'unit_has_weapon'
+                    for r in recs)
+                and any(r['vtype'] != ht.T_FUNCNAME and r['value'] in locators
+                        for r in recs))
+
+    gates = [g for g, args in RS._calls(t, 'sleep_until', parent)
+             if args and tests_locator(args[0])]
+    if not gates:
+        return []
+    done = 0
+    for g in gates:
+        if t.entered(g):
+            ht._skip(t, g)
+        done += 0 if t.entered(g) else 1
+    return [{'effect': 'Target Locator gate', 'tag': 'scnr',
+             'field': 'gatehouse door (level script)', 'ok': done == len(gates),
+             'old': 'opens only once a player holds a Target Locator',
+             'new': 'opens once the courtyard is defended' if done == len(gates)
+                    else '%d of %d waits removed' % (done, len(gates))}]
+
+
 def _drop_airstrike_override(m):
     """Take ONI Sword Base's strike-count override out of its level script.
 
@@ -10985,7 +11060,7 @@ def _set_port_ammo(m, registry, port, pick):
                                           % (ammo.get('anchor_field'), ammo.get('class')))
     tags = m.find_tags(ammo.get('class'), ammo.get('tag'))
     if not tags:
-        return dict(res, ok=False, skip=True, reason='this port is not in this map')
+        return dict(res, ok=True, skip=True, reason='this port is not in this map')
     none = pick == weapon_ports.NO_AMMO
     datum = 0xFFFFFFFF if none else _tag_id_by_name(m, ammo.get('item_class', 'eqip'), pick)
     fell_back = ''
@@ -11241,8 +11316,14 @@ def apply_weapon_ports(m, game, registry, ports):
             # looks exactly like a port that is not in this map, and did once.
             detail = ', '.join('%d %s' % (n, r) for r, n in
                                sorted(why.items(), key=lambda kv: -kv[1]))
+            # a port that is simply not built into this level (the Reach SAW lives on
+            # ONI Sword Base only) is a quiet skip, not a failure
+            absent = not wrote and bool(why) and set(why) <= {'not present in this map'}
+            if absent:
+                detail = 'this port is not in this map'
             out.append({'effect': '%s (ported)' % name, 'tag': 'weapon port',
-                        'field': 'balance', 'ok': bool(wrote), 'old': 'original values',
+                        'field': 'balance', 'ok': bool(wrote) or absent,
+                        'old': 'original values',
                         'new': '%d field(s) set%s' % (wrote, ' (%s)' % detail if detail else ''),
                         'skip': not wrote,
                         'reason': detail if not wrote else None})
@@ -12115,6 +12196,9 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         # m20's level script overrides the Target Locator's strike count; drop it so
         # the airstrike tag (and the Airstrike card) decides (_drop_airstrike_override).
         results.extend(_drop_airstrike_override(m))
+        # ONI Sword Base's gatehouse no longer needs a Target Locator in hand (Map
+        # Presence can swap the level's only one away)
+        results.extend(_drop_target_locator_gate(m))
 
     if enemy_colors:
         # Per-rank colour overrides from the Enemy colours options (enemy_colors.py).
@@ -12196,6 +12280,24 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
             else:
                 row.update(ok=False, reason=rep.get('reason', 'script edit failed'))
             results.append(row)
+
+    if str(game).strip() == 'Halo 3: ODST':
+        # Coastal Highway: the final defence's two untimed waits (the group, then both
+        # Hunters dead) get a time limit, so a Hunter left behind the highway doors cannot
+        # stop the level (play session 2026-12-12; odst_scripts.hunter_gate_timeouts)
+        import odst_scripts
+        _mission = os.path.splitext(os.path.basename(map_path))[0].lower()
+        _rep = odst_scripts.hunter_gate_timeouts(m, _mission, _block_base, _scnr_base(m))
+        if not _rep.get('quiet'):
+            _row = {'tag': 'scnr', 'field': 'final defence (level script)',
+                    'effect': 'Coastal Highway wave timeouts'}
+            if _rep.get('ok'):
+                _row.update(ok=True, old='waits until both Hunters are dead',
+                            new=_rep.get('reason'))
+            else:
+                _row.update(ok=bool(_rep.get('skip')), skip=bool(_rep.get('skip')),
+                            reason=_rep.get('reason'))
+            results.append(_row)
 
     if odst_skip_tutorial and str(game).strip() == 'Halo 3: ODST':
         # Mombasa Streets: skip the Rookie's tutorial, map from the pod (odst_scripts.py)
