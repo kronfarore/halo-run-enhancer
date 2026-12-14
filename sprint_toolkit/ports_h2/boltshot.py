@@ -62,6 +62,28 @@ GUN = ('gun', 'low_a', 'top_a', 'top_c', 'right_capsule', 'left_capsule', 'right
        'top_lever')
 NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
 
+# the Dervish's left wrist offset (gun frame, wu: out, down) -- the SAW's / Storm Rifle's / Suppressor's start
+DERVISH_LEFT = (0.0, 0.01, -0.02)
+# Halo 1's C3 finding (boot 4, an OBSERVATION here: Halo 2's arms are Halo 1's): in the blast's held pose Halo 4's
+# right hand re-grips forward and the glove sinks into the gun -> 1 cm to the gun's right
+BLAST_RIGHT = (0.0, -0.01, 0.0)
+# the Halo 4 FP skeleton less what Halo 2's 37-node masterchief arms lack: the Storm Rifle's / Suppressor's DROP list
+# (every storm_fp graph shares the rig)
+DROP = (['pedestal', 'aim_pitch', 'aim_yaw'] +
+        ['%s_%s' % (s, n) for s in 'lr' for n in
+         ('shoulder_helper1', 'shoulder_helper2', 'shoulder_helper3', 'shoulder_helper4',
+          'shoulder_fixup', 'upperarm_fixup', 'forearm_helper1', 'forearm_helper2',
+          'forearm_helper3', 'forearm_helper4', 'forearm_fixup', 'elbow_fixup', 'elbow_armor',
+          'hand_twist', 'wrist_fixup', 'grip', 'pinky0')] +
+        ['r_hand_helper1', 'r_hand_helper2', 'r_hand_helper3', 'r_hand_helper4',
+         'l_hand_marker_offset'])
+# point 3: Halo 4's four plates open by the `flaps` OVERLAY (2 frames, charge-driven); Halo 2's FP graphs play only the
+# aim overlays (the Plasma Pistol's charge is the base `overcharged`) -> the plates' open pose (fire_2's last frame:
+# fire_2 keeps them open, o_h_exit closes them) held in `overcharged` (h2_port_fp_anims `hold_nodes` = Halo 1's
+# `node_from`)
+PLATES = {'nodes': ['_top_plate', '_low_plate'], 'anims': ['first_person:overcharged'],
+          'pose': ('first_person:fire_2', 21)}
+
 PORT = {
     'order': 15,
     'wave': 'C3',
@@ -455,6 +477,172 @@ PORT = {
         'max_growth': 1.25,
         'nodes_from_render': True,
         'fit': True,
+    },
+
+    # step 7 -- the HUD: a clone of the MAGNUM's (the bolt's yardstick; dual-shaped -- its dual widgets idle once
+    # dual wield is cleared, the Mauler's), Halo 4's own pips (ammo_burstgun: the Boltshot's CUI `bitmap_ammo_ticks`,
+    # 110 x 11 for 10) on the magnum meter's 198 x 28 canvas; one sequence a magazine (the Mauler's rule): seq 0
+    # Original's 10, seq 1 Balanced's 15. The plate from the port's mesh; Halo 4's crosshair
+    'meter': {
+        'donor_meter': NEW_HUD + r'\meters\magnum_meter',
+        'rel': NEW_HUD + r'\meters',
+        'name': 'boltshot_meter',
+        'donor_hud': r'ui\hud\magnum',
+        'port_hud': r'ui\hud\boltshot',
+        'weapon': WP,
+        'rounds': 10, 'rows': 1,
+        'sequences': [{'rounds': 10, 'tick_w': 13}, {'rounds': 15, 'tick_w': 12}],   # Halo 4's ROUND pip kept round
+        'canvas': (198, 28), 'tick_w': 13,
+        'tick_art': {'h3': (H4 + r'ui\hud\weapons\forerunner\burst_gun\bitmap\ammo_burstgun', 0), 'h': 13, 'pip_w': 11},
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\boltshot_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': BS_JMS,
+        'preview': 'boltshot_meter_preview.png',
+    },
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\magnum_bkd',
+        'other': NEW_HUD + r'\backgrounds\smg_bkd',        # the other dual plate: same 8 shapes (the Mauler's)
+        'name': 'boltshot_bkd',
+        'hud': r'ui\hud\boltshot',
+        'model_3p': BS_JMS,
+        'fallback_box': (105, 191, 5, 34),
+        'stretch': 1.4,
+        'all_images': {'dim': {4: 0, 5: 1, 6: 2, 7: 3}},
+    },
+    # Halo 4's crosshair, read off its CUI screen (ui\hud\weapons\forerunner\burst_gun.cui_screen, h4_cusc_dump
+    # overlay 0): three rings of four corners -- img_boltpistol_outer 32 x 32 at opacity 0.1 (tl -30, -32; tr -2, -32
+    # flipped x; br -1, 0 both; bl -30, 0 flipped y), _middle 16 x 16 at 0.4 (-18, -18 / 2, -18 / -18, 3 / 2, 3), _inner
+    # 8 x 8 at 0.85 (-9, -8 / 1, -8 / -9, 1 / 1, 1). Halo 4 spreads them with the bloom (reticule_spread): Halo 2's is
+    # still -- the resting layout. SIZE: C1's px_per_unit 1.343
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 8,                 # the magnum's fullscreen crosshair (the Mauler's)
+        'name': 'boltshot_reticle',
+        'hud': r'ui\hud\boltshot',
+        'px_per_unit': 1.343,
+        'h4_art': r'ui\hud\weapons\forerunner\burst_gun\bitmap',
+        'layout': [('img_boltpistol_outer', -30, -32, 32, 32, False, False, 0.1),
+                   ('img_boltpistol_outer', -2, -32, 32, 32, True, False, 0.1),
+                   ('img_boltpistol_outer', -1, 0, 32, 32, True, True, 0.1),
+                   ('img_boltpistol_outer', -30, 0, 32, 32, False, True, 0.1),
+                   ('img_boltpistol_middle', -18, -18, 16, 16, False, False, 0.4),
+                   ('img_boltpistol_middle', 2, -18, 16, 16, True, False, 0.4),
+                   ('img_boltpistol_middle', -18, 3, 16, 16, False, True, 0.4),
+                   ('img_boltpistol_middle', 2, 3, 16, 16, True, True, 0.4),
+                   ('img_boltpistol_inner', -9, -8, 8, 8, False, False, 0.85),
+                   ('img_boltpistol_inner', 1, -8, 8, 8, True, False, 0.85),
+                   ('img_boltpistol_inner', -9, 1, 8, 8, False, True, 0.85),
+                   ('img_boltpistol_inner', 1, 1, 8, 8, True, True, 0.85)],
+        'preview': 'boltshot_reticle_preview.png',
+    },
+
+    # step 8 -- the pickup icon at the reserved U+E14C by the H2 ICON RULE (untinted: white lines over a grey body,
+    # Bungie's 160 x 62), and the messages (the fuel rod's fc_* -> bsh2_*, the GL's names list; 'a Fuel Rod Cannon' ->
+    # 'a Boltshot')
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': BS_JMS,
+        'tif': 'boltshot_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's (a dense H4 mesh)
+    },
+    'messages': {
+        'donor_prefix': 'fc', 'donor_icon': '&flak_cannon',
+        'donor_name': 'Fuel Rod Cannon', 'port_name': 'Boltshot',
+        'names': [('rods for Fuel Rod Cannon', 'ammo for Boltshot'),
+                  ('rod for Fuel Rod Cannon', 'ammo for Boltshot'),
+                  ('a Fuel Rod Cannon', 'a Boltshot')],
+        'weapon': WP,
+    },
+
+    # step 9 -- h2_port_fp_anims.py kind 'h4' (C1's / C2's route): Halo 4's OWN FP animations (the Foundry dump
+    # out\h4_fp\storm_fp_stasis_pistol.json, Halo 1's C3: 38 animations), the arms RE-SOLVED onto Halo 1's = Halo 2's
+    # masterchief, the Dervish re-posed from the Chief's frames with the SAW's three Dervish rules from the start; C1's
+    # pin_base. Seeded from Bungie's H2 PLASMA PISTOL graphs (one-handed; 15 sound slots both species: the Mauler's
+    # reason). THE OVERHEAT (the Plasma Pistol's order fire_2 14 -> overheating 21 -> overheated 44 looped -> o_h_exit
+    # 24): Halo 4 plays fire_2, HOLDS its last frame while overheated, then o_h_exit (fire_2's end = o_h_exit's start)
+    # -> overheating / overheated = fire_2's last frame held (the Storm Rifle's `hold`). One reload in Halo 4 -> both
+    # Halo 2 reloads. Not reproduced: flaps / overcharge (overlays: baked, PLATES), sprint / jump / land / fall /
+    # acceleration_screens / ready_initial / first_time_pickup / melee_strike_overheated (no Halo 2 slot)
+    'fp_anims': {
+        # the FP position (the DMR's rule: arms and gun together, the weapon field 0): Halo 1's C3 after its boots
+        # (down 4 units, back 1) -- an observation to check on boot 1
+        'model_offset': (-0.01, 0.0, -0.04),
+        'kind': 'h4',
+        'pin_base': True,                     # C1 rule 3
+        'retarget': {
+            'graph': H4 + SFP + '.model_animation_graph',
+            'render_model': RM,
+            'nodes': dict((n, 'frame ' + n) for n in GUN),
+            'drop_nodes': tuple(DROP),
+            'hand_offset_anims': {'first_person:fire_2': {'r': BLAST_RIGHT},
+                                  'first_person:o_h_exit': {'r': BLAST_RIGHT, 'edges': {'out': 12}}},
+        },
+        'chief_arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+        'weapon_nodes': list(GUN),
+        'clear_verify': True,
+        # (the targets of `end_into` first: idle)
+        'map': [('first_person:idle', 'first_person:idle', {'loop': True}),
+                ('first_person:posing:var0', 'first_person:posing:var0', {'loop': True}),
+                ('first_person:posing:var1', 'first_person:posing:var1', {'loop': True}),
+                ('first_person:ready', 'first_person:ready'),
+                ('first_person:put_away', 'first_person:put_away'),
+                ('first_person:fire_1:var1', 'first_person:fire_1:var1'),
+                ('first_person:fire_1:var2', 'first_person:fire_1:var2'),
+                ('first_person:fire_2', 'first_person:fire_2'),
+                ('first_person:overcharged', 'first_person:overcharged', {'loop': True}),
+                ('first_person:fire_2', 'first_person:overheating', {'hold': 21}),
+                ('first_person:fire_2', 'first_person:overheated', {'hold': 30, 'loop': True}),
+                ('first_person:o_h_exit', 'first_person:o_h_exit'),
+                ('first_person:ready_overheated', 'first_person:ready_overheated'),
+                ('first_person:throw_overheated', 'first_person:throw_overheated'),
+                ('first_person:reload_full', 'first_person:reload_empty'),
+                ('first_person:reload_full', 'first_person:reload_full'),
+                ('first_person:melee_strike_1', 'first_person:melee_strike_1'),
+                ('first_person:melee_strike_2', 'first_person:melee_strike_2'),
+                ('first_person:throw_grenade', 'first_person:throw_grenade'),
+                ('first_person:moving', 'first_person:moving'),
+                ('first_person:look', 'first_person:overlays'),
+                ('first_person:look', 'first_person:pitch_and_turn')],
+        'overlay_reference': 'first_person:idle',
+        'hold_nodes': {'masterchief': PLATES, 'dervish': PLATES},
+        'drop_ik': ['masterchief'],
+        'clear_sound_ref_flags': True,
+        'weights': {'first_person:posing:var0': 0.5, 'first_person:posing:var1': 0.5},
+        'species': {
+            'masterchief': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+                'source': r'objects\characters\masterchief\fp\weapons\pistol\fp_boltshot',
+                'seed': r'objects\characters\masterchief\fp\weapons\pistol\fp_plasma_pistol\fp_plasma_pistol'},
+            'dervish': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_dervish\dervish_fp_arms.jms',
+                'source': r'objects\characters\dervish\fp\weapons\pistol\fp_boltshot',
+                'seed': r'objects\characters\dervish\fp\weapons\pistol\fp_plasma_pistol\fp_plasma_pistol',
+                # the SAW's three Dervish rules (H2_PORT_PLAN "SAW rework" 1-3), from the start
+                'repose': 'direction',
+                'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
+                                 'anims': ['first_person:posing:var0', 'first_person:posing:var1']},
+                'retarget': {'hand_offset_anims': dict(
+                    {a: {'l': DERVISH_LEFT} for a in (
+                        'first_person:idle', 'first_person:posing:var0', 'first_person:posing:var1',
+                        'first_person:fire_1:var1', 'first_person:fire_1:var2', 'first_person:overcharged',
+                        'first_person:moving', 'first_person:look')},
+                    **{a: {'l': DERVISH_LEFT, 'edges': e} for a, e in (
+                        ('first_person:reload_full', {'in': 10, 'out': 10}),
+                        ('first_person:melee_strike_1', {'in': 6, 'out': 8}),
+                        ('first_person:melee_strike_2', {'in': 6, 'out': 8}),
+                        ('first_person:throw_grenade', {'in': 8, 'out': 8}),
+                        ('first_person:throw_overheated', {'in': 8, 'out': 8}),
+                        ('first_person:ready', {'out': 8}),
+                        ('first_person:ready_overheated', {'out': 8}),
+                        ('first_person:put_away', {'in': 3}))},
+                    **{'first_person:fire_2': {'l': DERVISH_LEFT, 'r': BLAST_RIGHT},
+                       'first_person:o_h_exit': {'l': DERVISH_LEFT, 'r': BLAST_RIGHT, 'edges': {'out': 12}}})}},
+        },
+        'weapon_dir': BS + r'\fp_boltshot',
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (10, 30)},
