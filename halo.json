@@ -1192,8 +1192,8 @@
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": { "default": "weap objects\\weapons\\rifle\\assault_rifle\\assault_rifle", "Halo 4": "weap objects\\weapons\\rifle\\storm_assault_rifle\\storm_assault_rifle" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -1552,8 +1552,8 @@
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": {"default": "weap objects\\weapons\\pistol\\magnum\\magnum", "Halo 4": "weap objects\\weapons\\pistol\\storm_magnum\\storm_magnum"},
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -1959,8 +1959,8 @@
 					"ignore": "yes",
 					"tag": { "default": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 4": "weap objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol & objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol_pve" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -2414,8 +2414,8 @@
 					"game": ["Halo Reach"],
 					"tag": "weap objects\\weapons\\rifle\\plasma_rifle\\plasma_rifle",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -2790,8 +2790,8 @@
 					"ignore": "yes",
 					"tag": { "default": "weap objects\\weapons\\pistol\\needler\\needler", "Halo 4": "weap objects\\weapons\\pistol\\storm_needler\\storm_needler" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -3213,8 +3213,8 @@
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": {"default": "weap objects\\weapons\\rifle\\sniper_rifle\\sniper_rifle", "Halo 4": "weap objects\\weapons\\rifle\\storm_sniper_rifle\\storm_sniper_rifle"},
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -3514,8 +3514,8 @@
 					"ignore": "yes",
 					"tag": {"default": "weap objects\\weapons\\support_high\\rocket_launcher\\rocket_launcher", "Halo 4": "weap objects\\weapons\\support_high\\storm_rocket_launcher\\storm_rocket_launcher"},
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -3853,8 +3853,8 @@
 					"ignore": "yes",
 					"tag": { "default": "weap objects\\weapons\\rifle\\shotgun\\shotgun", "Halo 4": "weap objects\\weapons\\rifle\\storm_shotgun\\storm_shotgun" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -6000,8 +6000,8 @@
 					"ignore": "yes",
 					"tag": { "default": "weap objects\\weapons\\support_high\\flak_cannon\\flak_cannon", "Halo 4": "weap objects\\weapons\\support_high\\storm_fuel_rod_cannon\\storm_fuel_rod_cannon" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -7871,8 +7871,8 @@
 					"game": ["Halo Reach"],
 					"tag": "weap objects\\weapons\\rifle\\spike_rifle\\spike_rifle",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Firing Noise": {
@@ -8247,8 +8247,8 @@
 					"ignore": "yes",
 					"tag": "weap objects\\weapons\\melee\\gravity_hammer\\gravity_hammer",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Zoom": {
@@ -8444,8 +8444,8 @@
 					"ignore": "yes",
 					"tag": { "default": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser", "Halo 4": "weap objects\\weapons\\support_high\\storm_spartan_laser\\storm_spartan_laser" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -10064,8 +10064,8 @@
 					"ignore": "yes",
 					"tag": { "default": "weap objects\\weapons\\rifle\\concussion_rifle\\concussion_rifle", "Halo 4": "weap objects\\weapons\\rifle\\storm_concussion_rifle\\storm_concussion_rifle" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -10423,8 +10423,8 @@
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": { "default": "weap objects\\weapons\\rifle\\dmr\\dmr", "Halo 4": "weap objects\\weapons\\rifle\\storm_dmr\\storm_dmr" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -10865,10 +10865,10 @@
 					"ignore": "yes",
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle", "Halo 4": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo 4"] },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo 4"] }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo 4"] },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased", "games": ["Halo 4"] }
 					]
 				},
 				"Distribution Function": {
@@ -11261,8 +11261,8 @@
 					"ignore": "yes",
 					"tag": "weap objects\\weapons\\rifle\\grenade_launcher\\grenade_launcher",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -11723,8 +11723,8 @@
 					"game": ["Halo Reach"],
 					"tag": "weap objects\\weapons\\rifle\\needle_rifle\\needle_rifle",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -12087,8 +12087,8 @@
 					"ignore": "yes",
 					"tag": "weap objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -12533,8 +12533,8 @@
 					"ignore": "yes",
 					"tag": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -12968,8 +12968,8 @@
 					"ignore": "yes",
 					"tag": "weap objects\\weapons\\pistol\\target_laser\\target_laser",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -13207,8 +13207,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -13540,10 +13540,10 @@
 					"game": ["Halo 4", "Halo Reach"],
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_lmg\\storm_lmg", "Halo Reach": "weap objects\\weapons\\rifle\\saw\\saw" },
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "games": ["Halo 4"], "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "games": ["Halo 4"], "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "games": ["Halo Reach"], "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "games": ["Halo Reach"], "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "games": ["Halo 4"], "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "games": ["Halo 4"], "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "games": ["Halo Reach"], "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "index": "all", "min": 0, "group": "Accuracy Penalties", "games": ["Halo Reach"], "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -14012,8 +14012,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_spread_gun\\storm_spread_gun & objects\\weapons\\rifle\\storm_spread_gun\\storm_spread_gun_npc",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -14655,8 +14655,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg & objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg_npc & objects\\weapons\\rifle\\storm_forerunner_smg\\storm_forerunner_smg_pawnhead",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -15027,8 +15027,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\pistol\\storm_stasis_pistol\\storm_stasis_pistol & objects\\weapons\\pistol\\storm_stasis_pistol\\storm_stasis_pistol_pawnhead",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -15369,8 +15369,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_rail_gun\\storm_rail_gun_pve",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -15699,8 +15699,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\pistol\\storm_sticky_detonator\\storm_sticky_detonator_pve",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -15958,8 +15958,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\storm_forerunner_sniper_rifle & objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\storm_forerunner_sniper_rifle_npc",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {
@@ -16245,8 +16245,8 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\storm_forerunner_incineration_launcher & objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\storm_forerunner_incineration_launcher_knight",
 					"targets": [
-						{ "step": "*0.8", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
+						{ "step": "*0", "inverse_step": "*10", "field": "Reload Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" },
+						{ "step": "*0", "inverse_step": "*10", "field": "Switch Penalty", "block": "Barrels", "min": 0, "index": "all", "group": "Accuracy Penalties", "easier_when": "decreased" }
 					]
 				},
 				"Distribution Function": {

@@ -4,7 +4,7 @@ prepare_map.prepare()'s one-time steps -- residency for every weapon and equipme
 with geometry, the HUD repoint for weapons ODST never shipped a chud for, and a palette
 slot for every weapon -- run on `H3ODSTEK\maps\<map>.map` and the result is written to
 the baseline store (E:\HaloBaselines\halo3odst\maps) and its F: copy
-(F:\HaloBaselines\halo3odst). The live map in halo3odst\maps is never opened or
+(F:\HaloBaselines\halo3odst\maps). The live map in halo3odst\maps is never opened or
 written: the next patch writes it from the baseline. First used 2026-11-13 (from a
 scratchpad), again 2026-11-26 after odst_dz_enhancer.py filled every level.
 
@@ -31,8 +31,10 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 import prepare_map as P                                    # noqa: E402
 
 HP, Z, EK, V = P.HP, P.Z, P.EK, P.V
-F_DIR = r'F:\HaloBaselines\halo3odst'
-OUT = r'F:\HaloBaselines\_odst_prepared_tmp'
+# F:\HaloBaselines mirrors the MCC install (<game>\maps), so each game folder can be
+# copied over MCC's as it is (user, 2026-12-14); the scratch folder stays outside it
+F_DIR = r'F:\HaloBaselines\halo3odst\maps'
+OUT = r'F:\_odst_prepared_tmp'
 BACKUP_ROOT = r'E:\HaloBackups'
 LEVELS = ('h100', 'sc100', 'sc110', 'sc120', 'sc130', 'sc140', 'sc150', 'l200', 'l300')
 

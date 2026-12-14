@@ -8357,7 +8357,14 @@ def _apply_weapon_swaps(m, game, registry, swaps):
 
     # only placements a swap may take: named weapon markers are protected (below)
     _prot = reach_protected_slots(m, game, block='weapons')
-    elig = [i for i in _swap_eligible(m, wbase, wes, N, game) if i not in _prot]
+    # ...and every Target Locator: an objective, not a normal weapon (user, 2026-12-14).
+    # ONI Sword Base and Halo 4's Infinity gate progress on holding one, and Infinity's
+    # script creates its Locator by name and hands another over -- a swapped one stops
+    # the level.
+    _objective = {i for i, n in pal.items() if n and 'target_laser' in str(n).lower()}
+    elig = [i for i in _swap_eligible(m, wbase, wes, N, game) if i not in _prot
+            and struct.unpack_from('<h', m.data, wbase + i * wes
+                                   + lay['palette_index'])[0] not in _objective]
     NE = len(elig)
     assign = []          # (palette_index, count, rounds_left, rounds_loaded, short)
     for tag, rate in swaps.items():
@@ -9918,20 +9925,40 @@ def _drop_target_locator_gate(m):
                 and any(r['vtype'] != ht.T_FUNCNAME and r['value'] in locators
                         for r in recs))
 
+    def players_tested(cond):
+        return sum(1 for r in subtree(cond['i'], set())
+                   if r['vtype'] == ht.T_FUNCNAME and r['string'] == 'unit_has_weapon')
+
+    # the GATE asks all four players at once; the four f_train_targetlaser_N hint
+    # scripts wait on one player each and are left alone
     gates = [g for g, args in RS._calls(t, 'sleep_until', parent)
-             if args and tests_locator(args[0])]
+             if args and tests_locator(args[0]) and players_tested(args[0]) >= 2]
     if not gates:
         return []
+    # ...and the HUD marker on the Locator (user, 2026-12-14): `(if (not (or
+    # (unit_has_weapon ... target_laser) ...)) (begin (f_blip_object
+    # wp_valley_targetlaser blip_ordnance)))` -- the whole if goes
+    blips = [g for g, args in RS._calls(t, 'if', parent)
+             if len(args) >= 2 and tests_locator(args[0])
+             and any(r['vtype'] == ht.T_FUNCNAME and r['string'] == 'f_blip_object'
+                     for r in subtree(args[1]['i'], set()))]
+    # the wait first, the marker's if after: an orphaned if still points at the wait,
+    # and _skip would then repoint the orphan instead of the live chain
     done = 0
     for g in gates:
         if t.entered(g):
             ht._skip(t, g)
         done += 0 if t.entered(g) else 1
+    for g in blips:
+        if t.entered(g):
+            ht._skip(t, g)
+    blips_off = sum(1 for g in blips if not t.entered(g))
     return [{'effect': 'Target Locator gate', 'tag': 'scnr',
              'field': 'gatehouse door (level script)', 'ok': done == len(gates),
              'old': 'opens only once a player holds a Target Locator',
-             'new': 'opens once the courtyard is defended' if done == len(gates)
-                    else '%d of %d waits removed' % (done, len(gates))}]
+             'new': ('opens once the courtyard is defended' if done == len(gates)
+                     else '%d of %d waits removed' % (done, len(gates)))
+                    + ('; the Locator is no longer marked' if blips_off else '')}]
 
 
 def _drop_airstrike_override(m):
@@ -11442,6 +11469,7 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
               h2_arbiter_flashlight=None,
               h1_covenant_avoid_ff=False, hunter_drop=False,
               camo_after_ladder=False, fix_h2_fuel_rod=False, fix_h4_dead_grenades=False,
+              softlock_l300=True, softlock_m20=True,
               player_armour=False, no_immunities=False, h1_levels=None,
               baseline_root=None, map_subdir=None):
     """Apply a plan to the map. Each plan item: {tag, name, ops:[{field, block,
@@ -12197,8 +12225,9 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         # the airstrike tag (and the Airstrike card) decides (_drop_airstrike_override).
         results.extend(_drop_airstrike_override(m))
         # ONI Sword Base's gatehouse no longer needs a Target Locator in hand (Map
-        # Presence can swap the level's only one away)
-        results.extend(_drop_target_locator_gate(m))
+        # Presence can swap the level's only one away) -- Options -> Bugfixes -> Softlocks
+        if softlock_m20:
+            results.extend(_drop_target_locator_gate(m))
 
     if enemy_colors:
         # Per-rank colour overrides from the Enemy colours options (enemy_colors.py).
@@ -12281,7 +12310,7 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 row.update(ok=False, reason=rep.get('reason', 'script edit failed'))
             results.append(row)
 
-    if str(game).strip() == 'Halo 3: ODST':
+    if softlock_l300 and str(game).strip() == 'Halo 3: ODST':
         # Coastal Highway: the final defence's two untimed waits (the group, then both
         # Hunters dead) get a time limit, so a Hunter left behind the highway doors cannot
         # stop the level (play session 2026-12-12; odst_scripts.hunter_gate_timeouts)

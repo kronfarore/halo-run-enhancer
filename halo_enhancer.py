@@ -477,6 +477,7 @@ OPTION_KEYS = ('target_difficulty', 'remove_single_game_mods', 'remove_boss_mods
                'skull_duration_value', 'skull_duration_multiply', 'skull_round_per_game',
                'skull_disabled', 'skull_camo_after_ladder',
                'bugfix_h2_fuel_rod', 'bugfix_h2_vehicle_score', 'bugfix_h4_dead_grenades',
+               'softlock_l300_hunter_waves', 'softlock_m20_target_locator',
                'player_armour_rows', 'no_immunities', 'vehicle_cards', 'flood_grenades',
                'set_starting_equipment', 'equipment_all_selected',
                'h2_add_respawn_profile', 'h2_extra_squads', 'h2_tartarus', 'swap_player_loadouts',
@@ -1615,6 +1616,12 @@ CONFIG = {
     "bugfix_h2_vehicle_score": False,
     # Halo 4: Reclaimer's two unpickable needle-grenade pickups become Pulse Grenades
     "bugfix_h4_dead_grenades": False,
+    # Options -> Bugfixes -> Softlocks (on by default): level-script waits that can stop
+    # a run for good. ODST Coastal Highway: the final defence's two untimed waits end
+    # after 4 minutes. Reach ONI Sword Base: the gatehouse no longer needs the Target
+    # Locator in hand (and the Locator is no longer marked).
+    "softlock_l300_hunter_waves": True,
+    "softlock_m20_target_locator": True,
     # Options -> Patching: always give the player its own damage-table armour rows
     # (player_armour.py). Effective / Hardened cards build them whatever this says.
     "player_armour_rows": False,
@@ -11718,6 +11725,8 @@ class MagnitudeEditorDialog(QDialog):
                 fix_h2_fuel_rod=bool(CONFIG.get('bugfix_h2_fuel_rod')),
                 fix_h4_dead_grenades=(bool(CONFIG.get('bugfix_h4_dead_grenades'))
                                       and self.game == 'Halo 4'),
+                softlock_l300=bool(CONFIG.get('softlock_l300_hunter_waves', True)),
+                softlock_m20=bool(CONFIG.get('softlock_m20_target_locator', True)),
                 player_armour=bool(CONFIG.get('player_armour_rows')),
                 no_immunities=bool(CONFIG.get('no_immunities')),
                 equipment_swaps=equip_swaps or None,
@@ -15366,6 +15375,33 @@ class OptionsDialog(QDialog):
             "Shared with a co-op partner through the run (it changes the patch).")
         bugfix_form.addRow("", self.bugfix_dead_grenades_cb)
         self._opt_page("Bugfixes").addWidget(bugfix_g)
+        # Softlocks: level-script waits that can stop a run for good (user, 2026-12-14)
+        softlock_g = QGroupBox("Softlocks")
+        softlock_form = QFormLayout(softlock_g)
+        softlock_form.setLabelAlignment(Qt.AlignRight)
+        self.softlock_l300_cb = QCheckBox(
+            "ODST: Coastal Highway's final defence moves on after 4 minutes")
+        self.softlock_l300_cb.setChecked(bool(CONFIG.get('softlock_l300_hunter_waves', True)))
+        self.softlock_l300_cb.setToolTip(
+            "In the last defence of Coastal Highway the next wave only comes once both "
+            "Hunters are dead. The Hunters arrive by Phantom; one that does not make it "
+            "out stays behind closed highway doors where nobody can reach it, and the "
+            "level never continues.\n\nOn (default): that wait, and the one before "
+            "it, end after 4 minutes at the latest. Off: the level as shipped.\n\n"
+            "Shared with a co-op partner through the run (it changes the patch).")
+        softlock_form.addRow("", self.softlock_l300_cb)
+        self.softlock_m20_cb = QCheckBox(
+            "Reach: ONI Sword Base's gatehouse opens without the Target Locator")
+        self.softlock_m20_cb.setChecked(bool(CONFIG.get('softlock_m20_target_locator', True)))
+        self.softlock_m20_cb.setToolTip(
+            "ONI Sword Base only opens the gatehouse once a player holds a Target "
+            "Locator, and the level has a single one -- if a card replaces it, the run "
+            "cannot go on.\n\nOn (default): the gatehouse opens once the courtyard "
+            "is defended, and the Target Locator is no longer marked on the HUD (it is "
+            "still there to pick up). Off: the level as shipped.\n\n"
+            "Shared with a co-op partner through the run (it changes the patch).")
+        softlock_form.addRow("", self.softlock_m20_cb)
+        self._opt_page("Bugfixes").addWidget(softlock_g)
         # One tab per game; the tab names the game, so the boxes go untitled.
         for _tab, _box, _form in (("Halo 1", patch_h1_g, h1form),
                                   ("Halo 3", patchg, form),
@@ -16884,6 +16920,8 @@ class OptionsDialog(QDialog):
             'bugfix_h2_fuel_rod': self.bugfix_fuel_rod_cb.isChecked(),
             'bugfix_h2_vehicle_score': self.bugfix_vehicle_score_cb.isChecked(),
             'bugfix_h4_dead_grenades': self.bugfix_dead_grenades_cb.isChecked(),
+            'softlock_l300_hunter_waves': self.softlock_l300_cb.isChecked(),
+            'softlock_m20_target_locator': self.softlock_m20_cb.isChecked(),
             'player_armour_rows': self.player_armour_cb.isChecked(),
             'no_immunities': self.no_immunities_cb.isChecked(),
             'vehicle_cards': self.vehicle_cards_cb.isChecked(),
