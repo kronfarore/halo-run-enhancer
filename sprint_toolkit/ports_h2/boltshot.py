@@ -272,6 +272,110 @@ PORT = {
                    (r'effects\impact\plasma_slow\*', "the bolt's per-material detonation effects (Bungie's, the PR bolt's)")],
     },
 
+    # step 4 -- h2_port_numbers.py: Halo 4's OWN numbers (the ORIGINAL; Balanced = the 4a ratios in the catalog).
+    # Halo 4 read from out\h4_export (the weapon's XML: trigger, heat, barrels; projectiles + damage effects).
+    'numbers': {
+        'numbers': [
+            # THE TRIGGER: the fuel rod's latch -> Halo 4's latch-autofire charge (the GL's anchors, B4, measured from
+            # `secondary barrel`): tap = barrel 0 (the bolt), hold 0.6 s = barrel 1 (the blast); Halo 4 DISCHARGES the
+            # blast 0.8 s after full charge (overcharged action 2); its charged illumination 0
+            (WP, 'behavior', 'new triggers', 0, 0, 2),                                       # latch -> latch-autofire
+            (WP, 'secondary barrel', 'new triggers', 0, 0, 1, {'anchor': ('behavior', 4)}),   # -1 -> 1
+            (WP, 'prediction', 'new triggers', 0, 0, 2, {'anchor': ('secondary barrel', 2)}),  # none -> charge
+            (WP, 'autofire time', 'new triggers', 0, 0, 0.2, {'anchor': ('secondary barrel', 6)}),
+            (WP, 'autofire throw', 'new triggers', 0, 0, 0.8, {'anchor': ('secondary barrel', 10)}),
+            (WP, 'secondary action', 'new triggers', 0, 0, 1, {'anchor': ('secondary barrel', 14)}),   # fire -> charge
+            (WP, 'charging time', 'new triggers', 0, 0, 0.6, {'anchor': ('secondary barrel', 18)}),
+            (WP, 'charged time', 'new triggers', 0, 0, 0.8, {'anchor': ('secondary barrel', 22)}),
+            (WP, 'overcharged action', 'new triggers', 0, 0, 2, {'anchor': ('secondary barrel', 26)}),  # discharge
+            (WP, 'flags', 'new triggers', 0, 0, 0),                     # 'autofire single action only' off (the PP's)
+            # THE MAGAZINE: Halo 4's 10 / 30 / 40; reload time 0 = the FP animation drives it (the DMR's rule)
+            (WP, 'rounds loaded maximum', 'magazines', 0, 0, 10),
+            (WP, 'rounds reloaded', 'magazines', 0, 0, 10),
+            (WP, 'rounds total initial', 'magazines', 0, 0, 30),
+            (WP, 'rounds total maximum', 'magazines', 0, 0, 40),
+            (WP, 'reload time', 'magazines', 0, 0, 0.0),
+            # THE BOLT (barrel 0): recovery 0.1 (Halo 4's rate 30/30 is no cap under a latch: the fuel rod's 0 kept, as
+            # the H2 Magnum's), soft recovery 1 (a zero run: fire recovery + 4, the byte dump), the live cone 0.4 -> 2,
+            # bloom decay 0.5 (nth 1, the Suppressor's)
+            (WP, 'fire recovery time', 'barrels', 0, 0, 0.1),
+            (WP, 'soft recovery fraction', 'barrels', 0, 0, 1.0, {'anchor': ('fire recovery time', 4)}),
+            (WP, 'minimum error', 'barrels', 0, 1, 0.0),
+            (WP, 'error angle', 'barrels', 0, 1, [0.4, 2.0]),
+            (WP, 'deceleration time', 'barrels', 0, 1, 0.5, {'anchor': ('fire recovery time', 28)}),   # zero run: the struct count from the byte dump = the BR's measure
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.05),
+            # THE BLAST (barrel 1). Point 1 -- Halo 2 counts it on the ONE magazine (each barrel's hidden magazine index
+            # reads 0) and adds heat once a SHOT (the Flamethrower's boots): Halo 4's 5 rounds, its heat 1.0 = an
+            # overheat after every blast (= the H2 Plasma Pistol's own overcharge, barrel 1 heat 1.0). USER 2026-12-14
+            # ('7 rounds, needs 7'): the blast needs its full cost loaded -> minimum rounds loaded = rounds per shot
+            # (Halo 4's 0 fires on less; zero run: rounds per shot + 2). Point 2 -- the pellets: Halo 4 keeps them in
+            # the projectile's conical spread (yaw 5 x pitch 3 = 15 within 3.5); Halo 2's projectile has no such
+            # field -> the BARREL's (the Shotgun's way): 15 projectiles a shot, the live cone 3.5 flat
+            (WP, 'fire recovery time', 'barrels', 1, 0, 1.0),
+            (WP, 'rounds per second', 'barrels', 1, 0, [0.0, 0.0]),     # the fuel rod's 2 -> the GL's 0 (one release)
+            (WP, 'rounds per shot', 'barrels', 1, 0, 5),
+            (WP, 'minimum rounds loaded', 'barrels', 1, 0, 5, {'anchor': ('rounds per shot', 2)}),
+            (WP, 'projectiles per shot', 'barrels', 1, 0, 15),
+            (WP, 'minimum error', 'barrels', 1, 1, 3.5, {'anchor': ('projectiles per shot', 6)}),   # zero run (the GL's)
+            (WP, 'error angle', 'barrels', 1, 1, [3.5, 3.5]),
+            (WP, 'deceleration time', 'barrels', 1, 1, 0.25, {'anchor': ('fire recovery time', 28)}),
+            (WP, 'illumination recovery time', 'barrels', 1, 0, 0.04),
+            (WP, 'heat generated per round', 'barrels', 1, 0, 1.0, {'anchor': ('illumination recovery time', 4)}),
+            # THE HEAT: Halo 4's (= the H2 Plasma Pistol's but its overheated loss 0.45); the fuel rod's zero run, the
+            # neighbour `damage pyramid depth` (h2_field_anchor.py --ref the Plasma Pistol)
+            (WP, 'heat recovery threshold', '', 0, 0, 0.1, {'anchor': ('damage pyramid depth', -152)}),
+            (WP, 'overheated threshold', '', 0, 0, 1.0, {'anchor': ('damage pyramid depth', -148)}),
+            (WP, 'heat loss per second', '', 0, 0, 0.6, {'anchor': ('damage pyramid depth', -136)}),
+            (WP, 'overheated heat loss per second', '', 0, 0, 0.5, {'anchor': ('damage pyramid depth', -128)}),
+            # no zoom (the Fuel Rod's 2x); aim from Halo 4's MODE block (C1's reading)
+            (WP, 'magnification levels', '', 0, 0, 0),
+            (WP, 'autoaim angle', '', 0, 0, 2.25),
+            (WP, 'autoaim range', '', 0, 0, 20.0),
+            (WP, 'magnetism angle', '', 0, 1, 5.0),
+            (WP, 'magnetism range', '', 0, 1, 20.0),
+            # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
+            (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # THE BOLT PROJECTILE (the Suppressor shard clone): Halo 4's 2700 wu/s flat to its 40 wu range, no gravity
+            # (the shard's 60 -> 15 ramp off); air damage range by name (inert without the distance flag: Halo 4's bolt
+            # has no falloff)
+            (PJ, 'initial velocity', '', 0, 0, 2700.0),
+            (PJ, 'final velocity', '', 0, 0, 2700.0),
+            (PJ, 'acceleration range', '', 0, 0, [0.0, 0.0]),
+            (PJ, 'maximum range', '', 0, 0, 40.0),
+            (PJ, 'air damage range', '', 0, 0, [0.0, 40.0]),
+            # 7.5 bullet (the Magnum's group), instantaneous acceleration 0.1
+            (DM + r'\boltshot_bolt.damage_effect', 'damage lower bound', '', 0, 0, 7.5),
+            (DM + r'\boltshot_bolt.damage_effect', 'damage upper bound', '', 0, 0, [7.5, 7.5]),
+            (DM + r'\boltshot_bolt.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.1),
+            # THE PELLET (the Shotgun bullet clone; 'damage scales based on distance' kept): 480 wu/s, 5.5 wu range,
+            # 10 -> 6 over 2.5 .. 4 wu, acceleration 0.1
+            (PJB, 'initial velocity', '', 0, 0, 480.0),
+            (PJB, 'final velocity', '', 0, 0, 480.0),
+            (PJB, 'maximum range', '', 0, 0, 5.5),
+            (PJB, 'air damage range', '', 0, 0, [2.5, 4.0]),
+            (DM + r'\boltshot_blast.damage_effect', 'damage lower bound', '', 0, 0, 6.0),
+            (DM + r'\boltshot_blast.damage_effect', 'damage upper bound', '', 0, 0, [10.0, 10.0]),
+            (DM + r'\boltshot_blast.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.1),
+            # THE LOOK: the charge lights (the pistol's green) and the glow shader's emissive (the fuel rod's green)
+            # -> Halo 4's hardlight orange
+            (FX + r'\bs_charge.light', 'diffuse upper bound', '', 0, 0, list(ORANGE)),
+            (FX + r'\bs_charge.light', 'specular upper bound', '', 0, 0, list(ORANGE)),
+            (FX + r'\bs_charge_fp.light', 'diffuse upper bound', '', 0, 0, list(ORANGE)),
+            (FX + r'\bs_charge_fp.light', 'specular upper bound', '', 0, 0, list(ORANGE)),
+            (BS + r'\shaders\boltshot_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
+        ],
+        'skipped': [
+            ('the barrel first person offset (the shot start)', 'after the FP work: the posed muzzle (C2 rule), '
+             'illumination recovery time - 52'),
+            ("Halo 4's conical spread on the projectile", 'Halo 2 has none: the barrel carries the 15 pellets (point 2)'),
+            ("Halo 4's rounds per second 30 / 30", "no cap under a latch: the fuel rod's barrel 0 = 0 (the H2 Magnum's); "
+             "barrel 1 0 (the GL's)"),
+            ('charged illumination', "Halo 4's 0 = the fuel rod clone's 0 (no row)"),
+            ('overheated damage effect (feedback rumble)', 'no Halo 2 field'),
+            ('reload time', "the FP animation drives it: the tag field 0"),
+        ],
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (10, 30)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
