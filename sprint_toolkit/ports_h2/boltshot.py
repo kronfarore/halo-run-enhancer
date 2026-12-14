@@ -253,6 +253,9 @@ PORT = {
                    # one plasma-coloured one (green-cyan flash + the green burn decal; C2's boots were on Sacred Icon's
                    # metal). The rest: shield / water / blood colours, dust and sparks -- Bungie's, kept
                    (r'effects\impact\impact_plasma_medium\soft_terrain.effect', FX + r'\boltshot_impact_soft.effect'),
+                   (r'effects\decals\bullet_holes\plasma_burn.decal', FX + r'\boltshot_burn.decal'),
+                   (r'effects\decals\bullet_holes\plasma_burn_inner_glow.decal', FX + r'\boltshot_burn_inner_glow.decal'),
+                   (r'effects\decals\bullet_holes\plasma_burn_outer_glow.decal', FX + r'\boltshot_burn_outer_glow.decal'),
                    # the charge cue (the plasma pistol's: its charging loop + overcharge lights and their flares)
                    (r'sound\weapons\plasma_pistol\charging.sound_looping', FX + r'\bs_charging.sound_looping'),
                    (r'effects\generic_lights\overcharge.light', FX + r'\bs_charge.light'),
@@ -281,6 +284,11 @@ PORT = {
              '02200300000000ff0000000000000000148cffff000000000000803f000000000000803f')],
         # its input: the compass has ONE animation property (self_illum_color's), its input name empty -> the
         # weapon's charge (the value the plasma pistol's overcharge lights scale by)
+        # BOOT 2 (screenshot: the cards a noisy texture, cyan underneath): two_add_env_illum ADDS an environment
+        # reflection (the template's environment_color, default white, its map the engine default) -- the compass names
+        # none of it. Its alpha_blend_color (0.75; alpha_blend_opacity 0 = unused) becomes environment_color, set black
+        # in step 4: only the self-illum (the charge colour) is left
+        'string_id_renames': [(BS + r'\shaders\boltshot_charge_glow.shader', {'alpha_blend_color': 'environment_color'})],
         'string_id_fills': [(BS + r'\shaders\boltshot_charge_glow.shader', 'input name', 'animation properties', 0, 0,
                              'primary_charged')],
         # the pellets: an orange streak as their first attachment (the shotgun pellet draws nothing). The donor must
@@ -336,7 +344,16 @@ PORT = {
             (FX + r'\boltshot_bolt.material_effects', 'effe', r'effects\impact\impact_plasma_medium\soft_terrain',
              FX + r'\boltshot_impact_soft', "soft terrain: Bungie's green plasma flash -> the port's orange"),
             (FX + r'\boltshot_impact_soft.effect', 'deca', r'effects\decals\bullet_holes\plasma_green_burn_large',
-             r'effects\decals\bullet_holes\plasma_burn', 'the scorch (shared, white-tinted)'),
+             FX + r'\boltshot_burn', "the scorch: the port's own (below), not the green burn"),
+            # BOOT 2 (user: 'blue on some surface, maybe dirt -- glass as well'): Bungie's plasma_burn scorch chains
+            # into plasma_burn_inner_glow (max, grey) -> plasma_burn_outer_glow (ADD, cyan 0.31 / 0.97 / 1, 1 s) --
+            # decals draw on the level's structure only, hence 'some surfaces'. The chain cloned as the port's own
+            (FX + r'\boltshot_impact.effect', 'deca', r'effects\decals\bullet_holes\plasma_burn',
+             FX + r'\boltshot_burn', "the orange impact's scorch"),
+            (FX + r'\boltshot_burn.decal', 'deca', r'effects\decals\bullet_holes\plasma_burn_inner_glow',
+             FX + r'\boltshot_burn_inner_glow', 'the scorch chain: its inner glow'),
+            (FX + r'\boltshot_burn_inner_glow.decal', 'deca', r'effects\decals\bullet_holes\plasma_burn_outer_glow',
+             FX + r'\boltshot_burn_outer_glow', 'the scorch chain: its outer glow (the cyan one)'),
             # the pellets
             (PJB, 'jpt!', SG + r'\damage_effects\shotgun_bullet', DM + r'\boltshot_blast', 'impact damage (the pellet)'),
             (PJB, 'cont', r'effects\objects\weapons\rifle\brute_plasma_rifle\red_plasma_streak', FX + r'\boltshot_streak', "the pellet's streak (the attachment)"),
@@ -350,8 +367,7 @@ PORT = {
         # (the GL's: the n-th `firing effects` chunk). The bolt's impact / fizzle: `--repoint-impacts` (C2's trick)
         'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "every pistol's melee (Halo 4: strike_melee)"),
                    (MAT + r'\shotgun', "the pellet's impact material effects (Bungie's shotgun pellet)"),
-                   (r'effects\impact\plasma_slow\*', "the bolt's per-material detonation effects (Bungie's, the PR bolt's)"),
-                   (r'effects\decals\bullet_holes\plasma_burn', "the soft-terrain impact's scorch (the orange impact's own)")],
+                   (r'effects\impact\plasma_slow\*', "the bolt's per-material detonation effects (Bungie's, the PR bolt's)")],
     },
 
     # step 4 -- h2_port_numbers.py: Halo 4's OWN numbers (the ORIGINAL; Balanced = the 4a ratios in the catalog).
@@ -389,18 +405,19 @@ PORT = {
             # THE BLAST (barrel 1). Point 1 -- Halo 2 counts it on the ONE magazine (each barrel's hidden magazine index
             # reads 0) and adds heat once a SHOT (the Flamethrower's boots): Halo 4's 5 rounds, its heat 1.0 = an
             # overheat after every blast (= the H2 Plasma Pistol's own overcharge, barrel 1 heat 1.0). USER 2026-12-14
-            # ('7 rounds, needs 7'): the blast needs its full cost loaded -> minimum rounds loaded = rounds per shot
-            # (Halo 4's 0 fires on less; zero run: rounds per shot + 2). Point 2 -- the pellets: Halo 4 keeps them in
+            # ('7 rounds, needs 7') -- superseded after boot 2 by Halo 4's minimum 0 (below; zero run: rounds per
+            # shot + 2). Point 2 -- the pellets: Halo 4 keeps them in
             # the projectile's conical spread (yaw 5 x pitch 3 = 15 within 3.5); Halo 2's projectile has no such
             # field -> the BARREL's (the Shotgun's way): 15 projectiles a shot, the live cone 3.5 flat
             (WP, 'fire recovery time', 'barrels', 1, 0, 1.0),
             (WP, 'rounds per second', 'barrels', 1, 0, [0.0, 0.0]),     # the fuel rod's 2 -> the GL's 0 (one release)
             (WP, 'rounds per shot', 'barrels', 1, 0, 5),
-            (WP, 'minimum rounds loaded', 'barrels', 1, 0, 5, {'anchor': ('rounds per shot', 2)}),
             # BOOT 1 (Outskirts, user: 'below 5 loaded it reloads by itself -- as in Halo 1; if Halo 2 has a setting,
-            # test it'): Halo 2 reloads once fewer rounds are loaded than the blast takes. Boot 2 tries barrel 1's
-            # 'can fire with partial ammo' (bit 2; the fuel rod's 1537 = cant fire when others firing / recovering +
-            # tracks fired projectile): Outskirts with the minimum 5 kept, The Arbiter with Halo 4's minimum 0
+            # test it'): Halo 2 reloads once fewer rounds are loaded than the blast takes. BOOT 2 (two variants, both
+            # with barrel 1's 'can fire with partial ammo', bit 2 on the fuel rod's 1537): Outskirts minimum 5 STILL
+            # reloaded below 5; The Arbiter with Halo 4's own minimum 0 did not, and a blast on 1 round is the full
+            # 15-pellet blast (it takes what is left). USER 2026-12-14: Halo 4's minimum 0 (supersedes 'needs 7')
+            (WP, 'minimum rounds loaded', 'barrels', 1, 0, 0, {'anchor': ('rounds per shot', 2)}),
             (WP, 'flags', 'barrels', 1, 0, 1541),
             (WP, 'projectiles per shot', 'barrels', 1, 0, 15),
             (WP, 'minimum error', 'barrels', 1, 1, 3.5, {'anchor': ('projectiles per shot', 6)}),   # zero run (the GL's)
@@ -459,6 +476,11 @@ PORT = {
             (FX + r'\bs_charge_fp.light', 'diffuse upper bound', '', 0, 0, list(ORANGE)),
             (FX + r'\bs_charge_fp.light', 'specular upper bound', '', 0, 0, list(ORANGE)),
             (BS + r'\shaders\boltshot_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
+            # boot 2: the glow cards' environment layer off (step 3 renamed the slot) and the scorch's outer glow orange
+            # (C2's fizzle glow colours)
+            (BS + r'\shaders\boltshot_charge_glow.shader', 'const color', 'parameters', 3, 0, [0.0, 0.0, 0.0]),
+            (FX + r'\boltshot_burn_outer_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.55, 0.1]),
+            (FX + r'\boltshot_burn_outer_glow.decal', 'color upper bounds', '', 0, 0, [1.0, 0.5, 0.08]),
         ] + [
             # step 4b (port_field_audit --port h2:boltshot, 2026-12-14; the blast pair by field_audit_blast: nothing
             # beyond the card-covered rows). List 2, the ratio Halo 4 Boltshot / its peer x the H2 peer:
