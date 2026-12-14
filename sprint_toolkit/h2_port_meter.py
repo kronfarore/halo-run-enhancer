@@ -76,6 +76,10 @@ def source_tick(m, sprite, tick_w):
     x0 = x1 = int(cols[0])
     while x1 + 1 < a.shape[1] and a[:, x1 + 1].any():
         x1 += 1
+    if m['tick_art'].get('pip_w'):
+        # opt-in `pip_w` (the Boltshot, C3): Halo 4's ammo_burstgun pips (11 px, round) touch through a faint
+        # 1-px halo, so the contiguous run is the whole 110 px strip -- one pip is its first pip_w columns
+        x1 = x0 + m['tick_art']['pip_w'] - 1
     pip = a[:, x0:x1 + 1]
     rows = np.nonzero(pip.sum(1))[0]
     y0 = y1 = int(rows[0])
