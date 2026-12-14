@@ -84,6 +84,11 @@ DROP = (['pedestal', 'aim_pitch', 'aim_yaw'] +
 PLATES = {'nodes': ['_top_plate', '_low_plate'], 'anims': ['first_person:overcharged'],
           'pose': ('first_person:fire_2', 21)}
 
+# Halo 4's sound events (bank forerunner_bolt_pistol_player, Halo 1's C3 HIRC reading)
+BFIRE = 'play_wea_forerunner_bolt_pistol_player_fire'            # crack x2 [0, 1] + body [2] + tail x2 [3, 4]
+BBLAST = 'play_wea_forerunner_bolt_pistol_player_charged_fire'   # blast x3 [0-2] + body [3]
+BCHARGE = 'play_wea_forerunner_bolt_pistol_player_charge_in'     # whine x3 [0-2] + a 6 s hum [3] + foley [4, 5]
+
 PORT = {
     'order': 15,
     'wave': 'C3',
@@ -287,6 +292,8 @@ PORT = {
             # the charge cue's flares
             (FX + r'\bs_charge.light', 'lens', r'effects\objects\weapons\pistol\plasma_pistol\overcharge', FX + r'\bs_light_flare', "the light's own flare"),
             (FX + r'\bs_charge_fp.light', 'lens', r'effects\objects\weapons\pistol\plasma_pistol\overcharge_fp', FX + r'\bs_light_flare_fp', "the FP light's own flare"),
+            (FX + r'\bs_charging.sound_looping', 'lsnd', r'sound_remastered\weapons\plasma_pistol\charging',
+             FX + r'\bs_charging', "its remastered twin: itself (the Spartan Laser's; no plasma pistol sound left)"),
         ],
         # barrel 1's firing effect + firing damage are EMPTY in the fuel rod: `python ports_h2\boltshot.py --barrel1`
         # (the GL's: the n-th `firing effects` chunk). The bolt's impact / fizzle: `--repoint-impacts` (C2's trick)
@@ -621,6 +628,17 @@ PORT = {
                 'first_person:ready_overheated', 'first_person:throw_overheated')}),
         # the ready (1.17 deg): Halo 4's own 17 frames kept whole, 8 frames APPENDED onto idle (C2's boot 2, `end_tail`)
         'end_tail': {'first_person:ready': ('first_person:idle', 0, 8)},
+        # Halo 4's FRAME events (its .frame_event_list) and one sound per Halo 4 cue at its frame (the SAW's rule): posing
+        # var1 a / b / c @0 / 27 / 62 (Halo 1's C3; var0 has no event in MCC's bank), every other animation one @0;
+        # ready_overheated's event plays nothing in MCC's bank (h2_port_sounds, 2026-12-14): no cue
+        'source_events': {'cues': {
+            'first_person:ready': [('bs_ready', 0)],
+            'first_person:melee_strike_1': [('bs_melee1', 0)],
+            'first_person:melee_strike_2': [('bs_melee2', 0)],
+            'first_person:reload_empty': [('bs_reload', 0)],
+            'first_person:reload_full': [('bs_reload', 0)],
+            'first_person:posing:var1': [('bs_pose_a', 0), ('bs_pose_b', 27), ('bs_pose_c', 62)],
+            'first_person:o_h_exit': [('bs_oh_exit', 0)]}},
         'drop_ik': ['masterchief'],
         'clear_sound_ref_flags': True,
         'weights': {'first_person:posing:var0': 0.5, 'first_person:posing:var1': 0.5},
@@ -655,6 +673,80 @@ PORT = {
                        'first_person:o_h_exit': {'l': DERVISH_LEFT, 'r': BLAST_RIGHT, 'edges': {'out': 12}}})}},
         },
         'weapon_dir': BS + r'\fp_boltshot',
+    },
+
+    # step 10 -- h2_port_sounds.py: Halo 4's OWN sounds from MCC's Wwise packages (`h4_bank`, C1's / C2's), the player
+    # bank forerunner_bolt_pistol_player (Halo 1's C3 events). Fire = crack x body x tail mixed per permutation (C2's
+    # rule); the blast = blast x body. THE CHARGE: the plasma pistol's charging loop (the port's own lsnd, step 3) ->
+    # its start = Halo 4's whine, its loop = the 6 s hum (no slicing: the charge lasts 0.6 s and Halo 4 discharges
+    # 0.8 s after it -- the hum never wraps). One sound per Halo 4 cue (the SAW's rule). The flyby / impact the
+    # Suppressor's shared-bank sources, rendered as the port's own (the bolt's look is C2's shard)
+    'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\boltshot_fire.effect',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'boltshot'),
+        'audio_key': 'Boltshot',
+        'wwise_bank': 'forerunner_bolt_pistol_player',
+        'h4_bank': {
+            'bs_fire': [BFIRE + ':0,1', BFIRE + ':2', BFIRE + ':3,4'],
+            'bs_fire_lod': [BFIRE + ':2'],
+            'bs_blast': [BBLAST + ':0,1,2', BBLAST + ':3'],
+            'bs_blast_lod': [BBLAST + ':3'],
+            'bs_charge_in': [BCHARGE + ':0,1,2'],
+            'bs_charge_loop': [BCHARGE + ':3'],
+            'bs_ready': ['play_weapons_stasis_pistol_ready'],
+            'bs_melee1': ['play_weapons_stasis_pistol_melee_strike_1'],
+            'bs_melee2': ['play_weapons_stasis_pistol_melee_strike_2'],
+            'bs_reload': ['play_wea_stasis_pistol_reload_full'],
+            'bs_pose_a': ['play_bolt_first_person_posing_var1_player_a'],
+            'bs_pose_b': ['play_bolt_first_person_posing_var1_player_b'],
+            'bs_pose_c': ['play_bolt_first_person_posing_var1_player_c'],
+            'bs_oh_exit': ['play_weapons_stasis_pistol_overheat_exit'],
+            'bs_drop': ['play_wea_drop_pistol_fr_bolt_pistol_nonplayer'],
+            'bs_flyby': ['play_proj_forerunner_whizby_small@proj_forerunner_whizby_small'],
+            'bs_impact': ['play_wea_plasma_impact_dirt@plasma_impact_generic',
+                          'play_wea_forerunner_impact_generic@forerunner_impact_sweetener']},
+        'sounds': {'bs_fire': ('bs_fire', 'weapon_fire'), 'bs_fire_lod': ('bs_fire_lod', 'weapon_fire'),
+                   'bs_blast': ('bs_blast', 'weapon_fire'), 'bs_blast_lod': ('bs_blast_lod', 'weapon_fire'),
+                   'bs_charge_in': ('bs_charge_in', 'weapon_fire'), 'bs_charge_loop': ('bs_charge_loop', 'weapon_fire'),
+                   'bs_ready': ('bs_ready', 'weapon_ready'),
+                   'bs_melee1': ('bs_melee1', 'weapon_melee'), 'bs_melee2': ('bs_melee2', 'weapon_melee'),
+                   'bs_reload': ('bs_reload', 'weapon_reload'),
+                   'bs_pose_a': ('bs_pose_a', 'weapon_animation'), 'bs_pose_b': ('bs_pose_b', 'weapon_animation'),
+                   'bs_pose_c': ('bs_pose_c', 'weapon_animation'), 'bs_oh_exit': ('bs_oh_exit', 'weapon_animation'),
+                   'bs_drop': ('bs_drop', 'object_impacts'),
+                   'bs_flyby': ('bs_flyby', 'projectile_flyby'), 'bs_impact': ('bs_impact', 'projectile_impact')},
+        'repoint_fx': [(r'sound\weapons\magnum\magnum_fire', 'bs_fire'),
+                       (r'sound_remastered\weapons\magnum\magnum_fire_lod', 'bs_fire_lod'),
+                       (r'sound_remastered\weapons\magnum\magnum_lfe', 'bs_fire_lod')],       # the Mauler's lfe rule
+        'repoint_weapon': [],
+        'repoint_tags': [(FX + r'\boltshot_blast_fire.effect', r'sound\weapons\shotgun\fire', 'bs_blast'),
+                         (FX + r'\boltshot_blast_fire.effect', r'sound_remastered\weapons\shotgun\fire_lod', 'bs_blast_lod'),
+                         (FX + r'\boltshot_blast_fire.effect', r'sound_remastered\weapons\shotgun\shotgun_lfe', 'bs_blast_lod'),
+                         (FX + r'\bs_charging.sound_looping', r'sound\weapons\plasma_pistol\startcharge', 'bs_charge_in'),
+                         (FX + r'\bs_charging.sound_looping', r'sound\weapons\plasma_pistol\charge', 'bs_charge_loop'),
+                         (PJ, r'sound\weapons\suppressor_port\su_flyby', 'bs_flyby'),
+                         (FX + r'\boltshot.material_effects', r'sound\weapons\magnum\magnum_drop', 'bs_drop'),
+                         (FX + r'\boltshot.material_effects', r'sound\weapons\magnum\magnum_drop_soft', 'bs_drop'),
+                         (FX + r'\boltshot_bolt.material_effects', r'sound\weapons\suppressor_port\su_drop', 'bs_drop'),
+                         (FX + r'\boltshot_bolt.material_effects', r'sound\weapons\suppressor_port\su_impact', 'bs_impact')],
+        # the plasma pistol seed's 15 references (both species) onto the port's 9 FP sounds, each at least once (the
+        # Mauler's rule); the dual slots unused (a single-wield weapon)
+        'graph_sounds': (('plaspistol_melee_one', 'bs_melee1'), ('plaspistol_melee_toidle', 'bs_melee2'),
+                         ('plaspistol_melee_two', 'bs_melee2'), ('plaspistol_overheat', 'bs_reload'),
+                         ('plaspistol_overheat_exit', 'bs_oh_exit'),
+                         ('plaspistol_posing_one', 'bs_pose_a'), ('plaspistol_posing_zero', 'bs_pose_b'),
+                         ('plaspistol_ready', 'bs_ready'),
+                         ('plaspistol_dual_overheat_exit_l', 'bs_pose_c'),
+                         ('plaspistol_dual_overheat_exit_r', 'bs_ready'),
+                         ('plaspistol_dual_overheat_l', 'bs_ready'), ('plaspistol_dual_overheat_r', 'bs_ready'),
+                         ('plaspistol_dual_posing_l', 'bs_ready'), ('plaspistol_dual_posing_r', 'bs_ready'),
+                         ('plaspistol_dual_ready', 'bs_ready')),
+        'graph_sound_dir': r'sound\weapons\plasma_pistol' + '\\',
+        'gain': {},
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_boltshot_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_boltshot_graphs_before_sounds',
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (10, 30)},
