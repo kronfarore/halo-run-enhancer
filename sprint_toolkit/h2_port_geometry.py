@@ -21,6 +21,8 @@ key of that section:
     marker_copies   (opt-in, kind 'h3') {new: (output marker, world offset, fp offset)} a second marker
                     moved per model, wu; marker_offsets {output marker: (world offset, fp offset)} moves
                     one itself (the Focus Rifle, B7: FP-only beam lift, flash on a copy at the tip)
+    fp_cards        kind 'h1': crossed cards on node 0 (the Flamethrower's pilot); kind 'h3' (opt-in, the
+                    Boltshot, C3): glow cards on SOURCE markers, skinned to their nodes (glow_cards)
 
     python h2_port_geometry.py <key> [--only world,fp,<sub>] [--render] [--dump <xml>] [scale]
 """
@@ -261,6 +263,8 @@ def h3_convert(g, rel, world):
             pos[2] -= g.get('muzzle_drop', 0.0)
         out.markers.append(h2_jms.Marker(nm, m['node'], rot, pos, -1.0))
     marker_copies(g, out, world)
+    if not world and g.get('fp_cards'):
+        glow_cards(g, out, rm, mat_index, mats)
     gp = g.get('ground_point')
     if world and gp:
         # the middle of the model's x and z extent on its -y surface (Halo 1's 'auto', the
@@ -273,6 +277,50 @@ def h3_convert(g, rel, world):
                                          ((min(xs) + max(xs)) / 2.0, min(ys),
                                           (min(zs) + max(zs)) / 2.0), -1.0))
     return out
+
+
+def glow_cards(g, out, rm, mat_index, mats):
+    """`fp_cards` for kind 'h3' (opt-in; the Boltshot, C3 boot 1: 'the gun itself doesn't glow'):
+    Halo 2 draws a weapon's attachment effects at the WORLD model's markers even in first person (the
+    Flamethrower, S1), so a source effect's glows at its own markers become GEOMETRY in the FP model --
+    Halo 1's `glow_points`: three crossed cards (one per axis plane, both faces) centred on a SOURCE
+    marker, skinned wholly to that marker's node (a plate's glow opens with the plate), on the
+    port's own material (an additive shader whose colour a weapon function drives).
+
+        [{'marker': source marker name, 'index': which instance in the source's order (omitted =
+          every instance), 'material': H2 material name, 'size': card edge in JMS units,
+          'forward': a shift along the model's x, JMS units}]"""
+    import h3_rm_to_jms as H3
+    perm = g.get('permutation', 'standard')
+    for c in g['fp_cards']:
+        mat = c['material']
+        if mat not in mat_index:
+            mat_index[mat] = len(mats)
+            region = g.get('regions', {}).get(mat) or g.get('region', 'standard')
+            mats.append(h2_jms.Material(mat, '(%d) %s %s' % (len(mats) + 1, perm, region)))
+        found = [m for m in rm['markers'] if m['name'] == c['marker']]
+        if not found:
+            raise SystemExit('fp_cards: the source has no marker %r' % c['marker'])
+        if c.get('index') is not None:
+            found = [found[c['index']]]
+        h = c['size'] / 2.0
+        for m in found:
+            q, p = H3._world(rm['nodes'], m['node'])
+            x, y, z, w = q
+            off = _qrot((w, x, y, z), m['pos'])
+            centre = [(p[k] + off[k]) * UNITS for k in range(3)]
+            centre[0] += c.get('forward', 0.0)
+            for a, b, nrm in ((0, 1, (0.0, 0.0, 1.0)), (0, 2, (0.0, 1.0, 0.0)), (1, 2, (1.0, 0.0, 0.0))):
+                base = len(out.verts)
+                for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                    pos = list(centre)
+                    pos[a] += su * h
+                    pos[b] += sv * h
+                    out.verts.append(h2_jms.Vertex(tuple(pos), nrm, [(m['node'], 1.0)],
+                                                   [((su + 1) / 2.0, (sv + 1) / 2.0)]))
+                for t in ((0, 1, 2), (0, 2, 3), (0, 2, 1), (0, 3, 2)):       # both faces
+                    out.tris.append((mat_index[mat], tuple(base + i for i in t)))
+        print('   fp_cards: %d x %s (%s, %.1f)' % (len(found), c['marker'], mat, c['size']))
 
 
 def marker_copies(g, out, world):
