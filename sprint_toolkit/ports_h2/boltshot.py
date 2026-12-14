@@ -764,6 +764,12 @@ PORT = {
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (10, 30)},
     'residency': {'levels': 'all', 'placements': False},
+    # THE AI (point 5, 2026-12-14). Halo 2's stock Plasma Pistol: ai\generic has NO special fire (mode 0); the only
+    # overcharge is the JACKAL's own entry (jackal.character: mode overcharge, situation 'enemy out of sight', chance
+    # 0.2, delay 10) -- the Elite and Grunt characters carry no Plasma Pistol entry (they use ai\generic's). Halo 4's
+    # m020 Boltshot entry: special-fire chance 0 -- its AI fires BOLTS only, rate of fire 3 / 8 presses a second, bursts
+    # 0.56-0.85 / 0.75-1.1 s. A press is a tap (shorter than the 0.2 s autofire time), so B6 rule 1 (no AI release of a
+    # charge) does not arise. Original = Halo 4's: no AI blast (the Jackal's overcharge an option for the Armed boot)
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
                        'from_weapon': SW + r'\storm_stasis_pistol',
                        'donor_weapon': FC + r'\flak_cannon'},
