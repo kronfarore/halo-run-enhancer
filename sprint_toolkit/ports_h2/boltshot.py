@@ -609,6 +609,18 @@ PORT = {
                 ('first_person:look', 'first_person:pitch_and_turn')],
         'overlay_reference': 'first_person:idle',
         'hold_nodes': {'masterchief': PLATES, 'dervish': PLATES},
+        # C1 rule 4 (Halo 4 blends, Halo 2 CUTS): h2_fp_anim_seams on the first write, both species -- melee 2 1.63 deg,
+        # melee 1 1.43, the reload 0.78 off idle's first frame -> their last 8 frames eased onto it; ready_overheated /
+        # throw_overheated end on Halo 4's OWN overheated pose, ~20 deg off Halo 2's (fire_2's last frame held) -> eased
+        # onto fire_2's frame 21. fire_2 -> idle (15.8) is no seam: Halo 2 plays overheating (= that frame) next
+        'end_into': dict({a: ('first_person:idle', 0, 8) for a in (
+            # (keyed by the HALO 2 name: kind 'h4' builds one animation a map row -- both reloads)
+            'first_person:melee_strike_1', 'first_person:melee_strike_2', 'first_person:reload_empty',
+            'first_person:reload_full')},
+            **{a: ('first_person:fire_2', 21, 8) for a in (
+                'first_person:ready_overheated', 'first_person:throw_overheated')}),
+        # the ready (1.17 deg): Halo 4's own 17 frames kept whole, 8 frames APPENDED onto idle (C2's boot 2, `end_tail`)
+        'end_tail': {'first_person:ready': ('first_person:idle', 0, 8)},
         'drop_ik': ['masterchief'],
         'clear_sound_ref_flags': True,
         'weights': {'first_person:posing:var0': 0.5, 'first_person:posing:var1': 0.5},
