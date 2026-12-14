@@ -55,6 +55,7 @@ DM = BS + r'\damage_effects'
 MAT = r'effects\materials\objects\weapons'
 # Halo 4's Forerunner hardlight orange (Halo 1's Boltshot glow after boot 3: 1 / 0.55 / 0.1; C2's ORANGE 1 / 0.75 / 0.13)
 ORANGE = (1.0, 0.55, 0.1)
+H4BS = r'objects\weapons\pistol\storm_stasis_pistol'   # Halo 4's (H4EK-relative)
 # Halo 4's 17 nodes -> the port's JMS names (`tool render` strips a leading b_)
 GUN = ('gun', 'low_a', 'top_a', 'top_c', 'right_capsule', 'left_capsule', 'right_top_plate', 'cartridge',
        'left_top_plate', 'fx_end', 'low_b', 'top_b', 'left_low_plate', 'low_pipe', 'low_c', 'right_low_plate',
@@ -363,6 +364,27 @@ PORT = {
             (FX + r'\bs_charge_fp.light', 'diffuse upper bound', '', 0, 0, list(ORANGE)),
             (FX + r'\bs_charge_fp.light', 'specular upper bound', '', 0, 0, list(ORANGE)),
             (BS + r'\shaders\boltshot_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
+        ] + [
+            # step 4b (port_field_audit --port h2:boltshot, 2026-12-14; the blast pair by field_audit_blast: nothing
+            # beyond the card-covered rows). List 2, the ratio Halo 4 Boltshot / its peer x the H2 peer:
+            (WP, 'AI scariness', '', 0, 0, 4.8),                        # 2 / Fuel Rod 5 x 12
+            (WP, 'active camo ding', '', 0, 0, 0.6),                    # 0.6 / 1 x 1
+            (DM + r'\boltshot_bolt.damage_effect', 'active camouflage damage', '', 0, 0, 0.075),   # 0.25 / Magnum 0.5 x 0.15
+            (PJ, 'water gravity scale', '', 0, 0, 0.0),                 # 0 / the shard 0.2 x 0.2
+            # list 3, Halo 4's own: the bolt's firing noise loud (the fuel rod's shout); prediction instant on both
+            # barrels (the fuel rod's none; a zero run: firing noise - 2, the next short); the bolt's water damage range
+            # 5..10 (the shard's 0..10, a zero on one side); the bolt's PUSH (the Magnum's 0): forward 35 / 0.12 / 0.2,
+            # outward 3 / 0.3 / 0.2 -- a zero run after `pushback` (+56 .. +76, measured on the Suppressor shard)
+            (WP, 'firing noise', 'barrels', 0, 0, 2),
+            (WP, 'prediction type', 'barrels', 0, 0, 2, {'anchor': ('firing noise', -2)}),
+            (WP, 'prediction type', 'barrels', 1, 0, 2, {'anchor': ('firing noise', -2)}),
+            (PJ, 'water damage range', '', 0, 0, [5.0, 10.0]),
+            (DM + r'\boltshot_bolt.damage_effect', 'forward velocity', '', 0, 0, 35.0, {'anchor': ('pushback', 56)}),
+            (DM + r'\boltshot_bolt.damage_effect', 'forward radius', '', 0, 0, 0.12, {'anchor': ('pushback', 60)}),
+            (DM + r'\boltshot_bolt.damage_effect', 'forward exponent', '', 0, 0, 0.2, {'anchor': ('pushback', 64)}),
+            (DM + r'\boltshot_bolt.damage_effect', 'outward velocity', '', 0, 0, 3.0, {'anchor': ('pushback', 68)}),
+            (DM + r'\boltshot_bolt.damage_effect', 'outward radius', '', 0, 0, 0.3, {'anchor': ('pushback', 72)}),
+            (DM + r'\boltshot_bolt.damage_effect', 'outward exponent', '', 0, 0, 0.2, {'anchor': ('pushback', 76)}),
         ],
         'skipped': [
             ('the barrel first person offset (the shot start)', 'after the FP work: the posed muzzle (C2 rule), '
@@ -374,6 +396,50 @@ PORT = {
             ('overheated damage effect (feedback rumble)', 'no Halo 2 field'),
             ('reload time', "the FP animation drives it: the tag field 0"),
         ],
+    },
+
+    # step 4b -- port_field_audit.py --port h2:boltshot: Halo 4's Boltshot against the tag each port tag was CLONED
+    # from, both games (a field where the Boltshot differs from that peer in Halo 4 but the port still reads the peer's
+    # Halo 2 value). The bolt here; the BLAST pair (charged_blast vs the Shotgun pellet) by `field_audit_blast`
+    'field_audit': {
+        'source_kit': 'H4EK',
+        'source': {'weapon': (H4BS + r'\storm_stasis_pistol.weapon',
+                              r'objects\weapons\support_high\storm_fuel_rod_cannon\storm_fuel_rod_cannon.weapon'),
+                   'projectile': (H4BS + r'\projectiles\storm_stasis_pistol_bolt.projectile',
+                                  r'objects\weapons\rifle\storm_forerunner_smg\projectiles\storm_forerunner_smg_shard.projectile'),
+                   'damage_effect': (H4BS + r'\projectiles\damage_effects\storm_stasis_pistol_bolt.damage_effect',
+                                     r'objects\weapons\pistol\storm_magnum\projectiles\storm_magnum_bullet.damage_effect')},
+        'target': {'weapon': (WP, FC + r'\flak_cannon.weapon'),
+                   'projectile': (PJ, SU + r'\projectiles\suppressor_shard.projectile'),
+                   'damage_effect': (DM + r'\boltshot_bolt.damage_effect', MAG + r'\damage_effects\magnum_bullet.damage_effect')},
+        # the first run (2026-12-14, after step 4): rows in `numbers` (4b block); the rest decided here
+        'decisions': {
+            'magazine / aim / velocity / range / damage / acceleration (list 2)': "card-covered: Original = Halo 4's "
+                "own, Balanced = the catalog rows (4a)",
+            "magnetism range / angle 'by name (closest path)' and magnification range (list 2)": "misfires on another "
+                "struct; magnification levels 0 (Halo 4's) makes the range inert",
+            'deviation angle (4 first struct, 2.25 mode block)': "no Halo 2 weapon sets it (zero everywhere, no anchor "
+                "to measure): aim from the mode block's autoaim / magnetism rows",
+            'weapon type (Halo 4 plasma pistol)': "kept undefined: Halo 2's enum may carry hardcoded Plasma Pistol "
+                "behaviour (homing overcharge); the charged pair is the trigger's",
+            'barrel flags (Halo 4 131584 / 133122) / magazine flags 8': "Halo 4's bits; the fuel rod's 1536 / 1537 "
+                "(can't fire while the other barrel fires or recovers) are the pair's",
+            'damage effect reporting type (bolt pistol)': "no Halo 2 value: the kill feed only (the Suppressor's)",
+            'rider transfer scales (Halo 4 1 / 1)': "the Magnum's (the Rider Damage rule: no card from Reach on)",
+            'ejection port recovery time 1 (barrel 1)': 'no ejection port animation',
+            "triggers[1] 'spew' (Halo 4's second trigger)": 'the AI step (point 5) reads it with the _npc bolt',
+            'blast: damage reporting type shotgun / category shotgun / conical spread 3.5': "the Shotgun pellet "
+                "clone's (bullet); the spread is the barrel's cone (point 2)",
+        },
+    },
+    'field_audit_blast': {
+        'source_kit': 'H4EK',
+        'source': {'projectile': (H4BS + r'\projectiles\storm_stasis_pistol_charged_blast.projectile',
+                                  r'objects\weapons\rifle\storm_shotgun\projectiles\storm_shotgun_bullet.projectile'),
+                   'damage_effect': (H4BS + r'\projectiles\damage_effects\storm_stasis_pistol_charged_shot.damage_effect',
+                                     r'objects\weapons\rifle\storm_shotgun\projectiles\storm_shotgun_bullet.damage_effect')},
+        'target': {'projectile': (PJB, SG + r'\projectiles\shotgun_bullet.projectile'),
+                   'damage_effect': (DM + r'\boltshot_blast.damage_effect', SG + r'\damage_effects\shotgun_bullet.damage_effect')},
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (10, 30)},
