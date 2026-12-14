@@ -83,6 +83,8 @@
   "category": 98,
   "damage lower bound": 108,
   "damage upper bound": 112,
+  "duration": 200,
+  "fade function": 204,
   "flags#1": 100,
   "forward exponent": 276,
   "forward radius": 272,
@@ -119,6 +121,18 @@
   "flags": 92,
   "instantaneous acceleration": 148,
   "radius": 80
+ },
+ "damage_effect@objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_blast": {
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_bolt": {
+  "forward exponent": 276,
+  "forward radius": 272,
+  "forward velocity": 268,
+  "instantaneous acceleration": 144,
+  "outward exponent": 288,
+  "outward radius": 284,
+  "outward velocity": 280
  },
  "damage_effect@objects\\weapons\\pistol\\excavator\\damage_effects\\excavator_shard": {
   "instantaneous acceleration": 144
@@ -171,6 +185,8 @@
   "instantaneous acceleration": 144
  },
  "damage_effect@objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard": {
+  "duration": 200,
+  "fade function": 204,
   "instantaneous acceleration": 144
  },
  "damage_effect@objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion": {
@@ -286,6 +302,10 @@
   "diffuse upper bound": 180,
   "specular upper bound": 156
  },
+ "light@effects\\objects\\weapons\\pistol\\boltshot\\bs_charge_fp": {
+  "diffuse upper bound": 260,
+  "specular upper bound": 232
+ },
  "light@effects\\objects\\weapons\\rifle\\grenade_launcher\\emp_grenade_dark": {
   "diffuse upper bound": 260,
   "specular upper bound": 232
@@ -348,6 +368,23 @@
   "sound references[7].flags": 2209,
   "sound references[8].flags": 2229,
   "sound references[9].flags": 2249
+ },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\pistol\\fp_boltshot\\fp_boltshot": {
+  "animations[10].production flags": 4843,
+  "animations[14].production flags": 5339,
+  "animations[16].production flags": 5587,
+  "animations[2].production flags": 3851,
+  "animations[4].production flags": 4099,
+  "animations[5].production flags": 4223,
+  "animations[7].production flags": 4471,
+  "sound references[10].flags": 2622,
+  "sound references[11].flags": 2642,
+  "sound references[12].flags": 2662,
+  "sound references[13].flags": 2682,
+  "sound references[5].flags": 2522,
+  "sound references[6].flags": 2542,
+  "sound references[8].flags": 2582,
+  "sound references[9].flags": 2602
  },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\pistol\\fp_excavator\\fp_excavator": {
   "sound references[13].flags": 2137,
@@ -553,6 +590,24 @@
   "animations[4].production flags": 3492,
   "animations[5].production flags": 3616,
   "animations[8].production flags": 3988
+ },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\pistol\\fp_boltshot\\fp_boltshot": {
+  "animations[10].production flags": 5107,
+  "animations[13].production flags": 5479,
+  "animations[14].production flags": 5603,
+  "animations[16].production flags": 5851,
+  "animations[2].production flags": 4115,
+  "animations[4].production flags": 4363,
+  "animations[5].production flags": 4487,
+  "animations[7].production flags": 4735,
+  "sound references[10].flags": 2886,
+  "sound references[11].flags": 2906,
+  "sound references[12].flags": 2926,
+  "sound references[13].flags": 2946,
+  "sound references[5].flags": 2786,
+  "sound references[6].flags": 2806,
+  "sound references[8].flags": 2846,
+  "sound references[9].flags": 2866
  },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\pistol\\fp_excavator\\fp_excavator": {
   "sound references[10].flags": 2341,
@@ -1042,6 +1097,15 @@
   "material responses[9].response": 2775,
   "timer": 492
  },
+ "projectile@objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_blast": {
+  "air damage range": 620,
+  "final velocity": 644,
+  "initial velocity": 640,
+  "maximum range": 372
+ },
+ "projectile@objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_bolt": {
+  "acceleration range": 856
+ },
  "projectile@objects\\weapons\\pistol\\excavator\\projectiles\\excavator_shard": {
   "air damage range": 620,
   "final velocity": 644,
@@ -1283,6 +1347,9 @@
   "parameters[6].const color": 607,
   "parameters[8].const value": 709
  },
+ "shader@objects\\weapons\\pistol\\boltshot\\shaders\\boltshot_glow": {
+  "parameters[2].const color": 401
+ },
  "shader@objects\\weapons\\rifle\\concussion_rifle\\shaders\\cr_bolt_luminous": {
   "parameters[5].const color": 555,
   "parameters[6].const color": 607
@@ -1337,6 +1404,7 @@
   "barrels[0].fire recovery time": 3039,
   "barrels[0].firing noise": 3660,
   "barrels[0].first person offset": 3735,
+  "barrels[0].flags": 3035,
   "barrels[0].heat generated per round": 3297,
   "barrels[0].illumination recovery time": 3579,
   "barrels[0].minimum error": 3168,
@@ -1357,6 +1425,7 @@
   "barrels[1].minimum error#1": 3434,
   "barrels[1].projectiles per shot": 3066,
   "barrels[1].rounds per second": 2964,
+  "barrels[1].rounds per shot": 3217,
   "barrels[1].shots per fire": 3957,
   "bounding offset": 88,
   "bounding radius": 84,
@@ -1376,6 +1445,7 @@
   "magnetism range#1": 852,
   "magnification levels": 830,
   "magnification range": 832,
+  "melee damage reporting type": 828,
   "new triggers[0].autofire throw": 2958,
   "new triggers[0].autofire time": 2954,
   "new triggers[0].behavior": 2905,
@@ -1405,6 +1475,46 @@
   "heat recovery threshold": 544,
   "overheated threshold": 548
  },
+ "weapon@objects\\weapons\\pistol\\boltshot\\boltshot": {
+  "barrels[0].deceleration time#1": 2979,
+  "barrels[0].error angle#1": 3035,
+  "barrels[0].fire recovery time": 2951,
+  "barrels[0].firing noise": 2973,
+  "barrels[0].illumination recovery time": 3095,
+  "barrels[0].prediction type": 2971,
+  "barrels[0].soft recovery fraction": 2955,
+  "barrels[1].deceleration time#1": 3235,
+  "barrels[1].error angle#1": 3291,
+  "barrels[1].fire recovery time": 3207,
+  "barrels[1].firing noise": 3229,
+  "barrels[1].heat generated per round": 3355,
+  "barrels[1].illumination recovery time": 3351,
+  "barrels[1].minimum error#1": 3287,
+  "barrels[1].minimum rounds loaded": 3219,
+  "barrels[1].prediction type": 3227,
+  "barrels[1].projectiles per shot": 3281,
+  "barrels[1].rounds per second": 3179,
+  "barrels[1].rounds per shot": 3217,
+  "heat loss per second": 560,
+  "heat recovery threshold": 544,
+  "magazines[0].reload time": 2663,
+  "magazines[0].rounds loaded maximum": 2657,
+  "magazines[0].rounds reloaded": 2667,
+  "magazines[0].rounds total initial": 2653,
+  "magazines[0].rounds total maximum": 2655,
+  "new triggers[0].autofire throw": 2811,
+  "new triggers[0].autofire time": 2807,
+  "new triggers[0].behavior": 2797,
+  "new triggers[0].charged time": 2823,
+  "new triggers[0].charging time": 2819,
+  "new triggers[0].flags": 2791,
+  "new triggers[0].overcharged action": 2827,
+  "new triggers[0].prediction": 2803,
+  "new triggers[0].secondary action": 2815,
+  "new triggers[0].secondary barrel": 2801,
+  "overheated heat loss per second": 568,
+  "overheated threshold": 548
+ },
  "weapon@objects\\weapons\\pistol\\excavator\\excavator": {
   "barrels[0].dual wield damage scale": 3257,
   "barrels[0].error angle": 3249,
@@ -1419,8 +1529,17 @@
   "magazines[0].rounds total initial": 2814,
   "magazines[0].rounds total maximum": 2816
  },
+ "weapon@objects\\weapons\\pistol\\needler\\needler": {
+  "barrels[0].deceleration time#1": 3095,
+  "barrels[0].flags": 3035
+ },
  "weapon@objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol": {
-  "ai scariness": 888
+  "ai scariness": 888,
+  "barrels[0].heat generated per round": 3612,
+  "barrels[0].illumination recovery time": 3608,
+  "barrels[1].heat generated per round": 3868,
+  "barrels[1].illumination recovery time": 3864,
+  "melee damage reporting type": 828
  },
  "weapon@objects\\weapons\\rifle\\assault_rifle\\assault_rifle": {
   "acceleration scale": 100,
@@ -1446,6 +1565,8 @@
   "ready time": 508
  },
  "weapon@objects\\weapons\\rifle\\battle_rifle\\battle_rifle": {
+  "barrels[0].deceleration time#1": 2989,
+  "barrels[0].fire recovery time": 2961,
   "bounding offset": 88
  },
  "weapon@objects\\weapons\\rifle\\concussion_rifle\\concussion_rifle": {
@@ -1545,6 +1666,9 @@
   "barrels[0].rounds per second": 3219,
   "heat illumination": 564
  },
+ "weapon@objects\\weapons\\rifle\\plasma_rifle\\plasma_rifle": {
+  "barrels[0].deceleration time#1": 3178
+ },
  "weapon@objects\\weapons\\rifle\\saw\\saw": {
   "barrels[0].acceleration time": 2909,
   "barrels[0].deceleration time": 2913,
@@ -1557,6 +1681,13 @@
   "magazines[0].rounds reloaded": 2524,
   "magazines[0].rounds total initial": 2520,
   "magazines[0].rounds total maximum": 2522
+ },
+ "weapon@objects\\weapons\\rifle\\shotgun\\shotgun": {
+  "barrels[0].minimum error#1": 3021,
+  "barrels[0].projectiles per shot": 3015
+ },
+ "weapon@objects\\weapons\\rifle\\smg\\smg": {
+  "barrels[0].deceleration time#1": 2951
  },
  "weapon@objects\\weapons\\rifle\\spike_rifle\\spike_rifle": {
   "barrels[0].acceleration time": 3117,
