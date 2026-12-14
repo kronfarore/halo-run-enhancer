@@ -365,6 +365,15 @@ PORT = {
             (WP, 'magnetism range', '', 0, 1, 20.0),
             # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # the SHOT START (C2's rule, from the start): the barrels' first person offset 0, -0.1, 0 (the fuel rod's)
+            # -> the posed FP muzzle (h2_fp_marker_pose after step 9: primary_trigger view 0.344 / -0.042 / -0.048,
+            # forward / left / up, both species) less the flash lift (0.01 forward, 0.015 up): the bolt and the pellets
+            # are world objects -- the true muzzle. Found by its value (the fuel rod's is no zero run); the anchor
+            # (illumination recovery time - 52 bytes, the Suppressor's) only for a re-run on a reset tag
+            (WP, 'first person offset', 'barrels', 0, 0, [0.334, -0.042, -0.063],
+             {'anchor': ('illumination recovery time', -52)}),
+            (WP, 'first person offset', 'barrels', 1, 0, [0.334, -0.042, -0.063],
+             {'anchor': ('illumination recovery time', -52)}),
             # THE BOLT PROJECTILE (the Suppressor shard clone): Halo 4's 2700 wu/s flat to its 40 wu range, no gravity
             # (the shard's 60 -> 15 ramp off); air damage range by name (inert without the distance flag: Halo 4's bolt
             # has no falloff)
@@ -416,8 +425,6 @@ PORT = {
             (DM + r'\boltshot_bolt.damage_effect', 'outward exponent', '', 0, 0, 0.2, {'anchor': ('pushback', 76)}),
         ],
         'skipped': [
-            ('the barrel first person offset (the shot start)', 'after the FP work: the posed muzzle (C2 rule), '
-             'illumination recovery time - 52'),
             ("Halo 4's conical spread on the projectile", 'Halo 2 has none: the barrel carries the 15 pellets (point 2)'),
             ("Halo 4's rounds per second 30 / 30", "no cap under a latch: the fuel rod's barrel 0 = 0 (the H2 Magnum's); "
              "barrel 1 0 (the GL's)"),
