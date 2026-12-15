@@ -1,0 +1,6372 @@
+{
+ "game": "Halo Reach",
+ "kit": {
+  "ambient_life": [
+   "ambient_life\\reach_moa\\ai\\reach_moa"
+  ],
+  "brute": [
+   "brute\\ai\\brute",
+   "brute\\ai\\brute_captain",
+   "brute\\ai\\brute_chieftain_armor",
+   "brute\\ai\\brute_chieftain_weapon"
+  ],
+  "bugger": [
+   "bugger\\ai\\bugger",
+   "bugger\\ai\\bugger_captain",
+   "bugger\\ai\\bugger_captain_major",
+   "bugger\\ai\\bugger_major",
+   "bugger\\ai\\bugger_ultra"
+  ],
+  "civilian_female": [
+   "civilian_female\\ai\\civilian_female_m50",
+   "civilian_female\\civilian_female"
+  ],
+  "civilian_male": [
+   "civilian_male\\ai\\civilian_male_m30",
+   "civilian_male\\ai\\civilian_male_m50",
+   "civilian_male\\civilian_male"
+  ],
+  "elite": [
+   "elite\\ai\\elite",
+   "elite\\ai\\elite_general",
+   "elite\\ai\\elite_jetpack",
+   "elite\\ai\\elite_officer",
+   "elite\\ai\\elite_pilot",
+   "elite\\ai\\elite_specops",
+   "elite\\ai\\elite_story",
+   "elite\\ai\\elite_story_unique",
+   "elite\\ai\\elite_ultra",
+   "elite\\ai\\named\\elite_bob"
+  ],
+  "engineer": [
+   "engineer\\ai\\engineer"
+  ],
+  "grunt": [
+   "grunt\\ai\\grunt",
+   "grunt\\ai\\grunt_heavy",
+   "grunt\\ai\\grunt_major",
+   "grunt\\ai\\grunt_specops",
+   "grunt\\ai\\grunt_ultra"
+  ],
+  "hunter": [
+   "hunter\\ai\\hunter"
+  ],
+  "jackal": [
+   "jackal\\ai\\jackal",
+   "jackal\\ai\\jackal_major",
+   "jackal\\ai\\jackal_sniper",
+   "jackal\\ai\\skirmisher",
+   "jackal\\ai\\skirmisher_champion",
+   "jackal\\ai\\skirmisher_commando",
+   "jackal\\ai\\skirmisher_major",
+   "jackal\\ai\\skirmisher_murmillone"
+  ],
+  "marine": [
+   "marine\\ai\\trooper",
+   "marine\\ai\\trooper_odst",
+   "marine\\ai\\trooper_odst_buck",
+   "marine\\ai\\trooper_odst_jetpack",
+   "marine\\ai\\trooper_pilot",
+   "marine\\ai\\trooper_pilot_flying",
+   "marine\\ai\\trooper_sgt",
+   "marine\\ai\\trooper_space"
+  ],
+  "marine_female": [
+   "marine_female\\ai\\trooper_female"
+  ],
+  "monitor": [
+   "monitor\\ai\\monitor"
+  ],
+  "mule": [
+   "mule\\ai\\mule"
+  ],
+  "null": [
+   "null\\ai\\null_cov_default",
+   "null\\ai\\null_cov_flying",
+   "null\\ai\\null_cov_flying_space",
+   "null\\ai\\null_human_default",
+   "null\\ai\\null_human_flying",
+   "null\\ai\\null_human_flying_space"
+  ],
+  "spartans_ai": [
+   "spartans_ai\\ai\\spartan_carter",
+   "spartans_ai\\ai\\spartan_emile",
+   "spartans_ai\\ai\\spartan_generic",
+   "spartans_ai\\ai\\spartan_jorge",
+   "spartans_ai\\ai\\spartan_jun"
+  ],
+  "spartans_female_ai": [
+   "spartans_female_ai\\ai\\spartan_kat"
+  ]
+ },
+ "levels": [
+  {
+   "level": "m10",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m10.map",
+   "bytes": 882135040,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 10,
+   "designer_zones": 24,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 12,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 4
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elites"
+     ]
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 121,
+      "legend_only": 0,
+      "enemy": 9,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 7,
+      "squads": 9
+     },
+     "resident_sets": 6,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_inf"
+     ]
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 18,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 4
+     },
+     "resident_sets": 6,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_inf"
+     ]
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 2
+     },
+     "resident_sets": 6,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_inf"
+     ]
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\grunt\\ai\\grunt_major",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "unit": null,
+     "field": null,
+     "resident_sets": 6,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_inf"
+     ]
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 6,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_inf"
+     ]
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_carter",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": [
+      "dz_spartan_carter"
+     ]
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_emile",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": [
+      "dz_spartan_emile"
+     ]
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jorge",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartan_jorge\\spartan_jorge",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 9,
+     "resident_set0": true,
+     "dz": [
+      "dz_spartan_jorge"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\spartans_female_ai\\ai\\spartan_kat",
+     "species": "spartans_female_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_female_ai\\spartans_female_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": [
+      "dz_spartan_kat"
+     ]
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 28,
+      "legend_only": 0,
+      "enemy": 7,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 7
+     },
+     "resident_sets": 6,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_inf"
+     ]
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jun",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 5,
+     "resident_set0": true,
+     "dz": [
+      "dz_spartan_jun"
+     ]
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 7,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_troopers"
+     ]
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\civilian_male\\civilian_male",
+     "species": "civilian_male",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\civilian_male\\civilian_male",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "dz_civs"
+     ]
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\civilian_female\\civilian_female",
+     "species": "civilian_female",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\civilian_female\\civilian_female",
+     "field": null,
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "dz_civs"
+     ]
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 5,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elites"
+     ]
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\ambient_life\\reach_moa\\ai\\reach_moa",
+     "species": "ambient_life",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\ambient_life\\reach_moa\\reach_moa",
+     "field": {
+      "normal": 16,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 3,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_moah"
+     ]
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\elite\\ai\\elite_specops",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 10,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\elite\\ai\\elite_story",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite_zelot"
+     ]
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 1,
+      "boss": 2,
+      "vehicle": 2,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 10,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 11,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 2,
+      "vehicle": 2,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 10,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\grunt\\ai\\grunt_specops",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_grunt_specop"
+     ]
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\elite\\ai\\elite_pilot",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elites"
+     ]
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elites"
+     ]
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elites"
+     ]
+    },
+    {
+     "i": 25,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elites"
+     ]
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\civilian_male\\ai\\stimuli\\civilian_male_trooper",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy",
+    "objects\\characters\\spartans_ai\\ai\\spartan_generic",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_aggressive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_defensive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_m10_start",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_no_armorlock",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_playfight",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_5",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_7",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_8",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_9",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_sprint",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m20",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m20.map",
+   "bytes": 843624448,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 8,
+   "designer_zones": 27,
+   "dz_enhancer": 26,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 21,
+      "legend_only": 0,
+      "enemy": 13,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 4,
+      "bound": 4,
+      "squads": 13
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 59,
+      "legend_only": 0,
+      "enemy": 12,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 5,
+      "bound": 4,
+      "squads": 12
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 11,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 9,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 3
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\hunter\\ai\\hunter",
+     "species": "hunter",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\hunter\\hunter",
+     "field": null,
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_hunter"
+     ]
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_carter",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_emile",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_emile"
+     ]
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jorge",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartan_jorge\\spartan_jorge",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_jorge"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\spartans_female_ai\\ai\\spartan_kat",
+     "species": "spartans_female_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_female_ai\\spartans_female_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": [
+      "dz_kat"
+     ]
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 9,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 3
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jun",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_jun"
+     ]
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 40,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 8,
+      "boss": 0,
+      "vehicle": 4,
+      "bound": 0,
+      "squads": 8
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\elite\\ai\\elite_specops",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\null\\ai\\null_human_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 11,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 3,
+      "vehicle": 3,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\elite\\ai\\elite_jetpack",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\elite\\ai\\elite_pilot",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\marine_female\\ai\\trooper_female",
+     "species": "marine_female",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine_female\\marine_female",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 25,
+     "char": "objects\\characters\\jackal\\ai\\jackal_major",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 26,
+     "char": "objects\\characters\\elite\\ai\\elite_pilot",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 27,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_jump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_nojump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy",
+    "objects\\characters\\spartans_ai\\ai\\spartan_generic",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_aggressive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_defensive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_m10_start",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_no_armorlock",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_playfight",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_5",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_7",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_8",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_9",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_sprint",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m30",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m30.map",
+   "bytes": 782381056,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 8,
+   "designer_zones": 9,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 128,
+      "legend_only": 0,
+      "enemy": 16,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 2,
+      "bound": 7,
+      "squads": 16
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 20,
+      "legend_only": 0,
+      "enemy": 9,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 5,
+      "squads": 9
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 23,
+      "legend_only": 0,
+      "enemy": 9,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 4,
+      "squads": 9
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 15,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 5
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\mule\\ai\\mule",
+     "species": "mule",
+     "team": "mule",
+     "major": null,
+     "unit": "objects\\characters\\mule\\mule",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": true,
+     "dz": [
+      "dz_mule"
+     ]
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 1,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jun",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\hunter\\ai\\hunter",
+     "species": "hunter",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\hunter\\hunter",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_hunter"
+     ]
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\elite\\ai\\elite_specops",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 7,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 12,
+     "char": null,
+     "species": null,
+     "team": null,
+     "major": null,
+     "unit": null,
+     "field": null
+    },
+    {
+     "i": 13,
+     "char": null,
+     "species": null,
+     "team": null,
+     "major": null,
+     "unit": null,
+     "field": null
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\elite\\ai\\elite_jetpack",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 7,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "dz_jetpack_elites"
+     ]
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\ambient_life\\reach_moa\\ai\\reach_moa",
+     "species": "ambient_life",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\ambient_life\\reach_moa\\reach_moa",
+     "field": {
+      "normal": 9,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "dz_moas"
+     ]
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\civilian_male\\ai\\civilian_male_m30",
+     "species": "civilian_male",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\civilian_male\\civilian_male",
+     "field": {
+      "normal": 12,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\grunt\\ai\\grunt_major",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "unit": null,
+     "field": {
+      "normal": 0,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": []
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_jump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_nojump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy",
+    "objects\\characters\\marine\\ai\\trooper",
+    "objects\\characters\\spartans_ai\\ai\\spartan_generic",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_aggressive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_defensive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_m10_start",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_no_armorlock",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_playfight",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_5",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_7",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_8",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_9",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_sprint",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m35",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m35.map",
+   "bytes": 894156800,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 11,
+   "designer_zones": 32,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 87,
+      "legend_only": 0,
+      "enemy": 14,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 4,
+      "bound": 4,
+      "squads": 14
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 31,
+      "legend_only": 0,
+      "enemy": 14,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 6,
+      "bound": 0,
+      "squads": 14
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 35,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 6,
+      "boss": 2,
+      "vehicle": 3,
+      "bound": 3,
+      "squads": 6
+     },
+     "resident_sets": 8,
+     "resident_set0": true,
+     "dz": [
+      "dz_troopers"
+     ]
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 25,
+      "legend_only": 0,
+      "enemy": 6,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 6
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 8,
+      "legend_only": 0,
+      "enemy": 6,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 6
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 43,
+      "legend_only": 0,
+      "enemy": 8,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 8
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\hunter\\ai\\hunter",
+     "species": "hunter",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\hunter\\hunter",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_hunter"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\spartans_female_ai\\ai\\spartan_kat",
+     "species": "spartans_female_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_female_ai\\spartans_female_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": [
+      "dz_kat"
+     ]
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\bugger\\ai\\bugger",
+     "species": "bugger",
+     "team": "covenant",
+     "major": "objects\\characters\\bugger\\ai\\bugger_major",
+     "unit": "objects\\characters\\bugger\\bugger",
+     "field": {
+      "normal": 8,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_bugger"
+     ]
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jorge",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartan_jorge\\spartan_jorge",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_jorge"
+     ]
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_carter",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": [
+      "dz_carter"
+     ]
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_emile",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": [
+      "dz_emile"
+     ]
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 27,
+      "legend_only": 0,
+      "enemy": 8,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 5,
+      "bound": 0,
+      "squads": 8
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 17,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 4,
+      "boss": 5,
+      "vehicle": 5,
+      "bound": 0,
+      "squads": 5
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 13,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 4,
+      "vehicle": 4,
+      "bound": 0,
+      "squads": 4
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\null\\ai\\null_human_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 6,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 2,
+      "vehicle": 2,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\elite\\ai\\elite_story",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\grunt\\ai\\grunt_specops",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 7,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_commando",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\elite\\ai\\elite_pilot",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 5,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 2,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 25,
+     "char": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 23,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 11,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 26,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_engineer"
+     ]
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\bugger\\ai\\bugger_major",
+    "objects\\characters\\bugger\\ai\\bugger_ultra",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy",
+    "objects\\characters\\spartans_ai\\ai\\spartan_generic",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_aggressive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_defensive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_m10_start",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_no_armorlock",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_playfight",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_5",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_7",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_8",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_9",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_sprint",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\bugger\\ai\\bugger": "objects\\characters\\bugger\\ai\\bugger_major",
+    "objects\\characters\\bugger\\ai\\bugger_major": "objects\\characters\\bugger\\ai\\bugger_ultra",
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m45",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m45.map",
+   "bytes": 952946688,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 18,
+   "designer_zones": 32,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 17,
+      "legend_only": 1,
+      "enemy": 10,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 2,
+      "bound": 2,
+      "squads": 10
+     },
+     "resident_sets": 8,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_elite"
+     ]
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 37,
+      "legend_only": 4,
+      "enemy": 13,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 4,
+      "squads": 13
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_grunt"
+     ]
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 21,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 7,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 3,
+      "squads": 7
+     },
+     "resident_sets": 8,
+     "resident_set0": false,
+     "dz": [
+      "dz_unsc_trooper"
+     ]
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 18,
+      "legend_only": 2,
+      "enemy": 6,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 3,
+      "squads": 6
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_jackal"
+     ]
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_jackal"
+     ]
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 1,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 8,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_elite"
+     ]
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jorge",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartan_jorge\\spartan_jorge",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 6,
+     "resident_set0": false,
+     "dz": [
+      "dz_unsc_jorge"
+     ]
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_carter",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_unsc_carter_kat"
+     ]
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\spartans_female_ai\\ai\\spartan_kat",
+     "species": "spartans_female_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_female_ai\\spartans_female_ai",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_unsc_carter_kat"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\marine\\ai\\trooper_pilot",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 9,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 3,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "dz_unsc_trooper_pilot"
+     ]
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 4
+     },
+     "resident_sets": 8,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_elite"
+     ]
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\elite\\ai\\elite_jetpack",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 13,
+      "legend_only": 4,
+      "enemy": 12,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 12
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_elite_jetpack"
+     ]
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_area_corvettehangar"
+     ]
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\elite\\ai\\elite_specops",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_elite_specops"
+     ]
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 58,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 5,
+      "vehicle": 4,
+      "bound": 1,
+      "squads": 5
+     },
+     "resident_sets": 18,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 17,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 4,
+      "vehicle": 4,
+      "bound": 0,
+      "squads": 4
+     },
+     "resident_sets": 18,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 18,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\null\\ai\\null_human_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 20,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 1,
+      "boss": 3,
+      "vehicle": 2,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 18,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying_space",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 90,
+      "legend_only": 0,
+      "enemy": 11,
+      "ally": 0,
+      "boss": 11,
+      "vehicle": 11,
+      "bound": 0,
+      "squads": 11
+     },
+     "resident_sets": 18,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\null\\ai\\null_human_flying_space",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 21,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 3,
+      "boss": 3,
+      "vehicle": 3,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 18,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 6,
+      "legend_only": 1,
+      "enemy": 7,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 7
+     },
+     "resident_sets": 8,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_elite"
+     ]
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 15,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 4
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_grunt"
+     ]
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_cov_grunt"
+     ]
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\marine_female\\ai\\trooper_female",
+     "species": "marine_female",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine_female\\marine_female",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "dz_unsc_trooper"
+     ]
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 18,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 25,
+     "char": "objects\\characters\\marine\\ai\\trooper_sgt",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "dz_unsc_trooper"
+     ]
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_jump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_nojump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy",
+    "objects\\characters\\spartans_ai\\ai\\spartan_generic",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_aggressive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_defensive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_m10_start",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_no_armorlock",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_playfight",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_5",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_7",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_8",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_9",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_sprint",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major"
+   }
+  },
+  {
+   "level": "m50",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m50.map",
+   "bytes": 836042752,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 7,
+   "designer_zones": 30,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 99,
+      "legend_only": 0,
+      "enemy": 13,
+      "ally": 0,
+      "boss": 2,
+      "vehicle": 2,
+      "bound": 1,
+      "squads": 13
+     },
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "grunt"
+     ]
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\brute\\ai\\brute",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute\\brute",
+     "field": {
+      "normal": 49,
+      "legend_only": 0,
+      "enemy": 10,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 2,
+      "bound": 4,
+      "squads": 10
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "brute"
+     ]
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\brute\\ai\\brute_captain",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 43,
+      "legend_only": 3,
+      "enemy": 15,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 4,
+      "squads": 15
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "brute"
+     ]
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 21,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 5
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "jackal"
+     ]
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 21,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 3,
+      "bound": 0,
+      "squads": 5
+     },
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "grunt"
+     ]
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 12,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 5
+     },
+     "resident_sets": 4,
+     "resident_set0": true,
+     "dz": [
+      "skirmisher"
+     ]
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "jackal"
+     ]
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\brute\\ai\\brute_chieftain_armor",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute_chieftain\\brute_chieftain",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "brute"
+     ]
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 65,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 11,
+      "boss": 3,
+      "vehicle": 5,
+      "bound": 0,
+      "squads": 11
+     },
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "trooper"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\marine\\ai\\trooper_odst_jetpack",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 18,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 3,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "jetpack_odst"
+     ]
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 37,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 4,
+      "vehicle": 4,
+      "bound": 0,
+      "squads": 4
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 2,
+      "vehicle": 2,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 10,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 5,
+      "boss": 5,
+      "vehicle": 3,
+      "bound": 0,
+      "squads": 5
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\brute\\ai\\brute_chieftain_weapon",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute_chieftain\\brute_chieftain",
+     "field": {
+      "normal": 11,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 4
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "brute"
+     ]
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_commando",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 4,
+     "resident_set0": true,
+     "dz": [
+      "skirmisher"
+     ]
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\jackal\\ai\\jackal_major",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "jackal"
+     ]
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\civilian_female\\ai\\civilian_female_m50",
+     "species": "civilian_female",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\civilian_female\\civilian_female",
+     "field": {
+      "normal": 46,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 8,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 8
+     },
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "civilians"
+     ]
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\civilian_male\\ai\\civilian_male_m50",
+     "species": "civilian_male",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\civilian_male\\civilian_male",
+     "field": {
+      "normal": 49,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 9,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 9
+     },
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "civilians"
+     ]
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\grunt\\ai\\grunt_major",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "unit": null,
+     "field": null,
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "grunt"
+     ]
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\grunt\\ai\\grunt_specops",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "grunt"
+     ]
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "grunt"
+     ]
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_champion",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 4,
+     "resident_set0": true,
+     "dz": [
+      "skirmisher"
+     ]
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 4,
+     "resident_set0": true,
+     "dz": [
+      "skirmisher"
+     ]
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_murmillone",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 4,
+     "resident_set0": true,
+     "dz": [
+      "skirmisher"
+     ]
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\marine\\ai\\trooper_sgt",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": [
+      "trooper"
+     ]
+    },
+    {
+     "i": 25,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": [
+      "engineer"
+     ]
+    },
+    {
+     "i": 26,
+     "char": "objects\\characters\\marine\\ai\\trooper_odst",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "jetpack_odst"
+     ]
+    },
+    {
+     "i": 27,
+     "char": "objects\\characters\\marine_female\\ai\\trooper_female",
+     "species": "marine_female",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine_female\\marine_female",
+     "field": null,
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 28,
+     "char": "objects\\characters\\marine\\ai\\trooper_sgt",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 6,
+     "resident_set0": true,
+     "dz": []
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_aggressive",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_berserk",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_defensive",
+    "objects\\characters\\civilian_male\\ai\\stimuli\\civilian_male_trooper",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m52",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m52.map",
+   "bytes": 774381568,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 7,
+   "designer_zones": 8,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 2
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 75,
+      "legend_only": 0,
+      "enemy": 6,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 2,
+      "bound": 1,
+      "squads": 6
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 16,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 3
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\brute\\ai\\brute",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute\\brute",
+     "field": {
+      "normal": 17,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 3
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\bugger\\ai\\bugger",
+     "species": "bugger",
+     "team": "covenant",
+     "major": "objects\\characters\\bugger\\ai\\bugger_major",
+     "unit": "objects\\characters\\bugger\\bugger",
+     "field": {
+      "normal": 14,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "ivory_tower"
+     ]
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\hunter\\ai\\hunter",
+     "species": "hunter",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\hunter\\hunter",
+     "field": {
+      "normal": 6,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "hunter"
+     ]
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 16,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\brute\\ai\\brute_captain",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 13,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 3,
+      "squads": 4
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 9,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 3
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": {
+      "normal": 5,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "engineer"
+     ]
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\elite\\ai\\elite_jetpack",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 7,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "hospital"
+     ]
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 57,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 8,
+      "boss": 1,
+      "vehicle": 3,
+      "bound": 2,
+      "squads": 8
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\marine\\ai\\trooper_odst",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\marine\\ai\\trooper_pilot_flying",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 11,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 3,
+      "boss": 1,
+      "vehicle": 3,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 5,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 36,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 3,
+      "vehicle": 3,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 13,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 15,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\null\\ai\\null_human_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_commando",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\marine_female\\ai\\trooper_female",
+     "species": "marine_female",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine_female\\marine_female",
+     "field": {
+      "normal": 14,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\marine\\ai\\trooper_sgt",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 5,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\marine\\ai\\trooper_odst_buck",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 6,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 2,
+      "vehicle": 1,
+      "bound": 1,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": true,
+     "dz": []
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_aggressive",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_berserk",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_defensive",
+    "objects\\characters\\bugger\\ai\\bugger_major",
+    "objects\\characters\\bugger\\ai\\bugger_ultra",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_jump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_nojump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\bugger\\ai\\bugger": "objects\\characters\\bugger\\ai\\bugger_major",
+    "objects\\characters\\bugger\\ai\\bugger_major": "objects\\characters\\bugger\\ai\\bugger_ultra",
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m60",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m60.map",
+   "bytes": 1022058496,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 13,
+   "designer_zones": 32,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 28,
+      "legend_only": 0,
+      "enemy": 8,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 5,
+      "bound": 0,
+      "squads": 8
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 49,
+      "legend_only": 0,
+      "enemy": 12,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 6,
+      "bound": 1,
+      "squads": 12
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 13,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\brute\\ai\\brute",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute\\brute",
+     "field": null,
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "brute"
+     ]
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 8,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\hunter\\ai\\hunter",
+     "species": "hunter",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\hunter\\hunter",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "hunter"
+     ]
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 8,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\brute\\ai\\brute_captain",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "brute"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_carter",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_emile",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_jun",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 8,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\elite\\ai\\elite_jetpack",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": null,
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "jetpack_elite"
+     ]
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": null,
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\elite\\ai\\elite_specops",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 2,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\marine\\ai\\trooper_pilot",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 6,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 3,
+     "resident_set0": false,
+     "dz": [
+      "engineer"
+     ]
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\marine\\ai\\trooper_odst",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 35,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 3,
+      "vehicle": 3,
+      "bound": 0,
+      "squads": 3
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\null\\ai\\null_human_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 25,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_commando",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 9,
+     "resident_set0": false,
+     "dz": [
+      "gameplay"
+     ]
+    },
+    {
+     "i": 26,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "bob_elite"
+     ]
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_aggressive",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_berserk",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_jump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_nojump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy",
+    "objects\\characters\\spartans_ai\\ai\\spartan_generic",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_aggressive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_defensive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_m10_start",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_no_armorlock",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_playfight",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_5",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_7",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_8",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_9",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_sprint",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m70",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m70.map",
+   "bytes": 914681856,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 13,
+   "designer_zones": 32,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 18,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 4
+     },
+     "resident_sets": 11,
+     "resident_set0": false,
+     "dz": [
+      "dz_jackal_skirm"
+     ]
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 30,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 2,
+      "bound": 1,
+      "squads": 5
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": {
+      "normal": 7,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 11,
+     "resident_set0": false,
+     "dz": [
+      "dz_jackal_skirm"
+     ]
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\brute\\ai\\brute",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute\\brute",
+     "field": {
+      "normal": 12,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 4,
+      "squads": 5
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_brute"
+     ]
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 16,
+      "legend_only": 0,
+      "enemy": 7,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 7
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\hunter\\ai\\hunter",
+     "species": "hunter",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\hunter\\hunter",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_hunter"
+     ]
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 4
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\spartans_ai\\ai\\spartan_emile",
+     "species": "spartans_ai",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\spartans_ai\\spartans_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 2,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\bugger\\ai\\bugger",
+     "species": "bugger",
+     "team": "covenant",
+     "major": "objects\\characters\\bugger\\ai\\bugger_major",
+     "unit": "objects\\characters\\bugger\\bugger",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_bugger"
+     ]
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\elite\\ai\\elite_jetpack",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\marine\\ai\\trooper_space",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 26,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 2,
+      "squads": 2
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 24,
+      "legend_only": 0,
+      "enemy": 7,
+      "ally": 0,
+      "boss": 7,
+      "vehicle": 6,
+      "bound": 0,
+      "squads": 7
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 2,
+      "vehicle": 2,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\null\\ai\\null_human_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 4,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 1,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\null\\ai\\null_human_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 1,
+      "boss": 2,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\elite\\ai\\elite_story",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\elite\\ai\\elite_specops",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\brute\\ai\\brute_chieftain_armor",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute_chieftain\\brute_chieftain",
+     "field": null,
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_brute"
+     ]
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\brute\\ai\\brute_captain",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 8,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 3,
+      "squads": 4
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_brute"
+     ]
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\brute\\ai\\brute_chieftain_weapon",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute_chieftain\\brute_chieftain",
+     "field": {
+      "normal": 3,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 3,
+      "squads": 3
+     },
+     "resident_sets": 4,
+     "resident_set0": false,
+     "dz": [
+      "dz_brute"
+     ]
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_commando",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 11,
+     "resident_set0": false,
+     "dz": [
+      "dz_jackal_skirm"
+     ]
+    },
+    {
+     "i": 24,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    },
+    {
+     "i": 25,
+     "char": "objects\\characters\\elite\\ai\\elite_story_unique",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 26,
+     "char": "objects\\characters\\marine_female\\ai\\trooper_female",
+     "species": "marine_female",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine_female\\marine_female",
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 2,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 27,
+     "char": "objects\\characters\\grunt\\ai\\grunt_specops",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 10,
+      "legend_only": 0,
+      "enemy": 6,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 6
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 28,
+     "char": "objects\\characters\\grunt\\ai\\grunt_major",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+     "unit": null,
+     "field": {
+      "normal": 10,
+      "legend_only": 0,
+      "enemy": 6,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 6
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 29,
+     "char": "objects\\characters\\marine\\ai\\trooper",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 5,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 4,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 4
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 30,
+     "char": "objects\\characters\\jackal\\ai\\jackal_major",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 11,
+      "legend_only": 0,
+      "enemy": 3,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 1,
+      "squads": 3
+     },
+     "resident_sets": 11,
+     "resident_set0": false,
+     "dz": [
+      "dz_jackal_skirm"
+     ]
+    },
+    {
+     "i": 31,
+     "char": "objects\\characters\\marine\\ai\\trooper_sgt",
+     "species": "marine",
+     "team": "human",
+     "major": null,
+     "unit": "objects\\characters\\marine\\marine",
+     "field": {
+      "normal": 1,
+      "legend_only": 0,
+      "enemy": 0,
+      "ally": 1,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 13,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 32,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": {
+      "normal": 0,
+      "legend_only": 1,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": false,
+     "dz": [
+      "dz_engineer"
+     ]
+    },
+    {
+     "i": 33,
+     "char": "objects\\characters\\bugger\\ai\\bugger_ultra",
+     "species": "bugger",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_bugger"
+     ]
+    },
+    {
+     "i": 34,
+     "char": "objects\\characters\\bugger\\ai\\bugger_major",
+     "species": "bugger",
+     "team": "covenant",
+     "major": "objects\\characters\\bugger\\ai\\bugger_ultra",
+     "unit": null,
+     "field": {
+      "normal": 8,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_bugger"
+     ]
+    },
+    {
+     "i": 35,
+     "char": "objects\\characters\\bugger\\ai\\bugger_captain",
+     "species": "bugger",
+     "team": "covenant",
+     "major": "objects\\characters\\bugger\\ai\\bugger_captain_major",
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_bugger"
+     ]
+    },
+    {
+     "i": 36,
+     "char": "objects\\characters\\bugger\\ai\\bugger_captain_major",
+     "species": "bugger",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 2,
+     "resident_set0": false,
+     "dz": [
+      "dz_bugger"
+     ]
+    },
+    {
+     "i": 37,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_champion",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 11,
+     "resident_set0": false,
+     "dz": [
+      "dz_jackal_skirm"
+     ]
+    },
+    {
+     "i": 38,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_murmillone",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 12,
+      "legend_only": 0,
+      "enemy": 4,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 4
+     },
+     "resident_sets": 11,
+     "resident_set0": false,
+     "dz": [
+      "dz_jackal_skirm"
+     ]
+    },
+    {
+     "i": 39,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 2,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 7,
+     "resident_set0": false,
+     "dz": [
+      "dz_elite"
+     ]
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_aggressive",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_berserk",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_jump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_nojump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\skirmisher_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\m60_no_crouch",
+    "objects\\characters\\marine\\ai\\stimuli\\marine_fireteam_regroup",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_aggressive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_defensive",
+    "objects\\characters\\marine\\ai\\stimuli\\trooper_stealthy",
+    "objects\\characters\\spartans_ai\\ai\\spartan_generic",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_aggressive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_defensive",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_m10_start",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_no_armorlock",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_playfight",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_5",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_7",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_8",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_speed_9",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_sprint",
+    "objects\\characters\\spartans_ai\\ai\\stimuli\\spartan_stealthy"
+   ],
+   "majors": {
+    "objects\\characters\\bugger\\ai\\bugger": "objects\\characters\\bugger\\ai\\bugger_major",
+    "objects\\characters\\bugger\\ai\\bugger_captain": "objects\\characters\\bugger\\ai\\bugger_captain_major",
+    "objects\\characters\\bugger\\ai\\bugger_major": "objects\\characters\\bugger\\ai\\bugger_ultra",
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  },
+  {
+   "level": "m70_bonus",
+   "map": "E:\\HaloBaselines\\haloreach\\maps\\m70_bonus.map",
+   "bytes": 558309376,
+   "baseline": true,
+   "friends": [
+    "human",
+    "player"
+   ],
+   "zone_sets": 2,
+   "designer_zones": 0,
+   "dz_enhancer": null,
+   "palette": [
+    {
+     "i": 0,
+     "char": "objects\\characters\\hunter\\ai\\hunter",
+     "species": "hunter",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\hunter\\hunter",
+     "field": null,
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 1,
+     "char": "objects\\characters\\brute\\ai\\brute",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute\\brute",
+     "field": null,
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 2,
+     "char": "objects\\characters\\brute\\ai\\brute_captain",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 3,
+     "char": "objects\\characters\\brute\\ai\\brute_chieftain_armor",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute_chieftain\\brute_chieftain",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 4,
+     "char": "objects\\characters\\brute\\ai\\brute_chieftain_weapon",
+     "species": "brute",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\brute_chieftain\\brute_chieftain",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 5,
+     "char": "objects\\characters\\elite\\ai\\elite",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_officer",
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": {
+      "normal": 32,
+      "legend_only": 0,
+      "enemy": 2,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 1,
+      "bound": 0,
+      "squads": 2
+     },
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 6,
+     "char": "objects\\characters\\elite\\ai\\elite_general",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 24,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 7,
+     "char": "objects\\characters\\elite\\ai\\elite_jetpack",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\elite_ai\\elite_ai",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 8,
+     "char": "objects\\characters\\elite\\ai\\elite_officer",
+     "species": "elite",
+     "team": "covenant",
+     "major": "objects\\characters\\elite\\ai\\elite_ultra",
+     "unit": null,
+     "field": {
+      "normal": 24,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 9,
+     "char": "objects\\characters\\elite\\ai\\elite_specops",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 10,
+     "char": "objects\\characters\\elite\\ai\\elite_ultra",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 24,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 11,
+     "char": "objects\\characters\\engineer\\ai\\engineer",
+     "species": "engineer",
+     "team": "covenant",
+     "major": null,
+     "unit": "objects\\characters\\engineer\\engineer",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 12,
+     "char": "objects\\characters\\grunt\\ai\\grunt",
+     "species": "grunt",
+     "team": "covenant",
+     "major": "objects\\characters\\grunt\\ai\\grunt_major",
+     "unit": "objects\\characters\\grunt\\grunt",
+     "field": {
+      "normal": 24,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 13,
+     "char": "objects\\characters\\grunt\\ai\\grunt_heavy",
+     "species": "grunt",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 14,
+     "char": "objects\\characters\\jackal\\ai\\jackal",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\jackal_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": null,
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 15,
+     "char": "objects\\characters\\jackal\\ai\\jackal_sniper",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 16,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher",
+     "species": "jackal",
+     "team": "covenant",
+     "major": "objects\\characters\\jackal\\ai\\skirmisher_major",
+     "unit": "objects\\characters\\jackal\\jackal",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 17,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_champion",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 18,
+     "char": "objects\\characters\\jackal\\ai\\skirmisher_commando",
+     "species": "jackal",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 19,
+     "char": "objects\\characters\\null\\ai\\null_cov_default",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 20,
+     "char": "objects\\characters\\null\\ai\\null_cov_flying",
+     "species": "null",
+     "team": "default",
+     "major": null,
+     "unit": "objects\\characters\\null\\null",
+     "field": {
+      "normal": 16,
+      "legend_only": 0,
+      "enemy": 5,
+      "ally": 0,
+      "boss": 5,
+      "vehicle": 5,
+      "bound": 0,
+      "squads": 5
+     },
+     "resident_sets": 2,
+     "resident_set0": true,
+     "dz": []
+    },
+    {
+     "i": 21,
+     "char": "objects\\characters\\bugger\\ai\\bugger",
+     "species": "bugger",
+     "team": "covenant",
+     "major": "objects\\characters\\bugger\\ai\\bugger_major",
+     "unit": "objects\\characters\\bugger\\bugger",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 22,
+     "char": "objects\\characters\\mule\\ai\\mule",
+     "species": "mule",
+     "team": "mule",
+     "major": null,
+     "unit": "objects\\characters\\mule\\mule",
+     "field": null,
+     "resident_sets": 0,
+     "resident_set0": false,
+     "dz": []
+    },
+    {
+     "i": 23,
+     "char": "objects\\characters\\elite\\ai\\named\\elite_bob",
+     "species": "elite",
+     "team": "covenant",
+     "major": null,
+     "unit": null,
+     "field": {
+      "normal": 24,
+      "legend_only": 0,
+      "enemy": 1,
+      "ally": 0,
+      "boss": 0,
+      "vehicle": 0,
+      "bound": 0,
+      "squads": 1
+     },
+     "resident_sets": 1,
+     "resident_set0": true,
+     "dz": []
+    }
+   ],
+   "cache_only": [
+    "ai\\generic",
+    "ai\\generic_turret",
+    "ai\\stimuli\\generic_combat_cue_low",
+    "ai\\stimuli\\generic_firefight_phantom",
+    "ai\\stimuli\\generic_long_vision",
+    "ai\\stimuli\\generic_long_vision_m20",
+    "ai\\stimuli\\generic_m20_flak",
+    "ai\\stimuli\\generic_m20_rocket",
+    "ai\\stimuli\\generic_m35_railride",
+    "ai\\stimuli\\generic_m45_rocket",
+    "ai\\stimuli\\generic_m52_long_shoot",
+    "ai\\stimuli\\generic_m70_lower_ammo",
+    "ai\\stimuli\\generic_m70_phantom",
+    "ai\\stimuli\\generic_night_vision",
+    "ai\\stimuli\\generic_playfight",
+    "ai\\stimuli\\generic_shooting_dangerous",
+    "ai\\stimuli\\generic_space_vision",
+    "ai\\stimuli\\generic_turret_short_vision",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_aggressive",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_berserk",
+    "objects\\characters\\brute\\ai\\stimuli\\brute_defensive",
+    "objects\\characters\\bugger\\ai\\bugger_major",
+    "objects\\characters\\bugger\\ai\\bugger_ultra",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_aggressive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_berserk",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_defensive",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_jump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_jetpack_nojump",
+    "objects\\characters\\elite\\ai\\stimuli\\elite_m30_assassination",
+    "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_aggressive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_defensive",
+    "objects\\characters\\grunt\\ai\\stimuli\\grunt_kamikaze",
+    "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher_major",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\jackal_defensive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_aggressive",
+    "objects\\characters\\jackal\\ai\\stimuli\\skirmisher_defensive"
+   ],
+   "majors": {
+    "objects\\characters\\bugger\\ai\\bugger": "objects\\characters\\bugger\\ai\\bugger_major",
+    "objects\\characters\\bugger\\ai\\bugger_major": "objects\\characters\\bugger\\ai\\bugger_ultra",
+    "objects\\characters\\elite\\ai\\elite": "objects\\characters\\elite\\ai\\elite_officer",
+    "objects\\characters\\elite\\ai\\elite_officer": "objects\\characters\\elite\\ai\\elite_ultra",
+    "objects\\characters\\grunt\\ai\\grunt": "objects\\characters\\grunt\\ai\\grunt_major",
+    "objects\\characters\\grunt\\ai\\grunt_major": "objects\\characters\\grunt\\ai\\grunt_ultra",
+    "objects\\characters\\jackal\\ai\\jackal": "objects\\characters\\jackal\\ai\\jackal_major",
+    "objects\\characters\\jackal\\ai\\skirmisher": "objects\\characters\\jackal\\ai\\skirmisher_major"
+   }
+  }
+ ]
+}

@@ -259,7 +259,10 @@ signs off the ladders before the cards are written.
   captain.
 - **Factions:** Covenant (Grunt 1, Jackal / Drone 2, Brute / Elite 3, Hunter 4), Flood,
   Sentinel, Human.
-- **Residency:** `odst_dz_enhancer.py` extended to the character kind, rebuild all nine.
+- **Residency:** the census (§4b) found the Flood, Elites and the Sentinel aggressor
+  already resident everywhere on 8 of 9 levels (MCC's `dz_mp_globals`). Kit work is left
+  only for sc150 (`odst_dz_enhancer.py` extended to the character kind) and, if wanted,
+  the Sentinel captain.
   Firefight shares the maps: `sq_sur_*` squads are never converted.
 - **Team:** see the ODST trap in §3.1. Engineers: hostile `engineer_slaveform` only;
   `engineer_freeform` (Data Hive's friendly one) is a boss word already.
@@ -310,6 +313,63 @@ signs off the ladders before the cards are written.
 - **Risks:** Watchers fly (air-volume nav) and Crawlers climb walls: on Covenant
   levels' areas they may hold still like the Sentinels did. That is the first Halo 4
   boot's question.
+
+---
+
+## 4b. Phase 0 results (census, 2026-12-15)
+
+`species_census.py --all`, read-only, from the patcher baselines. Reports:
+`reports/species_census_<game>.md` (species x level matrix, every palette entry with team,
+actors fielded, residency, designer zones, Major Character) and `.json`.
+
+**Halo 2.** Whole cache, palettes 6-28 entries (no cap pressure seen; the editor's cap
+is still to read). Maps 503-816 MB. Absent per level: Brutes on 01b-05b and 06b; Flood
+on 01b-05b, 07a, 08a, 08b; Sentinels everywhere but 04a/04b/06a/06b; Hunters on 8 levels;
+Drones on 5. Never fielded: `flood_juggernaut` (in 07b's palette), `crewman`,
+`marine_massive`. `bugger` has no major (Drone ladder = one variant).
+`marine_odst` is in the kit but no level fields it.
+
+**Halo 3.** Palettes 10-33. Every species is resident only in PART of each level's zone
+sets (e.g. 010 Jackals 10/13, 040 Hunters 3/18, 050 Flood 4-8/9): the
+`dz_enhancer` route is needed. Elites sit in 7 caches but in no palette there (allied
+Arbiter levels). Pure forms: ranged / stalker / tank fielded on the Flood levels; the
+`flood_pureform` base never fielded. Sentinel captain exists (070/100/120). The designer
+zones' Characters lists are empty in Halo 3 (import leftovers), so the census reads
+residency from the pool bits only.
+
+**ODST: the Flood, Elites and Sentinels are ALREADY RESIDENT.** On 8 of 9 levels (all but
+sc150, Kikowani Station) the palette carries every
+Flood form (infection, carrier, combat Human / ODST / Brute / Brute heavy / Brute stealth /
+Elite / Elite shielded / civilian, pure base / ranged / stalker / tank), four Elites and
+the Sentinel aggressor, resident in EVERY zone set through MCC's own `dz_mp_globals`
+designer zone (the Firefight additions). No level fields them. So:
+- ODST needs no residency work for these species except on **sc150** (19 palette
+  entries, no `dz_mp_globals` content); the Sentinel aggressor CAPTAIN is not in any
+  ODST cache (Sentinel tiers 3/4 = the major, or a kit add);
+- ODST is the cheapest place to test Flood / Elite / Sentinel BEHAVIOUR: a patch-time
+  test map, no rebuild. Their teams are already set in the data: Elites Covenant
+  (hostile in ODST: the player allies only Human), Flood team Flood (infection forms
+  none), Sentinel team Sentinel.
+- The Covenant species are resident in every zone set too (Hunters, Drones partly
+  fielded, `hunter_shielded` palette-only).
+
+**Reach.** Palettes 22-40. No Flood, no Sentinels anywhere. Brutes only on m50, m52,
+m70 (+ palette on m60, m70_bonus); Drones on m35, m52, m70; Hunters on 6. Partial
+residency on every level; `dz_enhancer` only on m20. Skirmishers live under `jackal`
+(champion never fielded).
+
+**Halo 4.** Palettes 10-26, maps 1.0-1.5 GB. Prometheans (Knight, Crawler `pawn`,
+Watcher `bishop`) absent from m020, m10_crash, m80_delta; Covenant absent from
+m90_sacrifice; Hunters on 5. Partial residency everywhere; `dz_enhancer` on all eight.
+
+**Not measured:** memory per zone set. Halo 3 / ODST pool BYTES are not readable
+reliably; the first kit test build of each game measures it (does the build pass, does
+the level load).
+
+**Ladder corrections from the census:** Halo 2 Drone = `bugger` on every tier; Halo 3
+Drone `bugger` | `bugger` | major | major; ODST Sentinel tops out at the major unless the
+captain is added in the kit; Halo 4 Crawler `pawn` | `pawn_prime` | `pawn_sniper` |
+`pawn_prime`.
 
 ---
 
