@@ -195,7 +195,9 @@ def render_h4_bank(c):
     `<event>@<bank>` another bank's -- the flyby / impact banks; Halo 1's C1), laid out as `h3_bank`:
     48 kHz mono at the NATIVE level, several specs mixed permutation k with permutation k (a spec's
     sounds are its permutations: Halo 4's fire = a random crack x body x tail layers). A silent source
-    is warned of (B7)."""
+    is warned of (B7). A spec ending `~<seconds>` (opt-in; the LightRifle, C4: its Carbine seed graph has 6 sound
+    slots for 8 cues) starts that layer so many seconds late -- two cues of one animation folded into ONE sound at
+    frame 0 (the SAW's foley fold: posing part 2 at frame 60 = `...part_2~2.0`)."""
     import wave
     import numpy as np
     import h1_port_sounds as P
@@ -204,7 +206,10 @@ def render_h4_bank(c):
     for name, specs in c['h4_bank'].items():
         sets = []
         for spec in specs:
+            spec, _t, delay = spec.partition('~')
             takes = [tone.resample(x, r, 48000) for x, r in P.h4_event(w, spec)]
+            if delay:
+                takes = [np.concatenate([np.zeros(int(round(float(delay) * 48000))), t]) for t in takes]
             pk = max((float(np.abs(t).max()) if len(t) else 0.0) for t in takes)
             if pk < 1e-3:
                 print('   WARNING %s: %s decodes SILENT (peak %.5f over %d sound(s)) -- use another source'
