@@ -94,7 +94,7 @@ PORT = {
     'wave': 'C3',
     'name': 'Boltshot',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': SW + r'\storm_stasis_pistol',
     'reservations': {
         'message_prefix': 'bsh2',
@@ -1079,3 +1079,14 @@ if __name__ == '__main__':
         repoint_impacts()
     if '--barrel1' in _sys.argv:
         barrel1()
+
+# ------------------------------------------------------------------------------------------------- DONE 2026-12-15
+# Nine boots, CLASSIC, every point confirmed by the user: Outskirts boots 1-6 (Original; Marine trade; the scorch / glow
+#   chain), The Arbiter boot 7 (BALANCED; Armed Elite / Grunt + trades), Outskirts boot 8 (Armed Jackal shielded,
+#   Brute, Drone at share 1), Quarantine Zone boot 9 (Armed Flood, Sentinel at share 1). User: enemies fire bolts only.
+# Closing checks (boot 7 / 8 builds): port_refs_audit 0 problems (own bolt / blast / triggers / damage, melee GLOBAL);
+#   port_sound_refs all OWN + KEEP bs_charging (the Fuel Rod's zoom sounds -> bs_ready); port_volume #fire/blast -5.17,
+#   rest -3.17, headroom 3.17 dB, none shared; check 10 (C2 flash clone, before boot 1); world model (boot 1); glyph
+#   U+E14C captured (2314a97); resident (palette in all 13). 4b re-run: list 2 = 2, both decided above. 5b:
+#   reports/h2_boltshot_5b.txt (bolt 80 dps = the Magnum's; blast 157 vs the Shotgun's 165). Fire rule k 4/3 by hand.
+#   Catalog 34 rows (5afb7bd, unchanged by the re-run). Not rebuilt into the 13 levels (the batched rebuild: the user's go).

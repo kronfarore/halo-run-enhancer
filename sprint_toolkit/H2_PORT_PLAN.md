@@ -2009,3 +2009,47 @@ check 10, world model, glyph U+E14B captured d36adcf, resident), 4b re-run (list
 attachment effects on the gun), 5b
 reports/h2_suppressor_5b.txt, fire rule k 1.000, catalog 40 rows (936a520, unchanged), AI entry, port_backup
 F:\HaloPortBackups (suppressor-h2-final), enhancer hand-off in the shared notes (`c2_suppressor_progress.md`).
+
+## C3: what the Boltshot taught (2026-12-13 / 12-15, Step 11 alone, the Halo 4 route's first pistol and charged pair, DONE) -- for the six Halo 4 ports after it
+
+Halo 4's Boltshot is a complete Halo 2 port: `ports_h2/boltshot.py`. Tested in game, CLASSIC, 9 boots: Outskirts (Original,
+boots 1-6: Marine trade, the charge glow, the impact / scorch chain), The Arbiter (Balanced, boot 7; Armed Elite / Grunt +
+trades), Outskirts (Armed Jackal / Brute / Drone at share 1, boot 8), Quarantine Zone (Armed Flood / Sentinel at share 1,
+boot 9). Every item confirmed by the user. Residency: palette entry in all 13; ships with the batched rebuild. PORTING
+"Halo 2: the Boltshot, wave C3" is the recipe; the shared notes' `c3_boltshot_progress.md` the log.
+
+**Step 4a (user):** ONE YARDSTICK PER MODE (the Magnum for the bolt, the Shotgun for the blast, 7 rounds a blast), Halo 1's
+pick. A per-mode port goes into the catalog as `extra_rows` with explicit barrel `index` / `nth` over an EMPTY table
+JSON; the fire rule is worked BY HAND (rof_balance_check reads chain tables only) and set as `fire_rule_damage` with its
+reasoning; h2_role_compare reads one barrel and one projectile, so its 5b row needs hand-corrected lines beside it.
+
+**C2's RULES, third port -- all that were exercised HELD:** no new reader; PIN THE FP BASE; Halo 4 blends / Halo 2 cuts
+(`end_into` + `end_tail` on the ready); `h4_bank` sounds with the absolute `gain`; the CUI crosshair at px_per_unit 1.343;
+the FP flash lift (0.01, 0, 0.015) and the barrel `first person offset` at the posed muzzle FROM THE START (no boot spent
+on either). The Armed rules for a ONE-handed port: Jackals KEEP their shields (h2_port_test_map gives them back); every
+species at `--share 1`. Not exercised: the materials' heat functions (the charge look went onto FP cards), the plate `boxes`.
+
+**New observations (one port each):**
+- **A second barrel shares the magazine**: each barrel has a hidden magazine index (0 / 0 = one magazine, rounds per shot
+  taken from it); HEAT is added once per SHOT. Read both before boot 1 and ask the user how a mode costs rounds.
+- **Halo 2's auto-reload** fires below the barrel's `minimum rounds loaded`; 'can fire with partial ammo' alone does not
+  stop it. Halo 4's rule = minimum 0 + partial (user). Halo 1 followed it (41f01ad, the H1 session).
+- **A charge glow on the gun in first person needs FP GLOW CARDS** (`fp_cards`, opt-in): attachments draw at the WORLD
+  model's markers. Render AFTER the textures step has made the card shader; clear the template's environment layer.
+- **A recoloured impact is a CHAIN, and the colour is in the BITMAPS**: material effects per material (soft terrain is
+  the green one), the projectile's material-response slots (they DO play here), untintable additive particles, and the
+  burn decal's inner / outer glow. `tool export-bitmap-tga` the decal maps before tinting: a decal tint MULTIPLIES its
+  map (orange x cyan = green); Bungie's `_brute` twins are red and take an orange tint. Test impacts on SAND and GLASS,
+  not only metal: C2's Sacred Icon boots never showed the soft-terrain green (a latent C2 look, recorded for the coordinator).
+- **A clone donor's unused sounds count**: the Fuel Rod's zoom sounds stay BORROW until repointed (the ready, as the
+  Concussion Rifle / Grenade Launcher); an own lsnd in the effects folder is a recorded KEEP (the Focus Rifle's case).
+- **THE AI**: Halo 4's m020 entry fires bolts only (special fire 0); Halo 2's stock Plasma Pistol overcharge is only the
+  JACKAL character's own entry. User: enemies fire normally -- no charge behaviour.
+
+**New to the kit (opt-in, proven):** h2_port_geometry kind 'h3' `fp_cards` (27e2ac2, proof bs2); h2_port_meter `pip_w`
+(f97e72f, proof bs1); port_volume 'Boltshot' 0.17 (the next port 0.18).
+
+**Closed:** checks on the built The Arbiter / Outskirts (refs 0 problems, sounds all OWN + the KEEP bs_charging, headroom
+3.17 dB, check 10, world model, glyph U+E14C captured 2314a97, resident), 4b re-run (list 2 = 2, both decided), 5b
+reports/h2_boltshot_5b.txt, fire rule k 4/3 by hand, catalog 34 rows (5afb7bd, unchanged), AI entry, port_backup
+F:\HaloPortBackups (boltshot-h2-final), enhancer hand-off in the shared notes (`c3_boltshot_progress.md`).

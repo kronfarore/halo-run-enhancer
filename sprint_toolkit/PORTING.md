@@ -4382,6 +4382,55 @@ flashlight), Outskirts x2 (Armed Jackal, then Brute / Drone at share 1). Every p
   rate; Elite, Grunt, Jackal, Brute, Drone, Sentinel, Flood all carry, fire and drop it. `--share` < 1 is a per-unit
   random draw: a start squad can draw all-unarmed -- test each species at share 1.
 
+### Halo 2: the Boltshot, wave C3 (2026-12-13 / 12-15) -- the Halo 4 route's first pistol and charged pair: one magazine for two barrels, FP glow cards, an orange scorch
+
+Halo 4's Boltshot (`ports_h2/boltshot.py`), alone, on the C1 / C2 route. Weapon donor Halo 2's Fuel Rod (two barrels on
+ONE trigger = Halo 4's tap bolt + latch-autofire 0.6 s charged blast; heat anchored), one-handed `pistol`, dual wield
+cleared; the Suppressor's shard cloned for the bolt, the Shotgun pellet for the blast; Halo 4's model, FP animations
+(both species), Wwise sounds, round-pip meter. Tested in 9 boots, CLASSIC: Outskirts x6 (Original; Marine trade; the
+impact / scorch chain), The Arbiter (Balanced; Armed Elite / Grunt + trades), Outskirts (Armed Jackal / Brute / Drone),
+Quarantine Zone (Armed Flood / Sentinel). Every point confirmed by the user.
+
+* 4a (user): ONE YARDSTICK PER MODE -- the Magnum for the bolt, the Shotgun for the blast, 7 rounds a blast. The catalog
+  carries both modes with explicit barrel `index` / `nth` in `extra_rows` over an EMPTY table
+  (balance_Boltshot_Halo4_to_Halo2.json, the Plasma Launcher's precedent): bolt 5.33 (4.0 x the fire rule 4/3), fire
+  recovery 0.05, mag 15 / 45 / 60, 360 wu/s, error 0.667-1.714, the Magnum's aim; blast 10 pellets x 15.71 (lower 10,
+  8.33-8.53 wu), 120 wu/s, range 6.77, cone 9.33-11.67, 7 rounds. The HUD meter's 15-pip sequence (widgets 2 / 3) and the
+  reload x47/51 are catalog rows too. rof_balance_check reads chain tables only: the fire rule was worked by hand
+  (Halo 4 10/s vs its Magnum 5/s, Halo 2's Magnum 10/s -> intended 20/s; 0.05 fires 15/s -> k 4/3). 5b:
+  reports/h2_boltshot_5b.txt (h2_role_compare reads one barrel / projectile: the hand-corrected lines are below it).
+* HOW HALO 2 COUNTS A SECOND BARREL: each barrel has a hidden MAGAZINE index (a short after soft recovery fraction; the
+  export omits it) -- both 0 = ONE shared magazine, rounds per shot taken from it. HEAT is added once per SHOT, not x
+  rounds: Halo 4's 1.0 a blast overheats after every blast (as Halo 1 found).
+* THE AUTO-RELOAD: Halo 2 reloads by itself when loaded < the barrel's `minimum rounds loaded`; 'can fire with partial
+  ammo' (barrel flags +4) alone does not stop it. User: Halo 4's rule -- minimum 0 + partial: no auto-reload, a blast on
+  fewer than 7 fires whatever is left (flags 1541).
+* THE PELLETS: Halo 4 keeps them in the projectile's `conical spread`; Halo 2's on the barrel (projectiles per shot +
+  error) -- the barrel's. A 604-byte projectile root (the Shotgun pellet) keeps 32-byte attachment elements, count at
+  root+196: the pellet streak came from brute_plasma_rifle_bolt (same root), not the 852-root shard.
+* THE CHARGE LOOK: attachments draw at the WORLD model's markers, so a charge glow 'only in front of the muzzle' -> FP
+  GLOW CARDS (Halo 1's glow_points): h2_port_geometry kind 'h3' `fp_cards` (opt-in, 27e2ac2), Halo 4's glow_soft sprite
+  on an AR compass shader with a black -> orange transition on primary_charged. ORDER: the RENDER must run AFTER the
+  TEXTURES step has made the card shader (boot 3: no shader, no glow); and the template's ENVIRONMENT layer must go
+  (environment_color black) or it draws noise. Halo 4's plate `flaps` -> h2_port_fp_anims `hold_nodes` in overcharged.
+* THE IMPACT / SCORCH CHAIN (six boots on Outskirts' sand and glass -- Sacred Icon's metal never showed it):
+  - the material effects play Bungie's per-material impact_plasma_medium: SOFT TERRAIN is the plasma-green one -> own
+    boltshot_impact_soft;
+  - the projectile's material-response slots DO play (plasma_slow soft_terrain = default, hard_metal_thick = the fizzle
+    incl. brittle_glass) -> orange copies (contradicts the Flamethrower's 'slots unused': an observation each);
+  - plasma_twirl is particle_additive and takes no tint -> flash_c_generic_med;
+  - plasma_burn -> inner_glow -> outer_glow (cyan ADD) -> own boltshot_burn* chain. MEASURE THE BITMAPS
+    (`tool export-bitmap-tga`): plasma_burn is GREY, plasma_burn_inner_glow CYAN (98/140/150) -- a decal's colour bounds
+    MULTIPLY the map, so orange x cyan = olive green (boot 5). plasma_burn_inner_glow_brute is the same shape and
+    alpha in red (146/100/105): repointed, tint 1/0.8/0.3 .. 0.85/0.65/0.25 -> 'red and fitting'.
+* SOUNDS: h4_bank, `gain` absolute: fire and blast -5 ('a bit down', twice). The Fuel Rod clone's beam_rifle zoom sounds
+  (no zoom) -> bs_ready (the Concussion Rifle's way); bs_charging (own lsnd in the effects folder) a recorded KEEP.
+  port_volume 'Boltshot' 0.17, headroom 3.17 dB.
+* ARMED: Halo 4 m020 #21 over the flak cannon, special fire 0 -- the AI never charges (user: 'let enemies only shoot
+  normally'; Halo 2's only Plasma Pistol overcharge is the Jackal character's own entry). ONE-HANDED: Jackals keep their
+  shields (h2_port_test_map gives them back). Elite, Grunt, Jackal, Brute, Drone, Flood, Sentinel carry / fire / drop;
+  Marine / Elite / Grunt trades.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model
