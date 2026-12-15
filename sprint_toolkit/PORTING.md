@@ -2470,7 +2470,12 @@ Halo 4 holds fire_2's last frame through the lockout (fire_2's end = o_h_exit's 
 another pose) -> Halo 1 overheating = fire_2 (`also_as`), overheated = its last frame held 32 fr, o-h-exit.
 
 **Halo 1 limits found (recorded in `lacks`):** Halo 1 AUTO-RELOADS once fewer rounds are loaded than ANY
-trigger costs -- 6 bolts of 10 (balanced 9 of 15); the user kept Halo 4's 5 a blast. The fixed 5 x 3 grid
+trigger costs -- 6 bolts of 10 (balanced 9 of 15); the user kept Halo 4's 5 a blast. **Superseded
+2026-12-14 (the H2 Boltshot's boot 2, user: 'Change it for the H1 port as well'):** Halo 4's own rule on the
+blast trigger -- 'can fire with partial ammo' + minimum rounds loaded 0 (the built tag's was already 0: the
+FLAG is what stops it). No auto-reload under the blast's cost; a blast on 1-4 rounds fires all 15 pellets on
+what is left; normal reload unchanged (user's a30 boot, all three checks). Halo 1's rule is therefore: it
+auto-reloads under the cost of any trigger WITHOUT the flag. The fixed 5 x 3 grid
 (Halo 1: random in the cone). The AI only taps the pair. Halo 4 opens the plates by a charge-driven
 OVERLAY (`flaps`) Halo 1 cannot play -> fire_2's open plates baked into `overcharged` (`node_from`).
 

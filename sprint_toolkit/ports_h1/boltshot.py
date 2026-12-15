@@ -13,8 +13,9 @@ shotgun, 480 wu/s, range 5.5, recovery 1.0 s, FIVE ROUNDS a blast). Magazine 10 
 51 fr (reload_full only), aim (mode block) 2.25/20 5/20, strike_melee.
 
 THE APPROXIMATION (step 4a, user): Halo 1's charged pair. Not reproduced: the fixed 5 x 3 pellet GRID
-(Halo 1 scatters projectiles at random inside the error cone), the charging rumble; a blast with
-fewer than 5 rounds loaded (measure what Halo 1 does); the AI never fires the charged trigger (B4)."""
+(Halo 1 scatters projectiles at random inside the error cone), the charging rumble; the AI never fires
+the charged trigger (B4). Reproduced since 2026-12-14: a blast with fewer than 5 rounds loaded fires on
+what is left, no auto-reload ('can fire with partial ammo' + minimum 0 on the blast, user's a30 boot)."""
 import math
 
 from ._common import B, reserved, row
@@ -96,10 +97,11 @@ PORT = reserved(
             'peers': ['Pistol', 'Plasma Pistol', 'Shotgun', 'Mauler (port)'],
             'why': 'magazine 10 semi-auto bolt; a 0.6 s charge fires a 15-pellet blast for 5 rounds: a ratio per mode',
             'lacks': ("the fixed 5 x 3 pellet grid (Halo 1: random inside the error cone); the "
-                      "charging rumble; the AI's charged shot (Halo 1's AI only taps a charged pair); "
-                      "the full magazine of bolts: Halo 1 auto-reloads once fewer rounds are loaded "
-                      "than the blast costs (boot 2: 6 bolts of 10, 4 left) -- the user kept Halo 4's "
-                      "5 a blast (balanced 7: 9 bolts of 15)")}},
+                      "charging rumble; the AI's charged shot (Halo 1's AI only taps a charged pair). "
+                      "No longer lacking (2026-12-14): the full magazine of bolts -- blast trigger "
+                      "'can fire with partial ammo' + minimum rounds loaded 0 (Halo 4's rule) stops "
+                      "Halo 1's auto-reload under the blast's cost; a blast on 1-4 rounds fires all "
+                      "15 pellets (a30 boot, user)")}},
     # step 11: Halo 4's ai\generic Boltshot entry (m020) over a base -- 'bo' has no carrier. Halo 1's
     # PLASMA PISTOL carriers (h1_weapon_carriers, 2026-10-14): Grunt minor / major / flee, Jackal
     # minor / major, the engineer 0.5; Flood combat (both) 0.4 -- Halo 1's sidearm of the
@@ -122,7 +124,7 @@ PORT = reserved(
 )
 
 PORT.update({
-    'status': 'done',             # 2026-10-15: 6 dry boots, balanced, Armed (grunt, jackal, elite) on b30
+    'status': 'done',             # 2026-10-15: 6 dry boots, balanced, Armed (grunt, jackal, elite) on b30; 2026-12-14: Halo 4's blast ammo rule (a30 boot)
     # CLOSE-OUT RECORD (2026-10-15): port_refs_audit on the built b30 test map 0 problems (own bolt /
     # pellet / melee; the pistol's melee response + trigger feedback GLOBAL); port_sound_refs: every
     # sound own but the ammo PICKUP, a KEEP (user, boot 1: Halo 4's ammo_pickup_generic tag is empty);
@@ -477,6 +479,12 @@ PORT.update({
             # THE BLAST trigger: 15 projectiles a shot, 5 rounds a shot, Halo 4's 1.0 s recovery
             'weap_attrs.triggers.1.firing.rounds_per_second': (1.0, 1.0),
             'weap_attrs.triggers.1.firing.rounds_per_shot': 5,
+            # HALO 4's BLAST AMMO RULE (user 2026-12-14, the H2 Boltshot's boot 2: 'Change it for
+            # the H1 port as well'): barrel 1 'can fire with partial ammo' + minimum rounds loaded 0
+            # (Halo 4's own; the pistol template's is 0 too) -- no auto-reload under the blast's
+            # cost, a blast on 1-4 rounds fires all 15 pellets on what is left
+            'weap_attrs.triggers.1.flags.can_fire_with_partial_ammo': True,
+            'weap_attrs.triggers.1.firing.minimum_rounds_loaded': 0,
             'weap_attrs.triggers.1.misc.heat_generated_per_round': 1.0,
             'weap_attrs.triggers.0.misc.heat_generated_per_round': 0.0,
             'weap_attrs.triggers.1.projectile.projectiles_per_shot': 15,
@@ -597,12 +605,12 @@ PORT.update({
             'desc': "Halo 4's Boltshot: its model, first-person animations, sounds and numbers. A "
                     "Forerunner sidearm: a tap fires a bolt, holding the trigger 0.6 s charges a "
                     "15-pellet close-range blast for 5 of its 10 rounds that overheats the gun for "
-                    "1.8 s. It reloads once fewer than 5 rounds are left: 6 bolts a magazine.",
+                    "1.8 s. Like Halo 4's, a blast on fewer than 5 rounds fires on what is left.",
             'balance_desc': "Measured against the Pistol (the bolt) and the Shotgun (the blast): "
                             "12.5 damage a bolt at 7 a second from a 15-round magazine, Pistol "
                             "aim assist and reload; the blast's pellets hit like the Shotgun's "
-                            "(20.5, reaching 34 wu) and cost 7 rounds -- two blasts or 9 bolts a "
-                            "magazine.",
+                            "(20.5, reaching 34 wu) and cost 7 rounds -- two blasts and a third on "
+                            "the last round, or 15 bolts a magazine.",
             # step 9: the balanced reload = the H1 pistol's 67 fr x Boltshot 51 / magnum 51 = 67 over
             # the built 51 = x1.314; swap (ready + put-away, ONE multiplier): the pistol's ready 35
             # x 17 / 17 = 35 over the built 17 = x2.06

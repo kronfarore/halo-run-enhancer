@@ -1116,7 +1116,8 @@ shot. Everything in "C1" and "C2" held; what is new:
   every blast (the leftover overheated animations were the hint). Halo 1 adds trigger heat per SHOT and
   charges during the overheat.
 - **Halo 1 auto-reloads under the costliest trigger's rounds per shot** (6 bolts of 10 with a 5-round
-  blast): a cost above 1 on a second trigger takes bolts out of every magazine -- ask the user (kept here).
+  blast): a cost above 1 on a second trigger takes bolts out of every magazine -- ask the user (kept here;
+  2026-12-14: that trigger's 'can fire with partial ammo' stops it -- the Boltshot now has Halo 4's rule).
 - **A charge-driven Halo 4 overlay** (the plates' `flaps`) cannot play in Halo 1: bake its end pose into the
   full-charge animation (`node_from`). Charge glows go INTO the model at the source effect's markers.
 - **Per-animation FP fixes need ramps** (Halo 1 snaps between FP animations): `hand_offset_anims` /
