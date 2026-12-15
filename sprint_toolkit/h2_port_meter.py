@@ -16,6 +16,11 @@ the threshold field is laid over every pixel first, then the tick art without to
                                   multi-sequence plate (seq 0 = Original; Balanced rows pick another)
     backpack, backpack_port, backpack_size, model_3p   the stowed icon drawn from the port's mesh
     model_skip                    a JMS mesh's materials left out of it (h3_weapon_glyph.mesh)
+    column_major                  (opt-in; the LightRifle, C4) rounds counted DOWN EACH COLUMN, top row first:
+                                  Halo 4's LightRifle meter is 12 columns of 3 segments, a column = one
+                                  3-round burst (default: row by row)
+    tick_art 'h3_rows'            (opt-in, with `tick_art`) [(sheet, sequence), ...] one source pip a ROW
+                                  (the LightRifle's pointed top segment over two square ones); 'h3' the rest
     preview                       a --show preview file name in %TEMP%
 
     python h2_port_meter.py <key> [--rounds 72] [--show]
@@ -63,13 +68,13 @@ def thresholds(n):
     return [int(round(254 - i * 250.0 / max(n - 1, 1))) for i in range(n)]
 
 
-def source_tick(m, sprite, tick_w):
+def source_tick(m, sprite, tick_w, sheet_seq=None):
     """`tick_art` {'h3': (chud sheet, sequence), 'h': px} (the Spike Rifle, boot 1: 'the pips
     look different from the original'): the SOURCE game's own round -- the first pip of Halo 3's
     meter sprite, its ALPHA as the shape (Halo 3 keeps the threshold in the colour), scaled to
     tick_w x h, filled with the donor tick's own lit colour (R, G; blue is the threshold)."""
     import h3_hud_art
-    sheet, seq = m['tick_art']['h3']
+    sheet, seq = sheet_seq or m['tick_art']['h3']
     art, _reg = h3_hud_art.sprite(sheet, seq)
     a = np.asarray(art.convert('RGBA'))[:, :, 3]
     cols = np.nonzero(a.sum(0))[0]
@@ -126,6 +131,16 @@ def build(m, rounds, rows):
         tick_h = small.shape[0]
     else:
         small = np.asarray(sprite.resize((tick_w, tick_h), Image.LANCZOS)).astype(np.uint8)
+    row_art = [small] * rows
+    if m.get('tick_art') and m['tick_art'].get('h3_rows'):
+        # opt-in (the LightRifle, C4): one source pip a row, each at the same tick size
+        row_art = [source_tick(m, sprite, tick_w, ss) for ss in m['tick_art']['h3_rows']]
+        row_art += [small] * (rows - len(row_art))
+    col_major = bool(m.get('column_major'))
+
+    def cell(r, c):
+        # the round a cell shows: row by row (default), or down each column (opt-in `column_major`)
+        return c * rows + r if col_major else r * per_row + c
 
     sheet = np.zeros((h, w, 4), dtype=np.uint8)
     thr = thresholds(rounds)
@@ -134,11 +149,12 @@ def build(m, rounds, rows):
     # the threshold field first, over every pixel (blue = the cell's threshold)
     for r in range(rows):
         for c in range(per_row):
-            i = min(r * per_row + c, rounds - 1)
+            i = min(cell(r, c), rounds - 1)
             sheet[bands[r]:bands[r + 1], edges[c]:edges[c + 1], 2] = thr[i]
     # then the tick art: red, green and alpha; blue is not touched
     for i in range(rounds):
-        r, c = divmod(i, per_row)
+        c, r = divmod(i, rows) if col_major else divmod(i, per_row)[::-1]
+        small = row_art[r]
         x = edges[c] + max((edges[c + 1] - edges[c] - tick_w) // 2, 0)
         y = bands[r] + max((bands[r + 1] - bands[r] - tick_h) // 2, 0)
         if x + tick_w > w or y + tick_h > h:
