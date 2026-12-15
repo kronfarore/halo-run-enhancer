@@ -389,7 +389,7 @@ passing its own checks (`h1_species_swap_check.py` e2e lines in the recipe).
 **ODST behaviour test (user, 2026-12-15: before Phase 1).** `odst_incursion_test.py` /
 `.cmd` build Kizingo Boulevard (sc120) from the baseline: the 24 hostile on-foot squads
 nearest the start dealt in turn to Flood combat / Elites / Flood pure / Sentinels / Flood
-infection + carriers, every fifth-plus-one squad left native; squad teams Flood 4,
+infection + carriers, every sixth squad left native; squad teams Flood 4,
 Covenant 3, Sentinel 5; each test squad's cell block copied private first (sc120's
 cells are shared with Firefight squads); god shield, Carbine cheat, run x2. DEPLOYED
 2026-12-15, live kept as `sc120.map.pre_incursion`. Results go here.
