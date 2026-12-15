@@ -219,7 +219,18 @@ PORT = {
                    (r'effects\impact\plasma_fast\plasma_rifle\impact.effect', FX + r'\suppressor_impact.effect'),
                    (r'effects\impact\plasma_fast\plasma_rifle\fizzle.effect', FX + r'\suppressor_fizzle.effect'),
                    (r'effects\decals\bullet_holes\plasma_blue_fizzle.decal', FX + r'\suppressor_fizzle.decal'),
-                   (r'effects\decals\bullet_holes\plasma_green_outer_glow_large.decal', FX + r'\suppressor_fizzle_glow.decal')],
+                   (r'effects\decals\bullet_holes\plasma_green_outer_glow_large.decal', FX + r'\suppressor_fizzle_glow.decal'),
+                   # REWORK 2026-12-15 (the Boltshot's C3 finding, on the same chain: C2's boots were on Sacred Icon's metal):
+                   # the material effects' SOFT TERRAIN impact is Bungie's green-cyan impact_plasma_medium one (+ the green
+                   # burn), the projectile's response slots name Bungie's cyan plasma_slow soft_terrain / hard_metal_thick
+                   # (default material, liquids, the glass / metal fizzles), and the impact's plasma_burn scorch chains into a
+                   # CYAN inner glow map and a cyan additive outer glow -- each the port's own copy, recoloured (C3's recipe)
+                   (r'effects\impact\impact_plasma_medium\soft_terrain.effect', FX + r'\suppressor_impact_soft.effect'),
+                   (r'effects\decals\bullet_holes\plasma_burn.decal', FX + r'\suppressor_burn.decal'),
+                   (r'effects\impact\plasma_slow\soft_terrain.effect', FX + r'\suppressor_slow_soft.effect'),
+                   (r'effects\impact\plasma_slow\hard_metal_thick.effect', FX + r'\suppressor_slow_metal.effect'),
+                   (r'effects\decals\bullet_holes\plasma_burn_inner_glow.decal', FX + r'\suppressor_burn_inner_glow.decal'),
+                   (r'effects\decals\bullet_holes\plasma_burn_outer_glow.decal', FX + r'\suppressor_burn_outer_glow.decal')],
         # THE 3P LABEL: the BATTLE RIFLE's (`rifle` / `br`, the SAW's / AR's) -- every character's 3P graph holds the
         # two-handed BR; the SMG's `smg` is one-handed in the Elite's (the Storm Rifle's Armed rule 6)
         'string_ids': {'rifle': 'rifle', 'smg': 'br'},
@@ -252,7 +263,17 @@ PORT = {
             (FX + r'\suppressor_fizzle.effect', '0020000080ff80000000803f0000000080ff0000',
              '0020000050c8ff000000803f000000001478ff00'),
             (FX + r'\suppressor_fizzle.effect', '0020000071ff86d90000803f0000000077ff85cc',
-             '002000003caaffd90000803f000000001478ffcc')],
+             '002000003caaffd90000803f000000001478ffcc'),
+            # REWORK 2026-12-15 (C3's edits): the soft-terrain flash's green-cyan (157,255,189 -> 91,255,96) and the
+            # plasma_slow copies' cyan / light cyan -> the impact's orange (their grey dust / smoke left)
+            (FX + r'\suppressor_impact_soft.effect', '00200000bdff9d000000803f0000000060ff5b00',
+             '0020000050c8ff000000803f000000001478ff00'),
+            (FX + r'\suppressor_slow_soft.effect', '00200000ffff80000000803f00000000ffff0000',
+             '0020000050c8ff000000803f000000001478ff00'),
+            (FX + r'\suppressor_slow_metal.effect', '00200000ffff80000000803f00000000ffff0000',
+             '0020000050c8ff000000803f000000001478ff00'),
+            (FX + r'\suppressor_slow_metal.effect', '01210000ffeb8c000000803f00000000ffff9d00',
+             '0121000050c8ff000000803f000000003caaff00')],
         'wiring': [
             (WP, 'hlmt', SMG + r'\smg', SU + r'\suppressor', 'world model'),
             (SU + r'\suppressor.model', 'mode', BR + r'\battle_rifle', SU + r'\suppressor',
@@ -287,11 +308,38 @@ PORT = {
              FX + r'\suppressor_fizzle', 'the fizzle decal'),
             (FX + r'\suppressor_fizzle.effect', 'deca', r'effects\decals\bullet_holes\plasma_green_outer_glow_large',
              FX + r'\suppressor_fizzle_glow', 'the fizzle glow decal'),
+            # REWORK 2026-12-15 (C3's chain): the soft-terrain impact (one reference in the material effects) and every
+            # scorch -> the port's own; the response slots (7 references) -> the orange plasma_slow copies; the fizzle's
+            # plasma TWIRL is particle_additive (no tint: its own blue bitmap) -> the tintable generic flash; the burn's
+            # inner glow map CYAN (98/140/150, h2_bitmap_colors) -> Bungie's red Brute twin (146/100/105), tinted orange
+            (FX + r'\suppressor_shard.material_effects', 'effe', r'effects\impact\impact_plasma_medium\soft_terrain',
+             FX + r'\suppressor_impact_soft', "soft terrain: Bungie's green plasma flash -> the port's orange"),
+            (FX + r'\suppressor_impact_soft.effect', 'deca', r'effects\decals\bullet_holes\plasma_green_burn_large',
+             FX + r'\suppressor_burn', "the soft impact's scorch: the port's own, not the green burn"),
+            (FX + r'\suppressor_impact.effect', 'deca', r'effects\decals\bullet_holes\plasma_burn',
+             FX + r'\suppressor_burn', "the orange impact's scorch"),
+            (PJ, 'effe', r'effects\impact\plasma_slow\soft_terrain', FX + r'\suppressor_slow_soft',
+             'response slots: default_material / liquids', {'every': True}),
+            (PJ, 'effe', r'effects\impact\plasma_slow\hard_metal_thick', FX + r'\suppressor_slow_metal',
+             'response slots: the fizzles (metal thick / solid, flood, glass)', {'every': True}),
+            (FX + r'\suppressor_slow_soft.effect', 'deca', r'effects\decals\bullet_holes\plasma_burn',
+             FX + r'\suppressor_burn', 'its scorch'),
+            (FX + r'\suppressor_slow_metal.effect', 'deca', r'effects\decals\bullet_holes\plasma_burn',
+             FX + r'\suppressor_burn', 'its scorch'),
+            (FX + r'\suppressor_fizzle.effect', 'prt3', r'effects\generic\energy\plasma_twirl',
+             r'effects\generic\energy\flash_c_generic_med', 'the untintable blue twirl -> a tinted flash'),
+            (FX + r'\suppressor_burn.decal', 'deca', r'effects\decals\bullet_holes\plasma_burn_inner_glow',
+             FX + r'\suppressor_burn_inner_glow', 'the scorch chain: its inner glow'),
+            (FX + r'\suppressor_burn_inner_glow.decal', 'deca', r'effects\decals\bullet_holes\plasma_burn_outer_glow',
+             FX + r'\suppressor_burn_outer_glow', 'the scorch chain: its outer glow (the cyan one)'),
+            (FX + r'\suppressor_burn_inner_glow.decal', 'bitm', r'effects\decals\bullet_holes\bitmaps\plasma_burn_inner_glow',
+             r'effects\decals\bullet_holes\bitmaps\plasma_burn_inner_glow_brute', "the inner glow's map: the red Brute twin"),
         ],
         'shared': [(r'objects\weapons\damage_effects\*_melee', 'shared by every Halo 2 weapon (Halo 4 names strike_melee too)'),
                    (r'objects\powerups\smg_ammo\smg_ammo', "the SMG's ammo pickup item (unused in campaign)"),
                    (r'objects\weapons\rifle\smg\damage_effects\smg_empty', "the SMG's empty-click damage effect"),
-                   (r'effects\impact\plasma_slow\*', "the shard's per-material detonation effects (Bungie's, the PR bolt's)")],
+                   # (REWORK 2026-12-15: the shard's plasma_slow detonation effects are the port's own copies now)
+                   ],
     },
 
     # step 4 -- h2_port_numbers.py: HALO 4's OWN values (DEFAULT = Original, boot 1); the balanced rows are the
@@ -357,6 +405,14 @@ PORT = {
             (FX + r'\suppressor_fizzle.decal', 'color upper bounds', '', 0, 0, [1.0, 0.6, 0.15]),
             (FX + r'\suppressor_fizzle_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.55, 0.1]),
             (FX + r'\suppressor_fizzle_glow.decal', 'color upper bounds', '', 0, 0, [1.0, 0.5, 0.08]),
+            # REWORK 2026-12-15 (C3's values, 'red and fitting' on the Boltshot): the scorch a warm white (its map is
+            # grey), the inner glow orange on the red Brute map, the outer glow (cyan ADD) C2's fizzle-glow orange
+            (FX + r'\suppressor_burn.decal', 'color lower bounds', '', 0, 0, [1.0, 0.75, 0.55]),
+            (FX + r'\suppressor_burn.decal', 'color upper bounds', '', 0, 0, [1.0, 0.75, 0.55]),
+            (FX + r'\suppressor_burn_inner_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.8, 0.3]),
+            (FX + r'\suppressor_burn_inner_glow.decal', 'color upper bounds', '', 0, 0, [0.85, 0.65, 0.25]),
+            (FX + r'\suppressor_burn_outer_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.55, 0.1]),
+            (FX + r'\suppressor_burn_outer_glow.decal', 'color upper bounds', '', 0, 0, [1.0, 0.5, 0.08]),
         ] + [
             # step 4b (port_field_audit --port h2:suppressor, list 2: the chain's ratio Halo 4 Suppressor / its AR x
             # the H2 SMG): illumination recovery 0.04 / 0.1 x 0.05; the air damage range 0..60 (by name; inert without
@@ -807,6 +863,10 @@ PORT = {
 #   (palette in all 13). 4b re-run: list 2 = 0 in all three tags, lists 4 / 5 in the decisions above. 5b:
 #   reports/h2_suppressor_5b.txt (Balanced 89 dps: Elite 1.67 s, Brute 2.80 s). Fire rule 15/s k 1.000. Catalog
 #   unchanged by the re-run (40 rows). Not rebuilt into the 13 levels (the batched rebuild is the user's go).
+# REWORK 2026-12-15 (the Boltshot's C3 finding, status rework -> done): the impact chain on soft terrain / glass (the
+#   soft-terrain impact, the response slots' plasma_slow, the plasma_burn -> cyan inner / outer glow, the plasma twirl) as
+#   the port's own copies, C3's colours; the shard's 66-tag chain = the Boltshot's. Boot 8, Outskirts BALANCED: 'orange
+#   with no green' on sand, glass and metal.
 
 # ------------------------------------------------------------------------------------------------- the impact repoint
 # BOOT 2 (user: 'only the impact effect is left plasma blue'): the shard's material effects name the PR bolt's impact

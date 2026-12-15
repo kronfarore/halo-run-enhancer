@@ -2058,6 +2058,17 @@ attachment effects on the gun), 5b
 reports/h2_suppressor_5b.txt, fire rule k 1.000, catalog 40 rows (936a520, unchanged), AI entry, port_backup
 F:\HaloPortBackups (suppressor-h2-final), enhancer hand-off in the shared notes (`c2_suppressor_progress.md`).
 
+**Rework 2026-12-15 (rule 2b), the latent impact look C3 found:** C2's boots were all on Sacred Icon's metal; its tags still
+held the stock chain the Boltshot replaced -- the material effects' impact_plasma_medium SOFT TERRAIN (green-cyan flash +
+green burn), the shard's response slots on plasma_slow soft_terrain / hard_metal_thick (cyan; default material, liquids,
+the glass fizzles), the impact's plasma_burn -> inner glow on a CYAN map -> cyan additive outer glow, and the fizzle's
+untintable plasma twirl. Read off the tags before any boot (the fizzle's own two decal maps measured grey: its orange was
+right). C3's recipe as the port's own copies (suppressor_impact_soft / _burn / _burn_inner_glow on the red Brute map /
+_burn_outer_glow / _slow_soft / _slow_metal; twirl -> flash_c_generic_med), C3's colours: the shard's 66-tag chain equals
+the Boltshot's. Boot 8, Outskirts Balanced: 'orange with no green' (user). NOTE: the Boltshot CLONES these Suppressor tags;
+its tags and re-runs are untouched, but a from-scratch Boltshot regeneration would now meet the fixed chain and its
+wiring rows (old = Bungie's paths) would refuse. Shared notes: `c2_suppressor_impact_rework.md`.
+
 ## C3: what the Boltshot taught (2026-12-13 / 12-15, Step 11 alone, the Halo 4 route's first pistol and charged pair, DONE) -- for the six Halo 4 ports after it
 
 Halo 4's Boltshot is a complete Halo 2 port: `ports_h2/boltshot.py`. Tested in game, CLASSIC, 9 boots: Outskirts (Original,
