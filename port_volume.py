@@ -63,7 +63,8 @@ PORT_SOUNDS = {'SAW': B.join(['sound', 'weapons', 'saw_port']),
                'Focus Rifle': B.join(['sound', 'weapons', 'focus_rifle_port']),   # Halo 2's port (B7; Halo 4's is a bank, PORT_BANKS)
                'Storm Rifle': B.join(['sound', 'weapons', 'storm_rifle_port']),   # Halo 2's port (C1; Halo 1's plays from its FMOD bank)
                'Suppressor': B.join(['sound', 'weapons', 'suppressor_port']),   # Halo 2's port (C2; Halo 1's plays from its FMOD bank)
-               'Boltshot': B.join(['sound', 'weapons', 'boltshot_port'])}   # Halo 2's port (C3; Halo 1's plays from its FMOD bank)
+               'Boltshot': B.join(['sound', 'weapons', 'boltshot_port']),   # Halo 2's port (C3; Halo 1's plays from its FMOD bank)
+               'LightRifle': B.join(['sound', 'weapons', 'lightrifle_port'])}   # Halo 2's port (C4; Halo 1's plays from its FMOD bank)
 #: the build-time marker: each port's sounds sit this far below their as-built gain. One
 #: value PER PORT, so two ports in one map can never pool with each other.
 MARKER_DB = {'SAW': 0.01,
@@ -98,7 +99,9 @@ MARKER_DB = {'SAW': 0.01,
              # Halo 2's Suppressor (C2, 2026-12-08, alone -- the Halo 4 route's first follower)
              'Suppressor': 0.16,
              # Halo 2's Boltshot (C3, 2026-12-14, alone)
-             'Boltshot': 0.17}
+             'Boltshot': 0.17,
+             # Halo 2's LightRifle (C4, 2026-12-15, alone)
+             'LightRifle': 0.18}
 #: game -> (snd! playback index offset, ugh! Playbacks block offset, element size,
 #:          Gain Base offset) -- Assembly's MCC plugins
 LAYOUT = {'Halo 3': (0x0C, 0x10, 0x44, 0x1C),
