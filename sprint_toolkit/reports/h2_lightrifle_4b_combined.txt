@@ -1,0 +1,287 @@
+PORT FIELD AUDIT -- Halo 2 (source Halo 4 LightRifle vs Battle Rifle (both modes), plasma_fast [field_audit_combined]; columns: source port, source yardstick | target donor)
+
+== projectile: 279 same in the source pair (kept), 47 reference/name differences (steps 3/8/10), 0 already ported by the balance table
+-- 2. WEAPON differences to port (2; 3 already written: maximum range, initial velocity, final velocity)
+   bounding radius                                            source 0                yardstick 0.5              | target 0.500000         -> 0  [by name]
+   water damage range                                         source 0,10             yardstick 5,10             | target 5.000000,10.0000 -> 0,10
+-- 4. source pair AGREES, but the port holds another value than the target donor -- its clone donor's, or a deliberate setting (1)
+   air damage range                                           source both 0,40         | the target donor 0.000000,40.0000 port 0.000000,250.000000
+-- 3. decide by hand (266)
+   object/functions/#count                                    source 2                yardstick 0                | target -                 no such field in Halo 2
+   object/functions/[0]/flags                                 source 0                yardstick -                | target -                 no such field in Halo 2
+   object/functions/[0]/min value                             source 0                yardstick -                | target -                 no such field in Halo 2
+   object/functions/[0]/interpolation/#count                  source 0                yardstick -                | target -                 no such field in Halo 2
+   object/functions/[1]/flags                                 source 0                yardstick -                | target -                 no such field in Halo 2
+   object/functions/[1]/min value                             source 0                yardstick -                | target -                 no such field in Halo 2
+   object/functions/[1]/interpolation/#count                  source 0                yardstick -                | target -                 no such field in Halo 2
+   object/change colors/[0]/functions/#count                  source 1                yardstick 0                | target -                 no such field in Halo 2
+   object/change colors/[0]/functions/[0]/scale flags         source 0                yardstick -                | target -                 no such field in Halo 2
+   object/change colors/[0]/functions/[0]/color lower bound   source 0.52549,0.415686 yardstick -                | target -                 no such field in Halo 2
+   object/change colors/[0]/functions/[0]/color upper bound   source 0,0,1            yardstick -                | target -                 no such field in Halo 2
+   flags                                                      source 0                yardstick 131072           | target 0                 long flags (not a number to scale)
+   detonation timer starts                                    source when at rest     yardstick immediately      | target immediately       short enum (not a number to scale)
+   damage reporting type                                      source forerunner rifle yardstick bolt pistol      | target plasma rifle      char enum (not a number to scale)
+   flyby damage response max distance                         source 0.8              yardstick 0.6              | target -                 no such field in Halo 2
+   water gravity scale                                        source 0.2              yardstick 0                | target 0.000000          a zero on one side: no ratio, suggested = the source value
+   ai velocity scale (normal)                                 source 0.5              yardstick 0.01             | target -                 no such field in Halo 2
+   ai velocity scale (heroic)                                 source 0.7              yardstick 0.01             | target -                 no such field in Halo 2
+   ai velocity scale (legendary)                              source 1                yardstick 0.01             | target -                 no such field in Halo 2
+   old material responses/#count                              source 15               yardstick 11               | target -                 no such field in Halo 2
+   old material responses/[0]/potential response              source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[0]/response flags                  source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[0]/between                         source 0,30             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[0]/and                             source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[0]/angular noise                   source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[0]/parallel friction               source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[0]/perpendicular friction          source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[1]/initial friction                source 0                yardstick 0.5              | target -                 no such field in Halo 2
+   old material responses/[2]/default response                source fizzle           yardstick overpenetrate    | target -                 no such field in Halo 2
+   old material responses/[2]/potential response              source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[2]/response flags                  source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[2]/between                         source 0,30             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[2]/and                             source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[2]/angular noise                   source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[2]/initial friction                source 0                yardstick 0.75             | target -                 no such field in Halo 2
+   old material responses/[2]/parallel friction               source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[2]/perpendicular friction          source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[3]/default response                source overpenetrate    yardstick fizzle           | target -                 no such field in Halo 2
+   old material responses/[3]/initial friction                source 0.75             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[4]/default response                source overpenetrate    yardstick fizzle           | target -                 no such field in Halo 2
+   old material responses/[4]/initial friction                source 0.5              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[5]/potential response              source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[5]/response flags                  source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[5]/chance fraction                 source 1                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[5]/between                         source 0,60             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[5]/and                             source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[5]/angular noise                   source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[5]/parallel friction               source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[5]/perpendicular friction          source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[6]/default response                source impact (detonate yardstick fizzle           | target -                 no such field in Halo 2
+   old material responses/[6]/potential response              source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[6]/response flags                  source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[6]/between                         source 0,30             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[6]/and                             source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[6]/angular noise                   source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[6]/parallel friction               source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[6]/perpendicular friction          source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[7]/potential response              source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[7]/response flags                  source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[7]/chance fraction                 source 1                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[7]/between                         source 0,60             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[7]/and                             source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[7]/angular noise                   source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[7]/parallel friction               source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[7]/perpendicular friction          source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[8]/default response                source impact (detonate yardstick overpenetrate    | target -                 no such field in Halo 2
+   old material responses/[8]/potential response              source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[8]/response flags                  source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[8]/chance fraction                 source 1                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[8]/between                         source 0,60             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[8]/and                             source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[8]/angular noise                   source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[8]/parallel friction               source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[8]/perpendicular friction          source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[9]/default response                source impact (detonate yardstick overpenetrate    | target -                 no such field in Halo 2
+   old material responses/[9]/potential response              source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[9]/response flags                  source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[9]/chance fraction                 source 1                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[9]/between                         source 0,60             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[9]/and                             source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[9]/angular noise                   source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[9]/parallel friction               source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[9]/perpendicular friction          source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[10]/default response               source impact (detonate yardstick overpenetrate    | target -                 no such field in Halo 2
+   old material responses/[10]/potential response             source bounce           yardstick impact (detonate | target -                 no such field in Halo 2
+   old material responses/[10]/response flags                 source 2                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[10]/chance fraction                source 1                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[10]/between                        source 0,60             yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[10]/and                            source 20,30            yardstick 0,0              | target -                 no such field in Halo 2
+   old material responses/[10]/angular noise                  source 4                yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[10]/parallel friction              source 0.35             yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[10]/perpendicular friction         source 0.7              yardstick 0                | target -                 no such field in Halo 2
+   old material responses/[11]/default response               source fizzle           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/potential response             source bounce           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/response flags                 source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/chance fraction                source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/between                        source 0,60             yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/and                            source 20,30            yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/scale effects by               source damage           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/angular noise                  source 4                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/velocity noise                 source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/initial friction               source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/parallel friction              source 0.35             yardstick -                | target -                 no such field in Halo 2
+   old material responses/[11]/perpendicular friction         source 0.7              yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/default response               source overpenetrate    yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/potential response             source impact (detonate yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/response flags                 source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/chance fraction                source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/between                        source 0,0              yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/and                            source 0,0              yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/scale effects by               source damage           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/angular noise                  source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/velocity noise                 source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/initial friction               source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/parallel friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[12]/perpendicular friction         source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/default response               source overpenetrate    yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/potential response             source impact (detonate yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/response flags                 source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/chance fraction                source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/between                        source 0,0              yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/and                            source 0,0              yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/scale effects by               source damage           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/angular noise                  source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/velocity noise                 source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/initial friction               source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/parallel friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[13]/perpendicular friction         source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/default response               source fizzle           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/potential response             source bounce           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/response flags                 source 2                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/chance fraction                source 1                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/between                        source 0,60             yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/and                            source 20,30            yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/scale effects by               source damage           yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/angular noise                  source 4                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/velocity noise                 source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/initial friction               source 0                yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/parallel friction              source 0.35             yardstick -                | target -                 no such field in Halo 2
+   old material responses/[14]/perpendicular friction         source 0.7              yardstick -                | target -                 no such field in Halo 2
+   material response/#count                                   source 21               yardstick 11               | target -                 no such field in Halo 2
+   material response/[1]/initial friction                     source 0.75             yardstick 0.5              | target -                 no such field in Halo 2
+   material response/[2]/chance fraction                      source 0.25             yardstick 1                | target -                 no such field in Halo 2
+   material response/[2]/between                              source 0,20             yardstick 0,0              | target -                 no such field in Halo 2
+   material response/[2]/response                             source bounce           yardstick fizzle           | target -                 no such field in Halo 2
+   material response/[4]/chance fraction                      source 0.25             yardstick 1                | target -                 no such field in Halo 2
+   material response/[4]/between                              source 0,20             yardstick 0,0              | target -                 no such field in Halo 2
+   material response/[4]/response                             source bounce           yardstick fizzle           | target -                 no such field in Halo 2
+   material response/[6]/response                             source overpenetrate    yardstick fizzle           | target -                 no such field in Halo 2
+   material response/[7]/chance fraction                      source 0.33             yardstick 1                | target -                 no such field in Halo 2
+   material response/[7]/response                             source bounce           yardstick overpenetrate    | target -                 no such field in Halo 2
+   material response/[8]/response                             source fizzle           yardstick overpenetrate    | target -                 no such field in Halo 2
+   material response/[9]/chance fraction                      source 0.33             yardstick 1                | target -                 no such field in Halo 2
+   material response/[9]/response                             source bounce           yardstick overpenetrate    | target -                 no such field in Halo 2
+   material response/[10]/response                            source fizzle           yardstick bounce           | target -                 no such field in Halo 2
+   material response/[10]/parallel friction                   source 0                yardstick 1                | target -                 no such field in Halo 2
+   material response/[11]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/response                            source bounce           yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/parallel friction                   source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[11]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/response flags                      source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/chance fraction                     source 0.5              yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/response                            source bounce           yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[12]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/chance fraction                     source 0.25             yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/between                             source 0,20             yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/response                            source bounce           yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[13]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/response                            source fizzle           yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[14]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/response                            source overpenetrate    yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[15]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/response                            source overpenetrate    yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[16]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/response                            source overpenetrate    yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[17]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/response                            source fizzle (ricochet yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[18]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/response                            source bounce           yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/parallel friction                   source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[19]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/response flags                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/chance fraction                     source 1                yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/between                             source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/and                                 source 0,0              yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/response                            source fizzle (ricochet yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/scale effects by                    source damage           yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/angular noise                       source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/velocity noise                      source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/initial friction                    source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
+   material response/[20]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
+
+== damage_effect: 57 same in the source pair (kept), 2 reference/name differences (steps 3/8/10), 0 already ported by the balance table
+-- 2. WEAPON differences to port (3; 0 already written: -)
+   damage upper bound                                         source 23.5,23.5        yardstick 10,10            | target 11.000000,11.000 -> 25.85,25.85   (port already 23.500000,23.500000)
+   active camouflage damage                                   source 0.25             yardstick 0.2              | target 0.200000         -> 0.25
+   rider maximum transfer damage scale                        source 1                yardstick 0.5              | target 0.250000         -> 0.5
+-- 3. decide by hand (5)
+   damage lower bound                                         source 23.5             yardstick 0                | target 11.000000         a zero on one side: no ratio, suggested = the source value
+   soft ping pain screen scale                                source 1                yardstick 0                | target -                 no such field in Halo 2
+   damage sounds/#count                                       source 1                yardstick 0                | target -                 no such field in Halo 2
+   damage sounds/[0]/damage types                             source 6                yardstick -                | target -                 no such field in Halo 2
+   damage sounds/[0]/object types                             source 1                yardstick -                | target -                 no such field in Halo 2
