@@ -368,6 +368,14 @@ PORT = {
             (WP, 'magnetism range', '', 0, 1, 20.0),
             # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # the SHOT START (C2's rule, from the start): both barrels' first person offset 0,0,0 (the Carbine's) -> the
+            # posed FP muzzle (h2_fp_marker_pose after step 9: primary_trigger view 0.401 / -0.041 / -0.017, forward /
+            # left / up, both species, idle = fire = posing) less the flash lift (0.01 forward, 0.015 up); a zero run:
+            # the Suppressor's anchor (illumination recovery time - 52)
+            (WP, 'first person offset', 'barrels', 0, 0, [0.391, -0.041, -0.032],
+             {'anchor': ('illumination recovery time', -52)}),
+            (WP, 'first person offset', 'barrels', 1, 0, [0.391, -0.041, -0.032],
+             {'anchor': ('illumination recovery time', -52)}),
             # THE BOLTS (C3's bolt clone): Halo 4's 3000 wu/s flat to 250 wu, no gravity; air damage range inert
             (PJ, 'initial velocity', '', 0, 0, 3000.0),
             (PJ, 'final velocity', '', 0, 0, 3000.0),
