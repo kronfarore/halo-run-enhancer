@@ -164,21 +164,30 @@ PORT = {
                     'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite',
                     'scope_hardlight': 'scope_hardlight'},
         'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015))},
+        # BOOT 1 (user: 'the flash near the muzzle needs to move away from the camera, to the actual muzzle'): Halo 4's
+        # primary_trigger sits 1.2 cm INSIDE the iris (the six iris_blade markers ring the bore at x 32.83 cm; Halo 1's
+        # C4 found it inside too) -> FP forward 0.01 -> 0.025 (the C2 lift 0.015 up kept)
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.025, 0.0, 0.015)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.025, 0.0, 0.015))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['light_rifle', r'light_rifle\fp_light_rifle'],
         'fine_weld': True,
+        # BOOT 1 (user: 'the textures on the glowing parts are flickering'): Halo 4's glow surfaces lie 0-0.5 mm off the
+        # body (median 0.05 cm to the nearest body vertex) -- z-fighting at a distance; lifted 0.06 cm along their
+        # normals (the Spartan Laser's decal_lift)
+        'decal_lift': {'light_rifle_glow': 0.06},
         # POINT 4, THE FIRING LIGHT-UP (check 10, 2026-12-15): Halo 4's materials carry NO functions (h4_material_dump);
         # the light-up is its FIRING EFFECT (homingrifle_firing ev1: hardlight sprites at the gun's own markers --
         # front_hardlight 0.032-0.046 wu, rear_hardlight 0.021-0.042, front_hardlight_lower 0.025, iris_blade 0.026-0.035).
         # Attachments draw at the WORLD model's markers (C3), so C3's FP GLOW CARDS on those markers, their colour driven
         # by the weapon's `illumination` (every shot, decaying over the barrel's 0.04 s illumination recovery: Halo 1's
         # A_out); sizes from Halo 4's radii (cm, a card is 2 r)
-        'fp_cards': ([{'marker': mk, 'material': 'light_rifle_fire_glow', 'size': sz}
-                      for mk, sz in (('front_hardlight', 6.0), ('rear_hardlight', 5.0), ('front_hardlight_lower', 4.0),
-                                     ('iris_blade', 3.0))]),
+        # BOOT 1 (user: 'two flashes: one near the muzzle ... and one between the arm of the Chief and the gun, possibly a
+        # third'): the cards on rear_hardlight (-0.8 cm, beside the right hand) and front_hardlight_lower (8 cm, the grip)
+        # read as stray flashes -> the cards DROPPED (their shader / bitmap kept, unused); the gun's glow material is
+        # brighter instead (`numbers`: emissive orange, power 5 -> 8)
+        # 'fp_cards': [front_hardlight 6, rear_hardlight 5, front_hardlight_lower 4, iris_blade 3 cm],
     },
 
     # step 2 -- kind 'h3' with prepared PNGs for the metals (the Boltshot's colour mode: Halo 4's colour map has a SOLID
@@ -371,10 +380,11 @@ PORT = {
             # the SHOT START (C2's rule, from the start): both barrels' first person offset 0,0,0 (the Carbine's) -> the
             # posed FP muzzle (h2_fp_marker_pose after step 9: primary_trigger view 0.401 / -0.041 / -0.017, forward /
             # left / up, both species, idle = fire = posing) less the flash lift (0.01 forward, 0.015 up); a zero run:
-            # the Suppressor's anchor (illumination recovery time - 52)
-            (WP, 'first person offset', 'barrels', 0, 0, [0.391, -0.041, -0.032],
+            # the Suppressor's anchor (illumination recovery time - 52). BOOT 1 re-measure (FP 1 unit down, the marker
+            # at the iris + 1.28 cm): view 0.416 / -0.041 / -0.025 -> the iris centre 0.403 / -0.041 / -0.040
+            (WP, 'first person offset', 'barrels', 0, 0, [0.403, -0.041, -0.040],
              {'anchor': ('illumination recovery time', -52)}),
-            (WP, 'first person offset', 'barrels', 1, 0, [0.391, -0.041, -0.032],
+            (WP, 'first person offset', 'barrels', 1, 0, [0.403, -0.041, -0.040],
              {'anchor': ('illumination recovery time', -52)}),
             # THE BOLTS (C3's bolt clone): Halo 4's 3000 wu/s flat to 250 wu, no gravity; air damage range inert
             (PJ, 'initial velocity', '', 0, 0, 3000.0),
@@ -402,6 +412,13 @@ PORT = {
             (PJC, 'water gravity scale', '', 0, 0, 0.2, {'anchor': ('air damage range', 8)}),
             (DM + r'\light_rifle_bolt.damage_effect', 'active camouflage damage', '', 0, 0, 1.0),
             (DM + r'\light_rifle_combined.damage_effect', 'active camouflage damage', '', 0, 0, 0.25),
+            # BOOT 1 ('could also glow more'): the glow shader still carried the fuel rod's GREEN emissive (0.25, 1, 0.25)
+            # -> Halo 4's orange, emissive power 5 -> 8
+            (LR + r'\shaders\light_rifle_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
+            (LR + r'\shaders\light_rifle_glow.shader', 'const value', 'parameters', 4, 0, 8.0),
+            # BOOT 1 (scope 'split in the middle, mirrored'): the BR HUD's right_crosshair FLIPS its sprite horizontally
+            # (the Needle Rifle's find) -> flags 0
+            (r'ui\hud\lightrifle.new_hud_definition', 'flags', 'bitmap widgets', 5, 0, 0),
             # the firing glow cards' environment layer off (C3 boot 2: step 3 renamed the slot)
             (LR + r'\shaders\light_rifle_fire_glow.shader', 'const color', 'parameters', 3, 0, [0.0, 0.0, 0.0]),
             # the scope halves (step 7, `scope` images: 859 x 967 bitmap px each, registered at their top-left
@@ -539,11 +556,11 @@ PORT = {
         'port_hud': r'ui\hud\lightrifle',
         'weapon': WP,
         'rounds': 36, 'rows': 3, 'column_major': True,
-        'canvas': (197, 34), 'tick_w': 13,
-        'tick_art': {'h3': (H4 + LRUI + 'ammo_lightrifle_middle', 0),
-                     'h3_rows': [(H4 + LRUI + 'ammo_lightrifle_top', 0), (H4 + LRUI + 'ammo_lightrifle_middle', 0),
-                                 (H4 + LRUI + 'ammo_lightrifle_bottom', 0)],
-                     'pip_w': 14, 'h': 8},
+        'canvas': (197, 34), 'tick_w': 10,
+        # BOOT 1 (user: 'not all parts are the same shape; it is 3 rows of 24, not 3 of 12'): the CUI sprite is 106 px
+        # wide (7-px pips, 2-px gaps) -- pip_w 14 took one and a half pips a tick. One pip (the middle strip's square)
+        # for every row, pip_w 7
+        'tick_art': {'h3': (H4 + LRUI + 'ammo_lightrifle_middle', 0), 'pip_w': 7, 'h': 8},
         'backpack': NEW_HUD + r'\backpack_weapons',
         'backpack_port': NEW_HUD + r'\lightrifle_backpack',
         'backpack_size': (62, 30),
@@ -634,7 +651,8 @@ PORT = {
     'fp_anims': {
         # the FP position (the DMR's rule: arms and gun together, the weapon field 0): Halo 1's C4 boot 1 ('down 2
         # units') -- an observation to check on boot 1
-        'model_offset': (0.0, 0.0, -0.02),
+        # BOOT 1 (user): 'lower first person position by 1 unit' -> -0.03
+        'model_offset': (0.0, 0.0, -0.03),
         'kind': 'h4',
         'pin_base': True,                     # C2 RULE
         'retarget': {
@@ -778,7 +796,9 @@ PORT = {
                          ('carbine_posing3', 'lr_melee1'), ('melee_2nd_hit', 'lr_melee2'),
                          ('ready', 'lr_ready'), ('reload_empty', 'lr_reload')),
         'graph_sound_dir': r'sound\weapons\covenant_carbine' + '\\',
-        'gain': {},
+        # BOOT 1 (user: 'firing volume needs to be reduced quite a bit'): fire / scoped fire -6 dB against the default -3
+        # (`gain` is the absolute gain base, C2's note)
+        'gain': {'lr_fire': -9.0, 'lr_fire_lod': -9.0, 'lr_scoped_fire': -9.0, 'lr_scoped_fire_lod': -9.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_lightrifle_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_lightrifle_graphs_before_sounds',
