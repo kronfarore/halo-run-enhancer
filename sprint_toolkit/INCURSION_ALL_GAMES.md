@@ -20,7 +20,7 @@ patch-time pass), `h1_all_enemies.py` (residency). It was confirmed in game on
 | Team | set on conversion, so the new species fights the level's enemies too | same, per game's team enum |
 | Never converted | allies, bosses / story characters, vehicle and turret drivers, script-seated squads, set pieces | same, from `enemy_count` + a per-game `setpiece_names` |
 | Rank | each actor is ranked 1-4 by its own variant and becomes the same tier of the card's species | same, with per-game ladders (§4) |
-| Weapon | carried over when the target tier holds it, else a seeded draw | same; the Armed gate decides "holds it" (§3.5) |
+| Weapon | carried over when the target tier holds it, else a seeded draw | the replaced unit KEEPS its weapon and the new species is TAUGHT it, the Armed way (user, 2026-12-15; §3.5) |
 | Ratio (headcount) | Flood infection 0.2, carrier 0.5, Flood combat 2/3 of an ordinary enemy; arriving Hunters 1.5 | same table, plus entries for the new species (§3.4) |
 | Faction skulls | The Flood / Guardians of the Galaxy / The Great Journey / Insurrection: every enemy AND allied unit becomes the faction; several skulls SPLIT the units, balanced by actors, and fight each other | same; one new faction for Halo 4 (Prometheans) |
 | Faction position | Covenant Grunt 1 / Jackal 2 / Elite 3 / Hunter 4; Flood infection 1 / carrier 2 / combat Human 3 / combat Elite 4 | per-game positions (§4) |
@@ -55,9 +55,10 @@ patch-time pass), `h1_all_enemies.py` (residency). It was confirmed in game on
   resource (`h2_port_test_map.py --armed all`) and `h2_rebuild_all.py`; Halo 3
   `h3_build_all.py`, `h3_map_audit.py`; ODST `odst_dz_enhancer.py` + `h3_loosetag.py`
   (its notes already name "KINDS takes biped / character" as the next pass); Halo 4
-  `h4_dz_add.py` (`--kind`); Reach `reach_pools.py` (patch-time pool bits, proven for
-  weapons). `dz_enhancer` exists in every zone set of every Halo 3, ODST and Halo 4
-  level.
+  `h4_dz_add.py` (`--kind`); Reach `reach_ek_build.py` / `rebuild_reach.cmd` (HREK
+  build, install, residency fix, pool-cache warm, baseline publish; all ten rebuilt for
+  v0.7.5) and `reach_pools.py` (pool bits, proven for weapons). `dz_enhancer` exists in
+  every zone set of every Halo 3, ODST and Halo 4 level; in Reach only m20 has one.
 
 ---
 
@@ -111,24 +112,37 @@ sniper, officer), extended per game. The headcount table grows:
 | Hunter (arriving) | 1.5 | as Halo 1 |
 | Drone / Bugger (arriving) | 0.75 | proposal: they come in swarms |
 | Crawler (Halo 4, arriving) | 0.75 | proposal: packs |
-| Knight (Halo 4, arriving) | 1.5 | proposal: like Hunters |
+| Knight (Halo 4, arriving) | 1.25 | user, 2026-12-15: closer to an Elite than a Hunter |
 
 Infection x5 / x10 and carriers x2 stay explicit count entries. Halo 3, ODST, Reach and
 Halo 4 spawn past their starting locations (confirmed for Spawn Count); Halo 2 does not
 reliably, so H2 multiplied counts copy locations (`enemy_count._copies`, as Spawn Count
 does there).
 
-### 3.5 Weapons
-The replaced unit's weapon carries over when the target variant can hold it: the Armed
-gate decides (`unit_can_use_weapon` replay for H3+, the H2 module's gate). Otherwise a
-seeded draw from the target species' loadout. A species absent from the level has no
-loadout there, so the loadout comes from a WHOLE-GAME index (Halo 1's `build_index`
-idea), read once from the baselines and cached. Hunters keep their own gun (-1).
+### 3.5 Weapons (user, 2026-12-15: teach, as Armed does)
+The replaced unit KEEPS its weapon, and the new species is taught to hold it with the
+Armed machinery: `h2_enemy_weapons` for Halo 2, `h3_enemy_weapons.teach` (bound per
+game) for Halo 3, ODST, Reach and Halo 4: Weapon List rows (sorted, binary-searched),
+pose donors, grips, borrowed firing rows, shieldless Jackal clones with retreat
+threshold -1 (Reach / Halo 4). The Incursion pass records which (species, weapon) pairs
+it created; the Armed pass then teaches them even when no Armed card is active.
+
+A seeded draw from the target species' loadout is only the fallback, where Armed
+itself refuses:
+- the Armed rule's exclusions: the two melee weapons (sword / hammer) except on the
+  species that carry them natively; the Halo 4 hammer for Elites;
+- species that carry no hand weapon: Hunters (their gun, -1), Flood infection forms and
+  carriers, Halo 4 Crawlers and Watchers (not armable, scoping 2026-11-02);
+- a unit that had no weapon (a converted Hunter or infection form).
+A species absent from the level has no loadout there, so the fallback reads a
+WHOLE-GAME index (Halo 1's `build_index` idea), built once from the baselines and
+cached.
 
 ### 3.6 Residency per game
 Halo 1's answer was a kit pass + full rebuild. The later games add zone sets: a tag is
 usable only in zone sets that load it. Since `dz_enhancer` is switched on in every zone
-set of every H3 / ODST / Halo 4 level, **the character goes into `dz_enhancer`**.
+set of every H3 / ODST / Halo 4 level (Reach: to be added per level, §4.4), **the
+character goes into `dz_enhancer`**.
 
 Two ways, decided per game by the census and one test boot:
 1. **Direct:** every variant gets a character-palette entry and its index in
@@ -223,9 +237,28 @@ signs off the ladders before the cards are written.
   ultra), Hunter (+ classic, shielded), Engineer.
 - **In the ODST kit but never fielded:** the whole Halo 3 Flood (incl. `flood_combat_odst`,
   `floodcombat_brute_heavy` / `_stealth`, `floodcombat_civilian`), Elites, Sentinels.
-  Option: Flood / Elite / Sentinel Incursion and The Flood skull in ODST too (§7 question).
+  **DECIDED (user, 2026-12-15): ODST gets them** -- Flood Infection / Flood Combat /
+  Flood Pure / Elite / Sentinel Incursion, and The Flood / Guardians of the Galaxy
+  skulls -- and time is spent making them work where they do not at first. ODST is the
+  first game where these species are not on any shipped level, so its test boot A asks
+  more than the others':
+  - do they spawn at all (the characters, bipeds, animation graphs, effects and sounds
+    build from the ODST kit; Halo 3 tags that ODST never compiled can fail at build);
+  - do they ACT: Flood combat forms reanimating, infection forms leaping, carriers
+    popping, pure forms transforming, Sentinels flying on ODST levels with few air
+    volumes, Elites using ODST cover;
+  - which team they take: ODST's Covenant team holds the Brutes (hostile), so hostile
+    Elites need no special team; Flood and Sentinels need their own (the §3.1 ODST trap
+    applies);
+  - firing rows for their weapons in ODST's `ai\generic` (Armed borrowed missing rows
+    from siblings in ODST; the same rule).
+  Fixes found there are ODST-only and recorded in this file.
 - **Draft ladders:** as Halo 3, Drone minor | major | captain | ultra, Hunter hunter |
-  hunter | shielded | shielded.
+  hunter | shielded | shielded; Flood and Elite as Halo 3 (Flood Combat adds the ODST
+  form `flood_combat_odst` beside the Human one); Sentinel aggressor | major | captain |
+  captain.
+- **Factions:** Covenant (Grunt 1, Jackal / Drone 2, Brute / Elite 3, Hunter 4), Flood,
+  Sentinel, Human.
 - **Residency:** `odst_dz_enhancer.py` extended to the character kind, rebuild all nine.
   Firefight shares the maps: `sq_sur_*` squads are never converted.
 - **Team:** see the ODST trap in §3.1. Engineers: hostile `engineer_slaveform` only;
@@ -244,15 +277,17 @@ signs off the ladders before the cards are written.
 - **Factions:** Covenant (Grunt 1, Jackal / Skirmisher / Drone 2, Elite / Brute 3, Hunter
   4), Human. A second hostile side for infighting needs a team the level does not use
   (Brute 4 or Spare 6 in `REACH_TEAMS`).
-- **Residency: the one open route.** Reach has no `dz_enhancer` and no campaign rebuild
-  pipeline (HREK is extracted now; no Reach campaign map was ever rebuilt; Reach has no
-  `.map.bak` baselines). Two stages:
-  1. **Patch time, no rebuild:** a species whose tags ARE in the level's cache but not in
-     every zone set gets the pool bits copied from a donor (`reach_pools`, proven for
-     weapons on m10). The census says which species each level carries.
-  2. **Species absent from a level's cache:** needs a Reach campaign rebuild pipeline
-     (a new `reach_build_map.py`, a `dz_enhancer` per level, baselines). Large; a separate
-     decision (§7).
+- **Residency: the same kit route as the other games** (corrected 2026-12-15: the first
+  version of this plan said Reach had no campaign rebuild pipeline; it does --
+  `reach_ek_build.py` / `rebuild_reach.cmd` rebuilt all ten for v0.7.5). Every species
+  goes into every level:
+  1. kit pass in the HREK: the characters into each level's character palette and a
+     `dz_enhancer` designer zone ticked in every zone set (only m20 has one so far; the
+     user adds the zone and the ticks, as for ODST, and a script fills it);
+  2. `rebuild_reach.cmd` (build, install, residency fix, pool-cache warm, baseline);
+  3. `reach_pools.py --audit` per zone set for every character and biped. Where a
+     designer zone is not enough, the residency fix copies pool bits from a donor
+     (proven for weapons on m10).
 - **Shieldless Jackals** already solved (threshold -1); Moas are allies (ambient_life).
 
 ### 4.5 Halo 4
@@ -265,9 +300,10 @@ signs off the ladders before the cards are written.
   ranger / sniper | ranger shield. Elite minor | officer | ranger / zealot | general.
   Knight minor | ranger | commander | battlewagon. Crawler minor | prime | sniper | prime.
   Watcher on every tier. Human: marine | marine | spartan (Infinity levels) | spartan.
-- **Factions:** Covenant (Grunt 1, Jackal 2, Elite 3, Hunter 4), **Prometheans** (new
-  faction skull, name by the user: Crawler 1, Watcher 2, Knight 3, Knight commander /
-  battlewagon 4), Human. Promethean squads team Forerunner 8, Covenant 3.
+- **Factions:** Covenant (Grunt 1, Jackal 2, Elite 3, Hunter 4), Prometheans (Crawler 1,
+  Watcher 2, Knight 3, Knight commander / battlewagon 4), Human. Promethean squads team
+  Forerunner 8, Covenant 3. The Promethean faction skull is **Prometheus** (user,
+  2026-12-15; key `faction_promethean`).
 - **Residency:** `h4_dz_add.py --kind character` (palette entry in the LAST scenario of
   the depth-first walk, as the measured rule says), rebuild all eight (13-23 min each).
   Forerunner had `dz_enhancer` in only 4 of 24 sets once: re-check.
@@ -303,12 +339,30 @@ passing its own checks (`h1_species_swap_check.py` e2e lines in the recipe).
    copies with Betrayal / Schism / Armed together.
 5. **Test boot B:** a normal run with several Incursion cards and a faction skull.
 
-Suggested order: **Halo 2** (closest to Halo 1: whole cache, kit rebuild proven, squad
-team) -> **Halo 3** -> **ODST** (shares Halo 3's code) -> **Halo 4** -> **Reach** stage 1
-(stage 2 only if the user wants it).
+Order (user, 2026-12-15): **Halo 2** -> **Halo 3** -> **ODST** (shares Halo 3's code;
+plus the Flood / Elite / Sentinel work) -> **Halo 4** -> **Reach**.
 
-Budget: about two boots per game; Halo 4's flying / climbing Prometheans may need one
-more.
+Budget: about two boots per game; ODST's never-fielded species and Halo 4's flying /
+climbing Prometheans will need more.
+
+### Port sessions share the kits (user, 2026-12-15: be aware of them)
+Weapon-port sessions run in parallel and edit the same Editing Kits. Halo 2 is busy
+now (wave C: C4 LightRifle in progress, 2026-12-15).
+- **Every kit edit and every build runs under that kit's lock** (`kit_lock.py`:
+  kit 'h2' = `H2EK\.port_kit.lock`; H1's lock for HCEEK). Take it, do the palette pass
+  and the build, give it back; never edit a kit tag a port session has open.
+- **A full Halo 2 rebuild ships the ports too.** `h2_rebuild_all` neutralises ports that
+  are not done, but the done ones (B6, B7, C1-C3 and the Reach-route ports, none in a
+  shipped H2 set yet) WOULD ship with the Incursion residency. That is a release
+  decision for the user before Halo 2's step 3, not something to do on the side.
+- The one-level test build (step 1) uses `--no-ship` and puts the kit back, so it never
+  touches what a port session ships.
+- Port sessions' test maps and the Incursion test maps must not be deployed on the same
+  level at the same time: pick the test level after checking what is live.
+- Halo 3 / ODST / Halo 4 / Reach have no running port session today and no lock in
+  `kit_lock.KITS` (only 'h1' and 'h2'); check before each game's kit pass, and add that
+  kit's lock if a port session has started on it.
+- Commits from this work use `git commit -- <paths>` (shared worktree).
 
 ---
 
@@ -329,13 +383,20 @@ Spawn Count runs after, so it grows the converted squads with their new species.
 
 ---
 
-## 7. Decisions for the user
+## 7. Decisions
 
-1. **Game order:** Halo 2 first, then Halo 3, ODST, Halo 4, Reach (recommended), or
-   another order.
-2. **Reach stage 2** (a campaign rebuild pipeline for species a level does not carry),
-   or Reach limited to what each level's cache holds.
-3. **ODST:** also offer Flood / Elite / Sentinel Incursion and The Flood skull (the tags
-   are in the ODST kit, never fielded), or only ODST's own species.
-4. **Halo 4's Promethean faction skull:** its name.
-5. The draft ladders (§4) and the new headcount entries (§3.4), after the census.
+Settled by the user, 2026-12-15:
+1. **Weapons:** the replaced unit keeps its weapon; the new species is taught it, the
+   Armed way (§3.5).
+2. **Game order:** Halo 2, Halo 3, ODST, Halo 4, Reach -- mindful of the port sessions
+   (§5).
+3. **Reach:** every level gets every species, through the existing HREK rebuild
+   (`rebuild_reach.cmd`) with a `dz_enhancer` per level (§4.4).
+4. **ODST:** Flood, Elite and Sentinel too, with time spent making them work (§4.3).
+5. **Halo 4's Promethean faction skull:** Prometheus.
+6. **Knight headcount:** 1.25 (§3.4).
+
+Still open:
+- The draft ladders (§4) and the proposed headcounts for pure forms, Drones and
+  Crawlers (§3.4), after the census.
+- Before Halo 2's full rebuild: ship the done H2 ports with it, or hold the rebuild (§5).
