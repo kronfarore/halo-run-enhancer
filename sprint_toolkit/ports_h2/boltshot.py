@@ -662,6 +662,9 @@ PORT = {
             'rider transfer scales (Halo 4 1 / 1)': "the Magnum's (the Rider Damage rule: no card from Reach on)",
             'ejection port recovery time 1 (barrel 1)': 'no ejection port animation',
             "triggers[1] 'spew' (Halo 4's second trigger)": 'the AI step (point 5) reads it with the _npc bolt',
+            'damage effect instantaneous acceleration 0.1 (list 2, the Magnum ratio suggests 0.057)': "Halo 4's 0.1 "
+                "kept in both modes: a knock-back, not a balance number (re-run 2026-12-15: list 2 = this + the inert "
+                "magnification range, both decided)",
             'blast: damage reporting type shotgun / category shotgun / conical spread 3.5': "the Shotgun pellet "
                 "clone's (bullet); the spread is the barrel's cone (point 2)",
         },
