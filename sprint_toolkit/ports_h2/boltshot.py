@@ -553,6 +553,85 @@ PORT = {
         ],
     },
 
+    # step 6 -- make_port_catalog_h2.py boltshot: the BALANCED rows (user 4a 2026-12-14: the Magnum for the bolt, the
+    # Shotgun for the blast, 7 rounds a blast; Halo 4's minimum rounds 0 kept, user after boot 2). One ratio PER MODE,
+    # so no chain table: every row is written here (an empty table names the entry), as the Plasma Launcher's.
+    # The bolt x H2 Magnum / H4 Magnum: damage 8/15, recovery 0.1/0.2, magazine 12/8, initial 36/24, maximum 60/40,
+    # speed 400/3000, error 0.25/0.15 + 1.5/1.75, range 40/250 (6.4: degenerate -> Halo 4's 40 kept, Halo 1's rule), aim
+    # Halo 4's same mode block on both -> x1 of Halo 2's Magnum (3/12, 6/16); reload the H2 Magnum's 47 frames.
+    # The blast x H2 Shotgun / H4 Shotgun: pellets 10/15, damage 16.5/10.5, lower 5/3, falloff 5/1.5 + 8/3.75, speed
+    # 120/480, range 8/6.5, cone 8/3 + 10/3; recovery 1/1, charge 0.6 and the heat kept (no yardstick has them).
+    'catalog': {
+        'table': 'balance_Boltshot_Halo4_to_Halo2.json',
+        'weapon_tag': BS + r'\boltshot',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': BS + r'\boltshot', 'field': f, 'block': blk, 'value': v, 'card': card,
+              'original': o, **({'nth': nth} if nth else {}), **({'index': idx} if idx is not None else {}),
+              'note': note}
+             for f, blk, nth, idx, v, o, card, note in (
+                # THE BOLT (barrel 0)
+                ('Fire Recovery Time', 'Barrels', 0, 0, 0.05, 0.1, 'Rate of Fire',
+                 "the bolt: Halo 4's 0.1 x the Magnum's 0.1 / 0.2 (20/s cap; fires 15/s)"),
+                ('Error Angle', 'Barrels', 1, 0, 0.667, 0.4, 'Accuracy', 'the bolt: 0.4 x 0.25 / 0.15'),
+                ('Error Angle Max', 'Barrels', 1, 0, 1.714, 2.0, 'Accuracy', 'the bolt: 2 x 1.5 / 1.75'),
+                ('Rounds Loaded Maximum', 'Magazines', 0, None, 15, 10, 'Ammo Loaded', 'user 4a: 10 x 12 / 8 = 15'),
+                ('Rounds Reloaded', 'Magazines', 0, None, 15, 10, 'Ammo Loaded', 'the whole magazine'),
+                ('Rounds Total Initial', 'Magazines', 0, None, 45, 30, 'Ammo Inventory', '30 x 36 / 24'),
+                ('Rounds Inventory Maximum', 'Magazines', 0, None, 45, 30, 'Ammo Inventory',
+                 '40 x 60 / 40 = 60 total - 15 loaded'),
+                ('Autoaim Angle', None, 0, None, 3.0, 2.25, 'Autoaim', "x1 of the H2 Magnum's (Halo 4's mode blocks match)"),
+                ('Autoaim Range', None, 0, None, 12.0, 20.0, 'Autoaim', "x1 of the H2 Magnum's"),
+                ('Magnetism Angle', None, 1, None, 6.0, 5.0, 'Autoaim', "x1 of the H2 Magnum's"),
+                ('Magnetism Range', None, 1, None, 16.0, 20.0, 'Autoaim', "x1 of the H2 Magnum's"),
+                # THE BLAST (barrel 1)
+                ('Projectiles Per Shot', 'Barrels', 0, 1, 10, 15, 'Projectiles Per Shot', 'the blast: 15 x 10 / 15 pellets'),
+                ('Rounds Per Shot', 'Barrels', 0, 1, 7, 5, None,
+                 'user 4a: 7 rounds a blast of the 15 (two blasts a magazine); fixed, no card'),
+                ('Minimum Error', 'Barrels', 1, 1, 9.333, 3.5, 'Accuracy', 'the blast cone: 3.5 x 8 / 3'),
+                ('Error Angle', 'Barrels', 1, 1, 9.333, 3.5, 'Accuracy', 'the blast cone: 3.5 x 8 / 3'),
+                ('Error Angle Max', 'Barrels', 1, 1, 11.667, 3.5, 'Accuracy', 'the blast cone: 3.5 x 10 / 3'))]
+            + [{'class': 'proj', 'tag': BS + r'\projectiles\boltshot_' + pj, 'field': f, 'block': None, 'value': v,
+                'card': card, 'original': o, 'note': note}
+               for pj, f, v, o, card, note in (
+                ('bolt', 'Initial Velocity', 360.0, 2700.0, 'Projectile Velocity', '2700 x 400 / 3000'),
+                ('bolt', 'Final Velocity', 360.0, 2700.0, 'Projectile Velocity', '2700 x 400 / 3000'),
+                ('blast', 'Initial Velocity', 120.0, 480.0, 'Projectile Velocity', '480 x 120 / 480'),
+                ('blast', 'Final Velocity', 120.0, 480.0, 'Projectile Velocity', '480 x 120 / 480'),
+                ('blast', 'Maximum Range', 6.769, 5.5, 'Projectile Range', '5.5 x 8 / 6.5'),
+                ('blast', 'Air Damage Range', 8.333, 2.5, 'Projectile Range', 'falloff start 2.5 x 5 / 1.5'),
+                ('blast', 'Air Damage Range Max', 8.533, 4.0, 'Projectile Range', 'falloff end 4 x 8 / 3.75'))]
+            + [{'class': 'jpt!', 'tag': DM + '\\boltshot_' + dm, 'field': f, 'block': None, 'value': v, 'card': card,
+                'original': o, 'note': note}
+               for dm, f, v, o, card, note in (
+                ('bolt', 'Damage Lower Bound', 4.0, 7.5, 'Bullet Damage', 'the bolt: 7.5 x 8 / 15'),
+                ('bolt', 'Damage Upper Bound', 4.0, 7.5, 'Bullet Damage', 'the bolt: 7.5 x 8 / 15'),
+                ('bolt', 'Damage Upper Bound Max', 4.0, 7.5, 'Bullet Damage', 'the bolt: 7.5 x 8 / 15'),
+                ('blast', 'Damage Lower Bound', 10.0, 6.0, 'Bullet Damage', 'a pellet at range: 6 x 5 / 3'),
+                ('blast', 'Damage Upper Bound', 15.714, 10.0, 'Bullet Damage', 'a pellet: 10 x 16.5 / 10.5'),
+                ('blast', 'Damage Upper Bound Max', 15.714, 10.0, 'Bullet Damage', 'a pellet: 10 x 16.5 / 10.5'))]
+            + [{'class': 'nhdt', 'tag': r'ui\hud\boltshot', 'field': f, 'block': 'Bitmap Widgets', 'index': i,
+                'value': 1, 'card': None, 'original': 0,
+                'note': 'ammo meter %s: the 15-pip art (sequence 1) for the 15-round Balanced magazine'
+                        % ('right' if i == 2 else 'left')}
+               for i in (2, 3) for f in ('Fullscreen Sequence Index', 'Halfscreen Sequence Index')]),
+        'fp_animations': r'objects\characters\*\fp\weapons\pistol\fp_boltshot\fp_boltshot',
+        # built at Halo 4's own 51 frames (reload_empty); the H2 Magnum's reload_empty is 47 (h2_bs_ttk_4a)
+        'reload_mult': round(47.0 / 51.0, 6),
+        # FIRE RULE (user 2026-11-24: 'Apply them all'; port_fire_rule.py), by hand: rof_balance_check reads chain
+        # tables and this one has no rows. The bolt: Halo 4 fires 10/s (0.1 = 3 ticks), its Magnum 5/s (0.2), Halo 2's
+        # Magnum 10/s (0.1) -> intended 10 x 10 / 5 = 20/s; the Balanced 0.05 fires 15/s (ceil 1.5 = 2 ticks) ->
+        # k = 20 / 15. The blast is charge-paced (recovery 1 / 1): listed, not corrected.
+        'fire_rule_damage': {'k': 1.333333, 'tags': [DM + r'\boltshot_bolt'],
+                             'why': 'by hand 2026-12-15: the Balanced bolt fires 15/s, the ratio rule meant 20/s '
+                                    '(source fires 10/s)'},
+        'desc': ("Halo 4's Boltshot carried into Halo 2 with its own model, textures, sounds and its own Halo 4 "
+                 "first-person animations for both species: a Forerunner sidearm that fires a hardlight bolt on a tap, "
+                 "or, held for 0.6 s, a close-range blast of pellets that overheats the gun. Balanced through the "
+                 "Magnum (the bolt) and the Shotgun (the blast)."),
+    },
+
     # step 4b -- port_field_audit.py --port h2:boltshot: Halo 4's Boltshot against the tag each port tag was CLONED
     # from, both games (a field where the Boltshot differs from that peer in Halo 4 but the port still reads the peer's
     # Halo 2 value). The bolt here; the BLAST pair (charged_blast vs the Shotgun pellet) by `field_audit_blast`
@@ -869,8 +948,8 @@ PORT = {
                          ('plaspistol_dual_ready', 'bs_ready')),
         'graph_sound_dir': r'sound\weapons\plasma_pistol' + '\\',
         # BOOT 1 (user: 'volume can be tuned down a bit'): the bolt's fire -2 dB against the default -3 (`gain` is
-        # the absolute gain base, C2's note)
-        'gain': {'bs_fire': -5.0, 'bs_fire_lod': -5.0},
+        # the absolute gain base, C2's note); BOOT 6 (user): the blast the same -2 dB
+        'gain': {'bs_fire': -5.0, 'bs_fire_lod': -5.0, 'bs_blast': -5.0, 'bs_blast_lod': -5.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_boltshot_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_boltshot_graphs_before_sounds',

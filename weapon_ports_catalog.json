@@ -14425,6 +14425,378 @@
    "anims": {
     "reload": 0.852941
    }
+  },
+  {
+   "weapon": "Boltshot",
+   "source": "Halo 4",
+   "donor": "Magnum",
+   "default_on": true,
+   "desc": "Halo 4's Boltshot carried into Halo 2 with its own model, textures, sounds and its own Halo 4 first-person animations for both species: a Forerunner sidearm that fires a hardlight bolt on a tap, or, held for 0.6 s, a close-range blast of pellets that overheats the gun. Balanced through the Magnum (the bolt) and the Shotgun (the blast).",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Fire Recovery Time",
+     "block": "Barrels",
+     "value": 0.05,
+     "card": "Rate of Fire",
+     "original": 0.1,
+     "index": 0,
+     "note": "the bolt: Halo 4's 0.1 x the Magnum's 0.1 / 0.2 (20/s cap; fires 15/s)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Error Angle",
+     "block": "Barrels",
+     "value": 0.667,
+     "card": "Accuracy",
+     "original": 0.4,
+     "nth": 1,
+     "index": 0,
+     "note": "the bolt: 0.4 x 0.25 / 0.15"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Error Angle Max",
+     "block": "Barrels",
+     "value": 1.714,
+     "card": "Accuracy",
+     "original": 2.0,
+     "nth": 1,
+     "index": 0,
+     "note": "the bolt: 2 x 1.5 / 1.75"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Rounds Loaded Maximum",
+     "block": "Magazines",
+     "value": 15,
+     "card": "Ammo Loaded",
+     "original": 10,
+     "note": "user 4a: 10 x 12 / 8 = 15"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Rounds Reloaded",
+     "block": "Magazines",
+     "value": 15,
+     "card": "Ammo Loaded",
+     "original": 10,
+     "note": "the whole magazine"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Rounds Total Initial",
+     "block": "Magazines",
+     "value": 45,
+     "card": "Ammo Inventory",
+     "original": 30,
+     "note": "30 x 36 / 24"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Rounds Inventory Maximum",
+     "block": "Magazines",
+     "value": 45,
+     "card": "Ammo Inventory",
+     "original": 30,
+     "note": "40 x 60 / 40 = 60 total - 15 loaded"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Autoaim Angle",
+     "block": null,
+     "value": 3.0,
+     "card": "Autoaim",
+     "original": 2.25,
+     "note": "x1 of the H2 Magnum's (Halo 4's mode blocks match)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 12.0,
+     "card": "Autoaim",
+     "original": 20.0,
+     "note": "x1 of the H2 Magnum's"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Magnetism Angle",
+     "block": null,
+     "value": 6.0,
+     "card": "Autoaim",
+     "original": 5.0,
+     "nth": 1,
+     "note": "x1 of the H2 Magnum's"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 16.0,
+     "card": "Autoaim",
+     "original": 20.0,
+     "nth": 1,
+     "note": "x1 of the H2 Magnum's"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Projectiles Per Shot",
+     "block": "Barrels",
+     "value": 10,
+     "card": "Projectiles Per Shot",
+     "original": 15,
+     "index": 1,
+     "note": "the blast: 15 x 10 / 15 pellets"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Rounds Per Shot",
+     "block": "Barrels",
+     "value": 7,
+     "card": null,
+     "original": 5,
+     "index": 1,
+     "note": "user 4a: 7 rounds a blast of the 15 (two blasts a magazine); fixed, no card"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Minimum Error",
+     "block": "Barrels",
+     "value": 9.333,
+     "card": "Accuracy",
+     "original": 3.5,
+     "nth": 1,
+     "index": 1,
+     "note": "the blast cone: 3.5 x 8 / 3"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Error Angle",
+     "block": "Barrels",
+     "value": 9.333,
+     "card": "Accuracy",
+     "original": 3.5,
+     "nth": 1,
+     "index": 1,
+     "note": "the blast cone: 3.5 x 8 / 3"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Error Angle Max",
+     "block": "Barrels",
+     "value": 11.667,
+     "card": "Accuracy",
+     "original": 3.5,
+     "nth": 1,
+     "index": 1,
+     "note": "the blast cone: 3.5 x 10 / 3"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_bolt",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 360.0,
+     "card": "Projectile Velocity",
+     "original": 2700.0,
+     "note": "2700 x 400 / 3000"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_bolt",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 360.0,
+     "card": "Projectile Velocity",
+     "original": 2700.0,
+     "note": "2700 x 400 / 3000"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_blast",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 120.0,
+     "card": "Projectile Velocity",
+     "original": 480.0,
+     "note": "480 x 120 / 480"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_blast",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 120.0,
+     "card": "Projectile Velocity",
+     "original": 480.0,
+     "note": "480 x 120 / 480"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_blast",
+     "field": "Maximum Range",
+     "block": null,
+     "value": 6.769,
+     "card": "Projectile Range",
+     "original": 5.5,
+     "note": "5.5 x 8 / 6.5"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_blast",
+     "field": "Air Damage Range",
+     "block": null,
+     "value": 8.333,
+     "card": "Projectile Range",
+     "original": 2.5,
+     "note": "falloff start 2.5 x 5 / 1.5"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\boltshot\\projectiles\\boltshot_blast",
+     "field": "Air Damage Range Max",
+     "block": null,
+     "value": 8.533,
+     "card": "Projectile Range",
+     "original": 4.0,
+     "note": "falloff end 4 x 8 / 3.75"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_bolt",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 5.3333,
+     "card": "Bullet Damage",
+     "original": 7.5,
+     "note": "the bolt: 7.5 x 8 / 15; fire rule x1.33333 (by hand 2026-12-15: the Balanced bolt fires 15/s, the ratio rule meant 20/s (source fires 10/s))"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_bolt",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 5.3333,
+     "card": "Bullet Damage",
+     "original": 7.5,
+     "note": "the bolt: 7.5 x 8 / 15; fire rule x1.33333 (by hand 2026-12-15: the Balanced bolt fires 15/s, the ratio rule meant 20/s (source fires 10/s))"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_bolt",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 5.3333,
+     "card": "Bullet Damage",
+     "original": 7.5,
+     "note": "the bolt: 7.5 x 8 / 15; fire rule x1.33333 (by hand 2026-12-15: the Balanced bolt fires 15/s, the ratio rule meant 20/s (source fires 10/s))"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_blast",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 10.0,
+     "card": "Bullet Damage",
+     "original": 6.0,
+     "note": "a pellet at range: 6 x 5 / 3"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_blast",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 15.714,
+     "card": "Bullet Damage",
+     "original": 10.0,
+     "note": "a pellet: 10 x 16.5 / 10.5"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\boltshot\\damage_effects\\boltshot_blast",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 15.714,
+     "card": "Bullet Damage",
+     "original": 10.0,
+     "note": "a pellet: 10 x 16.5 / 10.5"
+    },
+    {
+     "class": "nhdt",
+     "tag": "ui\\hud\\boltshot",
+     "field": "Fullscreen Sequence Index",
+     "block": "Bitmap Widgets",
+     "index": 2,
+     "value": 1,
+     "card": null,
+     "original": 0,
+     "note": "ammo meter right: the 15-pip art (sequence 1) for the 15-round Balanced magazine"
+    },
+    {
+     "class": "nhdt",
+     "tag": "ui\\hud\\boltshot",
+     "field": "Halfscreen Sequence Index",
+     "block": "Bitmap Widgets",
+     "index": 2,
+     "value": 1,
+     "card": null,
+     "original": 0,
+     "note": "ammo meter right: the 15-pip art (sequence 1) for the 15-round Balanced magazine"
+    },
+    {
+     "class": "nhdt",
+     "tag": "ui\\hud\\boltshot",
+     "field": "Fullscreen Sequence Index",
+     "block": "Bitmap Widgets",
+     "index": 3,
+     "value": 1,
+     "card": null,
+     "original": 0,
+     "note": "ammo meter left: the 15-pip art (sequence 1) for the 15-round Balanced magazine"
+    },
+    {
+     "class": "nhdt",
+     "tag": "ui\\hud\\boltshot",
+     "field": "Halfscreen Sequence Index",
+     "block": "Bitmap Widgets",
+     "index": 3,
+     "value": 1,
+     "card": null,
+     "original": 0,
+     "note": "ammo meter left: the 15-pip art (sequence 1) for the 15-round Balanced magazine"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\boltshot\\boltshot",
+     "field": "Rounds Total Maximum",
+     "block": "Magazines",
+     "value": 60.0,
+     "card": "Magazine",
+     "original": null,
+     "note": "derived from Rounds Inventory Maximum + Rounds Loaded Maximum"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\pistol\\fp_boltshot\\fp_boltshot",
+   "anims": {
+    "reload": 0.921569
+   }
   }
  ],
  "Halo 3: ODST": [
