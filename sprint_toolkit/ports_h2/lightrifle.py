@@ -170,6 +170,15 @@ PORT = {
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['light_rifle', r'light_rifle\fp_light_rifle'],
         'fine_weld': True,
+        # POINT 4, THE FIRING LIGHT-UP (check 10, 2026-12-15): Halo 4's materials carry NO functions (h4_material_dump);
+        # the light-up is its FIRING EFFECT (homingrifle_firing ev1: hardlight sprites at the gun's own markers --
+        # front_hardlight 0.032-0.046 wu, rear_hardlight 0.021-0.042, front_hardlight_lower 0.025, iris_blade 0.026-0.035).
+        # Attachments draw at the WORLD model's markers (C3), so C3's FP GLOW CARDS on those markers, their colour driven
+        # by the weapon's `illumination` (every shot, decaying over the barrel's 0.04 s illumination recovery: Halo 1's
+        # A_out); sizes from Halo 4's radii (cm, a card is 2 r)
+        'fp_cards': ([{'marker': mk, 'material': 'light_rifle_fire_glow', 'size': sz}
+                      for mk, sz in (('front_hardlight', 6.0), ('rear_hardlight', 5.0), ('front_hardlight_lower', 4.0),
+                                     ('iris_blade', 3.0))]),
     },
 
     # step 2 -- kind 'h3' with prepared PNGs for the metals (the Boltshot's colour mode: Halo 4's colour map has a SOLID
@@ -189,7 +198,10 @@ PORT = {
                     (H4 + SBM + 'storm_forerunner_rifle_normal.bitmap', 'light_rifle_bump',
                      r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'bump_snorm', (1024, 512)),
                     (H4 + SBM + 'storm_forerunner_rifle_diff.bitmap', 'light_rifle_glow',
-                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('tint', ORANGE, 0), (1024, 512))],
+                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('tint', ORANGE, 0), (1024, 512)),
+                    # the firing glow cards' sprite (C3's: Halo 4's glow_soft, a white soft disc)
+                    (H4 + r'fx\reach\bitmaps\flash\glow_soft.bitmap', 'light_rifle_fire_glow',
+                     r'objects\weapons\rifle\assault_rifle\bitmaps\assault_rifle_compass', None, (64, 64))],
         'shaders': [
             ('light_rifle_body', r'objects\weapons\rifle\smg\shaders\smg_bare_metal', {
                 r'objects\weapons\rifle\smg\bitmaps\smg_bump_active_camo': LR + r'\bitmaps\light_rifle_bump',
@@ -203,6 +215,9 @@ PORT = {
                 r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_illum': LR + r'\bitmaps\light_rifle_glow',
                 r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_bump': LR + r'\bitmaps\light_rifle_bump',
                 r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon': LR + r'\bitmaps\light_rifle'}),
+            # the firing glow cards (geometry `fp_cards`): the AR compass (additive), colour by `illumination` (step 3)
+            ('light_rifle_fire_glow', r'objects\weapons\rifle\assault_rifle\shaders\assault_rifle_compass',
+             {r'objects\weapons\rifle\assault_rifle\bitmaps\assault_rifle_compass': LR + r'\bitmaps\light_rifle_fire_glow'}),
         ],
         'report_rows': [(LR + r'\bitmaps\light_rifle_bump', 'the port'),
                         (r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'Bungie SMG')],
@@ -230,7 +245,17 @@ PORT = {
                    # the scope art's colour (the Needle Rifle's recipe): a clone of the reticle's widget_simple_flash_red
                    + [(r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\lightrifle_scope_art.shader')]),
         # its normal_color, both species: Halo 1's approved scope orange 255 / 120 / 30 (BGR 1e78ff)
-        'function_edits': [(r'ui\hud\lightrifle_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e78ff', '1e78ff'))],
+        'function_edits': [(r'ui\hud\lightrifle_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e78ff', '1e78ff')),
+                           # the firing glow cards (C3's recipe): the compass clone's CONSTANT white -> a type-2 transition,
+                           # input 0 black (additive: nothing), input 1 Halo 4's orange 255, 140, 20 (BGRA)
+                           (LR + r'\shaders\light_rifle_fire_glow.shader',
+                            '01200000ffffffff0000000000000000ffffff000000803f0000803f',
+                            '02200300000000ff0000000000000000148cffff000000000000803f000000000000803f')],
+        # its input: the weapon's `illumination` (every shot); the template's environment layer renamed so step 4 can
+        # set it black (C3 boot 2: it drew noise)
+        'string_id_renames': [(LR + r'\shaders\light_rifle_fire_glow.shader', {'alpha_blend_color': 'environment_color'})],
+        'string_id_fills': [(LR + r'\shaders\light_rifle_fire_glow.shader', 'input name', 'animation properties', 0, 0,
+                             'illumination')],
         # barrel 1's flags 3584 -> 3588 ('can fire with partial ammo', C3's rule): `python ports_h2\lightrifle.py
         # --flags1` (h2_port_numbers cannot write a CDATA-printed long flags, and h2_port_weapon's byte_edits check reads
         # the CDATA row as empty -- it would refuse a correct edit)
@@ -369,6 +394,8 @@ PORT = {
             (PJC, 'water gravity scale', '', 0, 0, 0.2, {'anchor': ('air damage range', 8)}),
             (DM + r'\light_rifle_bolt.damage_effect', 'active camouflage damage', '', 0, 0, 1.0),
             (DM + r'\light_rifle_combined.damage_effect', 'active camouflage damage', '', 0, 0, 0.25),
+            # the firing glow cards' environment layer off (C3 boot 2: step 3 renamed the slot)
+            (LR + r'\shaders\light_rifle_fire_glow.shader', 'const color', 'parameters', 3, 0, [0.0, 0.0, 0.0]),
             # the scope halves (step 7, `scope` images: 859 x 967 bitmap px each, registered at their top-left
             # corner): offsets in bitmap px from the screen centre (the Needle Rifle's picture at -512, -512)
             (r'ui\hud\lightrifle.new_hud_definition', 'fullscreen offset', 'bitmap widgets', 4, 0, [-859, -483]),
@@ -379,6 +406,65 @@ PORT = {
              "the pace (= 2.5/s)"),
             ('reload time', 'the FP animation drives it: the tag field 0'),
         ],
+    },
+
+    # make_port_catalog_h2.py lightrifle: the BALANCED rows (user 4a 2026-12-15: the Battle Rifle for both modes, plasma_fast
+    # kept). Per mode with explicit barrel index (C3's way), over an EMPTY table (balance_LightRifle_Halo4_to_Halo2.json).
+    # x H2 BR / H4 storm_br: damage 6 / 5.8333 (x1.028571), the burst rate 15 / 30, recovery 0.26 / 0.3 (x0.866667),
+    # speed 400 / 3000, range 40 / 250, error min 0.3 / 0.15 (x2) and max 0.6 / 0.5 (the scoped 0.15 -> 0.5 = Halo 4's BR's
+    # own: the H2 BR's 0.3 -> 0.6; the burst's flat 0.15 x2 both ends, the Suppressor's inverted-pair rule), aim the same
+    # mode block both sides -> x1 of the H2 BR's (3 / 17, 6 / 21); magazine / ammo / zoom x1 (no rows); reload the H2 BR's
+    # reload_empty 58 frames over Halo 4's BR's 68 (x0.852941)
+    'catalog': {
+        'table': 'balance_LightRifle_Halo4_to_Halo2.json',
+        'weapon_tag': LR + r'\light_rifle',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': LR + r'\light_rifle', 'field': f, 'block': blk, 'value': v, 'card': card,
+              'original': o, **({'nth': nth} if nth else {}), **({'index': idx} if idx is not None else {}),
+              'note': note}
+             for f, blk, nth, idx, v, o, card, note in (
+                # THE BURST (barrel 0)
+                ('Rounds Per Second', 'Barrels', 0, 0, 15.0, 30.0, 'Rate of Fire', "the burst's spacing: 30 x 15 / 30 (the H2 BR's)"),
+                ('Rounds Per Second Max', 'Barrels', 0, 0, 15.0, 30.0, 'Rate of Fire', "the burst's spacing: 30 x 15 / 30"),
+                ('Fire Recovery Time', 'Barrels', 0, 0, 0.26, 0.3, 'Rate of Fire', 'the burst: 0.3 x 0.26 / 0.3'),
+                ('Error Angle', 'Barrels', 1, 0, 0.3, 0.15, 'Accuracy', 'the burst: 0.15 x 0.3 / 0.15'),
+                ('Error Angle Max', 'Barrels', 1, 0, 0.3, 0.15, 'Accuracy', "the burst's flat cone: the minimum's ratio both ends"),
+                # THE SCOPED SHOT (barrel 1)
+                ('Fire Recovery Time', 'Barrels', 0, 1, 0.346667, 0.4, 'Rate of Fire', 'the scoped shot: 0.4 x 0.26 / 0.3'),
+                ('Error Angle', 'Barrels', 1, 1, 0.3, 0.15, 'Accuracy', 'the scoped shot: 0.15 x 0.3 / 0.15'),
+                ('Error Angle Max', 'Barrels', 1, 1, 0.6, 0.5, 'Accuracy', 'the scoped shot: 0.5 x 0.6 / 0.5'),
+                # AIM (Halo 4's mode blocks match: x1 of the H2 BR's)
+                ('Autoaim Angle', None, 0, None, 3.0, 2.25, 'Autoaim', "x1 of the H2 Battle Rifle's"),
+                ('Autoaim Range', None, 0, None, 17.0, 20.0, 'Autoaim', "x1 of the H2 Battle Rifle's"),
+                ('Magnetism Angle', None, 1, None, 6.0, 5.0, 'Autoaim', "x1 of the H2 Battle Rifle's"),
+                ('Magnetism Range', None, 1, None, 21.0, 20.0, 'Autoaim', "x1 of the H2 Battle Rifle's"))]
+            + [{'class': 'proj', 'tag': LR + r'\projectiles\light_rifle_' + pj, 'field': f, 'block': None, 'value': v,
+                'card': card, 'original': o, 'note': note}
+               for pj in ('bolt', 'combined') for f, v, o, card, note in (
+                ('Initial Velocity', 400.0, 3000.0, 'Projectile Velocity', '3000 x 400 / 3000'),
+                ('Final Velocity', 400.0, 3000.0, 'Projectile Velocity', '3000 x 400 / 3000'),
+                ('Maximum Range', 40.0, 250.0, 'Projectile Range', '250 x 40 / 250'))]
+            + [{'class': 'jpt!', 'tag': DM + '\\light_rifle_' + dm, 'field': f, 'block': None, 'value': v, 'card': card,
+                'original': o, 'note': note}
+               for dm, v, o, what in (('bolt', 5.485714, 5.333333, 'a burst round'), ('combined', 24.171429, 23.5, 'the scoped shot'))
+               for f, card, note in (('Damage Lower Bound', 'Bullet Damage', what + ': x 6 / 5.8333'),
+                                     ('Damage Upper Bound', 'Bullet Damage', what + ': x 6 / 5.8333'),
+                                     ('Damage Upper Bound Max', 'Bullet Damage', what + ': x 6 / 5.8333'))]),
+        'fp_animations': r'objects\characters\*\fp\weapons\rifle\fp_light_rifle\fp_light_rifle',
+        # built at Halo 4's own 73 frames (reload_empty); the H2 BR's reload_empty is 58, Halo 4's BR's 68
+        'reload_mult': round(58.0 / 68.0, 6),
+        # FIRE RULE (user 2026-11-24: 'Apply them all'), by hand (one ratio per mode, no chain table): the BURST at 15/s
+        # fires 15/s (2 ticks), its 0.26 recovery 8 ticks: the cycle 0.400 s against the intended 2 / 15 + 0.26 =
+        # 0.393 (1.7 %: no correction). The SCOPED shot's 0.3467 fires every 11 ticks = 0.3667 s, 5.8 % slower than the
+        # ratio meant (Halo 4's 0.4 = 12 ticks exactly) -> k = 0.3667 / 0.3467 = 1.057692 on its damage
+        'fire_rule_damage': {'k': 1.057692, 'tags': [DM + r'\light_rifle_combined'],
+                             'why': 'by hand 2026-12-15: the Balanced scoped recovery 0.3467 s fires every 11 ticks '
+                                    '(0.3667 s), the ratio rule meant 0.3467'},
+        'desc': ("Halo 4's LightRifle carried into Halo 2 with its own model, textures, sounds, scope and its own Halo 4 "
+                 "first-person animations for both species: a Forerunner rifle that fires 3-round bursts from the hip "
+                 "and a single stronger shot for 3 rounds when zoomed. Balanced through the Battle Rifle."),
     },
 
     # step 4b -- port_field_audit.py --port h2:lightrifle: Halo 4's LightRifle against the Halo 4 twin of each tag the
@@ -583,8 +669,8 @@ PORT = {
             'first_person:melee_strike_2': [('lr_melee2', 0)],
             'first_person:reload_empty': [('lr_reload', 0)],
             'first_person:reload_full': [('lr_reload', 0)],
-            'first_person:posing:var1': [('lr_pose1_a', 0), ('lr_pose1_b', 60)],
-            'first_person:posing:var2': [('lr_pose2_a', 0), ('lr_pose2_b', 65)]}},
+            'first_person:posing:var1': [('lr_pose1', 0)],
+            'first_person:posing:var2': [('lr_pose2', 0)]}},
         'drop_ik': ['masterchief'],
         'clear_sound_ref_flags': True,
         'weights': {'first_person:posing:var1': 0.5, 'first_person:posing:var2': 0.5},
@@ -624,7 +710,8 @@ PORT = {
     # 0x24703240 / 0x25a3b2c9, the crack 0x312206ad: Halo 1's lr_fire) and blend 0x286f00ae (heavier, 2.2-3.2 s
     # layers: randoms 0x02cce38e / 0x290abf0d / 0x33255688 + sound 0x3dcef1e9) = THE SCOPED SHOT's own (Halo 1 never
     # ported it). One sound per Halo 4 cue (the frame_event_list): ready @0, melee 1 / 2 @0, both reloads the
-    # reload_empty foley @0, posing var1 idle_b part 1 @0 / part 2 @60, var2 idle_a part 1 @0 / part 2 @65. Flyby:
+    # reload_empty foley @0, posing var1 idle_b part 1 @0 / part 2 @60, var2 idle_a part 1 @0 / part 2 @65 (each pair
+    # folded into one sound: the seed's six slots). Flyby:
     # Halo 4's whizby SMALL on the bolt, LARGE on the scoped shot; impact C3's (the bolt's look is C3's)
     'sounds': {
         'weapon': WP,
@@ -642,10 +729,10 @@ PORT = {
             'lr_melee1': ['play_wea_lightrifle_melee_1'],
             'lr_melee2': ['play_wea_lightrifle_melee_2'],
             'lr_reload': ['play_npc_storm_fp_forerunner_rifle_foley_first_person_reload_empty'],
-            'lr_pose1_a': ['play_wea_lightrifle_idle_b_part_1'],
-            'lr_pose1_b': ['play_wea_lightrifle_idle_b_part_2'],
-            'lr_pose2_a': ['play_wea_lightrifle_idle_a_part_1'],
-            'lr_pose2_b': ['play_wea_lightrifle_idle_a_part_2'],
+            # the Carbine seed graph has SIX sound slots for eight cues: each posing pair FOLDED into one sound at frame
+            # 0, part 2 at its own frame (60 / 65 at 30 fps; h2_port_sounds `~` delay, new opt-in)
+            'lr_pose1': ['play_wea_lightrifle_idle_b_part_1', 'play_wea_lightrifle_idle_b_part_2~2.0'],
+            'lr_pose2': ['play_wea_lightrifle_idle_a_part_1', 'play_wea_lightrifle_idle_a_part_2~2.166667'],
             'lr_zoom_in': ['play_weapons_storm_homing_rifle_player_zoom_in'],
             'lr_zoom_out': ['play_weapons_storm_homing_rifle_player_zoom_out'],
             'lr_drop': ['play_wea_drop_rifle_shotgun_nonplayer'],
@@ -660,8 +747,7 @@ PORT = {
                    'lr_ready': ('lr_ready', 'weapon_ready'),
                    'lr_melee1': ('lr_melee1', 'weapon_melee'), 'lr_melee2': ('lr_melee2', 'weapon_melee'),
                    'lr_reload': ('lr_reload', 'weapon_reload'),
-                   'lr_pose1_a': ('lr_pose1_a', 'weapon_animation'), 'lr_pose1_b': ('lr_pose1_b', 'weapon_animation'),
-                   'lr_pose2_a': ('lr_pose2_a', 'weapon_animation'), 'lr_pose2_b': ('lr_pose2_b', 'weapon_animation'),
+                   'lr_pose1': ('lr_pose1', 'weapon_animation'), 'lr_pose2': ('lr_pose2', 'weapon_animation'),
                    'lr_zoom_in': ('lr_zoom_in', 'weapon_ready'), 'lr_zoom_out': ('lr_zoom_out', 'weapon_ready'),
                    'lr_drop': ('lr_drop', 'object_impacts'),
                    'lr_flyby': ('lr_flyby', 'projectile_flyby'), 'lr_flyby_large': ('lr_flyby_large', 'projectile_flyby'),
@@ -680,8 +766,8 @@ PORT = {
                          (FX + r'\light_rifle_bolt.material_effects', r'sound\weapons\boltshot_port\bs_drop', 'lr_drop'),
                          (FX + r'\light_rifle_bolt.material_effects', r'sound\weapons\boltshot_port\bs_impact', 'lr_impact')],
         # the Carbine seed's 6 references (both species) onto the port's FP sounds
-        'graph_sounds': (('carbine_posing1', 'lr_pose1_a'), ('carbine_posing2', 'lr_pose2_a'),
-                         ('carbine_posing3', 'lr_pose1_b'), ('melee_2nd_hit', 'lr_melee2'),
+        'graph_sounds': (('carbine_posing1', 'lr_pose1'), ('carbine_posing2', 'lr_pose2'),
+                         ('carbine_posing3', 'lr_melee1'), ('melee_2nd_hit', 'lr_melee2'),
                          ('ready', 'lr_ready'), ('reload_empty', 'lr_reload')),
         'graph_sound_dir': r'sound\weapons\covenant_carbine' + '\\',
         'gain': {},
