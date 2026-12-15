@@ -1177,6 +1177,54 @@ what the Boltshot taught" last.
 > Halo 4's m020 entry. The gun's own FP flashlight question belongs to the h2-gun-flashlight session: leave it there.
 > Then the COMMON DONE of "Step 11", "C3: what the Boltshot taught" last.
 
+### Step 12: C4 LightRifle ALONE (prepared 2026-12-15)
+
+User, 2026-12-15: "The Boltshot port is done. Start the next one." ONE session, with no other port session on the H2 kit.
+Done before it: 17 ports (wave A, S1, the SAW rework, wave B, C1-C3). The 13-level rebuild has still NOT run (the user's
+go). The LightRifle is the first Halo 4 BURST rifle with a SCOPE: a 3-round burst unscoped, one shot scoped (Halo 4
+`latch-zoom`: zoomed = another barrel). Halo 1 could not port the scoped mode (its burst is a charge); Halo 2 HAS a
+Latch-Zoom trigger, so the scoped mode may be native here (UNVERIFIED: the port decides it).
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C4 LightRifle | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 11", plus "C3: what the Boltshot taught" (a second barrel shares the magazine, heat per shot,
+the per-mode catalog rows, the impact CHAIN), the shared notes' `c3_boltshot_progress.md`, "B1: what the DMR taught" (the
+Battle Rifle donor, burst to single shot, h2_port_scope), H1_PORT_PLAN "C4: what the LightRifle taught" and PORTING
+"Halo 1: the LightRifle, wave C4" (the polyart scope tools, the burst-by-spew-time rule, the three Armed-boot looks).
+COMMON DONE: as "Step 11", "C4: what the LightRifle taught" last.
+
+### The LightRifle (C4), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the LIGHTRIFLE into Halo 2 (H2_PORT_PLAN.md wave C, #C4, "Step 12"). Source: Halo 4,
+> `objects\weapons\rifle\storm_forerunner_rifle\storm_forerunner_rifle` (H4EK), on the Halo 4 route (`c1_halo4_route.md`,
+> C2's RULES; copy `ports_h2/suppressor.py` / `boltshot.py` section by section).
+> Your config: ports_h2/lightrifle.py (a stub). Reserved: prefix `lr2`, glyph U+E14D (DECIMAL 57677),
+> `objects\weapons\rifle\light_rifle`, effects `effects\objects\weapons\rifle\light_rifle`, FP graph
+> `weapons\rifle\fp_light_rifle\fp_light_rifle`, HUD `ui\hud\lightrifle` + `lightrifle_*`, sounds
+> `sound\weapons\lightrifle_port`, catalog name `LightRifle`, port_volume 0.18.
+> STEP 4a WITH ME first: candidates in the config (provisional the BATTLE RIFLE, one hop: Halo 4 storm_br <-> Halo 2's
+> BR, both burst rifles with one zoom; alternatives the Magnum (Halo 1's pick), the Covenant Carbine, the Sniper Rifle;
+> peers BR, Carbine, Magnum, Sniper, DMR). If the scoped mode is native, it needs a yardstick of its own (C3's ONE
+> YARDSTICK PER MODE): show the burst's rows and the scoped shot's side by side.
+> NEW for this port: (1) THE SCOPED MODE: read Halo 2's Latch-Zoom trigger (primary / secondary barrel, what the
+> zoom switches) on the stock weapons that use it BEFORE choosing a donor: the Battle Rifle (burst, magazine 36) or the
+> Covenant Carbine (2 barrels under latch-zoom). If Halo 2 cannot switch barrels on zoom, say so with the bytes and ask
+> me (Halo 1 shipped the burst only); (2) THE BURST under the reset rule: Halo 2's BR burst mechanism against Halo 4's
+> (rounds per burst, spew time); Halo 1's rule (burst rounds follow the spew TIME, start at 0.15 s) is an observation
+> of Halo 1 -- measure Halo 2's; (3) THE POLYART SCOPE: Halo 4 scopes have no bitmaps; Halo 1's h4_polyart /
+> h4_polyart_scope rasterize them, Halo 2's h2_port_scope (B1) places a scope: join the two; (4) THE FORERUNNER LOOK:
+> the firing light-up (C1 rule 2: read the materials' FUNCTIONS -- a firing-driven glow may be one), the hardlight
+> impact as C3's CHAIN (test on SAND and GLASS, not only metal), and Halo 4 fire events whose real sounds sit behind a
+> SWITCH (listen-check thin fire sounds); (5) BEFORE the Armed boot check Halo 1's three looks the player never sees:
+> the third-person muzzle flash, the hit flash (Halo 4's own damage response), a visible bolt; then the Armed rules for
+> a TWO-handed port (shieldless Jackals, the Grunt half rate, every species at `--share 1`), the AI from Halo 4's m020
+> entry. Elites hold it as a rifle.
+> Then the COMMON DONE of "Step 12", "C4: what the LightRifle taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
