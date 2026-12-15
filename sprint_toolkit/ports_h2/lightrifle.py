@@ -9,7 +9,7 @@ PORT = {
     'wave': 'C4',
     'name': 'LightRifle',
     'source': 'Halo 4',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\rifle\\storm_forerunner_rifle\\storm_forerunner_rifle',
     'reservations': {
         'message_prefix': 'lr2',

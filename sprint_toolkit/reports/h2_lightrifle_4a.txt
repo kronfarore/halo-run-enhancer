@@ -1,0 +1,134 @@
+Elite minor  shield  105.0 (energy_shield_thin_cov_elite)  body   45.0 (hard_metal_thin_cov_elite)
+     bullet_fast  shield x1      body x1
+     bullet_slow  shield x1      body x1
+     plasma_fast  shield x1      body x1
+     carbine      shield x1      body x1
+     sniper       shield x2      body x1
+Brute minor  shield    0.0 ()  body  250.0 (tough_organic_flesh_brute)
+     bullet_fast  shield x0      body x1
+     bullet_slow  shield x0      body x0.5
+     plasma_fast  shield x0      body x1
+     carbine      shield x0      body x1
+     sniper       shield x0      body x1
+Grunt minor  shield    0.0 ()  body   40.0 (soft_organic_flesh_grunt)
+     bullet_fast  shield x0      body x1
+     bullet_slow  shield x0      body x1
+     plasma_fast  shield x0      body x1
+     carbine      shield x0      body x1
+     sniper       shield x0      body x1
+Jackal minor shield    0.0 (energy_shield_thick_cov_jackal)  body   60.0 (soft_organic_flesh_jackal)
+     bullet_fast  shield x0      body x1
+     bullet_slow  shield x0      body x1
+     plasma_fast  shield x0.5    body x1
+     carbine      shield x1      body x1
+     sniper       shield x1      body x1
+
+H2 BR: 6 bullet_fast, rate [15.0, 15.0] burst [3.0, 3.0] recovery 0.26, mag 36, ammo (108.0, 144.0), reload 1.93 s, vel (400.0, 400.0), range 40.0, err [0.3, 0.6], aim (3.0, 17.0), zoom (1.0, [2.0, 2.0])
+
+H2 Magnum: 8 bullet_slow, rate [10.0, 10.0] burst [1.0, 1.0] recovery 0, mag 12, ammo (36.0, 60.0), reload 1.57 s, vel (400.0, 400.0), range 40.0, err [0.25, 1.5], aim (3.0, 12.0), zoom (0.0, [0.0, 0.0])
+
+H2 Carbine (barrel 1): 11 plasma_fast, rate [7.142857142857142, 7.142857142857142] burst [1.0, 1.0] recovery 0, mag 18, ammo (36.0, 90.0), reload 2.30 s, vel (400.0, 400.0), range 40.0, err [0.3, 0.6], aim (3.0, 17.0), zoom (1.0, [2.0, 2.0])
+
+H2 Sniper: 45 bullet_fast, rate [2.0, 2.0] burst [1.0, 1.0] recovery 0, mag 4, ammo (12.0, 24.0), reload 2.40 s, vel (1200.0, 1200.0), range 120.0, err [0.5, 0.5], aim (1.0, 10.0), zoom (2.0, [3.5, 9.5])
+
+=========== THE BURST (unzoomed, barrel 0) ===========
+
+Halo 4 own (Original): 5.33 plasma_fast; burst 3 at 30/s (fires 30/s) + recovery 0.300 = cycle 0.367 s, 43.6 dps; mag 36 shots, reload 2.43 s; 3000 wu/s, range 250, error 0.15 flat, aim 2.25/20 5/20, zoom 3x
+     Elite minor    29 rounds  3.33 s
+     Brute minor    47 rounds  7.67 s
+     Grunt minor     8 rounds  0.77 s
+     Jackal minor   12 rounds  1.17 s
+
+BR ratio (prov.): 5.49 bullet_fast; burst 3 at 15/s (fires 15/s) + recovery 0.260 = cycle 0.393 s, 41.8 dps; mag 36 shots, reload 2.08 s; x1.029 damage, bullet_fast, recovery x0.867, reload x0.853
+     Elite minor    28 rounds  3.6 s
+     Brute minor    46 rounds  7.83 s
+     Grunt minor     8 rounds  0.87 s
+     Jackal minor   11 rounds  1.27 s
+
+Magnum ratio (alt.): 2.84 bullet_slow; burst 3 at 30/s (fires 30/s) + recovery 0.150 = cycle 0.217 s, 39.4 dps; mag 54 shots, reload 2.43 s; x0.533 damage, bullet_slow, recovery x0.500, mag x1.50
+     Elite minor    53 rounds  4.0 s
+     Brute minor   176 rounds  20.37 s
+     Grunt minor    15 rounds  1.0 s
+     Jackal minor   22 rounds  1.63 s
+
+Carbine ratio (alt.): 5.87 plasma_fast; burst 3 at 30/s (fires 30/s) + recovery 0.210 = cycle 0.277 s, 63.6 dps; mag 36 shots, reload 2.43 s; x1.100 damage, plasma_fast, recovery x0.700, mag x1.00
+     Elite minor    26 rounds  2.43 s
+     Brute minor    43 rounds  6.4 s
+     Grunt minor     7 rounds  0.6 s
+     Jackal minor   11 rounds  0.93 s
+
+Sniper ratio (alt.): 3.00 bullet_fast; burst 3 at 30/s (fires 30/s) + recovery 0.196 = cycle 0.262 s, 34.3 dps; mag 36 shots, reload 2.43 s; x0.562 damage, bullet_fast, recovery x0.652, mag x1.00
+     Elite minor    51 rounds  6.57 s
+     Brute minor    84 rounds  11.73 s
+     Grunt minor    14 rounds  1.1 s
+     Jackal minor   21 rounds  1.67 s
+
+=========== THE SCOPED SHOT (zoomed, barrel 1) ===========
+
+Halo 4 own (Original): 23.50 plasma_fast; a shot every 0.433 s (2.31 shots/s), 54.2 dps; mag 12 shots, reload 2.43 s; 3 rounds a shot (12 shots a magazine), error 0.15 -> 0.5
+     Elite minor     7 rounds  2.6 s
+     Brute minor    11 rounds  4.33 s
+     Grunt minor     2 rounds  0.43 s
+     Jackal minor    3 rounds  0.87 s
+
+BR ratio (prov.): 24.17 bullet_fast; a shot every 0.367 s (2.73 shots/s), 65.9 dps; mag 12 shots, reload 2.08 s; the burst's ratios
+     Elite minor     7 rounds  2.2 s
+     Brute minor    11 rounds  3.67 s
+     Grunt minor     2 rounds  0.37 s
+     Jackal minor    3 rounds  0.73 s
+
+Magnum ratio (alt.): 12.53 bullet_slow; a shot every 0.200 s (5.00 shots/s), 62.7 dps; mag 18 shots, reload 2.43 s; x0.533 damage, recovery x0.500, mag 54 = 18 shots
+     Elite minor    12 rounds  2.2 s
+     Brute minor    40 rounds  12.27 s
+     Grunt minor     4 rounds  0.6 s
+     Jackal minor    5 rounds  0.8 s
+
+Carbine ratio (alt.): 25.85 plasma_fast; a shot every 0.300 s (3.33 shots/s), 86.2 dps; mag 12 shots, reload 2.43 s; x1.100 damage, recovery x0.700, mag 36 = 12 shots
+     Elite minor     6 rounds  1.5 s
+     Brute minor    10 rounds  2.7 s
+     Grunt minor     2 rounds  0.3 s
+     Jackal minor    3 rounds  0.6 s
+
+Sniper ratio (alt.): 13.22 bullet_fast; a shot every 0.267 s (3.75 shots/s), 49.6 dps; mag 12 shots, reload 2.43 s; x0.562 damage, recovery x0.652, mag 36 = 12 shots
+     Elite minor    12 rounds  2.93 s
+     Brute minor    19 rounds  6.97 s
+     Grunt minor     4 rounds  0.8 s
+     Jackal minor    5 rounds  1.07 s
+
+=========== stock Halo 2 peers ===========
+
+Battle Rifle: 6.00 bullet_fast; burst 3 at 15/s (fires 15/s) + recovery 0.260 = cycle 0.393 s, 45.8 dps; mag 36 shots, reload 1.93 s; (stock)
+     Elite minor    25 rounds  3.2 s
+     Brute minor    42 rounds  7.0 s
+     Grunt minor     7 rounds  0.8 s
+     Jackal minor   10 rounds  1.2 s
+
+Magnum: 8.00 bullet_slow; a shot every 0.100 s (10.00 shots/s), 80.0 dps; mag 12 shots, reload 1.57 s; (stock)
+     Elite minor    19 rounds  3.27 s
+     Brute minor    63 rounds  13.53 s
+     Grunt minor     5 rounds  0.4 s
+     Jackal minor    8 rounds  0.7 s
+
+Carbine (barrel 1): 11.00 plasma_fast; a shot every 0.167 s (6.00 shots/s), 66.0 dps; mag 18 shots, reload 2.30 s; (stock)
+     Elite minor    14 rounds  2.17 s
+     Brute minor    23 rounds  5.8 s
+     Grunt minor     4 rounds  0.5 s
+     Jackal minor    6 rounds  0.83 s
+
+Sniper Rifle: 45.00 bullet_fast; a shot every 0.500 s (2.00 shots/s), 90.0 dps; mag 4 shots, reload 2.40 s; (stock)
+     Elite minor     3 rounds  1.0 s
+     Brute minor     6 rounds  4.4 s
+     Grunt minor     1 rounds  0.0 s
+     Jackal minor    2 rounds  0.5 s
+
+DMR (port, Original): 17.50 bullet_fast; a shot every 0.333 s (3.00 shots/s), 52.5 dps; mag 15 shots, reload 2.27 s; vel (3000.0, 3000.0) range 250.0 err [0.15, 2.0]
+     Elite minor     9 rounds  2.67 s
+     Brute minor    15 rounds  4.67 s
+     Grunt minor     3 rounds  0.67 s
+     Jackal minor    4 rounds  1.0 s
+
+DMR (port, Balanced): 10.57 bullet_fast; a shot every 0.233 s (4.29 shots/s), 45.3 dps; mag 15 shots, reload 1.90 s; vel (400.0, 400.0) range 40.0 err [0.019, 0.25]
+     Elite minor    15 rounds  3.27 s
+     Brute minor    24 rounds  7.03 s
+     Grunt minor     4 rounds  0.7 s
+     Jackal minor    6 rounds  1.17 s
