@@ -488,10 +488,11 @@ PORT = {
             (PJ, 'acceleration range', '', 0, 0, [0.0, 0.0]),
             (PJ, 'maximum range', '', 0, 0, 40.0),
             (PJ, 'air damage range', '', 0, 0, [0.0, 40.0]),
-            # 7.5 bullet (the Magnum's group), instantaneous acceleration 0.1
+            # 7.5 bullet (the Magnum's group)
             (DM + r'\boltshot_bolt.damage_effect', 'damage lower bound', '', 0, 0, 7.5),
             (DM + r'\boltshot_bolt.damage_effect', 'damage upper bound', '', 0, 0, [7.5, 7.5]),
-            (DM + r'\boltshot_bolt.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.1),
+            # the knock-back: Halo 4's 0.1 ratioed (4b list 2, the close-out re-check 2026-12-15): 0.1 / Magnum 0.35 x 0.2
+            (DM + r'\boltshot_bolt.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.0571429),
             # THE PELLET (the Shotgun bullet clone; 'damage scales based on distance' kept): 480 wu/s, 5.5 wu range,
             # 10 -> 6 over 2.5 .. 4 wu, acceleration 0.1
             (PJB, 'initial velocity', '', 0, 0, 480.0),
@@ -526,6 +527,7 @@ PORT = {
             # beyond the card-covered rows). List 2, the ratio Halo 4 Boltshot / its peer x the H2 peer:
             (WP, 'AI scariness', '', 0, 0, 4.8),                        # 2 / Fuel Rod 5 x 12
             (WP, 'active camo ding', '', 0, 0, 0.6),                    # 0.6 / 1 x 1
+            (WP, 'magnification range', '', 0, 0, [1.0, 1.0]),          # 1 / Fuel Rod 2 x 2 (inert at levels 0: a Zoom card SETS it)
             (DM + r'\boltshot_bolt.damage_effect', 'active camouflage damage', '', 0, 0, 0.075),   # 0.25 / Magnum 0.5 x 0.15
             (PJ, 'water gravity scale', '', 0, 0, 0.0),                 # 0 / the shard 0.2 x 0.2
             # list 3, Halo 4's own: the bolt's firing noise loud (the fuel rod's shout); prediction instant on both
@@ -651,7 +653,7 @@ PORT = {
             'magazine / aim / velocity / range / damage / acceleration (list 2)': "card-covered: Original = Halo 4's "
                 "own, Balanced = the catalog rows (4a)",
             "magnetism range / angle 'by name (closest path)' and magnification range (list 2)": "misfires on another "
-                "struct; magnification levels 0 (Halo 4's) makes the range inert",
+                "struct; the range now Halo 4's 1 (ratio; inert at levels 0: a Zoom card sets it)",
             'deviation angle (4 first struct, 2.25 mode block)': "no Halo 2 weapon sets it (zero everywhere, no anchor "
                 "to measure): aim from the mode block's autoaim / magnetism rows",
             'weapon type (Halo 4 plasma pistol)': "kept undefined: Halo 2's enum may carry hardcoded Plasma Pistol "
@@ -662,11 +664,47 @@ PORT = {
             'rider transfer scales (Halo 4 1 / 1)': "the Magnum's (the Rider Damage rule: no card from Reach on)",
             'ejection port recovery time 1 (barrel 1)': 'no ejection port animation',
             "triggers[1] 'spew' (Halo 4's second trigger)": 'the AI step (point 5) reads it with the _npc bolt',
-            'damage effect instantaneous acceleration 0.1 (list 2, the Magnum ratio suggests 0.057)': "Halo 4's 0.1 "
-                "kept in both modes: a knock-back, not a balance number (re-run 2026-12-15: list 2 = this + the inert "
-                "magnification range, both decided)",
-            'blast: damage reporting type shotgun / category shotgun / conical spread 3.5': "the Shotgun pellet "
-                "clone's (bullet); the spread is the barrel's cone (point 2)",
+            'blast (--section field_audit_blast, list 2 = 0): damage reporting type bolt pistol / category shotgun / '
+            'conical spread 3.5': "the Shotgun pellet clone's (reporting shotgun, category bullet: kill feed / the "
+                "bullet damage group); the spread is the barrel's cone (point 2)",
+            # the user's close-out re-check (2026-12-15: 'every ported step, especially 4b'), every list-3 / 4 / 5 row
+            # read against the PORT's value (the audit's 'target' column is the Fuel Rod donor's); list 2 = 0 in all
+            # five tags after the two rows above; every written value reads back (`h2_port_numbers.py boltshot --show`)
+            # weapon, list 3 (174: 109 no Halo 2 field -- object acceleration scales, functions, abandonment, unit
+            # scales, ground scale, secondary flags, aim falloff ranges / modes, ammopack, first time pickup type, low
+            # ammo threshold, fov scale / dof, Halo 4's firing struct / firing error / accuracy penalties / custom
+            # vectors, crate speed, campaign age, zoom time, ready playback scale, fp offset override)
+            'Halo 4 rows with no Halo 2 field (109 weapon, 91 projectile)': 'nothing to port',
+            'attachments 7 (Halo 4: charge / vent / plate effects at its markers) / the port 4': "the flak clone's "
+                "muzzle light + the charge cue (bs_charging lsnd, bs_charge / bs_charge_fp lights by primary_charged); "
+                "Halo 4's charge glows are the FP glow cards (point 3; 'good', boot 4)",
+            'old message index 6 / sort order 2': "the port's own pickup line (bsh2_*); sort order the clone's 0 "
+                "(Halo 4's weapon-list order)",
+            'object flags 2560 (Halo 4) / the port 4': "the Fuel Rod clone's (Halo 4's bits mean other things; world "
+                "model confirmed, boot 1)",
+            'heat 0.1 / 1 / 0.6 / 0.5, trigger latch-autofire / prediction charge / autofire 0.2 / 0.8 / secondary '
+            'action charge / charging 0.6 / charged 0.8 / overcharged discharge / flags 0, barrel 0 firing noise loud / '
+            'prediction instant / deceleration 0.5, barrel 1 prediction instant / illumination 0.04 / heat 1 / '
+            'minimum rounds 0': "Halo 4's own, written (`numbers` / `wiring`; read back)",
+            "barrel 1 flags 1541 (Halo 4 133122)": "the fuel rod's 1537 + 'can fire with partial ammo' (user, boot 2)",
+            'barrel damage effect reporting type (Halo 4 bolt pistol; the port flak cannon / teh guardians!!1)': "the "
+                "Fuel Rod clone's enums: no Halo 2 bolt pistol, the kill feed only",
+            'first person weapon offset 0,0,0': "Halo 4's (= the port's); the FP position is fp_anims + pin_base",
+            # weapon, list 4 (1) / list 5 (6)
+            "trigger flags 0 (list 4: Halo 4's pair agrees)": "written: 'autofire single action only' off (the PP's)",
+            'magazine reload time 0 (list 5; the Fuel Rod 5)': 'the FP animation drives the reload (skipped, above)',
+            'barrel 0 soft recovery 1, deceleration 0.25 on barrel 1 (list 5)': "Halo 4's, by anchor (read back)",
+            'barrel 0 / 1 first person offset 0.334 / -0.042 / -0.063 (list 5)': "the posed muzzle (C2's rule)",
+            'barrel 1 rounds per second 0 (list 5; the Fuel Rod 2)': "one release a pull (the GL's; skipped, above)",
+            # projectile, list 3 (94: 91 no Halo 2 field)
+            'projectile flags 131072 (Halo 4; the yardstick shard 131073) / 0': "bit 17 has no Halo 2 meaning; Halo 4's "
+                "bolt lacks bit 0 (oriented along velocity), so the shard clone's 0",
+            'projectile damage reporting type bolt pistol / plasma rifle': "the shard clone's enum (kill feed only)",
+            'water damage range 5..10': "Halo 4's, written",
+            # damage effect, list 3 (9)
+            'damage effect flags 4194306 (Halo 4) / 0': "bits 1 and 22 are Halo 4's Magnum's too (4718594), whose Halo "
+                "2 counterpart carries 0: the Magnum clone's 0",
+            'forward 35 / 0.12 / 0.2, outward 3 / 0.3 / 0.2': "Halo 4's push, written by anchor (read back)",
         },
     },
     'field_audit_blast': {
@@ -1087,6 +1125,8 @@ if __name__ == '__main__':
 # Closing checks (boot 7 / 8 builds): port_refs_audit 0 problems (own bolt / blast / triggers / damage, melee GLOBAL);
 #   port_sound_refs all OWN + KEEP bs_charging (the Fuel Rod's zoom sounds -> bs_ready); port_volume #fire/blast -5.17,
 #   rest -3.17, headroom 3.17 dB, none shared; check 10 (C2 flash clone, before boot 1); world model (boot 1); glyph
-#   U+E14C captured (2314a97); resident (palette in all 13). 4b re-run: list 2 = 2, both decided above. 5b:
+#   U+E14C captured (2314a97); resident (palette in all 13). 4b re-run (the user's close-out re-check): list 2 = 0 in
+#   all five tags (bolt + `--section field_audit_blast`) after the magnification range 1,1 and the knock-back 0.0571
+#   (kit_tag_diff: those two lines only); lists 3 / 4 / 5 decided row by row above; 86 written values read back. 5b:
 #   reports/h2_boltshot_5b.txt (bolt 80 dps = the Magnum's; blast 157 vs the Shotgun's 165). Fire rule k 4/3 by hand.
 #   Catalog 34 rows (5afb7bd, unchanged by the re-run). Not rebuilt into the 13 levels (the batched rebuild: the user's go).

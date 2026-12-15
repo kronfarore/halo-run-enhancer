@@ -4423,6 +4423,10 @@ Quarantine Zone (Armed Flood / Sentinel). Every point confirmed by the user.
     (`tool export-bitmap-tga`): plasma_burn is GREY, plasma_burn_inner_glow CYAN (98/140/150) -- a decal's colour bounds
     MULTIPLY the map, so orange x cyan = olive green (boot 5). plasma_burn_inner_glow_brute is the same shape and
     alpha in red (146/100/105): repointed, tint 1/0.8/0.3 .. 0.85/0.65/0.25 -> 'red and fitting'.
+    `python h2_bitmap_colors.py <bitmap tag> ...` prints a bitmap's colour by radial bands (read-only).
+* 4b FOR TWO MODES: `port_field_audit.py --port h2:boltshot [--section field_audit_blast]` -- the second mode's
+  projectile / damage pair has its own config section. List 2 = 0 in all five tags needs the ratio values WRITTEN
+  (here the magnification range 1,1 and the knock-back 0.0571 = 0.1 / Magnum 0.35 x 0.2), not only decided.
 * SOUNDS: h4_bank, `gain` absolute: fire and blast -5 ('a bit down', twice). The Fuel Rod clone's beam_rifle zoom sounds
   (no zoom) -> bs_ready (the Concussion Rifle's way); bs_charging (own lsnd in the effects folder) a recorded KEEP.
   port_volume 'Boltshot' 0.17, headroom 3.17 dB.

@@ -2047,9 +2047,13 @@ species at `--share 1`. Not exercised: the materials' heat functions (the charge
   JACKAL character's own entry. User: enemies fire normally -- no charge behaviour.
 
 **New to the kit (opt-in, proven):** h2_port_geometry kind 'h3' `fp_cards` (27e2ac2, proof bs2); h2_port_meter `pip_w`
-(f97e72f, proof bs1); port_volume 'Boltshot' 0.17 (the next port 0.18).
+(f97e72f, proof bs1); port_volume 'Boltshot' 0.17 (the next port 0.18); port_field_audit `--section` (a second mode's
+pair from the CLI; three ports' audits byte-identical before / after); h2_bitmap_colors.py (read-only: a bitmap's
+colour by radial bands, via export-bitmap-tga -- reproduces boot 5's hand measurement); port_backup's H2 list now
+carries h2_field_anchor / h2_bitmap_colors / the two 4a scripts / h4_standin_diffuse / the Boltshot table.
 
 **Closed:** checks on the built The Arbiter / Outskirts (refs 0 problems, sounds all OWN + the KEEP bs_charging, headroom
-3.17 dB, check 10, world model, glyph U+E14C captured 2314a97, resident), 4b re-run (list 2 = 2, both decided), 5b
+3.17 dB, check 10, world model, glyph U+E14C captured 2314a97, resident), 4b re-run (list 2 = 0 in all five tags, bolt + blast pair; lists 3 / 4 / 5 decided row by row; 86 written
+values read back), 5b
 reports/h2_boltshot_5b.txt, fire rule k 4/3 by hand, catalog 34 rows (5afb7bd, unchanged), AI entry, port_backup
 F:\HaloPortBackups (boltshot-h2-final), enhancer hand-off in the shared notes (`c3_boltshot_progress.md`).

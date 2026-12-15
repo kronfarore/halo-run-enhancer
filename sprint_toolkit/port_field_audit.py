@@ -22,6 +22,7 @@ READ-ONLY. Values come from the kits' `export-tag-to-xml` (fields named; structs
 indentation only, so paths are built from it).
 
     python port_field_audit.py --game h3|odst|reach|h2|h1 [--json out.json] [--all]
+    python port_field_audit.py --port h2:<key> [--section field_audit_blast]   a port config's pair(s)
 """
 import argparse
 import json
@@ -349,11 +350,13 @@ def match(path, target, kit=None):
     return None, 'ambiguous'
 
 
-def from_port(key):
+def from_port(key, section='field_audit'):
     """(source, target game entry, catalog weapon name) of a Halo 1 port config's
     'field_audit' section (H1_PORT_PLAN: the SMG pilot generalized the SAW-only audit):
     {'source_kit': 'H3EK', 'source': {kind: (port tag, yardstick tag)},
-     'target': {kind: (port tag, donor tag)}} -- tag paths kit-relative with extension."""
+     'target': {kind: (port tag, donor tag)}} -- tag paths kit-relative with extension.
+    `section` (the Boltshot, 2026-12-15): a second pair of the same shape under another key -- a
+    weapon with two modes audits its second projectile / damage pair (`field_audit_blast`) too."""
     import ports_h1
     import ports_h2
     # a HALO 2 port config (ports_h2/<key>.py, the AR pilot 2026-10-21) has the same section;
@@ -364,10 +367,11 @@ def from_port(key):
     else:
         p = ports_h1.load(key)
         kit, game = 'HCEEK', 'Halo 1'
-    fa = p['field_audit']
+    fa = p[section]
     src = dict(kit=fa['source_kit'], tags=fa['source'],
-               label='%s %s vs %s' % (KIT_GAME[fa['source_kit']], p['name'],
-                                      p['yardstick'].get('pick') or 'yardstick'))
+               label='%s %s vs %s%s' % (KIT_GAME[fa['source_kit']], p['name'],
+                                        p['yardstick'].get('pick') or 'yardstick',
+                                        '' if section == 'field_audit' else ' [%s]' % section))
     target = dict(kit=kit, game=game, tags=fa['target'])
     # `hops` (the SAW rework, 2026-10-23): a yardstick reached through another game -- the SAW's
     # H4 AR > H3 AR, H3 SMG > H2 SMG, GAMES['h2']'s shape
@@ -533,9 +537,11 @@ def main():
     ap.add_argument('--json')
     ap.add_argument('--all', action='store_true', help='also list the fields the balance table covers')
     ap.add_argument('--port', help="a port config key with a 'field_audit' section (ports_h1 / ports_h2)")
+    ap.add_argument('--section', default='field_audit',
+                    help="with --port: another section of the same shape (field_audit_blast: a second mode)")
     a = ap.parse_args()
     if a.port:
-        src, g, name = from_port(a.port)
+        src, g, name = from_port(a.port, a.section)
         rep = audit('h2' if g['kit'] == 'H2EK' else 'h1', source=src, G=g, weapon=name)
     else:
         rep = audit(a.game)
