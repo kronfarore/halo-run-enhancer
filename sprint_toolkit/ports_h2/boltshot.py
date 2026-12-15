@@ -380,6 +380,11 @@ PORT = {
              FX + r'\boltshot_burn_inner_glow', 'the scorch chain: its inner glow'),
             (FX + r'\boltshot_burn_inner_glow.decal', 'deca', r'effects\decals\bullet_holes\plasma_burn_outer_glow',
              FX + r'\boltshot_burn_outer_glow', 'the scorch chain: its outer glow (the cyan one)'),
+            # BOOT 5 (user's screenshot: a GREEN ring on dirt and glass): the inner glow's bitmap is CYAN (centre
+            # 98/140/150, export-bitmap-tga) and the decal tint multiplies it -- orange x cyan = olive. Bungie's Brute
+            # twin plasma_burn_inner_glow_brute is the same shape and alpha in red (146/100/105): orange-tintable.
+            (FX + r'\boltshot_burn_inner_glow.decal', 'bitm', r'effects\decals\bullet_holes\bitmaps\plasma_burn_inner_glow',
+             r'effects\decals\bullet_holes\bitmaps\plasma_burn_inner_glow_brute', "the inner glow's map: the red Brute twin"),
             # the pellets
             (PJB, 'jpt!', SG + r'\damage_effects\shotgun_bullet', DM + r'\boltshot_blast', 'impact damage (the pellet)'),
             # BOOT 4 (user: 'the blast does not have the orange impacts at all'): Halo 4's pellets are hardlight like
@@ -508,13 +513,14 @@ PORT = {
             (BS + r'\shaders\boltshot_charge_glow.shader', 'const color', 'parameters', 3, 0, [0.0, 0.0, 0.0]),
             (FX + r'\boltshot_burn_outer_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.55, 0.1]),
             (FX + r'\boltshot_burn_outer_glow.decal', 'color upper bounds', '', 0, 0, [1.0, 0.5, 0.08]),
-            # BOOT 4 (user's screenshots: the scorch orange with a pale BLUE-WHITE ring, on dirt and glass): the
-            # scorch's own bitmap carries a blue-white rim (colour white) and its inner glow is grey on a bluish map
-            # (layer max) -> both warm: the scorch a warm white, the inner glow Halo 4's orange at its own brightness
+            # BOOT 4 (user's screenshots: the scorch orange with a pale BLUE-WHITE ring, on dirt and glass): the ring
+            # is the inner glow (layer max, grey tint on a CYAN map; the scorch's own plasma_burn map is plain grey,
+            # measured at boot 5) -> the scorch a warm white; boot 4's orange inner glow tint on the cyan map came out
+            # GREEN (boot 5) -> boot 5 the red Brute map (wiring above), tinted orange
             (FX + r'\boltshot_burn.decal', 'color lower bounds', '', 0, 0, [1.0, 0.75, 0.55]),
             (FX + r'\boltshot_burn.decal', 'color upper bounds', '', 0, 0, [1.0, 0.75, 0.55]),
-            (FX + r'\boltshot_burn_inner_glow.decal', 'color lower bounds', '', 0, 0, [0.81, 0.5, 0.12]),
-            (FX + r'\boltshot_burn_inner_glow.decal', 'color upper bounds', '', 0, 0, [0.68, 0.4, 0.1]),
+            (FX + r'\boltshot_burn_inner_glow.decal', 'color lower bounds', '', 0, 0, [1.0, 0.8, 0.3]),
+            (FX + r'\boltshot_burn_inner_glow.decal', 'color upper bounds', '', 0, 0, [0.85, 0.65, 0.25]),
         ] + [
             # step 4b (port_field_audit --port h2:boltshot, 2026-12-14; the blast pair by field_audit_blast: nothing
             # beyond the card-covered rows). List 2, the ratio Halo 4 Boltshot / its peer x the H2 peer:
