@@ -923,7 +923,10 @@ PORT = {
                    'bs_flyby': ('bs_flyby', 'projectile_flyby'), 'bs_impact': ('bs_impact', 'projectile_impact')},
         'repoint_fx': [(r'sound\weapons\suppressor_port\su_fire', 'bs_fire'),          # the C2 flash clone's (check 10)
                        (r'sound\weapons\suppressor_port\su_fire_lod', 'bs_fire_lod')],
-        'repoint_weapon': [],
+        # the Fuel Rod's zoom sounds: no zoom (magnification levels 0) -> the ready, so nothing is borrowed (the
+        # Concussion Rifle's / Grenade Launcher's way; closing port_sound_refs 2026-12-15)
+        'repoint_weapon': [(r'sound\weapons\beam_rifle\beam_rifle_zoom_in', 'bs_ready'),
+                           (r'sound\weapons\beam_rifle\beam_rifle_zoom_out', 'bs_ready')],
         'repoint_tags': [(FX + r'\boltshot_blast_fire.effect', r'sound\weapons\shotgun\fire', 'bs_blast'),
                          (FX + r'\boltshot_blast_fire.effect', r'sound_remastered\weapons\shotgun\fire_lod', 'bs_blast_lod'),
                          (FX + r'\boltshot_blast_fire.effect', r'sound_remastered\weapons\shotgun\shotgun_lfe', 'bs_blast_lod'),
@@ -955,6 +958,10 @@ PORT = {
         'graph_backup': r'E:\HaloBackups\H2EK_boltshot_graphs_before_sounds',
     },
 
+    # BORROWED sounds kept ON PURPOSE (port_sound_refs prints them KEEP)
+    'sound_keeps': {FX + r'\bs_charging': "the port's own charging lsnd (bs_charge_in / bs_charge_loop), listed BORROW "
+                                          "only because it sits in the effects folder (the Focus Rifle's case)"},
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (10, 30)},
     'residency': {'levels': 'all', 'placements': False},
     # THE AI (point 5, 2026-12-14). Halo 2's stock Plasma Pistol: ai\generic has NO special fire (mode 0); the only
@@ -962,7 +969,9 @@ PORT = {
     # 0.2, delay 10) -- the Elite and Grunt characters carry no Plasma Pistol entry (they use ai\generic's). Halo 4's
     # m020 Boltshot entry: special-fire chance 0 -- its AI fires BOLTS only, rate of fire 3 / 8 presses a second, bursts
     # 0.56-0.85 / 0.75-1.1 s. A press is a tap (shorter than the 0.2 s autofire time), so B6 rule 1 (no AI release of a
-    # charge) does not arise. Original = Halo 4's: no AI blast (the Jackal's overcharge an option for the Armed boot)
+    # charge) does not arise. Original = Halo 4's: no AI blast (the Jackal's overcharge an option for the Armed boot).
+    # USER 2026-12-15 (boot 7): 'No need for the charge behavior, let enemies only shoot normally' -- bolts only, no
+    # special fire for any species
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
                        'from_weapon': SW + r'\storm_stasis_pistol',
                        'donor_weapon': FC + r'\flak_cannon'},
