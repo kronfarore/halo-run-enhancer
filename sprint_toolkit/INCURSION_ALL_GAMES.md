@@ -70,10 +70,9 @@ the squad carries the team (H2 squad Team field; H3 / ODST / Reach / Halo 4 squa
 So **a squad converts as a whole** (every location / fire-team / spawn point / cell of
 it), and gets the target faction's team when the faction differs.
 
-- **ODST trap:** every sc150 squad reads team 0 (Default) and the team comes from the
-  biped. Writing a squad team there must be proven to override the biped (the first
-  ODST boot tests it). If it does not, an other-faction ODST conversion needs a team-only
-  character clone.
+- **ODST:** every sc150 squad reads team 0 (Default) and the team comes from the biped,
+  but a WRITTEN squad team overrides it: ODST's Betrayal writes exactly that field
+  (`_BETRAYAL`, squad +0x24) and was confirmed in game in all six games. Settled.
 - **Halo 3 Elites** are on the Covenant team, which the player is allied with on most
   levels. A hostile Elite squad takes team Prophet (where the Brutes fight). The same
   care for any species whose own biped team is allied on that level.
@@ -386,6 +385,14 @@ ladders, direct vs chain, and Reach's stage-2 need.
 **Phase 1 - shared module (one session, offline).** `species_swap.py`,
 `species_swap_check.py`, the shared tables moved out of `h1_species_swap`, Halo 1 still
 passing its own checks (`h1_species_swap_check.py` e2e lines in the recipe).
+
+**ODST behaviour test (user, 2026-12-15: before Phase 1).** `odst_incursion_test.py` /
+`.cmd` build Kizingo Boulevard (sc120) from the baseline: the 24 hostile on-foot squads
+nearest the start dealt in turn to Flood combat / Elites / Flood pure / Sentinels / Flood
+infection + carriers, every fifth-plus-one squad left native; squad teams Flood 4,
+Covenant 3, Sentinel 5; each test squad's cell block copied private first (sc120's
+cells are shared with Firefight squads); god shield, Carbine cheat, run x2. DEPLOYED
+2026-12-15, live kept as `sc120.map.pre_incursion`. Results go here.
 
 **Phase 2 - per game, one at a time.** For each game:
 1. Kit residency on ONE level, built, kit put back (Halo 1's `test` step).

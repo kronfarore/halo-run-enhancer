@@ -1,0 +1,300 @@
+r"""odst_incursion_test.py -- ODST behaviour test for the Incursion species (INCURSION_ALL_GAMES.md).
+
+ODST ships every Flood form, four Elites and the Sentinel aggressor in the character palette,
+resident in every zone set (MCC's dz_mp_globals) on 8 of 9 levels, and no level fields them
+(species census, 2026-12-15). This builds halo3odst\maps\<level>_incursion_test.map from the
+patcher BASELINE, so that one boot answers:
+
+  1. does each never-fielded species SPAWN and ACT on an ODST level (Flood combat forms of
+     every kind, infection forms, carriers, the three pure forms, Elites, Sentinels)?
+  2. do whole squads of different factions FIGHT each other: each converted squad gets its
+     faction's team on the squad (+0x24, the field ODST's Betrayal writes, confirmed in game):
+     Flood 4, Covenant 3 (the Elites; the level's Brutes are Prophet 7), Sentinel 5;
+  3. weapons: Elites hold Covenant guns, some Flood combat forms are handed one, the rest go
+     unarmed as Halo 3 ships most of them (-1).
+
+THE LAYOUT: the hostile on-foot squads, nearest the first player start first, are dealt the
+GROUPS in turn -- one whole squad per group, every cell of it: Flood combat, Elites, Flood pure,
+Sentinels, Flood infection + carriers, then one squad LEFT NATIVE (Brutes / Grunts / Jackals,
+so every faction has the level's own enemies to fight). Inside a group the cells cycle through
+its cases. A cell shared with an earlier squad keeps what it was dealt, and its squad joins that
+group. Squads the scripts load into a vehicle (Phantom drops) and vehicle cells stay as they are.
+Infection cells get x4 their count.
+
+Plus the Armed test's god shield, the Carbine cheat (secondary, x1000) and run / sneak x2.
+
+    python sprint_toolkit/odst_incursion_test.py [level]        (default sc120, Kizingo Boulevard)
+    sprint_toolkit\odst_incursion_test.cmd deploy | restore [level]
+"""
+import contextlib
+import io
+import math
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+sys.path.insert(0, ROOT)
+import halo_patch as hp            # noqa: E402
+import h3_enemy_weapons as ew      # noqa: E402
+import enemy_count as ec           # noqa: E402
+import odst_armed_test as oat      # noqa: E402
+
+BS = chr(92)
+GAME = 'Halo 3: ODST'
+BASELINE = r'E:\HaloBaselines\halo3odst\maps'
+MAPS = os.path.join(os.path.dirname(ROOT), 'halo3odst', 'maps')
+C = 'objects' + BS + 'characters' + BS
+W = 'objects' + BS + 'weapons' + BS
+
+
+def _c(folder, leaf=None):
+    return C + folder + BS + 'ai' + BS + (leaf or folder)
+
+
+def _w(p):
+    return W + p.replace('/', BS)
+
+
+AR = _w('rifle/assault_rifle/assault_rifle')
+SMG = _w('rifle/smg_silenced/smg_silenced')
+SPIKER = _w('rifle/spike_rifle/spike_rifle')
+PR = _w('rifle/plasma_rifle/plasma_rifle')
+CARBINE = _w('rifle/covenant_carbine/covenant_carbine')
+NEEDLER = _w('pistol/needler/needler')
+SWORD = _w('melee/energy_blade/energy_blade')
+TEAM = {'flood': 4, 'covenant': 3, 'sentinel': 5}
+
+#: group -> (team, [(label, character, weapon or None = unarmed, count multiplier)])
+GROUPS = (
+    ('Flood combat', 'flood', (
+        ('combat Human, unarmed', _c('floodcombat_human', 'flood_combat_human'), None, 1),
+        ('combat ODST + Silenced SMG', _c('floodcombat_human', 'flood_combat_odst'), SMG, 1),
+        ('combat Brute, unarmed', _c('floodcombat_brute'), None, 1),
+        ('combat Brute + Spiker', _c('floodcombat_brute'), SPIKER, 1),
+        ('combat Brute heavy', _c('floodcombat_brute', 'floodcombat_brute_heavy'), None, 1),
+        ('combat Brute stealth', _c('floodcombat_brute', 'floodcombat_brute_stealth'), None, 1),
+        ('combat Elite + Plasma Rifle', _c('floodcombat_elite'), PR, 1),
+        ('combat Elite shielded', _c('floodcombat_elite', 'floodcombat_elite_shielded'), None, 1),
+        ('combat civilian', _c('floodcombat_civilian', 'flood_combat_civilian'), None, 1))),
+    ('Elites', 'covenant', (
+        ('Elite + Plasma Rifle', _c('elite'), PR, 1),
+        ('Elite major + Carbine', _c('elite', 'elite_major'), CARBINE, 1),
+        ('Elite spec-ops + Needler', _c('elite', 'elite_specops'), NEEDLER, 1),
+        ('Elite spec-ops commander + Energy Sword', _c('elite', 'elite_specops_commander'), SWORD, 1))),
+    ('Flood pure', 'flood', (
+        ('pure ranged', _c('flood_ranged', 'flood_pureform_ranged'), None, 1),
+        ('pure stalker', _c('flood_stalker', 'flood_pureform_stalker'), None, 1),
+        ('pure tank', _c('flood_tank', 'flood_pureform_tank'), None, 1))),
+    ('Sentinels', 'sentinel', (
+        ('Sentinel aggressor', _c('sentinel_aggressor'), None, 1),)),
+    ('Flood infection', 'flood', (
+        ('infection forms x4', _c('flood_infection'), None, 4),
+        ('carrier', _c('floodcarrier', 'flood_carrier'), None, 1))),
+    ('native', None, ()),
+)
+#: the Elites' fallback where the level's weapon palette lacks the sword
+FALLBACK_WEAPON = PR
+
+
+def _i16(m, o):
+    return struct.unpack_from('<h', m.data, o)[0]
+
+
+def _name(m, sq):
+    return bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1').lower()
+
+
+def _bound_names(m):
+    """Squad and squad-group names the scripts seat in a vehicle (Phantom drops)."""
+    return set(ec.h3_script_refs(m, ec._tree(m, GAME), GAME)['bound'])
+
+
+def layout(m, report):
+    base = hp._scnr_base(m)
+    p0 = struct.unpack_from('<fff', m.data, m.follow_all(base, [oat.PSTART], [oat.PSTART_ES], 'all')[0])
+    wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower()
+              for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    ids = [m.u32(e + ew.CPAL_ID) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    cnames = [(hp._tag_name_by_id(m, i) or '').lower() if i != 0xFFFFFFFF else '' for i in ids]
+    friends, char_team = hp._player_friends(m, GAME, cnames, ids)
+    bound = _bound_names(m)
+    gidx = ec.CELL_LAYOUT[GAME]['groups']
+    groups = [(ec._cstr(m, g), _i16(m, g + 0x20))
+              for g in m.follow_all(base, [gidx], [ec.H3_GROUP_SZ], 'all')]
+
+    def pal(name):
+        return next((i for i, n in enumerate(cnames) if n == name.lower()), None)
+
+    def wpal(name):
+        return next((i for i, n in enumerate(wnames) if n == name.lower()), None)
+
+    # resolve every case; drop what this level lacks (reported)
+    plan = []
+    for gname, faction, cases in GROUPS:
+        ok = []
+        for label, ch, wp, mult in cases:
+            ci = pal(ch)
+            if ci is None:
+                report.append('  SKIP %s: not in the character palette' % label)
+                continue
+            wi = -1
+            if wp:
+                wi = wpal(wp)
+                if wi is None:
+                    wi = wpal(FALLBACK_WEAPON)
+                    report.append('  %s: %s not in the weapon palette -> %s' % (
+                        label, wp.rsplit(BS, 1)[-1],
+                        FALLBACK_WEAPON.rsplit(BS, 1)[-1] if wi is not None else 'unarmed'))
+                    wi = -1 if wi is None else wi
+            ok.append((label, ci, wi, mult))
+        if cases and not ok:
+            report.append('  SKIP group %s: nothing resolvable' % gname)
+            continue
+        plan.append((gname, faction, ok))
+
+    # hostile on-foot squads by distance from the first start
+    cands, all_cells = [], {}
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        for off in ew.CELL_BLOCKS:
+            for cell in m.follow_all(sq, [off], [ew.CELL_ES], 'all'):
+                all_cells.setdefault(cell, set()).add(sq)
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = _name(m, sq)
+        names, gi, hops = {name}, _i16(m, sq + ec.H3_SQ_GROUP), 0
+        while 0 <= gi < len(groups) and hops < 12:
+            names.add(groups[gi][0])
+            gi, hops = groups[gi][1], hops + 1
+        if name.startswith('sq_sur') or names & bound:
+            continue
+        sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
+        cells = []
+        for off in ew.CELL_BLOCKS:
+            for cell in m.follow_all(sq, [off], [ew.CELL_ES], 'all'):
+                if cell not in cells:
+                    cells.append(cell)
+        if not sps or not cells:
+            continue
+        steam = _i16(m, sq + ew.SQ_TEAM)
+        chars = set()
+        foot = True
+        for cell in cells:
+            if _i16(m, cell + oat.CELL_VEH) >= 0:
+                foot = False
+            chars |= {_i16(m, e + ew.CELL_IDX)
+                      for e in m.follow_all(cell, [ew.CELL_CHARS], [ew.CELL_ARR_ES], 'all')}
+        chars = {c for c in chars if 0 <= c < len(cnames)}
+        if not foot or not chars:
+            continue
+        team = steam if steam > 0 else char_team[min(chars)] if min(chars) < len(char_team) else None
+        if team in friends or any(ec._is_human(cnames[c]) or ec._is_boss(cnames[c]) for c in chars):
+            continue
+        d = min(math.dist(p0, struct.unpack_from('<fff', m.data, sp + 0x14)) for sp in sps)
+        cands.append((d, name, sq, cells, sps))
+    cands.sort(key=lambda x: x[0])
+    # ODST stores identical cell arrays ONCE (Firefight's sq_sur_* squads, Phantom-loaded
+    # squads and campaign squads share them): every candidate squad gets a PRIVATE copy of
+    # its cell block, so the writes reach that squad only
+    users = {}
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        for off in ew.CELL_BLOCKS:
+            if m.i32(sq + off) > 0 and m.u32(sq + off + 4):
+                users.setdefault(m.u32(sq + off + 4), set()).add(sq)
+    copied = short = 0
+    for i, (d, name, sq, cells, sps) in enumerate(cands):
+        offs = [off for off in ew.CELL_BLOCKS if m.i32(sq + off) > 0 and m.u32(sq + off + 4)]
+        by_ptr = {}
+        for off in offs:
+            by_ptr.setdefault(m.u32(sq + off + 4), []).append(off)
+        for ptr, its in by_ptr.items():
+            if len(users.get(ptr, ())) <= 1:
+                continue
+            n = m.i32(sq + its[0])
+            got = hp._h3_reserve(m, [n * ew.CELL_ES])
+            if got is None:
+                short += 1
+                continue
+            src = hp._block_base(m, sq + its[0])
+            m.data[got[0]:got[0] + n * ew.CELL_ES] = m.data[src:src + n * ew.CELL_ES]
+            for off in its:
+                struct.pack_into('<I', m.data, sq + off + 4, m.off2data(got[0]))
+            users[ptr].discard(sq)
+            copied += 1
+        new_cells = []
+        for off in ew.CELL_BLOCKS:
+            for cell in m.follow_all(sq, [off], [ew.CELL_ES], 'all'):
+                if cell not in new_cells:
+                    new_cells.append(cell)
+        cands[i] = (d, name, sq, new_cells, sps)
+    report.append('  %d cell blocks copied private%s' % (
+        copied, '' if not short else ', %d NOT (no slack: those stay shared)' % short))
+    foreign = {cell for cell, us in all_cells.items() if len(us) > 1}
+
+    dealt_cell = {}                   # cell -> group name (shared blocks)
+    turn = 0
+    per_group = {g: 0 for g, _f, _c in plan}
+    next_case = {g: 0 for g, _f, _c in plan}          # cases cycle per CELL
+    lines = 0
+    for d, name, sq, cells, sps in cands:
+        prior = next((dealt_cell[c] for c in cells if c in dealt_cell), None)
+        if prior is None:
+            gname, faction, cases = plan[turn % len(plan)]
+            turn += 1
+        else:
+            gname, faction, cases = next(p for p in plan if p[0] == prior)
+        if faction:
+            struct.pack_into('<h', m.data, sq + ew.SQ_TEAM, TEAM[faction])
+        what = []
+        for k, cell in enumerate(cells):
+            if cell in foreign:
+                what.append('(shared cell kept)')
+                continue
+            if cell in dealt_cell or not cases:
+                dealt_cell.setdefault(cell, gname)
+                continue
+            dealt_cell[cell] = gname
+            label, ci, wi, mult = cases[next_case[gname] % len(cases)]
+            next_case[gname] += 1
+            oat._one(m, cell + ew.CELL_CHARS, ci)
+            if wi >= 0:
+                oat._one(m, cell + ew.CELL_WEAPS, wi)
+            else:
+                struct.pack_into('<i', m.data, cell + ew.CELL_WEAPS, 0)
+            struct.pack_into('<i', m.data, cell + ew.CELL_WEAPS + 0xC, 0)      # no secondary
+            if mult != 1:
+                n = _i16(m, cell + ew.CELL_COUNT)
+                struct.pack_into('<h', m.data, cell + ew.CELL_COUNT, max(1, n * mult))
+            what.append('%s x%d' % (label, _i16(m, cell + ew.CELL_COUNT)))
+        per_group[gname] += 1
+        if cases:
+            for sp in sps:
+                struct.pack_into('<hhh', m.data, sp + ew.SP_CHAR, -1, -1, -1)
+                struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
+        if lines < 30:
+            report.append('  %-28s %5.0f wu  %-16s %s' % (
+                name, d, gname + ('' if not faction else ' (team %s)' % faction),
+                '; '.join(what) if what else '(kept as shipped)' if not cases else '(shared cells)'))
+            lines += 1
+    report.append('  squads per group: ' + ', '.join('%s %d' % kv for kv in per_group.items()))
+    report.append('  %d hostile on-foot squads considered' % len(cands))
+
+
+def build(level='sc120'):
+    src = os.path.join(BASELINE, level + '.map')
+    out = os.path.join(MAPS, level + '_incursion_test.map')
+    with contextlib.redirect_stdout(io.StringIO()):
+        m = hp.open_map(src, GAME)
+    ew.bind(GAME, m, hp)
+    report = ['%s from %s' % (os.path.basename(out), src),
+              'squads nearest the start first:']
+    layout(m, report)
+    oat.god_and_cheat(m, report)
+    m.save(out)
+    print('\n'.join(report))
+    return out
+
+
+if __name__ == '__main__':
+    build(sys.argv[1] if len(sys.argv) > 1 else 'sc120')
