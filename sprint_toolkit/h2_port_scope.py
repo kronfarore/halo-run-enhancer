@@ -25,7 +25,12 @@ The config's `scope` section:
                        pictures [{'widget', 'name', 'per_widget', 'rgb'}], 'stretch_x' the art wider by that factor,
                        'carriers': True moves listed widgets that name another bitmap (the Plasma Launcher),
                        'meters' [{'widget', 'name', 'size', 'screen_px', 'quad', 'fill'}] a drawn live meter on a
-                       zoom widget that keeps its meter shader and input (the Plasma Launcher's battery bar)}
+                       zoom widget that keeps its meter shader and input (the Plasma Launcher's battery bar),
+                       'images' (opt-in; the LightRifle, C4: a Halo 4 POLYART scope, no chud -- 'chud' then optional)
+                       [{'widget', 'name', 'png': a 1920 x 1080 screen-space picture (Halo 1's h4_polyart_scope
+                       full.png: coverage in L / alpha), 'box': (x0, y0, x1, y1) the screen px it cuts, 'screen_px'
+                       screen px a bitmap px (1.117), 'rgb', 'alpha', 'gamma'}]: each cut drawn flat `rgb`, alpha
+                       = coverage ^ gamma x alpha, on its own widget (a widget_simple_flash shader clone colours it)}
 
     python h2_port_scope.py <key> [--write]
 """
@@ -137,6 +142,8 @@ def art_images():
     import numpy as np
     import h1_h3_scope
     a = ART
+    if not a.get('chud'):
+        return image_art(a)
     # `stretch_x` (the Plasma Launcher, B6 boot 1: the user's Reach screenshot draws the hex art 6 % wider than tall
     # again): the ring_quarter and the pictures baked that much wider (h1_h3_scope's aspect = 1 / stretch_x)
     global XASPECT
@@ -227,6 +234,33 @@ def art_images():
         if not os.path.exists(dest):
             shutil.copy(os.path.join(TAGS, DONOR + '.bitmap'), dest)
         own[widget] = B.join([REL, name])
+    return own
+
+
+def image_art(a):
+    """`art` with `images` and no chud (the LightRifle, C4): screen-space pictures cut and placed on their widgets;
+    {H2 widget: bitmap path}."""
+    import numpy as np
+    data = os.path.join(H2EK, 'data', REL)
+    os.makedirs(data, exist_ok=True)
+    own = {}
+    for im in a.get('images', ()):
+        src = Image.open(im['png'])
+        cov = np.asarray(src.getchannel('A') if 'A' in src.getbands() else src.convert('L')).astype(float) / 255.0
+        x0, y0, x1, y1 = im['box']
+        k = float(im.get('screen_px', 1.117))
+        w, h = int(round((x1 - x0) / k)), int(round((y1 - y0) / k))
+        cut = Image.fromarray(np.clip(cov[y0:y1, x0:x1] * 255.0, 0, 255).astype(np.uint8), 'L').resize((w, h), Image.LANCZOS)
+        v = np.asarray(cut).astype(float) / 255.0
+        px = np.zeros((h, w, 4), np.uint8)
+        px[:, :, :3] = im.get('rgb', (255, 255, 255))
+        px[:, :, 3] = np.clip(v ** im.get('gamma', 1.0) * im.get('alpha', 1.0) * 255.0, 0, 255).astype(np.uint8)
+        Image.fromarray(px, 'RGBA').save(os.path.join(data, im['name'] + '.tif'), compression=None)
+        dest = os.path.join(TAGS, REL, im['name'] + '.bitmap')
+        if not os.path.exists(dest):
+            shutil.copy(os.path.join(TAGS, DONOR + '.bitmap'), dest)
+        own[im['widget']] = B.join([REL, im['name']])
+        print('   image %s on %s: screen box %s -> %dx%d px' % (im['name'], im['widget'], im['box'], w, h))
     return own
 
 
