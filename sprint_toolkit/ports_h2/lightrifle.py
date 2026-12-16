@@ -105,7 +105,7 @@ PORT = {
     'wave': 'C4',
     'name': 'LightRifle',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': SW + r'\storm_forerunner_rifle',
     'reservations': {
         'message_prefix': 'lr2',
@@ -416,6 +416,13 @@ PORT = {
             (PJC, 'water gravity scale', '', 0, 0, 0.2, {'anchor': ('air damage range', 8)}),
             (DM + r'\light_rifle_bolt.damage_effect', 'active camouflage damage', '', 0, 0, 1.0),
             (DM + r'\light_rifle_combined.damage_effect', 'active camouflage damage', '', 0, 0, 0.25),
+            # the 4b RE-RUN (2026-12-16; C3's close-out rule: list 2 = 0 needs the values WRITTEN): the projectiles'
+            # bounding radius 0 (0 / stasis bolt 0.5 x 0.5; every stock Halo 2 bullet -- Carbine slug, BR bullet, sniper
+            # -- carries 0) and the rider maximum transfer 0.5 (1 / H4 Carbine 0.5 x the slug's 0.25)
+            (PJ, 'bounding radius', '', 0, 0, 0.0),
+            (PJC, 'bounding radius', '', 0, 0, 0.0),
+            (DM + r'\light_rifle_bolt.damage_effect', 'rider maximum transfer damage scale', '', 0, 0, 0.5),
+            (DM + r'\light_rifle_combined.damage_effect', 'rider maximum transfer damage scale', '', 0, 0, 0.5),
             # BOOT 1 ('could also glow more'): the glow shader still carried the fuel rod's GREEN emissive (0.25, 1, 0.25)
             # -> Halo 4's orange, emissive power 5 -> 8
             (LR + r'\shaders\light_rifle_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
@@ -517,10 +524,11 @@ PORT = {
                 "(written, `numbers`), Balanced = the catalog rows (4a)",
             "autoaim angle / range 'by name' (8 / 26 first struct) and old message index (list 2)": "misfires on "
                 "Halo 4's first aim struct (the mode block's 2.25 / 20 is written); the port's own pickup lines (lr2_*)",
-            "projectile bounding radius 0 'by name' (list 2)": "kept the clone's 0.5: the object's culling radius, "
-                "a 0 risks an invisible bolt",
-            'rider maximum transfer damage scale (Halo 4 1)': "the Carbine slug's 0.25 (the Rider Damage rule: no card "
-                "from Reach on)",
+            "projectile bounding radius 0 'by name' (list 2)": "WRITTEN at the 4b re-run: 0 (every stock Halo 2 bullet "
+                "carries 0; the first run's worry -- a culled bolt -- does not hold)",
+            'rider maximum transfer damage scale (Halo 4 1)': "WRITTEN at the 4b re-run: 0.5 by the ratio (the Rider "
+                "Damage rule is about CARDS: none from Reach on)",
+            "old message index 14 'by name' (list 2)": "the port's own pickup lines (lr2_*); Halo 2's index is the clone's",
             'damage flags 6 (Halo 4) / 8194': "the Carbine slug's: can cause headshots (Halo 4's bit 1) + ignore seat scale",
             'detonation timer starts (when at rest)': "the bolt never rests (no detonation): the clone's kept",
             'damage reporting type forerunner rifle': "no Halo 2 value: the kill feed only (the Carbine's enums)",
@@ -903,3 +911,17 @@ if __name__ == '__main__':
         repoint_impacts()
     if '--flags1' in _sys.argv:
         flags1()
+
+# ------------------------------------------------------------------------------------------------- DONE 2026-12-16
+# Four boots, CLASSIC, every point confirmed by the user: Outskirts boot 1 (Original: THE ZOOM SWITCHES BARRELS -- burst
+#   unzoomed, one 3-round shot zoomed; Marine trade), The Arbiter boot 2 (BALANCED; Armed Elite / Grunt + trades; the
+#   boot-1 fixes), Outskirts boot 3 (Armed Jackal shieldless / Brute / Drone at share 1; the brighter glow), Quarantine
+#   Zone boot 4 (Armed Flood / Sentinel at share 1).
+# Closing checks (boot 4's built Quarantine Zone): port_refs_audit 0 problems (own bolt / combined / trigger damage,
+#   melee GLOBAL); port_sound_refs all OWN + KEEP carbine_ammo_pickup; port_volume #fire -9.18, rest -3.18, headroom
+#   3.18 dB; check 10 (C2 flash clone, FP + 3P systems); glyph U+E14D captured (port_glyphs --capture --game halo2);
+#   resident (palette in all 13). 4b re-run: list 2 = 0 in all five tags but the weapon's 'old message index' by name
+#   (the port's own lines); bounding radius 0 / rider transfer 0.5 written after boot 4 (not in a boot: inert in play).
+#   5b: reports/h2_lightrifle_5b.txt (burst 82 dps vs the BR's 90; scoped hand-corrected). Fire rule k 1.0577 on the
+#   scoped shot by hand. Catalog 24 rows (2ea84ef). lr_dryfire is built but unreferenced (the Carbine names no empty
+#   effect). Not rebuilt into the 13 levels (the batched rebuild: the user's go).

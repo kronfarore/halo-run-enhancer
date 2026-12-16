@@ -4435,6 +4435,54 @@ Quarantine Zone (Armed Flood / Sentinel). Every point confirmed by the user.
   shields (h2_port_test_map gives them back). Elite, Grunt, Jackal, Brute, Drone, Flood, Sentinel carry / fire / drop;
   Marine / Elite / Grunt trades.
 
+### Halo 2: the LightRifle, wave C4 (2026-12-15 / 12-16) -- the Halo 4 route's first scoped burst rifle: Latch-Zoom switches barrels, a polyart scope, a meter by column
+
+Halo 4's LightRifle (`ports_h2/lightrifle.py`), alone, on the C1-C3 route. Weapon donor Halo 2's COVENANT CARBINE
+(Latch-Zoom, ONE magazine, TWO barrels already: no block insert; 3P rifle / cb), the Battle Rifle's HUD; C3's orange bolt
+chain cloned for both projectiles, the Carbine slug's damage (plasma_fast); Halo 4's model, FP animations (both species),
+Wwise sounds, CUI crosshair, polyart scope and numbers. Tested in 4 boots, CLASSIC: Outskirts (Original; Marine trade),
+The Arbiter (Balanced; Armed Elite / Grunt + trades), Outskirts (Armed Jackal shieldless / Brute / Drone at share 1),
+Quarantine Zone (Armed Flood / Sentinel at share 1). Every point confirmed by the user.
+
+* 4a (user): the BATTLE RIFLE for both modes (one hop, burst for burst), plasma_fast kept. Balanced per barrel in the
+  catalog's `extra_rows` over an empty table: burst 5.49 a round, 15/s + 0.26, cone 0.3 flat; scoped 24.17 (x the fire
+  rule 1.0577: 0.3467 s fires every 11 ticks) at 0.3467 s, cone 0.3-0.6; 400 wu/s, range 40, the BR's aim; reload x58/68.
+  h2_lr_ttk_4a.py, reports/h2_lightrifle_4a.md / _5b.txt.
+* THE SCOPED MODE IS NATIVE: Halo 2's `latch-zoom` trigger fires its PRIMARY barrel unzoomed and its SECONDARY barrel
+  zoomed (boot 1). Stock: BR 0 / 0, Carbine 1 / 1, only the Sentinel Enforcer's rocket 0 / 1 -- no stock player weapon
+  shows it. The port: primary 0 (the 3-round burst) / secondary 1 (one 3-round shot, its own projectile, fire sound and
+  flyby). The second barrel takes its rounds from the one magazine (C3's observation, held). Halo 1 has no such field
+  (only `use error when unzoomed` / `aim assists only when zoomed`).
+* THE BURST: Halo 2's is `shots per fire` at the barrel rate + fire recovery (the BR's 3 at 15/s + 0.26), as Halo 4's --
+  not Halo 1's charge + spew time.
+* THE POLYART SCOPE: Halo 1's rasterized full.png (h4_polyart_scope, 1920 x 1080 coverage) cut in two halves onto the
+  BR HUD's left / right zoom widgets -- h2_port_scope `images` (new, no chud), offsets in bitmap px from the centre,
+  a widget_simple_flash clone for the orange. TRAP (boot 1, 'split in the middle, mirrored'): the BR HUD's
+  right_crosshair FLIPS its sprite horizontally (the Needle Rifle's find on the Carbine HUD) -> flags 0.
+* THE METER: Halo 4's 12 columns x 3 segments, a column = one burst: h2_port_meter `column_major` (new). The CUI art
+  decodes DOWNSCALED (ammo_lightrifle_middle: 106 px, 7-px pips): pip_w from the decoded sprite (boot 1: 14 took one and
+  a half pips -> '3 rows of 24'); one shape for all rows (user).
+* THE LOOK: the glow material sits 0-0.5 mm off the body -> z-fighting at a distance (boot 1 'flickering'): geometry
+  `decal_lift` 0.06. Halo 2 draws a self_illum_map as it is; the colour map under the glow UVs sat at 44 % (Halo 4
+  multiplies by si 20) -> h2_port_textures `levels` 30..110 (boot 2 'not brighter' even after the fuel rod clone's
+  GREEN emissive was set orange). h2_port_textures RESEEDS the shaders: re-run h2_port_weapon (shader functions) and
+  h2_port_numbers after it. Halo 4's firing light-up is its FIRING EFFECT (hardlight sprites at the gun's markers; the
+  materials carry no functions): `illumination`-driven FP glow cards at rear / lower hardlight read as stray flashes
+  beside the hand (boot 1) -> dropped.
+* THE FLASH: Halo 4's primary_trigger sits 1.2 cm INSIDE the iris (the six iris_blade markers ring the bore) -> FP
+  forward 0.025 (+ C2's 0.015 lift); the barrels' first person offset at the iris centre (0.403 / -0.041 / -0.040).
+* SOUNDS: h4_bank `obj_<id>` layers behind Halo 4's fire SWITCH: blend A (0x016f8196: Halo 1's per-round set) for the
+  burst, blend C (0x286f00ae: 0x02cce38e / 0x290abf0d / 0x33255688 + 0x3dcef1e9) for the scoped shot. The Carbine seed
+  graph has SIX sound slots for eight cues: each posing pair folded into one sound, part 2 at its frame
+  (h2_port_sounds `~<seconds>`, new). Fire -6 dB (gain -9, boot 1). port_volume 'LightRifle' 0.18, headroom 3.18 dB.
+* STEP 3 TRAPS: `retarget_all` refuses pooled copies beside another same-length record (the firing effect, the response
+  slots) -> `nth 0` one at a time; h2_port_weapon's 'already filled' guard reads ANY field of that name (fill barrel 0's
+  firing damage BEFORE repointing barrel 1's); a CDATA long flags field is writable by neither h2_port_numbers nor the
+  byte_edits check (`ports_h2\lightrifle.py --flags1`); a word flags field (a HUD widget's) is. A file made in a SHARED
+  folder while a proof runs is removed by the proof's restore.
+* ARMED: Halo 4 m020 #16 over the Carbine (special fire 0, the AI never zooms); two-handed: shieldless Jackals, the Grunt
+  half rate. Elite, Grunt, Jackal, Brute, Drone, Flood, Sentinel carry / fire / drop; Marine / Elite / Grunt trades.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

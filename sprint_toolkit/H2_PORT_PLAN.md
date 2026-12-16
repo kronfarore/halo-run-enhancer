@@ -2116,3 +2116,57 @@ carries h2_field_anchor / h2_bitmap_colors / the two 4a scripts / h4_standin_dif
 values read back), 5b
 reports/h2_boltshot_5b.txt, fire rule k 4/3 by hand, catalog 34 rows (5afb7bd, unchanged), AI entry, port_backup
 F:\HaloPortBackups (boltshot-h2-final), enhancer hand-off in the shared notes (`c3_boltshot_progress.md`).
+
+## C4: what the LightRifle taught (2026-12-15 / 12-16, Step 12 alone, the Halo 4 route's first scoped burst rifle, DONE) -- for the five Halo 4 ports after it
+
+Halo 4's LightRifle is a complete Halo 2 port: `ports_h2/lightrifle.py`. Tested in game, CLASSIC, 4 boots: Outskirts
+(Original, boot 1; Marine trade), The Arbiter (Balanced, boot 2; Armed Elite / Grunt + trades), Outskirts (Armed Jackal
+shieldless / Brute / Drone at share 1, boot 3), Quarantine Zone (Armed Flood / Sentinel at share 1, boot 4). Every item
+confirmed by the user. Residency: palette entry in all 13; ships with the batched rebuild. PORTING "Halo 2: the LightRifle,
+wave C4" is the recipe; the shared notes' `c4_lightrifle_progress.md` the log.
+
+**Step 4a (user):** the BATTLE RIFLE for both modes (one hop, burst for burst), plasma_fast kept, the Carbine as donor.
+Per-barrel catalog rows over an empty table (C3's way); the fire rule by hand (k 1.0577 on the scoped shot: 0.3467 s
+fires every 11 ticks).
+
+**THE SCOPED MODE IS NATIVE IN HALO 2 (point 1, boot 1):** `latch-zoom` fires the trigger's PRIMARY barrel unzoomed and
+its SECONDARY barrel zoomed. No stock player weapon shows it (BR 0 / 0, Carbine 1 / 1; only the AI Sentinel Enforcer's
+rocket 0 / 1). Halo 1 has no such field (user's question, checked: `use error when unzoomed` and `aim assists only when
+zoomed` are its only zoom flags). For a Halo 4 zoom-switched weapon (Binary Rifle? Railgun? read each one's trigger):
+donor a weapon with TWO barrels on ONE magazine (the Carbine) and point the trigger 0 / 1.
+
+**C2's RULES and C3's observations, fourth / second port -- all that were exercised HELD:** no new reader; PIN THE FP BASE
+(0 deg); Halo 4 blends / Halo 2 cuts (6 seams eased by `end_into`, 0 left); `h4_bank` with the absolute `gain`; the CUI
+crosshair at 1.343 ('good' first time); the FP flash lift and the barrel `first person offset` at the posed muzzle; the
+Armed rules for a two-handed port; **C3's 'a second barrel shares the magazine' HELD (the scoped shot took 3 rounds =
+one meter column) -> RULE**; C3's impact chain cloned whole ('bolt and impact are good'). Not exercised: the materials'
+heat functions (none on this gun), the plate `boxes` (the BR plate).
+
+**New observations (one port each):**
+- **The burst is `shots per fire` at the barrel rate** (+ fire recovery), in Halo 2 as in Halo 4 -- Halo 1's 'burst by
+  spew time' does not apply here.
+- **CUI art decodes DOWNSCALED** (the LightRifle's ammo strips: 106 px, 7-px pips): read pip sizes off the decoded
+  sprite, not the source bitmap (boot 1: '3 rows of 24').
+- **The BR / Carbine HUD's right_crosshair FLIPS its sprite** (the Needle Rifle's find, a second HUD) -- a scope picture on
+  it needs flags 0.
+- **Glow surfaces that ride the body z-fight** (0-0.5 mm): geometry `decal_lift`. **Halo 2 draws a self_illum_map as it
+  is**: a Halo 4 glow (colour map x si 20) needs its map LEVELLED (here 44 % -> full); the fuel rod glow clone's GREEN
+  emissive must be set (C2 / C3 did; checked). **h2_port_textures reseeds the shaders**: re-run h2_port_weapon and
+  h2_port_numbers after it.
+- **Halo 4's firing light-up is an EFFECT** (hardlight sprites at the gun's markers), not a material function;
+  `illumination`-driven FP cards at rear / lower markers read as stray flashes (boot 1): dropped. Halo 4's
+  primary_trigger can sit INSIDE the bore (here 1.2 cm behind the iris): measure against the muzzle markers.
+- **A seed graph with too few sound slots** (the Carbine's 6 for 8 cues): fold an animation's cues into one sound
+  (`~<seconds>`).
+- **A file made in a SHARED kit folder while a proof runs is removed by its restore** (proof lr3 took the scope shader):
+  no shared-folder writes during a proof.
+
+**New to the kit (opt-in, proven by narrowed proofs, all clean -- old vs new only tool's bitmap noise, kit restored):**
+h2_port_meter `column_major` + `tick_art h3_rows` (lr1, 752159e); h2_port_scope `art images` with no chud (lr2, dbb2076);
+h2_port_sounds h4_bank `~<seconds>` (lr3); port_volume 'LightRifle' 0.18 (the next port 0.19); h2_lr_ttk_4a.py (read-only).
+
+**Closed:** checks on the built Quarantine Zone (refs 0 problems, sounds all OWN + the KEEP carbine_ammo_pickup, headroom
+3.18 dB, check 10 with Halo 1's three unseen looks, glyph U+E14D captured, resident), 4b re-run (list 2 = 0 in all five
+tags but the weapon's 'old message index' by name: the port's own lines; bounding radius 0 / rider transfer 0.5 written),
+5b reports/h2_lightrifle_5b.txt, fire rule k 1.0577 by hand, catalog 24 rows (2ea84ef), AI entry (m020 #16), port_backup
+F:\HaloPortBackups (lightrifle-h2-final), enhancer hand-off in the shared notes (`c4_lightrifle_progress.md`).

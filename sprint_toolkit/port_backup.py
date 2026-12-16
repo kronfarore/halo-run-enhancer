@@ -529,7 +529,9 @@ H2_SCRIPTS += tuple(s for s in (
 # wave C's Halo 2 tools the list missed (added at the Boltshot's close-out re-check, 2026-12-15): C2's zero-run
 # anchor finder and 4a script, C3's bitmap colour reader, 4a script and per-mode balance table, the stand-in diffuse
 H2_SCRIPTS += tuple(s for s in ('h2_field_anchor.py', 'h2_su_ttk_4a.py', 'h4_standin_diffuse.py',
-                                'h2_bitmap_colors.py', 'h2_bs_ttk_4a.py', 'balance_Boltshot_Halo4_to_Halo2.json')
+                                'h2_bitmap_colors.py', 'h2_bs_ttk_4a.py', 'balance_Boltshot_Halo4_to_Halo2.json',
+                                # the LightRifle (C4): its 4a script and its (empty) table
+                                'h2_lr_ttk_4a.py', 'balance_LightRifle_Halo4_to_Halo2.json')
                     if s not in H2_SCRIPTS and os.path.exists(os.path.join(HERE, s)))
 H2_SCRIPTS += tuple('ports_h2/' + f for f in sorted(os.listdir(os.path.join(HERE, 'ports_h2')))
                     if f.endswith('.py'))

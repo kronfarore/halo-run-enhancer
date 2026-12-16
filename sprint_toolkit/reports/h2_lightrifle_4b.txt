@@ -1,33 +1,24 @@
 PORT FIELD AUDIT -- Halo 2 (source Halo 4 LightRifle vs Battle Rifle (both modes), plasma_fast; columns: source port, source yardstick | target donor)
 
-== weapon: 313 same in the source pair (kept), 76 reference/name differences (steps 3/8/10), 0 already ported by the balance table
--- 2. WEAPON differences to port (8; 3 already written: magnification range, rounds total maximum, rounds loaded maximum)
+== weapon: 313 same in the source pair (kept), 76 reference/name differences (steps 3/8/10), 7 already ported by the balance table
+-- 2. WEAPON differences to port (5; 3 already written: magnification range, rounds total maximum, rounds loaded maximum)
    old message index                                          source 14               yardstick 28               | target 14               -> 7  [by name]
-   autoaim angle                                              source 8                yardstick 2                | target 3.000000         -> 12  [by name]   (port already 2.250000)
-   autoaim range                                              source 26               yardstick 10               | target 17.000000        -> 44.2  [by name]   (port already 20.000000)
-   autoaim angle                                              source 2.25             yardstick 2.4              | target 3.000000         -> 2.8125  [by name]   (port already 2.250000)
    magazines/[0]/rounds total initial                         source 108              yardstick 72               | target 36               -> 54   (port already 108)
    magazines/[0]/rounds reloaded                              source 36               yardstick 18               | target 24               -> 48   (port already 36)
    barrels/[0]/deceleration time'                             source 0.7              yardstick 0.8              | target 0.100000         -> 0.0875  [alias]   (port already 0.700000)
    barrels/[0]/illumination recovery time                     source 0.04             yardstick 0.1              | target 0.050000         -> 0.02   (port already 0.040000)
--- 4. source pair AGREES, but the port holds another value than the target donor -- its clone donor's, or a deliberate setting (2)
-   autoaim range                                              source both 20           | the target donor 17.000000        port 20.000000
+-- 4. source pair AGREES, but the port holds another value than the target donor -- its clone donor's, or a deliberate setting (1)
    first person weapon offset                                 source both 0,0,0        | the target donor 0.020000,0.00000 port 0.000000,0.000000,0.0000
--- 5. no source counterpart, and the port differs from the target donor (13)
-   magnetism angle'                                           the target donor 6.000000                 port 5.000000
-   magnetism range'                                           the target donor 21.000000                port 20.000000
-   barrels/[0]/rounds per second                              the target donor 15.000000,15.000000      port 30.000000,30.000000
+-- 5. no source counterpart, and the port differs from the target donor (8)
    barrels/[0]/shots per fire                                 the target donor 2,2                      port 3,3
-   barrels/[0]/fire recovery time                             the target donor 0.350000                 port 0.300000
    barrels/[0]/soft recovery fraction                         the target donor 0.650000                 port 0.111111
    barrels/[0]/acceleration time'                             the target donor 0.100000                 port 0.000000
-   barrels/[0]/error angle'                                   the target donor 0.300000,0.600000        port 0.150000,0.150000
-   barrels/[1]/fire recovery time                             the target donor 0.140000                 port 0.400000
+   barrels/[0]/first person offset                            the target donor 0.000000,0.000000,0.0000 port 0.403000,-0.041000,-0.04
    barrels/[1]/soft recovery fraction                         the target donor 0.800000                 port 0.416667
    barrels/[1]/acceleration time'                             the target donor 1.000000                 port 0.000000
    barrels/[1]/deceleration time'                             the target donor 0.500000                 port 0.700000
-   barrels/[1]/error angle'                                   the target donor 0.300000,0.600000        port 0.150000,0.500000
--- 3. decide by hand (110)
+   barrels/[1]/first person offset                            the target donor 0.000000,0.000000,0.0000 port 0.403000,-0.041000,-0.04
+-- 3. decide by hand (106)
    item/object/horizontal acceleration scale                  source 2                yardstick 1                | target -                 no such field in Halo 2
    item/object/vertical acceleration scale                    source 0                yardstick 1                | target -                 no such field in Halo 2
    item/object/angular acceleration scale                     source 0                yardstick 1                | target -                 no such field in Halo 2
@@ -56,8 +47,6 @@ PORT FIELD AUDIT -- Halo 2 (source Halo 4 LightRifle vs Battle Rifle (both modes
    item/large unit (stowed)                                   source 1.3              yardstick 1.1              | target -                 no such field in Halo 2
    secondary flags                                            source 0                yardstick 512              | target -                 no such field in Halo 2
    weapon aim assist/autoaim falloff range                    source 15               yardstick 5                | target -                 no such field in Halo 2
-   magnetism angle                                            source 8                yardstick 4                | target 0.000000          a zero on one side: no ratio, suggested = the source value
-   magnetism range                                            source 26               yardstick 10               | target 0.000000          a zero on one side: no ratio, suggested = the source value
    weapon aim assist/magnetism falloff range                  source 15               yardstick 5                | target -                 no such field in Halo 2
    deviation angle                                            source 8                yardstick 1                | target 0.000000          a zero on one side: no ratio, suggested = the source value
    deviation angle                                            source 2.25             yardstick 2.4              | target 0.000000          a zero on one side: no ratio, suggested = the source value
@@ -74,7 +63,6 @@ PORT FIELD AUDIT -- Halo 2 (source Halo 4 LightRifle vs Battle Rifle (both modes
    barrels/[0]/firing/shots per fire                          source 3,3              yardstick 1,1              | target -                 no such field in Halo 2
    barrels/[0]/firing/fire recovery time                      source 0.3              yardstick 0.2              | target -                 no such field in Halo 2
    barrels/[0]/firing/soft recovery fraction                  source 0.111111         yardstick 0.5              | target -                 no such field in Halo 2
-   barrels/[0]/error angle                                    source 0.15,0.15        yardstick 0.15,0.65        | target 0.000000,0.00000  a zero on one side: no ratio, suggested = the source value
    barrels/[0]/accuracy penalties/reload penalty              source 3                yardstick 0                | target -                 no such field in Halo 2
    barrels/[0]/accuracy penalties/switch penalty              source 1                yardstick 0                | target -                 no such field in Halo 2
    barrels/[0]/damage effect reporting type                   source forerunner rifle yardstick carbine          | target carbine           char enum (not a number to scale)
@@ -107,7 +95,6 @@ PORT FIELD AUDIT -- Halo 2 (source Halo 4 LightRifle vs Battle Rifle (both modes
    barrels/[1]/custom vectors/#count                          source 0                yardstick -                | target -                 no such field in Halo 2
    barrels/[1]/distribution angle                             source 0                yardstick -                | target 0.000000          real (not a number to scale)
    barrels/[1]/minimum error                                  source 0                yardstick -                | target 0.000000          angle (not a number to scale)
-   barrels/[1]/error angle                                    source 0.15,0.5         yardstick -                | target 0.000000,0.00000  angle bounds (not a number to scale)
    barrels/[1]/accuracy penalties/reload penalty              source 3                yardstick -                | target -                 no such field in Halo 2
    barrels/[1]/accuracy penalties/switch penalty              source 1                yardstick -                | target -                 no such field in Halo 2
    barrels/[1]/accuracy penalties/zoom penalty                source 0                yardstick -                | target -                 no such field in Halo 2
@@ -139,10 +126,8 @@ PORT FIELD AUDIT -- Halo 2 (source Halo 4 LightRifle vs Battle Rifle (both modes
    sound rtpcs/[0]/attachment index                           source ,-1              yardstick -                | target -                 no such field in Halo 2
    sound rtpcs/[0]/rtpc name hash value                       source 0                yardstick -                | target -                 no such field in Halo 2
 
-== projectile: 280 same in the source pair (kept), 46 reference/name differences (steps 3/8/10), 0 already ported by the balance table
--- 2. WEAPON differences to port (2; 3 already written: maximum range, initial velocity, final velocity)
-   bounding radius                                            source 0                yardstick 0.5              | target 0.500000         -> 0  [by name]
-   water damage range                                         source 0,10             yardstick 5,10             | target 5.000000,10.0000 -> 0,10
+== projectile: 280 same in the source pair (kept), 46 reference/name differences (steps 3/8/10), 3 already ported by the balance table
+-- 2. WEAPON differences to port (0; 2 already written: bounding radius, water damage range)
 -- 4. source pair AGREES, but the port holds another value than the target donor -- its clone donor's, or a deliberate setting (1)
    air damage range                                           source both 0,40         | the target donor 0.000000,40.0000 port 0.000000,250.000000
 -- 3. decide by hand (266)
@@ -413,14 +398,10 @@ PORT FIELD AUDIT -- Halo 2 (source Halo 4 LightRifle vs Battle Rifle (both modes
    material response/[20]/parallel friction                   source 0                yardstick -                | target -                 no such field in Halo 2
    material response/[20]/perpendicular friction              source 0                yardstick -                | target -                 no such field in Halo 2
 
-== damage_effect: 56 same in the source pair (kept), 2 reference/name differences (steps 3/8/10), 0 already ported by the balance table
--- 2. WEAPON differences to port (3; 0 already written: -)
-   damage upper bound                                         source 5.33333,5.33333  yardstick 10,10            | target 11.000000,11.000 -> 5.86666,5.86666   (port already 5.333333,5.333333)
-   active camouflage damage                                   source 1                yardstick 0.2              | target 0.200000         -> 1
-   rider maximum transfer damage scale                        source 1                yardstick 0.5              | target 0.250000         -> 0.5
--- 3. decide by hand (6)
+== damage_effect: 56 same in the source pair (kept), 2 reference/name differences (steps 3/8/10), 2 already ported by the balance table
+-- 2. WEAPON differences to port (0; 2 already written: active camouflage damage, rider maximum transfer damage scale)
+-- 3. decide by hand (5)
    flags                                                      source 6                yardstick 4196354          | target 0                 long flags (not a number to scale)
-   damage lower bound                                         source 5.33333          yardstick 0                | target 11.000000         a zero on one side: no ratio, suggested = the source value
    soft ping pain screen scale                                source 1                yardstick 0                | target -                 no such field in Halo 2
    damage sounds/#count                                       source 1                yardstick 0                | target -                 no such field in Halo 2
    damage sounds/[0]/damage types                             source 6                yardstick -                | target -                 no such field in Halo 2
