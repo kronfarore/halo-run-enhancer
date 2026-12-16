@@ -206,8 +206,12 @@ PORT = {
                      (1024, 512)),
                     (H4 + SBM + 'storm_forerunner_rifle_normal.bitmap', 'light_rifle_bump',
                      r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'bump_snorm', (1024, 512)),
+                    # BOOT 2 (user: 'not brighter' after the emissive fix): Halo 2 draws a self_illum_map as it is, and
+                    # the colour map under the glow material's UVs reads R 63 / 111 / 117 (10 / 50 / 90 %) -- a 44 % glow.
+                    # Halo 4 multiplies it by si 20: the red channel through a levels window 30..110 -> full, floor 0.2
                     (H4 + SBM + 'storm_forerunner_rifle_diff.bitmap', 'light_rifle_glow',
-                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('tint', ORANGE, 0), (1024, 512)),
+                     r'objects\weapons\rifle\shotgun\bitmaps\illum_sights', ('levels', 0, (30, 110), 0.2, ORANGE),
+                     (1024, 512)),
                     # the firing glow cards' sprite (C3's: Halo 4's glow_soft, a white soft disc)
                     (H4 + r'fx\reach\bitmaps\flash\glow_soft.bitmap', 'light_rifle_fire_glow',
                      r'objects\weapons\rifle\assault_rifle\bitmaps\assault_rifle_compass', None, (64, 64))],
