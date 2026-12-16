@@ -392,7 +392,35 @@ nearest the start dealt in turn to Flood combat / Elites / Flood pure / Sentinel
 infection + carriers, every sixth squad left native; squad teams Flood 4,
 Covenant 3, Sentinel 5; each test squad's cell block copied private first (sc120's
 cells are shared with Firefight squads); god shield, Carbine cheat, run x2. DEPLOYED
-2026-12-15, live kept as `sc120.map.pre_incursion`. Results go here.
+2026-12-15, live kept as `sc120.map.pre_incursion`.
+
+**BOOT 1 RESULT (user, 2026-12-16):**
+- WORK on an ODST level: Elites; Flood pure tank and stalker; pure RANGED, which
+  TRANSFORMED into tanks (the morph system runs in ODST); infection forms; carriers;
+  Flood combat Elites with weapons (one shielded). Nobody seen reviving a corpse.
+- INFIGHTING works with squad teams: Flood vs Brutes, Brutes vs Elites, Sentinels vs
+  Brutes (Elites vs Flood assumed).
+- SENTINELS fire but seem STATIC. Measured at the desk (2026-12-16): the same cause as
+  Halo 4's static Sentinels. The Sentinel body is a flyer, and ODST airborne firing
+  positions are ordinary positions with the ground-point bit (0x40) CLEAR, lifted ~13 wu,
+  in an area with flag 0x1 (no nav volumes as in Halo 4). Kizingo Boulevard has them only
+  in `zn_040/airborne_areas_38` (84) and Firefight's `zn_survival`; the start zone
+  `zn_030` has 2. So a Sentinel dropped into a ground squad's task areas has nowhere to
+  fly. Applies to every flyer brought in by a card (Sentinels, Drones; Halo 4 Watchers)
+  in every game -- see "Flyers" below.
+- TEST FLAW: Elite majors were handed the Covenant Carbine, which the cheat makes a
+  one-shot weapon (carbine_slug x1000), and ODST Brutes carry Carbines too: some enemies
+  one-shot each other. The next ODST test moves the cheat to a weapon no enemy carries.
+- Not met (may have spawned): Flood combat Human / ODST / Brute forms, the stealth Brute,
+  the sword Elite.
+
+**Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
+to decide per game: (a) flyers only replace squads whose task areas hold airborne
+positions (Drone squads, Halo 4 Watcher squads) -- few; (b) Halo 4's GROUND-SENTINEL
+recipe (bipd physics Flying off, char flying flags off; confirmed on Requiem) -- they
+walk; (c) patch-time airborne positions for the converted squad's areas (ODST / Halo 3
+need only flag-0x40-clear positions lifted above ground, no nav volume -- untested, needs
+block growth in the zone's Firing Positions).
 
 **Phase 2 - per game, one at a time.** For each game:
 1. Kit residency on ONE level, built, kit put back (Halo 1's `test` step).
