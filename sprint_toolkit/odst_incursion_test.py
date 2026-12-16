@@ -1,5 +1,9 @@
 r"""odst_incursion_test.py -- ODST behaviour test for the Incursion species (INCURSION_ALL_GAMES.md).
 
+v2 (2026-12-16): GROUPS below -- Sentinels with AIRBORNE firing positions made in their task
+areas (airborne()), the Flood combat forms and the sword Elite not met in boot 1, infection
+forms beside a native squad (corpses to reanimate), the cheat on the Magnum. v1 = GROUPS_V1.
+
 ODST ships every Flood form, four Elites and the Sentinel aggressor in the character palette,
 resident in every zone set (MCC's dz_mp_globals) on 8 of 9 levels, and no level fields them
 (species census, 2026-12-15). This builds halo3odst\maps\<level>_incursion_test.map from the
@@ -68,7 +72,9 @@ SWORD = _w('melee/energy_blade/energy_blade')
 TEAM = {'flood': 4, 'covenant': 3, 'sentinel': 5}
 
 #: group -> (team, [(label, character, weapon or None = unarmed, count multiplier)])
-GROUPS = (
+#: v1 (boot 1, 2026-12-16) -- confirmed: Elites, pure forms (ranged morphed into tanks),
+#: infection forms, carriers, Flood combat Elites, infighting by squad team. Kept for the record.
+GROUPS_V1 = (
     ('Flood combat', 'flood', (
         ('combat Human, unarmed', _c('floodcombat_human', 'flood_combat_human'), None, 1),
         ('combat ODST + Silenced SMG', _c('floodcombat_human', 'flood_combat_odst'), SMG, 1),
@@ -95,6 +101,44 @@ GROUPS = (
         ('carrier', _c('floodcarrier', 'flood_carrier'), None, 1))),
     ('native', None, ()),
 )
+PP = _w('pistol/plasma_pistol/plasma_pistol')
+#: v2 (user, 2026-12-16): the species not met in boot 1, the Sentinels with AIRBORNE
+#: positions (see airborne()), infection forms next to native Brutes (corpses to revive),
+#: no Carbine on anyone (the cheat moved to the Magnum)
+FLOOD_COMBAT_V2 = (
+    ('combat Human, unarmed', _c('floodcombat_human', 'flood_combat_human'), None, 1),
+    ('combat ODST + Silenced SMG', _c('floodcombat_human', 'flood_combat_odst'), SMG, 1),
+    ('combat Brute, unarmed', _c('floodcombat_brute'), None, 1),
+    ('combat Brute + Spiker', _c('floodcombat_brute'), SPIKER, 1),
+    ('combat Brute heavy', _c('floodcombat_brute', 'floodcombat_brute_heavy'), None, 1),
+    ('combat Brute stealth', _c('floodcombat_brute', 'floodcombat_brute_stealth'), None, 1),
+    ('combat civilian', _c('floodcombat_civilian', 'flood_combat_civilian'), None, 1))
+GROUPS = (
+    ('Sentinels', 'sentinel', (
+        ('Sentinel aggressor', _c('sentinel_aggressor'), None, 1),)),
+    ('Flood combat', 'flood', FLOOD_COMBAT_V2),
+    ('Elites', 'covenant', (
+        ('Elite spec-ops commander + Energy Sword', _c('elite', 'elite_specops_commander'), SWORD, 1),
+        ('Elite + Plasma Rifle', _c('elite'), PR, 1),
+        ('Elite major + Plasma Pistol', _c('elite', 'elite_major'), PP, 1),
+        ('Elite spec-ops + Needler', _c('elite', 'elite_specops'), NEEDLER, 1))),
+    ('Flood combat (2)', 'flood', FLOOD_COMBAT_V2[3:] + FLOOD_COMBAT_V2[:3]),
+    ('native', None, ()),
+    ('Flood infection', 'flood', (
+        ('infection forms x4', _c('flood_infection'), None, 4),
+        ('carrier', _c('floodcarrier', 'flood_carrier'), None, 1))),
+)
+#: the cheat on a weapon no squad of the level carries (v1's Carbine is carried by Brutes
+#: and was handed to Elite majors: enemies one-shot each other)
+CHEAT_WEAPON = _w('pistol/magnum/magnum')
+CHEAT_DAMAGE = _w('pistol/magnum/damage_effects/magnum_bullet')
+#: airborne positions (v2): ODST / Halo 3 mark a flyer's firing position by NO pathfinding
+#: sector -- +0x18 (BSP) and +0x1A (sector) both -1; ODST's own carry flags 0x100 (Coastal
+#: Highway: median 4.5 wu above the ground positions near them; areas mix both kinds).
+OBJECTIVES, OBJ_ES, ROLES, ROLE_ES, ROLE_AREAS, ROLE_AREA_ES = 0x718, 0x24, 0x18, 0xE8, 0xD0, 0x10
+ZONES, ZONE_ES, FPOS, FPOS_ES, AREAS, AREA_ES = 0x3C4, 0x3C, 0x24, 0x28, 0x30, 0xA8
+SQ_OBJECTIVE = 0x2A
+AIR_LIFT, AIR_FLAGS, AIR_EVERY = 3.0, 0x100, 2
 #: the Elites' fallback where the level's weapon palette lacks the sword
 FALLBACK_WEAPON = PR
 
@@ -232,6 +276,7 @@ def layout(m, report):
         copied, '' if not short else ', %d NOT (no slack: those stay shared)' % short))
     foreign = {cell for cell, us in all_cells.items() if len(us) > 1}
 
+    flyers = []
     dealt_cell = {}                   # cell -> group name (shared blocks)
     turn = 0
     per_group = {g: 0 for g, _f, _c in plan}
@@ -246,6 +291,8 @@ def layout(m, report):
             gname, faction, cases = next(p for p in plan if p[0] == prior)
         if faction:
             struct.pack_into('<h', m.data, sq + ew.SQ_TEAM, TEAM[faction])
+        if faction == 'sentinel':
+            flyers.append((name, sq))
         what = []
         for k, cell in enumerate(cells):
             if cell in foreign:
@@ -278,7 +325,55 @@ def layout(m, report):
                 '; '.join(what) if what else '(kept as shipped)' if not cases else '(shared cells)'))
             lines += 1
     report.append('  squads per group: ' + ', '.join('%s %d' % kv for kv in per_group.items()))
+    return flyers
     report.append('  %d hostile on-foot squads considered' % len(cands))
+
+
+def airborne(m, flyers, report):
+    """Every AIR_EVERY-th ground firing position of the areas the flyer squads' objectives
+    use becomes an airborne one: lifted AIR_LIFT, flags AIR_FLAGS, BSP and sector -1. The
+    rest stay ground positions for the other squads sharing those areas."""
+    base = hp._scnr_base(m)
+    objs = m.follow_all(base, [OBJECTIVES], [OBJ_ES], 'all')
+    zones = m.follow_all(base, [ZONES], [ZONE_ES], 'all')
+    done = set()
+    report.append('airborne positions for the Sentinel squads:')
+    for name, sq in flyers:
+        oi = _i16(m, sq + SQ_OBJECTIVE)
+        if not 0 <= oi < len(objs):
+            report.append('  %s: no objective -- nothing to lift' % name)
+            continue
+        areas = set()
+        for r in m.follow_all(objs[oi], [ROLES], [ROLE_ES], 'all'):
+            for e in m.follow_all(r, [ROLE_AREAS], [ROLE_AREA_ES], 'all'):
+                if _i16(m, e + 2) == 0:
+                    areas.add((_i16(m, e + 4), _i16(m, e + 6)))
+        made = had = 0
+        for zi, ai in sorted(areas):
+            if not 0 <= zi < len(zones):
+                continue
+            arr = m.follow_all(zones[zi], [AREAS], [AREA_ES], 'all')
+            fps = m.follow_all(zones[zi], [FPOS], [FPOS_ES], 'all')
+            if not 0 <= ai < len(arr):
+                continue
+            st, n = struct.unpack_from('<hh', m.data, arr[ai] + 0x38)
+            for k, i in enumerate(range(st, st + n)):
+                if not 0 <= i < len(fps):
+                    continue
+                f = fps[i]
+                if struct.unpack_from('<hh', m.data, f + 0x18) == (-1, -1):
+                    had += 1
+                    continue
+                if (zi, ai) in done or k % AIR_EVERY:
+                    continue
+                z = struct.unpack_from('<f', m.data, f + 8)[0]
+                struct.pack_into('<f', m.data, f + 8, z + AIR_LIFT)
+                struct.pack_into('<H', m.data, f + 0x10, AIR_FLAGS)
+                struct.pack_into('<hh', m.data, f + 0x18, -1, -1)
+                made += 1
+            done.add((zi, ai))
+        report.append('  %-26s objective %d: %d areas, %d positions lifted (%d airborne already)'
+                      % (name, oi, len(areas), made, had))
 
 
 def build(level='sc120'):
@@ -289,8 +384,23 @@ def build(level='sc120'):
     ew.bind(GAME, m, hp)
     report = ['%s from %s' % (os.path.basename(out), src),
               'squads nearest the start first:']
-    layout(m, report)
-    oat.god_and_cheat(m, report)
+    flyers = layout(m, report)
+    airborne(m, flyers, report)
+    oat.CHEAT_WEAPON, oat.CHEAT_DAMAGE = CHEAT_WEAPON, CHEAT_DAMAGE
+    cheat = []
+    oat.god_and_cheat(m, cheat)
+    report.extend(r.replace('carbine_slug', CHEAT_DAMAGE.rsplit(BS, 1)[-1])
+                  .replace('covenant_carbine', CHEAT_WEAPON.rsplit(BS, 1)[-1]) for r in cheat)
+    # every shot a kill: the lower bound up to the (x1000) upper bound
+    import ai_firing_profile as A
+    jpt = A._plugins()(GAME).get('jpt!')
+    lo = jpt.find('Damage Lower Bound', None, 0) if jpt else None
+    hi = jpt.find('Damage Upper Bound', None, 0) if jpt else None
+    for _n, t in m.find_tags('jpt!', CHEAT_DAMAGE):
+        if lo and hi and not lo['block_offsets'] and not hi['block_offsets']:
+            v = struct.unpack_from('<f', m.data, t + hi['offset'])[0]
+            struct.pack_into('<f', m.data, t + lo['offset'], v)
+            report.append('cheat: %s Damage Lower Bound -> %.4g' % (CHEAT_DAMAGE.rsplit(BS, 1)[-1], v))
     m.save(out)
     print('\n'.join(report))
     return out

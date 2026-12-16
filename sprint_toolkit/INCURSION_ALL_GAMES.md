@@ -414,6 +414,27 @@ cells are shared with Firefight squads); god shield, Carbine cheat, run x2. DEPL
 - Not met (may have spawned): Flood combat Human / ODST / Brute forms, the stealth Brute,
   the sword Elite.
 
+**AIRBORNE POSITIONS MEASURED (2026-12-16, sc120 / l300 / Halo 3 100, 120):** the real marker
+of a flyer's firing position is NO PATHFINDING SECTOR -- +0x18 (BSP) and +0x1A (sector) both
+-1 -- not the 0x40 bit (Halo 3 ground positions do not carry 0x40 at all). ODST's own
+airborne positions carry flags 0x100; Halo 3's 0x0. Areas MIX both kinds natively (sc120 16,
+l300 55, Halo 3 100 79 mixed areas) and need no area flag. Height: Coastal Highway's sit a
+median 4.5 wu above the ground positions within 5 wu; Halo 3's are near ground height. The
+squad -> areas link: squad Initial Objective (+0x2A) -> AI Objectives (0x718, 0x24) -> Roles
+(+0x18, 0xE8) -> area list (+0xD0, 0x10 each: kind +0x2 = 0, zone +0x4, area +0x6). Zones
+0x3C4 (0x3C): Firing Positions +0x24 (0x28), Areas +0x30 (0xA8; start / count +0x38 / +0x3A).
+Revival data is present: ODST Brute / Marine / Elite / ODST / police bipeds name a Flood
+combat form as Reanimation Character (bipd +0x464).
+
+**ODST TEST v2 DEPLOYED 2026-12-16** (same tool, `GROUPS`; v1 kept as `GROUPS_V1`): the
+Sentinel squads' objective areas get every second ground position turned airborne (+3 wu,
+flags 0x100, BSP / sector -1: 58 new, zn_030_lower 0 -> 28); the boot-1 unmet Flood combat
+forms (Human, ODST + SMG, Brute unarmed / Spiker / heavy / stealth, civilian) and the sword
+Elite; infection squads dealt right after a native squad (corpses to reanimate); no Carbine
+on anyone, the cheat moved to the Magnum (no squad carries it; lower bound = upper, x1000).
+Questions: do the Sentinels FLY between positions now; do the unmet forms act; does an
+infection form reanimate a corpse.
+
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne
 positions (Drone squads, Halo 4 Watcher squads) -- few; (b) Halo 4's GROUND-SENTINEL
