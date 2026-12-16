@@ -421,7 +421,7 @@ airborne positions carry flags 0x100; Halo 3's 0x0. Areas MIX both kinds nativel
 l300 55, Halo 3 100 79 mixed areas) and need no area flag. Height: Coastal Highway's sit a
 median 4.5 wu above the ground positions within 5 wu; Halo 3's are near ground height. The
 squad -> areas link: squad Initial Objective (+0x2A) -> AI Objectives (0x718, 0x24) -> Roles
-(+0x18, 0xE8) -> area list (+0xD0, 0x10 each: kind +0x2 = 0, zone +0x4, area +0x6). Zones
+(+0x18, 0xE8) -> area list (+0xD0, 0x10 each: zone +0x4, area +0x6; +0x2 is a type 0 / 2 / 3, all count). Zones
 0x3C4 (0x3C): Firing Positions +0x24 (0x28), Areas +0x30 (0xA8; start / count +0x38 / +0x3A).
 Revival data is present: ODST Brute / Marine / Elite / ODST / police bipeds name a Flood
 combat form as Reanimation Character (bipd +0x464).
@@ -434,6 +434,19 @@ Elite; infection squads dealt right after a native squad (corpses to reanimate);
 on anyone, the cheat moved to the Magnum (no squad carries it; lower bound = upper, x1000).
 Questions: do the Sentinels FLY between positions now; do the unmet forms act; does an
 infection form reanimate a corpse.
+
+**BOOT 2 RESULT (user, 2026-12-16):** Flood combat Brutes and Humans (ODST vs Human form
+not told apart), Elites with Energy Swords, and INFECTION FORMS REVIVING a Brute and an Elite
+-- all confirmed on an ODST level. The Sentinels were seen at the start but could not be
+judged: the level's own enemies near the start destroy the test species. And v2 had lifted
+only 58 positions in 8 areas: its area filter skipped role entries of type 2 / 3 (sc120
+objective 4 uses type 2 only). Fixed: every entry counts.
+
+**ODST TEST v3 DEPLOYED 2026-12-16 (SENTINELS ONLY):** `odst_incursion_test.py sc120 v3` --
+the 12 hostile on-foot squads nearest the start all become Sentinel aggressors (32 on
+Normal), nothing else changes; their three objectives' 109 areas get every second ground
+position airborne (591 lifted: zn_030_lower 384 / 1098, zn_030_upper 209 / 528). One
+question: do they FLY between positions.
 
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne

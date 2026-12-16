@@ -113,7 +113,7 @@ FLOOD_COMBAT_V2 = (
     ('combat Brute heavy', _c('floodcombat_brute', 'floodcombat_brute_heavy'), None, 1),
     ('combat Brute stealth', _c('floodcombat_brute', 'floodcombat_brute_stealth'), None, 1),
     ('combat civilian', _c('floodcombat_civilian', 'flood_combat_civilian'), None, 1))
-GROUPS = (
+GROUPS_V2 = (
     ('Sentinels', 'sentinel', (
         ('Sentinel aggressor', _c('sentinel_aggressor'), None, 1),)),
     ('Flood combat', 'flood', FLOOD_COMBAT_V2),
@@ -128,6 +128,17 @@ GROUPS = (
         ('infection forms x4', _c('flood_infection'), None, 4),
         ('carrier', _c('floodcarrier', 'flood_carrier'), None, 1))),
 )
+#: v2 boot (user, 2026-12-16): Flood Brutes / Humans, the sword Elites, infection forms
+#: REVIVING a Brute and an Elite all confirmed; the Sentinels could not be judged -- the
+#: level's own enemies kill the test species near the start. v3 = SENTINELS ONLY: every
+#: hostile on-foot squad among the NEAREST_ONLY nearest becomes Sentinels in lifted areas,
+#: and nothing else changes, so no vanilla squad stands beside them at the start.
+GROUPS_V3 = (
+    ('Sentinels', 'sentinel', (
+        ('Sentinel aggressor', _c('sentinel_aggressor'), None, 1),)),
+)
+VERSIONS = {'v1': (GROUPS_V1, None), 'v2': (GROUPS_V2, None), 'v3': (GROUPS_V3, 12)}
+GROUPS, NEAREST_ONLY = VERSIONS['v3']
 #: the cheat on a weapon no squad of the level carries (v1's Carbine is carried by Brutes
 #: and was handed to Elite majors: enemies one-shot each other)
 CHEAT_WEAPON = _w('pistol/magnum/magnum')
@@ -282,7 +293,9 @@ def layout(m, report):
     per_group = {g: 0 for g, _f, _c in plan}
     next_case = {g: 0 for g, _f, _c in plan}          # cases cycle per CELL
     lines = 0
-    for d, name, sq, cells, sps in cands:
+    for n_squad, (d, name, sq, cells, sps) in enumerate(cands):
+        if NEAREST_ONLY is not None and n_squad >= NEAREST_ONLY:
+            break
         prior = next((dealt_cell[c] for c in cells if c in dealt_cell), None)
         if prior is None:
             gname, faction, cases = plan[turn % len(plan)]
@@ -346,8 +359,9 @@ def airborne(m, flyers, report):
         areas = set()
         for r in m.follow_all(objs[oi], [ROLES], [ROLE_ES], 'all'):
             for e in m.follow_all(r, [ROLE_AREAS], [ROLE_AREA_ES], 'all'):
-                if _i16(m, e + 2) == 0:
-                    areas.add((_i16(m, e + 4), _i16(m, e + 6)))
+                # every entry names (zone +4, area +6); +0x2 is a type (0 / 2 with a facing
+                # float at +8 / 3), not a filter -- sc120 objective 4 uses type 2 only
+                areas.add((_i16(m, e + 4), _i16(m, e + 6)))
         made = had = 0
         for zi, ai in sorted(areas):
             if not 0 <= zi < len(zones):
@@ -407,4 +421,7 @@ def build(level='sc120'):
 
 
 if __name__ == '__main__':
-    build(sys.argv[1] if len(sys.argv) > 1 else 'sc120')
+    args = sys.argv[1:]
+    if args and args[-1] in VERSIONS:            # e.g. `sc120 v2`
+        GROUPS, NEAREST_ONLY = VERSIONS[args.pop()]
+    build(args[0] if args else 'sc120')
