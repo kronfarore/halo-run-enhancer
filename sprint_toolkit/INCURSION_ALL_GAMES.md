@@ -481,6 +481,24 @@ areas with objective 0. Answers: all-air fine for ground units -> converting is 
 half fine, all-air broken -> keep ground positions (copy, or lift only part); both broken ->
 flyers need areas of their own (copy positions into new areas).
 
+**BOOT 5 RESULT (user, 2026-12-17):** group A (ALL-airborne areas) -- the ground squads do not
+move, the mirror image of the static Sentinels; groups B (HALF airborne) and C (untouched)
+behave normally. So ground units need ground positions, flyers need airborne ones.
+
+**The aerial-only switch (measured 2026-12-17):** ODST's char Movement Flags bit 15 "Only Use
+Aerial Firing Positions" is REAL in ODST -- the Engineer carries it (0x8200 = bit 15 + bit 9
+Has Flying Mode). Halo 3's plugin lists no bit 15 and no Halo 3 character sets one (Drones
+0x248, Monitor 0x2000). The Sentinel's flags are 0x2000 (Keep Moving) in both games.
+
+**ODST TEST v6 DEPLOYED 2026-12-17:** `odst_incursion_test.py sc120 v6` -- the 10 nearest squads
+alternate Sentinels (5 squads, 12 on Normal) / native (5, untouched), their objectives' areas
+(0 and 4) get every SECOND position airborne (+4.5 wu; 468), the Sentinel character gets bit
+15 only (0x2000 -> 0xA000), and v4's sentinel_gun range. Question: in SHARED half areas, do the
+Sentinels stay up (only airborne positions) while the Grunts / Jackals / Brutes there move
+normally? Yes -> ODST design = half-lift the converted flyer squads' areas + bit 15 (no block
+growth). Halo 3 has no such bit -> its flyers need areas of their own (copied positions in
+new areas) or the half-lift risk (v3: they settled on the ground half).
+
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne
 positions (Drone squads, Halo 4 Watcher squads) -- few; (b) Halo 4's GROUND-SENTINEL

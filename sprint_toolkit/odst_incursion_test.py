@@ -157,6 +157,21 @@ VERSIONS = {'v1': (GROUPS_V1, None), 'v2': (GROUPS_V2, None), 'v3': (GROUPS_V3, 
 #:       are objective 0's and go all airborne with it)
 #: The Marines' objective 1 shares 3 areas with objective 0.
 V5_OBJECTIVES = {0: 1, 4: 2}
+#: v5 boot (user, 2026-12-17): ALL-airborne areas -> the ground squads there do not move (the
+#: mirror of the static Sentinels); HALF-airborne and untouched areas -> normal behaviour.
+#: ODST's Movement Flags bit 15 'Only Use Aerial Firing Positions' is REAL in ODST: its
+#: Engineer carries it (0x8200 = bit 15 + Has Flying Mode); Halo 3's plugin and characters
+#: have no such bit. v6 = flyers and ground units SHARING half-airborne areas: the nearest
+#: squads alternate Sentinels / native, their objectives' areas get every second position
+#: airborne, the Sentinel character gets bit 15 (only that -- one change), and the v4 range.
+GROUPS_V6 = (
+    ('Sentinels', 'sentinel', (
+        ('Sentinel aggressor', _c('sentinel_aggressor'), None, 1),)),
+    ('native', None, ()),
+)
+VERSIONS['v6'] = (GROUPS_V6, 10)
+SENTINEL_CHAR = _c('sentinel_aggressor')
+AERIAL_ONLY_BIT = 15
 VERSION = 'v4'
 GROUPS, NEAREST_ONLY = VERSIONS[VERSION]
 AIR_LIFT_V4, AIR_EVERY_V4 = 4.5, 1
@@ -453,6 +468,22 @@ def lift_objectives(m, plan, report):
         done |= areas
 
 
+def aerial_only(m, report):
+    """Movement Flags bit AERIAL_ONLY_BIT on the Sentinel character (ODST plugin names)."""
+    import halo_map as hm
+    plug = hm.Plugin(os.path.join(r'E:\Assembly-1-2023-11-29-1702446457\Plugins', 'ODSTMCC', 'char.xml'))
+    f = next(x for x in plug.fields if x['name'] == 'Movement Flags')
+    t = dict(m.find_tags('char', SENTINEL_CHAR)).get(SENTINEL_CHAR)
+    if t is None or m.i32(t + f['block_offsets'][0]) <= 0:
+        report.append('aerial-only: no Sentinel Movement Properties -- unchanged')
+        return
+    b = hp._block_base(m, t + f['block_offsets'][0]) + f['offset']
+    old = m.u32(b)
+    struct.pack_into('<I', m.data, b, old | (1 << AERIAL_ONLY_BIT))
+    report.append('sentinel_aggressor Movement Flags %#x -> %#x (Only Use Aerial Firing Positions)'
+                  % (old, m.u32(b)))
+
+
 def sentinel_range(m, report):
     """ai\\generic's Weapons Properties row for the Sentinel gun: SENTINEL_RANGES."""
     import halo_map as hm
@@ -488,6 +519,8 @@ def build(level='sc120'):
     global AIR_LIFT, AIR_EVERY
     if VERSION == 'v4':
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, AIR_EVERY_V4
+    if VERSION == 'v6':
+        AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, 2
     if VERSION == 'v5':
         AIR_LIFT = AIR_LIFT_V4
         report.append('v5: no species changed; objective areas lifted:')
@@ -496,8 +529,10 @@ def build(level='sc120'):
     else:
         flyers = layout(m, report)
     airborne(m, flyers, report)
-    if VERSION == 'v4':
+    if VERSION in ('v4', 'v6'):
         sentinel_range(m, report)
+    if VERSION == 'v6':
+        aerial_only(m, report)
     oat.CHEAT_WEAPON, oat.CHEAT_DAMAGE = CHEAT_WEAPON, CHEAT_DAMAGE
     cheat = []
     oat.god_and_cheat(m, cheat)
