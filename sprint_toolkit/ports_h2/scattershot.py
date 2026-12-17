@@ -1,8 +1,104 @@
-r"""Scattershot into Halo 2 (H2_PORT_PLAN.md wave C (Halo 4), #C5) -- a phase-0 STUB (2026-10-20):
-reservations, yardstick candidates, the proposed donor and the AI source. The port session fills
-the pipeline sections (ports_h2/__init__.py; ports_h2/saw.py is the complete example) and sets
-'status' to 'in progress' at its start, 'done' at its end.
+r"""Scattershot into Halo 2 (H2_PORT_PLAN.md wave C (Halo 4), #C5, "Step 13") -- the Halo 4 route's first SHOTGUN, alone
+(started 2026-12-17). The route: the shared notes' c1_halo4_route.md, C2's RULES and C4's; this file copies
+ports_h2/lightrifle.py / suppressor.py section by section, on Halo 2's SHOTGUN (latch, ONE magazine loaded a shell at a
+time, a barrel of pellets) with the NEEDLER's shard as the projectile (ports_h2/needle_rifle.py: attach, bounce,
+super detonation).
+
+STEP 4a (user 2026-12-17; h2_ss_ttk_4a.py, reports/h2_scattershot_4a.md): the SHOTGUN yardstick; Balanced 4 shards x
+18.86 (the plain count ratio 10 x 6 / 15), the cone ratio 10.7 -> 23.3; the SUPER DETONATION ported, Balanced by the
+per-shot factor 165 / 157.5 and 4 shards to trigger it (Original Halo 4's 6).
+
+THE SHELL RELOAD (point 1, MEASURED on the stock shotgun, boot 0 2026-12-17, h2_reload_probe.py,
+reports/h2_reload_probe.jsonl): `reload_enter` (no round) -> one `reload_continue` a round, the cycle = the continue
+ANIMATION's length (16 fr = 0.533 s; the tag's 0.4 s is not the pace), the round added one tick after each continue
+ends -> `reload_exit` after the last. The same shape for 12 / 4 / 1 missing. Not Halo 1's (enter = cycle 1,
+reload-full for the last round). The stock graph maps exit_empty / exit_full / reload_exit to ONE animation and every
+continue / reload_* label to another: the port gives each its own pool entry so boot 1's probe names the label.
+
+THE SHARD (point 2): Halo 4's storm_spread_gun_shard still carries HALO 2'S NEEDLER TABLE as its `old material
+responses` (16 rows, the same values: default attach + bounce 0.5 under 55 deg never against units, hard metal
+fizzle / bounce 0.95 ...); Halo 4 reads its NEWER `material response` block (4 rows, Halo 1's C5 reading): bounce off
+every world surface and Hunter armour (chance 1, 0-90 deg, 0-100 wu/s, frictions 0.1 / 0.1), attach in every other
+unit. -> the H2 needler shard clone, every element: default ATTACH + potential BOUNCE at chance 1, 0-90, never against
+units (Hunter armour: bounce against units too).
+
+HALO 4 (H4EK 2026-12-17, h3_weapon_values --kit h4 + the shard export): ONE trigger, latch; recovery 0.5 s; the BARREL
+fires 6 shards (projectiles per shot 6, point distribution, error 4 -> 7 deg, decay 0.25 s); a shard 12 bullet_slow
+(no falloff), 75 -> 10 wu/s over 2 - 3 wu (acceleration range), timer 0.15 - 0.5 s 'immediately', minimum velocity 5,
+maximum range 26 (a cap: the fuse ends a free shard at ~3.2 - 6.7 wu); 6 stuck in one target within 0.1 s
+super-detonate (250 attached + 40 area; super det. range 0 - 900000; object types 1). Magazine 5 (15 / 20), one shell a
+reload (FP reload_enter 14 fr, reload_continue_empty 21 a shell, chamber_1 39 after an empty one). Aim (mode block) 6 /
+7, 12 / 6.5. Melee strike_melee. Materials (h4_material_dump, NO functions): mainbody / metal srf_char_blinn_reflection
+(albedo 0.827 / 0.634), energy_bar srf_constant_illumscroll (grad_gun_powerup, si (1, 0.416, 0.2) x5).
 """
+import os as _os
+
+SS = r'objects\weapons\rifle\scattershot'              # the port's folder (H2EK)
+SW = r'objects\weapons\rifle\storm_spread_gun'         # the source's (H4EK)
+SG = r'objects\weapons\rifle\shotgun'                  # the weapon donor + yardstick: latch, shell magazine, pellets
+ND = r'objects\weapons\pistol\needler'                 # the shard donor: attach, bounce, super detonation
+NFX = r'effects\objects\weapons\pistol\needler'
+XP = r'effects\impact\explosion_small\needler'
+BS = r'objects\weapons\pistol\boltshot'                # C3's orange hardlight bolt chain (cloned, the port's own)
+BSFX = r'effects\objects\weapons\pistol\boltshot'
+FX = r'effects\objects\weapons\rifle\scattershot'      # the reserved effects folder
+H4 = 'h4:'                                             # an H4EK path (h4_tags)
+RM = H4 + SW + r'\storm_spread_gun.render_model'
+SFP = r'objects\characters\storm_fp\weapons\rifle\fp_spread_gun\storm_fp_spread_gun'
+SBM = SW + r'\bitmaps\storm_spread_gun_default' + '\\'
+H2EK = r'F:\SteamLibrary\steamapps\common\H2EK'
+NEW_HUD = r'ui\hud\bitmaps\new_hud'
+SSUI = r'ui\hud\weapons\forerunner\spread_gun\bitmap' + '\\'             # Halo 4's round pips (CUI)
+SPR = r'ui\hud\weapons\forerunner\forerunner_spread_gun\bitmap' + '\\'   # Halo 4's crosshair art (CUI)
+SS_JMS = H2EK + r'\data' + '\\' + SS + r'\render\scattershot.jms'      # the mesh the HUD art is drawn from
+SRC = H2EK + r'\data' + '\\' + SS + r'\source' + '\\'                  # prepared PNGs (h4_standin_diffuse --mode color)
+WP = SS + r'\scattershot.weapon'
+PJ = SS + r'\projectiles\scattershot_shard.projectile'
+DM = SS + r'\damage_effects'
+SUPER = DM + r'\scattershot_shard_super_detonation.damage_effect'
+ATT = DM + r'\scattershot_shard_attached_super_detonation.damage_effect'
+MAT = r'effects\materials\objects\weapons'
+# Forerunner orange (C4's, Halo 4's glow si (1, 0.416, 0.2); Halo 1's C5 boot 2: the darker shade 1, 0.33, 0.04)
+ORANGE = (1.0, 0.45, 0.1)
+# the render model's 11 nodes -> the port's JMS names (`tool render` strips a leading b_)
+GUN = ('gun', 'end_top', 'end', 'end_low', 'cartridge', 'base_float', 'base_low', 'mid', 'end_float', 'mid_top', 'base_top')
+NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
+# the Dervish's left wrist offset (gun frame, wu: out, down) -- the SAW's / Storm Rifle's / Suppressor's / LightRifle's
+DERVISH_LEFT = (0.0, 0.01, -0.02)
+# the Halo 4 FP skeleton less what Halo 2's masterchief arms lack (every storm_fp graph shares the rig)
+DROP = (['pedestal', 'aim_pitch', 'aim_yaw'] +
+        ['%s_%s' % (s, n) for s in 'lr' for n in
+         ('shoulder_helper1', 'shoulder_helper2', 'shoulder_helper3', 'shoulder_helper4',
+          'shoulder_fixup', 'upperarm_fixup', 'forearm_helper1', 'forearm_helper2',
+          'forearm_helper3', 'forearm_helper4', 'forearm_fixup', 'elbow_fixup', 'elbow_armor',
+          'hand_twist', 'wrist_fixup', 'grip', 'pinky0')] +
+        ['r_hand_helper1', 'r_hand_helper2', 'r_hand_helper3', 'r_hand_helper4',
+         'l_hand_marker_offset'])
+
+# the Boltshot's bolt chain, cloned (C3's orange impact / fizzle / scorch; C4 cloned it whole too): (boltshot, port)
+CHAIN = [('boltshot_bolt.material_effects', 'scattershot_shard.material_effects'),
+         ('boltshot_streak.contrail', 'scattershot_streak.contrail'),
+         ('boltshot_streak.light_volume', 'scattershot_streak.light_volume'),
+         ('boltshot_impact.effect', 'scattershot_impact.effect'),
+         ('boltshot_fizzle.effect', 'scattershot_fizzle.effect'),
+         ('boltshot_fizzle.decal', 'scattershot_fizzle.decal'),
+         ('boltshot_fizzle_glow.decal', 'scattershot_fizzle_glow.decal'),
+         ('boltshot_impact_soft.effect', 'scattershot_impact_soft.effect'),
+         ('boltshot_slow_soft.effect', 'scattershot_slow_soft.effect'),
+         ('boltshot_slow_metal.effect', 'scattershot_slow_metal.effect'),
+         ('boltshot_burn.decal', 'scattershot_burn.decal'),
+         ('boltshot_burn_inner_glow.decal', 'scattershot_burn_inner_glow.decal'),
+         ('boltshot_burn_outer_glow.decal', 'scattershot_burn_outer_glow.decal'),
+         ('boltshot_fire.effect', 'scattershot_fire.effect')]
+
+
+def _b(name):
+    return BSFX + '\\' + name.rsplit('.', 1)[0]
+
+
+def _f(name):
+    return FX + '\\' + name.rsplit('.', 1)[0]
+
 
 PORT = {
     'order': 17,
@@ -10,32 +106,370 @@ PORT = {
     'name': 'Scattershot',
     'source': 'Halo 4',
     'status': 'in progress',
-    'source_tag': 'objects\\weapons\\rifle\\storm_spread_gun\\storm_spread_gun',
+    'source_tag': SW + r'\storm_spread_gun',
     'reservations': {
         'message_prefix': 'ss2',
         'glyph': 0xE14E,
-        'weapon_dir': 'objects\\weapons\\rifle\\scattershot',
-        'effects_dir': 'effects\\objects\\weapons\\rifle\\scattershot',
-        'fp_graph': 'weapons\\rifle\\fp_scattershot\\fp_scattershot',
-        'hud': 'ui\\hud\\scattershot',
+        'weapon_dir': SS,
+        'effects_dir': FX,
+        'fp_graph': r'weapons\rifle\fp_scattershot\fp_scattershot',
+        'hud': r'ui\hud\scattershot',
         'hud_bitmap_prefix': 'scattershot_',
-        'sound_dir': 'sound\\weapons\\scattershot_port',
+        'sound_dir': r'sound\weapons\scattershot_port',
     },
-    # PROPOSED (h2_phase0/h2_phase0_yardsticks.md): same block shape as the port (magazines,
-    # barrels) -- the expensive byte edit is a block insert; fields are cheap
-    'donor': {'weapon': 'objects\\weapons\\rifle\\shotgun\\shotgun', 'message_prefix': 'sg',
-              'why': 'latch magazine pellets; 10 -> 6 projectiles, 12 -> 5 rounds'},
+    'donor': {'weapon': SG + r'\shotgun', 'message_prefix': 'sg',
+              'why': ("Halo 2's SHOTGUN (the yardstick too): latch, ONE magazine loaded a shell at a time (its FP graph "
+                      "has reload_enter / continue / exit), one barrel of pellets (10 -> 6 / 4), 3P rifle / sg; the "
+                      "shard is the NEEDLER's (attach, bounce, `has super combining explosion` -- Halo 4's shard still "
+                      "carries the needler's table), its look C3's orange hardlight chain")},
     'yardstick': {
-        'pick': None, 'reason': None,          # step 4a, WITH the user
+        # step 4a (user, 2026-12-17; h2_ss_ttk_4a.py, reports/h2_scattershot_4a.md)
+        'pick': 'Shotgun',
+        'reason': ("user 4a 2026-12-17: 'Shotgun yardstick, 4 shards for balanced as well as the cone ratio. Port the super "
+                   "detonation and ratio it for the balance as well, including the needed shards to 4.' H2 value = H2 "
+                   "Shotgun x Scattershot / H4 Shotgun: a shot 72 x 165 / 157.5 = 75.43 as 4 shards x 18.857 (the count "
+                   "ratio 10 x 6 / 15), recovery 1.0 x 0.5 / 1.0 = 0.5, magazine 12 x 5 / 6 = 10, ammo 36 x 15 / 18 = 30 "
+                   "and 48 x 20 / 24 = 40, a shell 16 fr x 21 / 16 (the measured pace is the continue animation: Balanced "
+                   "retimes it x0.75), cone H2 8 -> 10 x 4 / 3, 7 / 3 = 10.67 -> 23.33 (Halo 4's shotgun cone is its "
+                   "projectile's 3 deg grid), aim ranges H2 6 / 1 x 7 / 5.5, 6.5 / 5.5 (angles 8 / 40). Speed / fuse / "
+                   "reach Halo 4's own (the ratio's 18.75 wu/s would crawl: C2's decelerating-projectile rule). Super "
+                   "detonation x165 / 157.5: 250 -> 261.9 attached, 40 -> 41.9 area, on 4 stuck shards. DEFAULT = Halo "
+                   "4's own numbers"),
         'candidates': {
             'provisional': 'Shotgun',
             'alternatives': ['Energy Blade'],
             'direct': 'none',
-            'peers': ['Shotgun', 'Energy Blade', 'Mauler (port)'],
-            'why': 'magazine 5 latch, 6 shards, close range, ricochet (H1 pick)',
+            'peers': ['Shotgun', 'Energy Blade', 'Mauler'],
+            'why': 'magazine 5 shell by shell, 6 shards, close range, ricochet (H1 pick)',
         },
     },
-    'firing_profile': {'from_game': 'Halo 4', 'from_map': 'halo4\\maps\\m020.map', 'from_weapon': 'objects\\weapons\\rifle\\storm_spread_gun\\storm_spread_gun', 'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
-    'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant'},
-    'residency': {'levels': 'all', 'placements': False},
+
+    # step 1 -- h2_port_geometry.py kind 'h3' with `h4:` paths: Halo 4's ONE render model is world AND first person, on its
+    # OWN 11-node skeleton (b_gun root). Regions default + knight_arm both carry the gun (Halo 1: mesh 0 1128 verts, mesh
+    # 1 10814). Markers: the muzzle primary_trigger (copied as muzzle_flash), left_hand / left_hand_elite, primary_ejection
+    # (Halo 4's eject port: the per-shot flare). No gun `flashlight` (C2 boot 3). C2 RULE: FP primary_trigger /
+    # muzzle_flash lifted from the start (0.01 forward, 0, 0.015 up)
+    'geometry': {
+        'kind': 'h3',
+        'world_rm': RM, 'fp_rm': RM,
+        'data_dir': SS,
+        'world': 'scattershot', 'fp': 'fp_scattershot',
+        'materials': {'storm_spread_gun_mainbody_default': 'scattershot_body',
+                      'storm_spread_gun_metal_default': 'scattershot_metal',
+                      'storm_spread_gun_energy_bar_default': 'scattershot_glow'},
+        'node_names': NODES_JMS,
+        'markers': {'primary_trigger': 'primary_trigger',
+                    'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite',
+                    'primary_ejection': 'primary_ejection'},
+        'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015))},
+        'muzzle_drop': 0.0,
+        'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
+        'render': ['scattershot', r'scattershot\fp_scattershot'],
+        'fine_weld': True,
+        # C4's z-fight, MEASURED at step 1 (2026-12-17): the energy bars' 1182 vertices sit 0.14 / 0.71 / 1.79 mm (p10 / p50 /
+        # p90) from the nearest body vertex, 47 % under 0.6 mm -- the LightRifle's case (median 0.5 mm) -> its decal_lift
+        'decal_lift': {'scattershot_glow': 0.06},
+    },
+    # step 2 -- kind 'h3' with prepared PNGs (the Boltshot's / LightRifle's colour mode): RGB = Halo 4's colour map x
+    # albedo_tint, A = the control map's R (Halo 2's env mask), on the SMG's bare-metal shader; Halo 4's SIGNED DXN normal
+    # map ('bump_snorm'). THE GLOW: Halo 4's energy bars scroll grad_gun_powerup (lit on one half of U, a bell across V:
+    # 0.09 / 0.31 / 0.67 / 0.97 / 1.0 / 0.77 / 0.4 / 0.1) at si x5 -- Halo 2 has no scroll here: the bell across every
+    # bar at a 0.25 floor, coloured Forerunner orange (ss_glow.png), on the fuel rod's bloom shader (C2-C4's)
+    #   python h4_standin_diffuse.py <SBM>storm_spread_gun_control.bitmap <SRC>ss_body_base.png
+    #          --mode color --color <SBM>storm_spread_gun_diff.bitmap --tint 0.827   (ss_metal_base.png: 0.634)
+    'textures': {
+        'kind': 'h3',
+        'rel': SS + r'\bitmaps',
+        'shaders_dir': SS + r'\shaders',
+        'bump_gain': 1.0,
+        'bitmaps': [(SRC + 'ss_body_base.png', 'scattershot', r'objects\weapons\rifle\smg\bitmaps\smg', 'color', (1024, 512)),
+                    (SRC + 'ss_metal_base.png', 'scattershot_metal', r'objects\weapons\rifle\smg\bitmaps\smg', 'color',
+                     (1024, 512)),
+                    (H4 + SBM + 'storm_spread_gun_normal.bitmap', 'scattershot_bump',
+                     r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'bump_snorm', (1024, 512)),
+                    (SRC + 'ss_glow.png', 'scattershot_glow', r'objects\weapons\rifle\shotgun\bitmaps\illum_sights',
+                     'color', (256, 32)),
+                    # THE SHARD (the needler's crystal, step 3): its two flat MAGENTA maps (h2_bitmap_colors: 103 / 38 / 105 a 126,
+                    # the specular 195 / 72 / 200) as Forerunner orange at the same peak brightness (ss_shard*.png)
+                    (SRC + 'ss_shard.png', 'scattershot_shard', ND + r'\bitmaps\needler_needles', 'color', None),
+                    (SRC + 'ss_shard_spec.png', 'scattershot_shard_spec', ND + r'\bitmaps\needler_needles_specular_mask',
+                     'color', None)],
+        'shaders': [
+            ('scattershot_body', r'objects\weapons\rifle\smg\shaders\smg_bare_metal', {
+                r'objects\weapons\rifle\smg\bitmaps\smg_bump_active_camo': SS + r'\bitmaps\scattershot_bump',
+                r'objects\weapons\rifle\smg\bitmaps\smg_bump': SS + r'\bitmaps\scattershot_bump',
+                r'objects\weapons\rifle\smg\bitmaps\smg': SS + r'\bitmaps\scattershot'}),
+            ('scattershot_metal', r'objects\weapons\rifle\smg\shaders\smg_bare_metal', {
+                r'objects\weapons\rifle\smg\bitmaps\smg_bump_active_camo': SS + r'\bitmaps\scattershot_bump',
+                r'objects\weapons\rifle\smg\bitmaps\smg_bump': SS + r'\bitmaps\scattershot_bump',
+                r'objects\weapons\rifle\smg\bitmaps\smg': SS + r'\bitmaps\scattershot_metal'}),
+            ('scattershot_glow', r'objects\weapons\support_high\flak_cannon\shaders\flak_cannon_glowing', {
+                r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_illum': SS + r'\bitmaps\scattershot_glow',
+                r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon_bump': SS + r'\bitmaps\scattershot_bump',
+                r'objects\weapons\support_high\flak_cannon\bitmaps\flak_cannon': SS + r'\bitmaps\scattershot_glow'}),
+            # the shard's crystal (the needler's luminous transparent shader, its maps orange)
+            ('scattershot_shard', ND + r'\shaders\needler_luminous', {
+                ND + r'\bitmaps\needler_needles': SS + r'\bitmaps\scattershot_shard',
+                ND + r'\bitmaps\needler_needles_specular_mask': SS + r'\bitmaps\scattershot_shard_spec'}),
+        ],
+        'report_rows': [(SS + r'\bitmaps\scattershot_bump', 'the port'),
+                        (r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'Bungie SMG')],
+    },
+    # step 3 -- h2_port_weapon.py: the SHOTGUN's weapon (latch, the shell magazine, one barrel of pellets, 3P rifle / sg) and
+    # .model; the shard = the NEEDLER's (attach, bounce, `has super combining explosion`, its super detonation tags) with
+    # its crystal on the port's orange shader and C3's orange hardlight look (contrail, light volume, impact chain), its
+    # impact damage the SHOTGUN PELLET's (bullet_slow: Halo 4's group, the shotgun's responses), its single detonation a
+    # zero clone (Halo 4 names no detonation / attached detonation damage: only the 6-shard super detonation hurts)
+    'weapon': {
+        'weapon': WP,
+        'clones': ([(SG + r'\shotgun.weapon', WP),
+                    (SG + r'\shotgun.model', SS + r'\scattershot.model'),
+                    (ND + r'\projectiles\needler_shard\needler_shard.projectile', PJ),
+                    (ND + r'\projectiles\needler_shard\needler_shard.model', SS + r'\projectiles\scattershot_shard.model'),
+                    (ND + r'\projectiles\needler_shard\needler_shard.render_model',
+                     SS + r'\projectiles\scattershot_shard.render_model'),
+                    (SG + r'\damage_effects\shotgun_bullet.damage_effect', DM + r'\scattershot_shard_impact.damage_effect'),
+                    (ND + r'\damage_effects\needler_shard_detonation.damage_effect', DM + r'\scattershot_shard_detonation.damage_effect'),
+                    (ND + r'\damage_effects\needler_shard_super_detonation.damage_effect',
+                     DM + r'\scattershot_shard_super_detonation.damage_effect'),
+                    (ND + r'\damage_effects\needler_shard_attached_super_detonation.damage_effect',
+                     DM + r'\scattershot_shard_attached_super_detonation.damage_effect'),
+                    (SG + r'\damage_effects\shotgun_trigger.damage_effect', DM + r'\scattershot_trigger.damage_effect'),
+                    (MAT + r'\shotgun.material_effects', FX + r'\scattershot.material_effects'),
+                    (r'effects\objects\weapons\rifle\shotgun\muzzle_flash.light', FX + r'\scattershot_muzzle_flash.light'),
+                    # the super detonation's look: the needler's, its colours made orange at the look step
+                    (XP + r'\super_detonation.effect', FX + r'\scattershot_super_detonation.effect')]
+                   + [(BSFX + '\\' + a, FX + '\\' + b) for a, b in CHAIN]),
+        'wiring': [
+            (WP, 'hlmt', SG + r'\shotgun', SS + r'\scattershot', 'world model'),
+            # (the shotgun .model names mode / coll / jmad by ONE pooled path: nth 0 each; its 3P weapon graph `jmad` stays
+            # Bungie's -- it animates the shotgun's own nodes by name, none of which the port has)
+            (SS + r'\scattershot.model', 'mode', SG + r'\shotgun', SS + r'\scattershot', 'the world render model', {'nth': 0}),
+            (SS + r'\scattershot.model', 'coll', SG + r'\shotgun', SS + r'\scattershot', 'the hull (step 5)', {'nth': 0}),
+            (WP, 'mode', SG + r'\fp_shotgun\fp_shotgun', SS + r'\fp_scattershot\fp_scattershot',
+             'first person model, Master Chief', {'nth': 0}),
+            (WP, 'mode', SG + r'\fp_shotgun\fp_shotgun', SS + r'\fp_scattershot\fp_scattershot',
+             'first person model, Dervish (one model)', {'nth': 0}),
+            (WP, 'jmad', r'objects\characters\masterchief\fp\weapons\rifle\fp_shotgun\fp_shotgun',
+             r'objects\characters\masterchief\fp\weapons\rifle\fp_scattershot\fp_scattershot',
+             "Master Chief FP graph: Halo 4's own animations"),
+            (WP, 'jmad', r'objects\characters\dervish\fp\weapons\rifle\fp_shotgun\fp_shotgun',
+             r'objects\characters\dervish\fp\weapons\rifle\fp_scattershot\fp_scattershot',
+             "Dervish FP graph: Halo 4's, re-posed"),
+            (WP, 'foot', MAT + r'\shotgun', FX + r'\scattershot', 'material effects (the weapon)'),
+            (WP, 'nhdt', r'ui\hud\shotgun', r'ui\hud\scattershot', 'its own HUD (step 7)'),
+            (WP, 'ligh', r'effects\objects\weapons\rifle\shotgun\muzzle_flash', FX + r'\scattershot_muzzle_flash',
+             'the muzzle light'),
+            (WP, 'proj', SG + r'\projectiles\shotgun_bullet', PJ[:-len('.projectile')], 'the shard'),
+            (WP, 'effe', r'effects\objects\weapons\rifle\shotgun\shotgun_firing', _f('scattershot_fire.effect'),
+             "firing effect (C2-C4's Forerunner flash)"),
+            (WP, 'jpt!', SG + r'\damage_effects\shotgun_trigger', DM + r'\scattershot_trigger', 'firing damage'),
+            # the shard (the needler's)
+            (PJ, 'hlmt', ND + r'\projectiles\needler_shard\needler_shard', SS + r'\projectiles\scattershot_shard',
+             "the shard's model"),
+            (SS + r'\projectiles\scattershot_shard.model', 'mode', ND + r'\projectiles\needler_shard\needler_shard',
+             SS + r'\projectiles\scattershot_shard', "the shard's render model"),
+            (SS + r'\projectiles\scattershot_shard.render_model', 'shad', ND + r'\shaders\needler_luminous',
+             SS + r'\shaders\scattershot_shard', "the crystal's shader (orange)"),
+            (PJ, 'jpt!', ND + r'\damage_effects\needler_shard_impact', DM + r'\scattershot_shard_impact',
+             "impact damage (the shotgun pellet's clone: bullet_slow)"),
+            (PJ, 'jpt!', ND + r'\damage_effects\needler_shard_detonation', DM + r'\scattershot_shard_detonation',
+             'detonation damage: zero, as Halo 4', {'nth': 0}),
+            (PJ, 'jpt!', ND + r'\damage_effects\needler_shard_detonation', DM + r'\scattershot_shard_detonation',
+             'attached detonation damage: zero, as Halo 4', {'nth': 0}),
+            (PJ, 'jpt!', ND + r'\damage_effects\needler_shard_super_detonation', DM + r'\scattershot_shard_super_detonation',
+             'super detonation damage'),
+            (PJ, 'jpt!', ND + r'\damage_effects\needler_shard_attached_super_detonation',
+             DM + r'\scattershot_shard_attached_super_detonation', 'super attached detonation damage'),
+            # Halo 4: sg_detonate (airborne) / sg_impact (ground) -- both the hardlight impact (C3's orange chain)
+            (PJ, 'effe', XP + r'\airborne_detonation', _f('scattershot_impact.effect'), 'detonation effect (airborne)'),
+            (PJ, 'effe', XP + r'\standard_detonation', _f('scattershot_impact.effect'), 'detonation effect (ground)'),
+            (PJ, 'effe', XP + r'\super_detonation', _f('scattershot_super_detonation.effect'), 'super detonation'),
+            (PJ, 'foot', r'effects\materials\objects\weapons\needler', _f('scattershot_shard.material_effects'),
+             'impact material effects (C3 chain)'),
+            (PJ, 'cont', NFX + r'\projectile', _f('scattershot_streak.contrail'), 'the trail (C3 streak)'),
+            (PJ, 'MGS2', NFX + r'\needle', _f('scattershot_streak.light_volume'), 'the light volume (C3 streak)'),
+            # C3's chain inside itself (as C4's)
+            (_f('scattershot_shard.material_effects') + '.material_effects', 'effe', _b('boltshot_impact_soft.effect'),
+             _f('scattershot_impact_soft.effect'), 'soft terrain (C3 boot 1)'),
+            (_f('scattershot_impact.effect') + '.effect', 'deca', _b('boltshot_burn.decal'), _f('scattershot_burn.decal'), 'its scorch'),
+            (_f('scattershot_impact_soft.effect') + '.effect', 'deca', _b('boltshot_burn.decal'), _f('scattershot_burn.decal'), 'its scorch'),
+            (_f('scattershot_slow_soft.effect') + '.effect', 'deca', _b('boltshot_burn.decal'), _f('scattershot_burn.decal'), 'its scorch'),
+            (_f('scattershot_slow_metal.effect') + '.effect', 'deca', _b('boltshot_burn.decal'), _f('scattershot_burn.decal'), 'its scorch'),
+            (_f('scattershot_fizzle.effect') + '.effect', 'deca', _b('boltshot_fizzle.decal'), _f('scattershot_fizzle.decal'), 'the fizzle decal'),
+            (_f('scattershot_fizzle.effect') + '.effect', 'deca', _b('boltshot_fizzle_glow.decal'), _f('scattershot_fizzle_glow.decal'),
+             'the fizzle glow decal'),
+            (_f('scattershot_burn.decal') + '.decal', 'deca', _b('boltshot_burn_inner_glow.decal'),
+             _f('scattershot_burn_inner_glow.decal'), 'the scorch chain: its inner glow'),
+            (_f('scattershot_burn_inner_glow.decal') + '.decal', 'deca', _b('boltshot_burn_outer_glow.decal'),
+             _f('scattershot_burn_outer_glow.decal'), 'the scorch chain: its outer glow'),
+        ],
+        'shared': [(r'objects\weapons\damage_effects\strike_melee(_response), smash_melee(_response)',
+                    "every rifle's melee (Halo 4: strike_melee; the shotgun's 3rd hit smash)"),
+                   (r'objects\powerups\shotgun_ammo\shotgun_ammo', "the shotgun's ammo pickup (its rounds are the shotgun's)"),
+                   (SG + r'\shotgun.model_animation_graph', "the .model's 3P weapon graph (the shotgun's nodes: animates none of the port's)")],
+    },
+    # step 4 -- h2_port_numbers.py: Halo 4's OWN numbers (the ORIGINAL; Balanced = the 4a ratios in the catalog).
+    'numbers': {
+        'numbers': [
+            # THE TRIGGER: the shotgun's latch kept. THE BARREL: Halo 4's recovery 0.5 paces it (the shotgun's rate 0 kept: a
+            # latch fires one shot a press, the recovery is the pace), 6 shards a shot, the random point cone 4 -> 7 deg
+            # (the single-wield copy, nth 1; minimum error 0), Halo 4's bloom decay 0.25 s, no ramp
+            (WP, 'fire recovery time', 'barrels', 0, 0, 0.5),
+            (WP, 'projectiles per shot', 'barrels', 0, 0, 6),
+            (WP, 'error angle', 'barrels', 0, 1, [4.0, 7.0]),
+            (WP, 'minimum error', 'barrels', 0, 1, 0.0),
+            # (the shotgun's ramp reads 0: no ramp kept; the decay pinned by h2_field_anchor on the LightRifle: rounds per shot +18
+            # -- pin() probes it)
+            (WP, 'deceleration time', 'barrels', 0, 1, 0.25, {'anchor': ('rounds per shot', 18)}),
+            # THE MAGAZINE: Halo 4's 5 (15 / 20), ONE shell a reload (the shotgun's). The reload time = Halo 4's shell
+            # (continue_empty 21 fr = 0.7 s): boot 0 measured the shell pace = the continue ANIMATION (16 fr, not the tag's
+            # 0.4); the tag time is set to the same so the pace holds if the engine takes the longer of the two
+            (WP, 'rounds loaded maximum', 'magazines', 0, 0, 5),
+            (WP, 'rounds total initial', 'magazines', 0, 0, 15),
+            (WP, 'rounds total maximum', 'magazines', 0, 0, 20),
+            (WP, 'reload time', 'magazines', 0, 0, 0.7),
+            # AIM from Halo 4's MODE block (C1's reading): 6 / 7, 12 / 6.5
+            (WP, 'autoaim angle', '', 0, 0, 6.0),
+            (WP, 'autoaim range', '', 0, 0, 7.0),
+            (WP, 'magnetism angle', '', 0, 1, 12.0),
+            (WP, 'magnetism range', '', 0, 1, 6.5),
+            # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
+            (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # THE SHARD (the needler's clone): Halo 4's 75 -> 10 wu/s over its first 2 - 3 wu, unguided, the fuse 0.15 -
+            # 0.5 s started IMMEDIATELY (a free shard dies at ~3.2 - 6.7 wu), minimum velocity 5, range 26 (a cap)
+            (PJ, 'initial velocity', '', 0, 0, 75.0),
+            (PJ, 'final velocity', '', 0, 0, 10.0),
+            (PJ, 'acceleration range', '', 0, 0, [2.0, 3.0]),
+            (PJ, 'guided angular velocity (lower)', '', 0, 0, 0.0),
+            (PJ, 'guided angular velocity (upper)', '', 0, 0, 0.0),
+            (PJ, 'targeted leading fraction', '', 0, 0, 0.0),
+            (PJ, 'detonation timer starts', '', 0, 0, 0),
+            (PJ, 'timer', '', 0, 0, [0.15, 0.5]),
+            (PJ, 'minimum velocity', '', 0, 0, 5.0),
+            (PJ, 'maximum range', '', 0, 0, 26.0),
+            (PJ, 'air damage range', '', 0, 0, [0.0, 60.0]),
+            # THE SUPER DETONATION: Halo 4 6 stuck within 0.1 s; Halo 2 combines ABOVE its count (B2: field = wanted - 1),
+            # no time window (the 0.5 s fuse bounds it)
+            (PJ, 'super det. projectile count', '', 0, 0, 5),
+            # THE RESPONSES (point 2): Halo 4's NEWER table on the needler's 7 rows -- world: default ATTACH + potential
+            # BOUNCE at chance 1, 0 - 90 deg, never against units, no noise, frictions 0.1 / 0.1 (the velocity window 0,
+            # 0 = any, the needler's own); the units' rows (default_material, energy_shield_thick) attach; Hunter armour
+            # (hard_metal_solid_cov_hunter -> hard_metal_solid) BOUNCES against units too: that row's DEFAULT is bounce
+        # (an element: flags, response, an old effect reference, material name, response#1 [-4 from the chance], flags#1 [-2],
+        # chance, between, and, an old reference, scale effects by, angular noise [+40], velocity noise, an old detonation
+        # reference, initial friction [+64], maximum distance, parallel friction [+72], perpendicular friction [+76]; zero
+        # fields pinned by the chance -- the liquids' chance reads 0 too: by their initial friction 0.5 / 0.75, kept)
+        ] + [x for i in (0, 3, 5, 6) for x in (
+            (PJ, 'response', 'material responses', i, 0, 3),                 # attach
+            (PJ, 'response', 'material responses', i, 1, 4),                 # bounce
+            (PJ, 'chance fraction', 'material responses', i, 0, 1.0),
+            (PJ, 'flags', 'material responses', i, 1, 2, {'anchor': ('chance fraction', -2)}),   # never against units
+            (PJ, 'between', 'material responses', i, 0, [0.0, 90.0]),
+            (PJ, 'angular noise', 'material responses', i, 0, 0.0),
+            (PJ, 'parallel friction', 'material responses', i, 0, 0.1, {'anchor': ('chance fraction', 72)}),
+            (PJ, 'perpendicular friction', 'material responses', i, 0, 0.1))] + [x for i in (1, 2) for x in (
+            # the liquids: overpenetrate / impact -> Halo 4's default row (water is world: attach / bounce as above)
+            (PJ, 'response', 'material responses', i, 0, 3),
+            (PJ, 'response', 'material responses', i, 1, 4, {'anchor': ('initial friction', -68)}),
+            (PJ, 'flags', 'material responses', i, 1, 2, {'anchor': ('initial friction', -66)}),
+            (PJ, 'chance fraction', 'material responses', i, 0, 1.0, {'anchor': ('initial friction', -64)}),
+            (PJ, 'between', 'material responses', i, 0, [0.0, 90.0], {'anchor': ('initial friction', -60)}),
+            (PJ, 'parallel friction', 'material responses', i, 0, 0.1, {'anchor': ('initial friction', 8)}),
+            (PJ, 'perpendicular friction', 'material responses', i, 0, 0.1, {'anchor': ('initial friction', 12)}))] + [
+            # hard_metal_solid: BOUNCE by default (Hunter armour, hard_metal_solid_cov_hunter, falls back to it: Halo 4's
+            # Hunter row bounces against units); its potential bounce flags 0 already
+            (PJ, 'response', 'material responses', 4, 0, 4),
+            (PJ, 'response', 'material responses', 4, 1, 4),
+            (PJ, 'chance fraction', 'material responses', 4, 0, 1.0),
+            (PJ, 'between', 'material responses', 4, 0, [0.0, 90.0]),
+            (PJ, 'angular noise', 'material responses', 4, 0, 0.0),
+            (PJ, 'parallel friction', 'material responses', 4, 0, 0.1, {'anchor': ('chance fraction', 72)}),
+            (PJ, 'perpendicular friction', 'material responses', 4, 0, 0.1),
+            # THE DAMAGE. A shard: 12 bullet_slow-class (the shotgun pellet's clone), no falloff (lower = upper),
+            # acceleration 0.06
+            (DM + r'\scattershot_shard_impact.damage_effect', 'damage lower bound', '', 0, 0, 12.0),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'damage upper bound', '', 0, 0, [12.0, 12.0]),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.06),
+            # a single shard's end hurts nothing (Halo 4 names no detonation damage)
+            (DM + r'\scattershot_shard_detonation.damage_effect', 'damage lower bound', '', 0, 0, 0.0),
+            (DM + r'\scattershot_shard_detonation.damage_effect', 'damage upper bound', '', 0, 0, [0.0, 0.0]),
+            (DM + r'\scattershot_shard_detonation.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.0),
+            # the area blast: 10 - 40 over 0.375 - 1.25 wu, core 0.3, high explosive, acceleration 2, shake 8
+            (SUPER, 'radius', '', 0, 0, [0.375, 1.25]),
+            (SUPER, 'AOE core radius', '', 0, 0, 0.3),
+            (SUPER, 'damage lower bound', '', 0, 0, 10.0),
+            (SUPER, 'damage upper bound', '', 0, 0, [40.0, 40.0]),
+            (SUPER, 'instantaneous acceleration', '', 0, 0, 2.0),
+            (SUPER, 'active camouflage damage', '', 0, 0, 1.0),
+            # the attached blast: 35 - 250, the same radii (placed from the area blast's layout: the Needle Rifle's
+            # anchors), acceleration 2.75
+            (ATT, 'damage lower bound', '', 0, 0, 35.0),
+            (ATT, 'damage upper bound', '', 0, 0, [250.0, 250.0]),
+            (ATT, 'radius', '', 0, 0, [0.375, 1.25], {'anchor': ('damage lower bound', -28)}),
+            (ATT, 'AOE core radius', '', 0, 0, 0.3, {'anchor': ('damage lower bound', -4)}),
+            (ATT, 'active camouflage damage', '', 0, 0, 1.0),
+        ],
+        'skipped': [
+            ("the super detonation's 0.1 s window", 'no Halo 2 field: stuck shards count until they detonate (0.5 s fuse)'),
+            ("barrel rate (Halo 4's 30/s)", "the shotgun's 0 kept: a latch fires one shot a press, the recovery is the pace"),
+        ],
+    },
 }
+
+
+# ------------------------------------------------------------------------------------------------- the impact repoint
+# C2's / C3's / C4's trick: the shard's material effects (a clone of the Boltshot bolt's) name the Boltshot's impact and
+# fizzle. Both old paths are one length, both new paths are one length: every record takes the new length and each
+# pooled string is replaced by name; tool.exe proves the reference list, else the tag is put back.
+#     python ports_h2\scattershot.py --repoint-impacts        (after h2_port_weapon; a re-run says 'already')
+IMPACTS = [(BSFX + r'\boltshot_impact', FX + r'\scattershot_impact'),
+           (BSFX + r'\boltshot_fizzle', FX + r'\scattershot_fizzle')]
+
+
+def repoint_impacts():
+    import struct
+    import sys
+    sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    import h2_tagfield as tf
+    import h2_tagref
+    path = _os.path.join(h2_tagref.H2EK, 'tags', FX + r'\scattershot_shard.material_effects')
+    before = h2_tagref.references(path)
+    if not any(r == ('effe', old) for old, _new in IMPACTS for r in before):
+        print('   scattershot_shard.material_effects   impacts already repointed')
+        return
+    olds = set(len(o) for o, _n in IMPACTS)
+    news = set(len(n) for _o, n in IMPACTS)
+    assert len(olds) == 1 and len(news) == 1, 'the trick needs one old and one new length'
+    old_len, new_len = olds.pop(), news.pop()
+    data = open(path, 'rb').read()
+    recs = h2_tagref.records(data, old_len, 'effe')
+    at = sorted((a, old, new) for old, new in IMPACTS for a in h2_tagref.pooled(data, old))
+    want_count = sum(before.count(('effe', old)) for old, _n in IMPACTS)
+    same = [p_ for c, p_ in before if c == 'effe' and len(p_) == old_len]
+    if len(recs) != len(same) or len(at) != want_count:
+        raise SystemExit('records %d (tool %d same-length), pooled strings %d, tool reports %d: not the expected '
+                         'pool' % (len(recs), len(same), len(at), want_count))
+    recs = [r for r, p_ in zip(recs, same) if p_ in dict(IMPACTS)]
+    rows = tf.read_all(tf.export(path))
+    out = bytearray(data)
+    for rec in recs:
+        struct.pack_into('<I', out, rec + 8, new_len)         # lengths first (h2_tagref's rule)
+    for start, old, new in reversed(at):
+        out[start:start + len(old)] = new.encode('latin-1')
+    open(path, 'wb').write(bytes(out))
+    after = h2_tagref.references(path)
+    expect = [('effe', dict(IMPACTS)[p]) if (c == 'effe' and p in dict(IMPACTS)) else (c, p) for c, p in before]
+    ok = after == expect and [r for r in tf.read_all(tf.export(path))] == rows
+    if not ok:
+        open(path, 'wb').write(data)
+        raise SystemExit('tool.exe disagrees -- the material effects put back')
+    print('   scattershot_shard.material_effects   %d impact / fizzle references repointed (tool-verified)' % len(at))
+
+
+if __name__ == '__main__':
+    import sys as _sys
+    if '--repoint-impacts' in _sys.argv:
+        repoint_impacts()
