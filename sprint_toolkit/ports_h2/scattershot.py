@@ -173,9 +173,12 @@ PORT = {
         # BOOT 1c (user: 'the muzzle flash is happening inside the weapon and not in front of the muzzle ... we can start
         # by moving it away from the player'): the lifted marker sat 1.2 units BEHIND the barrel's front (JMS x 26.76 vs
         # the tip 27.95) -- the firing effect plays at primary_trigger -> 0.01 -> 0.04 forward (1.8 units past the tip);
-        # the shot start is the barrels' first person offset (step 4), not this marker
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.04, 0.0, 0.015)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.04, 0.0, 0.015))},
+        # the shot start is the barrels' first person offset (step 4), not this marker. BOOT 1d (user: 'needs to be moved
+        # further and there is at least one more flash playing, a seemingly common trap for H4 ports') -> 0.07 (4.8 units
+        # past the tip); the extra flash: the 6 shards' streaks (contrail + light volume) lit 2.2 cm INSIDE the barrel's
+        # front (the shot start, step 4)
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.07, 0.0, 0.015)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.07, 0.0, 0.015))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['scattershot', r'scattershot\fp_scattershot'],
@@ -391,8 +394,10 @@ PORT = {
             # BOOT 1b (user: 'I think the muzzle flash is not at the right position'): the FP went 3 then 4 units down, this
             # did not -- the shards left 2.8 cm above the flash. Re-measured (h2_fp_marker_pose, model_offset -0.04): the
             # marker 0.366 / -0.046 / -0.056, the barrel front's centre up -0.0586 (the flash 0.28 cm above it, the firing
-            # effect plays at primary_trigger) -> the front centre (the LightRifle's boot-1 iris rule)
-            (WP, 'first person offset', 'barrels', 0, 0, [0.356, -0.046, -0.059],
+            # effect plays at primary_trigger) -> the front centre (the LightRifle's boot-1 iris rule). BOOT 1d (user: 'at least
+            # one more flash'): forward 0.356 sat 2.2 cm behind the barrel's TIP (view 0.378) -- each shard carries C3's
+            # streak (contrail + light volume): six lit inside the gun's front -> 0.38, the tip
+            (WP, 'first person offset', 'barrels', 0, 0, [0.38, -0.046, -0.059],
              {'anchor': ('illumination recovery time', -52)}),
             # THE SHARD (the needler's clone): Halo 4's 75 -> 10 wu/s over its first 2 - 3 wu, unguided, the fuse 0.15 -
             # 0.5 s started IMMEDIATELY (a free shard dies at ~3.2 - 6.7 wu), minimum velocity 5, range 26 (a cap)
