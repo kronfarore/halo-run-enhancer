@@ -100,6 +100,9 @@ def _f(name):
     return FX + '\\' + name.rsplit('.', 1)[0]
 
 
+CONT = ['first_person:reload_continue_empty', 'first_person:reload_continue_full', 'first_person:reload_empty', 'first_person:reload_full']
+
+
 PORT = {
     'order': 17,
     'wave': 'C5',
@@ -237,7 +240,9 @@ PORT = {
                     (ND + r'\damage_effects\needler_shard_attached_super_detonation.damage_effect',
                      DM + r'\scattershot_shard_attached_super_detonation.damage_effect'),
                     (SG + r'\damage_effects\shotgun_trigger.damage_effect', DM + r'\scattershot_trigger.damage_effect'),
-                    (MAT + r'\shotgun.material_effects', FX + r'\scattershot.material_effects'),
+                    # the WEAPON's material effects: the shotgun's tag is its PELLET's too (50+ bullet impact sounds) -- the
+                    # LightRifle's (drops only, its own lr_drop: repointed at step 10) instead
+                    (r'effects\objects\weapons\rifle\light_rifle\light_rifle.material_effects', FX + r'\scattershot.material_effects'),
                     (r'effects\objects\weapons\rifle\shotgun\muzzle_flash.light', FX + r'\scattershot_muzzle_flash.light'),
                     # the super detonation's look: the needler's, its colours made orange at the look step
                     (XP + r'\super_detonation.effect', FX + r'\scattershot_super_detonation.effect')]
@@ -417,6 +422,195 @@ PORT = {
             ("barrel rate (Halo 4's 30/s)", "the shotgun's 0 kept: a latch fires one shot a press, the recovery is the pace"),
         ],
     },
+    # step 5 -- the SHOTGUN's authored hull (tool extract-collision-data), scaled per axis to the port's render mesh, on the
+    # port's own skeleton (the Spiker's / LightRifle's nodes_from_render)
+    'collision': {
+        'donor': SG + r'\shotgun',
+        'port': SS + r'\scattershot',
+        'src': r'shotgun\collision\shotgun_collision.jms',
+        'out': SS + r'\collision\scattershot.jms',
+        'port_render_jms': SS + r'\render\scattershot.jms',
+        'donor_render_jms': r'shotgun\render\shotgun_L5.jms',
+        'max_growth': 1.25,
+        'nodes_from_render': True,
+    },
+    # step 9 -- h2_port_fp_anims.py kind 'h4' (C1-C4's route): Halo 4's OWN FP animations (the Foundry dump
+    # out\h4_fp\storm_fp_spread_gun.json, 25 animations), the arms RE-SOLVED onto Halo 2's masterchief, the Dervish re-posed
+    # with the SAW's three rules from the start; C2's pin_base. Seeded from Bungie's H2 SHOTGUN graphs (rifle / sg, the shell
+    # reload labels, 8 sound slots). Not reproduced: ready_initial, first_time_pickup, sprint / jump / land / fall /
+    # acceleration_screens (no Halo 2 slot).
+    # THE SHELL RELOAD (point 1, MEASURED at boot 0 on the stock shotgun): reload_enter (no round) -> one continue a round
+    # (the round at the animation's END) -> an exit. The stock graph maps all four continue labels to one animation and
+    # all three exit labels to another; here EACH LABEL GETS ITS OWN animation, so boot 1's probe (h2_reload_probe) names
+    # the label the engine asks for: the four continue labels = Halo 4's reload_continue_empty (ONE shell, 21 fr = 0.7 s
+    # a round: the measured pace), exit_empty = Halo 4's chamber_1 (the pump after an empty magazine), reload_exit /
+    # exit_full = Halo 4's reload_enter REVERSED (Halo 4 has no exit with rounds left; Halo 1's exit-full). No frame
+    # events on any reload animation (the stock shotgun's carry none; Halo 4's loop has a primary keyframe at 14, which
+    # Halo 2 would count the round at: B4) -- source_events 'frames' (new opt-in, proof ss1)
+    'fp_anims': {
+        'model_offset': (0.0, 0.0, 0.0),      # Halo 1's C5: Halo 4's own placement (offset 0) -- checked at boot 1
+        'kind': 'h4',
+        'pin_base': True,                     # C2 RULE
+        'retarget': {
+            'graph': H4 + SFP + '.model_animation_graph',
+            'render_model': RM,
+            'nodes': dict((n, 'frame ' + n) for n in GUN),
+            'drop_nodes': tuple(DROP),
+        },
+        'chief_arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+        'weapon_nodes': list(GUN),
+        'clear_verify': True,
+        # (the targets of `end_into` first: idle)
+        'map': [('first_person:idle', 'first_person:idle', {'loop': True}),
+                ('first_person:posing:var1', 'first_person:posing:var0', {'loop': True}),
+                ('first_person:posing:var2', 'first_person:posing:var1', {'loop': True}),
+                ('first_person:ready', 'first_person:ready'),
+                ('first_person:put_away', 'first_person:put_away'),
+                ('first_person:fire_1:var1', 'first_person:fire_1'),
+                ('first_person:reload_enter', 'first_person:reload_enter')]
+               + [('first_person:reload_continue_empty', c) for c in CONT]
+               + [('first_person:chamber_1', 'first_person:exit_empty'),
+                  ('first_person:reload_enter', 'first_person:exit_full', {'reverse': True, 'frames': 15}),
+                  ('first_person:reload_enter', 'first_person:reload_exit', {'reverse': True, 'frames': 15}),
+                  ('first_person:melee_strike_1', 'first_person:melee_strike_1'),
+                  ('first_person:melee_strike_2', 'first_person:melee_strike_2'),
+                  ('first_person:throw_grenade', 'first_person:throw_grenade'),
+                  ('first_person:moving', 'first_person:moving'),
+                  ('first_person:look', 'first_person:overlays'),
+                  ('first_person:look', 'first_person:pitch_and_turn')],
+        'overlay_reference': 'first_person:idle',
+        # SEAMS (h2_fp_anim_seams + the reload chain by hand, 2026-12-17): the chain enter -> loop -> loop -> exits is
+        # smooth (<= 1.4 mm / 1 deg); Halo 4's reload_enter STARTS 6.5 cm (l_hand 7 cm) off idle / fire's end (Halo 4 blends
+        # into it) -> `start_from` (new opt-in, proof ss2) eases its first 6 frames out of idle f0; the reversed exits
+        # therefore end 6.5 cm off idle -> end_into idle, 6; ready 1.14 deg / melee 1 0.66 deg -> end_into idle, 8 (C2)
+        'start_from': {'first_person:reload_enter': ('first_person:idle', 0, 6)},
+        'end_into': {'first_person:exit_full': ('first_person:idle', 0, 6),
+                     'first_person:reload_exit': ('first_person:idle', 0, 6),
+                     'first_person:ready': ('first_person:idle', 0, 8),
+                     'first_person:melee_strike_1': ('first_person:idle', 0, 8)},
+        # Halo 4's FRAME events (its .frame_event_list) and one sound per Halo 4 cue at its frame (the SAW's rule); the
+        # seed's 8 sound slots carry the port's 8 FP sounds (`sounds` graph_sounds)
+        'source_events': {
+            'cues': dict([
+                ('first_person:ready', [('ss_ready', 0)]),
+                ('first_person:melee_strike_1', [('ss_melee1', 0)]),
+                ('first_person:melee_strike_2', [('ss_melee2', 0)]),
+                ('first_person:posing:var0', [('ss_pose0', 0)]),
+                ('first_person:posing:var1', [('ss_pose1', 0)]),
+                ('first_person:reload_enter', [('ss_reload_enter', 0)]),
+                ('first_person:exit_empty', [('ss_chamber', 0)])]
+                + [(c, [('ss_reload', 0)]) for c in CONT]),
+            'frames': dict((a, []) for a in ['first_person:reload_enter', 'first_person:exit_empty',
+                                             'first_person:exit_full', 'first_person:reload_exit'] + CONT)},
+        'drop_ik': ['masterchief'],
+        'clear_sound_ref_flags': True,
+        'weights': {'first_person:posing:var0': 0.5, 'first_person:posing:var1': 0.5},
+        'species': {
+            'masterchief': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+                'source': r'objects\characters\masterchief\fp\weapons\rifle\fp_scattershot',
+                'seed': r'objects\characters\masterchief\fp\weapons\rifle\fp_shotgun\fp_shotgun'},
+            'dervish': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_dervish\dervish_fp_arms.jms',
+                'source': r'objects\characters\dervish\fp\weapons\rifle\fp_scattershot',
+                'seed': r'objects\characters\dervish\fp\weapons\rifle\fp_shotgun\fp_shotgun',
+                # the SAW's three Dervish rules (H2_PORT_PLAN "SAW rework" 1-3), from the start
+                'repose': 'direction',
+                'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
+                                 'anims': ['first_person:posing:var0', 'first_person:posing:var1']},
+                'retarget': {'hand_offset_anims': dict(
+                    {a: {'l': DERVISH_LEFT} for a in (
+                        'first_person:idle', 'first_person:posing:var0', 'first_person:posing:var1',
+                        'first_person:fire_1', 'first_person:moving', 'first_person:look')},
+                    **{a: {'l': DERVISH_LEFT, 'edges': e} for a, e in (
+                        [(c, {'in': 6, 'out': 6}) for c in CONT] + [
+                        ('first_person:reload_enter', {'in': 6}),
+                        ('first_person:exit_empty', {'out': 10}),
+                        ('first_person:exit_full', {'out': 6}),
+                        ('first_person:reload_exit', {'out': 6}),
+                        ('first_person:melee_strike_1', {'in': 6, 'out': 8}),
+                        ('first_person:melee_strike_2', {'in': 6, 'out': 8}),
+                        ('first_person:throw_grenade', {'in': 8, 'out': 8}),
+                        ('first_person:ready', {'out': 8}),
+                        ('first_person:put_away', {'in': 3})])})}},
+        },
+        'weapon_dir': SS + r'\fp_scattershot',
+    },
+
+    # step 10 -- h2_port_sounds.py: Halo 4's OWN sounds from MCC's Wwise packages (`h4_bank`), the player bank
+    # spread_gun_player (Halo 1's C5 events and layer picks). Fire = a random crack of 4 + 4 single layers + a random
+    # tail of 4 (Halo 1's HIRC reading); the shell loop = three random layers; enter / chamber (Halo 4's reload_exit, on
+    # chamber_1) / ready / melee = random sets; posing var1 = idle_b parts 1 / 2 / 3 at 0 / 40 / 70 fr, var2 = idle_b
+    # part 1 @0 + idle_a part 2 @50 (Halo 4's own cues; folded into one sound each: the seed's slots). The shard's end
+    # (sg_detonate's spreadgun_proj_explode) on the C3 impact effect the detonations play; flyby Halo 4's whizby LARGE
+    'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\scattershot_fire.effect',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'scattershot'),
+        'audio_key': 'Scattershot',
+        'wwise_bank': 'spread_gun_player',
+        'h4_bank': {
+            'ss_fire': ['play_weapons_storm_spreadgun_fire_player:0,1,2,3', 'play_weapons_storm_spreadgun_fire_player:4',
+                        'play_weapons_storm_spreadgun_fire_player:5', 'play_weapons_storm_spreadgun_fire_player:6',
+                        'play_weapons_storm_spreadgun_fire_player:7', 'play_weapons_storm_spreadgun_fire_player:8,9,10,11'],
+            'ss_fire_lod': ['play_weapons_storm_spreadgun_fire_player:8,9,10,11'],
+            'ss_dryfire': ['play_wea_spreadgun_player_dry_fire_empty'],
+            'ss_ready': ['play_wea_spreadgun_ready:0,1,2,3'],
+            'ss_melee1': ['play_wea_spread1_foley_melee_player:0,1,2'],
+            'ss_melee2': ['play_wea_spread2_foley_melee_player'],
+            'ss_pose0': ['play_wea_spreadgun_idle_b_part_1', 'play_wea_spreadgun_idle_b_part_2~1.333333',
+                         'play_wea_spreadgun_idle_b_part_3~2.333333'],
+            'ss_pose1': ['play_wea_spreadgun_idle_b_part_1', 'play_wea_spreadgun_idle_a_part_2~1.666667'],
+            'ss_reload_enter': ['play_wea_spreadgun_player_reload_enter:0,1,2'],
+            'ss_reload': ['play_wea_spreadgun_player_reload_loop:0,1,2', 'play_wea_spreadgun_player_reload_loop:3,4,5',
+                          'play_wea_spreadgun_player_reload_loop:6,7,8,9,10,11'],
+            'ss_chamber': ['play_wea_spreadgun_player_reload_exit:0,1'],
+            'ss_drop': ['play_wea_drop_rifle_fr_spread_gun_nonplayer:0,1,2'],
+            'ss_flyby': ['play_proj_forerunner_whizby_large@proj_forerunner_whizby_large'],
+            'ss_burst': ['play_wea_spreadgun_proj_detonate@proj_spreadgun'],
+            'ss_impact': ['play_wea_plasma_impact_dirt@plasma_impact_generic',
+                          'play_wea_forerunner_impact_generic@forerunner_impact_sweetener']},
+        'sounds': {'ss_fire': ('ss_fire', 'weapon_fire'), 'ss_fire_lod': ('ss_fire_lod', 'weapon_fire'),
+                   'ss_dryfire': ('ss_dryfire', 'weapon_empty'),
+                   'ss_ready': ('ss_ready', 'weapon_ready'),
+                   'ss_melee1': ('ss_melee1', 'weapon_melee'), 'ss_melee2': ('ss_melee2', 'weapon_melee'),
+                   'ss_pose0': ('ss_pose0', 'weapon_animation'), 'ss_pose1': ('ss_pose1', 'weapon_animation'),
+                   'ss_reload_enter': ('ss_reload_enter', 'weapon_reload'), 'ss_reload': ('ss_reload', 'weapon_reload'),
+                   'ss_chamber': ('ss_chamber', 'weapon_reload'),
+                   'ss_drop': ('ss_drop', 'object_impacts'),
+                   'ss_flyby': ('ss_flyby', 'projectile_flyby'),
+                   'ss_burst': ('ss_burst', 'projectile_detonation'),
+                   'ss_impact': ('ss_impact', 'projectile_impact')},
+        'repoint_fx': [(r'sound\weapons\boltshot_port\bs_fire', 'ss_fire'),
+                       (r'sound\weapons\boltshot_port\bs_fire_lod', 'ss_fire_lod')],
+        'repoint_weapon': [(r'sound\weapons\battle_rifle\dryfire', 'ss_dryfire')],
+        'repoint_tags': [(PJ, r'sound\weapons\needler\needler_flyby', 'ss_flyby'),
+                         (FX + r'\scattershot_super_detonation.effect', r'sound\weapons\needler\needler_super_expl', 'ss_burst'),
+                         (FX + r'\scattershot.material_effects', r'sound\weapons\lightrifle_port\lr_drop', 'ss_drop'),
+                         (FX + r'\scattershot_shard.material_effects', r'sound\weapons\boltshot_port\bs_drop', 'ss_drop'),
+                         (FX + r'\scattershot_shard.material_effects', r'sound\weapons\boltshot_port\bs_impact', 'ss_impact')],
+        # the shotgun seed's 8 references (both species) onto the port's FP sounds
+        'graph_sounds': (('shotgun_fire_anim', 'ss_reload_enter'), ('shotgun_melee1', 'ss_melee1'),
+                         ('shotgun_posing_one', 'ss_pose1'), ('shotgun_posing_zero', 'ss_pose0'),
+                         ('shotgun_ready', 'ss_ready'), ('shotgun_reload_exit', 'ss_chamber'),
+                         ('shotgun_reload_loop', 'ss_reload'), ('shotgun_melee2', 'ss_melee2')),
+        'graph_sound_dir': r'sound\weapons\shotgun' + '\\',
+        'gain': {},
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_scattershot_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_scattershot_graphs_before_sounds',
+    },
+    # BORROWED sounds kept ON PURPOSE (port_sound_refs prints them KEEP)
+    'sound_keeps': {r'sound\weapons\shotgun\shotgun_ammo':
+                    "the shotgun's ammo pickup sound (the weapon's rounds are the shotgun's ammo pickup)",
+                    r'sound_remastered\weapons\impacts_riccs\plasma_impact_water':
+                    "the LightRifle material effects' water entry (a remastered global, the LightRifle's own)"},
+
+    'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (5, 15)},
+    'residency': {'levels': 'all', 'placements': False},
+    'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
+                       'from_weapon': SW + r'\storm_spread_gun',
+                       'donor_weapon': SG + r'\shotgun'},
 }
 
 

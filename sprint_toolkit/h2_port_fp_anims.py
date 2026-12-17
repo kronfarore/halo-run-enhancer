@@ -961,14 +961,14 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
             sa, sfi, n = start
             if sa not in pre_mo:
                 raise SystemExit('start_from %s: %s is not built before it (map order)' % (h2name, sa))
-            src, first = pre_mo[sa][sfi], rows[0]
+            s_rows, first = pre_mo[sa][sfi], rows[0]
             rows = [list(f) for f in rows]
             n = min(n, len(rows))
             for k in range(n):
                 w = 1.0 - k / float(n)
                 w = w * w * (3 - 2 * w)
                 f = rows[k]
-                for i, ((q, t), (fq, ft), (sq, st)) in enumerate(zip(f, first, src)):
+                for i, ((q, t), (fq, ft), (sq, st)) in enumerate(zip(f, first, s_rows)):
                     dq = qnorm(qmul(sq, (fq[0], -fq[1], -fq[2], -fq[3])))
                     if dq[0] < 0:
                         dq = tuple(-c for c in dq)
