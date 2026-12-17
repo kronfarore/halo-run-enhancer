@@ -1225,6 +1225,51 @@ COMMON DONE: as "Step 11", "C4: what the LightRifle taught" last.
 > entry. Elites hold it as a rifle.
 > Then the COMMON DONE of "Step 12", "C4: what the LightRifle taught" last.
 
+### Step 13: C5 Scattershot ALONE (prepared 2026-12-17)
+
+User, 2026-12-17: "LightRifle port is done, start the next one." ONE session, with no other port session on the H2 kit.
+Done before it: 18 ports (wave A, S1, the SAW rework, wave B, C1-C4). The 13-level rebuild has still NOT run (the user's
+go); it now also carries the Suppressor's impact rework (eee72a8). The Scattershot is the Halo 4 route's first SHOTGUN:
+a 5-shell magazine, 6 hardlight shards a shot that BOUNCE, close range.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C5 Scattershot | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 12", plus "C4: what the LightRifle taught" (its RULE list grows: a second barrel shares the
+magazine), the shared notes' `c4_lightrifle_progress.md`, "A4: what the Mauler taught" (Halo 2's pellets and the Shotgun
+yardstick), "B2: what the Needle Rifle taught" (Halo 2's supercombine, field = wanted - 1, and the player gates),
+H1_PORT_PLAN "C5: what the Scattershot taught" and PORTING "Halo 1: the Scattershot, wave C5". COMMON DONE: as "Step 12",
+"C5: what the Scattershot taught" last.
+
+### The Scattershot (C5), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the SCATTERSHOT into Halo 2 (H2_PORT_PLAN.md wave C, #C5, "Step 13"). Source: Halo 4,
+> `objects\weapons\rifle\storm_spread_gun\storm_spread_gun` (H4EK), on the Halo 4 route (`c1_halo4_route.md`, C2's
+> RULES and C4's; copy `ports_h2/lightrifle.py` / `suppressor.py` section by section).
+> Your config: ports_h2/scattershot.py (a stub). Reserved: prefix `ss2`, glyph U+E14E (DECIMAL 57678),
+> `objects\weapons\rifle\scattershot`, effects `effects\objects\weapons\rifle\scattershot`, FP graph
+> `weapons\rifle\fp_scattershot\fp_scattershot`, HUD `ui\hud\scattershot` + `scattershot_*`, sounds
+> `sound\weapons\scattershot_port`, catalog name `Scattershot`, port_volume 0.19.
+> STEP 4a WITH ME first: candidates in the config (provisional the SHOTGUN, Halo 1's pick, in both games; alternative
+> the Energy Blade; peers Shotgun, Energy Blade, Mauler). Halo 2's Shotgun is the Mauler's yardstick too: show the
+> Mauler's Balanced rows beside the Scattershot's so the two close-range ports stay apart.
+> NEW for this port: (1) THE SHELL RELOAD: donor the Shotgun (latch, magazine, pellets; 12 -> 5 rounds, 10 -> 6
+> projectiles). MEASURE how Halo 2's Shotgun reloads (shell by shell, the enter / loop / exit and the last shell) with a
+> live probe BEFORE building the FP reload; Halo 1 lost three boots to reload theories built from shell counts (the
+> user's rule: measure, do not guess); (2) THE SHARDS: they BOUNCE (Halo 2's projectile has ricochet / bounce fields:
+> read the stock users first) and Halo 4's shard may carry TWO material response tables (`old material responses` +
+> `material response`; Halo 4 reads the newer): read both in 4b; whether the shards SUPERCOMBINE is a question for me
+> once you know what Halo 4's tag does (B2's field and the player gates exist); a random fuse that kills shards early
+> changes the AI's reach (Halo 1); (3) SHORT RANGE in Halo 2's AI: the Shotgun's own firing ranges and Halo 4's m020
+> entry side by side; Halo 1 judged reach by the projectile's MAXIMUM RANGE: check Halo 2's; (4) THE LOOK: the
+> per-shot glow (Halo 4's eject_port flare), C4's glow rules from the start (decal_lift, a self_illum_map LEVELLED,
+> Halo 4's firing light-up is an EFFECT), C3's impact CHAIN on SAND and GLASS, Halo 1's three unseen looks before the
+> Armed boot; (5) the Armed rules for a TWO-handed port, every species at `--share 1`; Elites hold it as a rifle.
+> Then the COMMON DONE of "Step 13", "C5: what the Scattershot taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
