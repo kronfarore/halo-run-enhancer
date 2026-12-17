@@ -60,7 +60,11 @@ ATT = DM + r'\scattershot_shard_attached_super_detonation.damage_effect'
 MAT = r'effects\materials\objects\weapons'
 # Forerunner orange (C4's, Halo 4's glow si (1, 0.416, 0.2); Halo 1's C5 boot 2: the darker shade 1, 0.33, 0.04)
 ORANGE = (1.0, 0.45, 0.1)
-FLASH = (1.0, 0.667, 0.157)    # Halo 1's C5 shot colour (~255 / 170 / 40): the bar map; at rest the shader tints it back to ORANGE
+# the bar map's colour; at rest the shader tints it back to Halo 4's orange (255 / 115 / 25). BOOT 1 (user: 'the bars do
+# not flare when shooting'; the live probe: the weapon's illumination, object +0x1C0, IS 1.0 on a shot falling to 0 over
+# 0.5 s): Halo 1's C5 shot colour 255 / 170 / 40 was only 24 % brighter than the rest colour (red already full) -> a pale
+# yellow-white 255 / 230 / 160 (57 % brighter), the rest tint (1, 0.5, 0.156) keeping the rest colour the same
+FLASH = (1.0, 0.902, 0.627)
 # the render model's 11 nodes -> the port's JMS names (`tool render` strips a leading b_)
 GUN = ('gun', 'end_top', 'end', 'end_low', 'cartridge', 'base_float', 'base_low', 'mid', 'end_float', 'mid_top', 'base_top')
 NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
@@ -263,7 +267,8 @@ PORT = {
         # re-run h2_port_weapon and h2_port_numbers after them
         'function_edits': [(SS + r'\shaders\scattershot_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
-                            '02200300a2acffff0000000000000000ffffffff000000000000803f000000000000803f')],
+                            # (boot 1: the rest tint BGRA a2acff (1, 0.675, 0.635) -> 2880ff (1, 0.5, 0.156), the map pale)
+                            '022003002880ffff0000000000000000ffffffff000000000000803f000000000000803f')],
         'string_id_fills': [(SS + r'\shaders\scattershot_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination')],
         'byte_edits': [(FX + r'\scattershot_super_detonation.effect',
@@ -676,7 +681,8 @@ PORT = {
     # events on any reload animation (the stock shotgun's carry none; Halo 4's loop has a primary keyframe at 14, which
     # Halo 2 would count the round at: B4) -- source_events 'frames' (new opt-in, proof ss1)
     'fp_anims': {
-        'model_offset': (0.0, 0.0, 0.0),      # Halo 1's C5: Halo 4's own placement (offset 0) -- checked at boot 1
+        # Halo 1's C5: Halo 4's own placement (offset 0); BOOT 1 (user): 'lower the FP position by 3 units' -> -0.03
+        'model_offset': (0.0, 0.0, -0.03),
         'kind': 'h4',
         'pin_base': True,                     # C2 RULE
         'retarget': {
@@ -694,12 +700,26 @@ PORT = {
                 ('first_person:posing:var2', 'first_person:posing:var1', {'loop': True}),
                 ('first_person:ready', 'first_person:ready'),
                 ('first_person:put_away', 'first_person:put_away'),
-                ('first_person:fire_1:var1', 'first_person:fire_1'),
+                # BOOT 1 (user: 'the gun might be jerking slightly on the end of every shot'): Halo 4's fire_1 is 24 fr
+                # (0.8 s) against the 0.5 s refire -- Halo 2 restarts it from idle mid-return (1.5 cm / 2 deg off) ->
+                # the kick (frames 0-4) kept, the return sampled 2.1x: 15 fr = the refire, ending on idle
+                ('first_person:fire_1:var1', 'first_person:fire_1', {'retime': (5, 15)}),
                 ('first_person:reload_enter', 'first_person:reload_enter')]
-               + [('first_person:reload_continue_empty', c) for c in CONT]
+               # BOOT 1 MEASURED (reports/h2_reload_probe.jsonl): Halo 2 asks reload_continue_EMPTY only for the first
+               # shell of an empty magazine, reload_continue_FULL for every other one, reload_exit at the end (exit_empty
+               # / exit_full / reload_empty / reload_full never). The user's B: the empty reload's first shell = Halo 4's
+               # shell + its chamber_1 (the pump: load one, rack, load the rest; 21 + 39 = 60 fr, +1.3 s on an empty
+               # reload only), its last 12 frames eased into the shell loop's first frame (chamber_1 ends at idle)
+               + [('first_person:reload_continue_empty', c) for c in CONT if c != 'first_person:reload_continue_empty']
+               + [('first_person:reload_continue_empty', 'first_person:reload_continue_empty',
+                   {'then': 'first_person:chamber_1', 'frames': 60})]
+               # BOOT 1 (user: 'the end of the reloading animation, the movement jerks into idle'): the reversed enter
+               # put Halo 4's blended-in start (13.7 deg / 2.6 cm a frame) at the very end -> the exits HOLD the shell
+               # loop's pose and ease it into idle over 15 frames (<= 1.6 deg a frame); frame 0 = the loop's pose (the
+               # exit shows one tick between shells)
                + [('first_person:chamber_1', 'first_person:exit_empty'),
-                  ('first_person:reload_enter', 'first_person:exit_full', {'reverse': True, 'frames': 15}),
-                  ('first_person:reload_enter', 'first_person:reload_exit', {'reverse': True, 'frames': 15}),
+                  ('first_person:reload_continue_empty', 'first_person:exit_full', {'hold': 15}),
+                  ('first_person:reload_continue_empty', 'first_person:reload_exit', {'hold': 15}),
                   ('first_person:melee_strike_1', 'first_person:melee_strike_1'),
                   ('first_person:melee_strike_2', 'first_person:melee_strike_2'),
                   ('first_person:throw_grenade', 'first_person:throw_grenade'),
@@ -712,8 +732,9 @@ PORT = {
         # into it) -> `start_from` (new opt-in, proof ss2) eases its first 6 frames out of idle f0; the reversed exits
         # therefore end 6.5 cm off idle -> end_into idle, 6; ready 1.14 deg / melee 1 0.66 deg -> end_into idle, 8 (C2)
         'start_from': {'first_person:reload_enter': ('first_person:idle', 0, 6)},
-        'end_into': {'first_person:exit_full': ('first_person:idle', 0, 6),
-                     'first_person:reload_exit': ('first_person:idle', 0, 6),
+        'end_into': {'first_person:exit_full': ('first_person:idle', 0, 15),
+                     'first_person:reload_exit': ('first_person:idle', 0, 15),
+                     'first_person:reload_continue_empty': ('first_person:reload_continue_full', 0, 12),
                      'first_person:ready': ('first_person:idle', 0, 8),
                      'first_person:melee_strike_1': ('first_person:idle', 0, 8)},
         # Halo 4's FRAME events (its .frame_event_list) and one sound per Halo 4 cue at its frame (the SAW's rule); the
@@ -726,8 +747,9 @@ PORT = {
                 ('first_person:posing:var0', [('ss_pose0', 0)]),
                 ('first_person:posing:var1', [('ss_pose1', 0)]),
                 ('first_person:reload_enter', [('ss_reload_enter', 0)]),
-                ('first_person:exit_empty', [('ss_chamber', 0)])]
-                + [(c, [('ss_reload', 0)]) for c in CONT]),
+                ('first_person:exit_empty', [('ss_chamber', 0)]),
+                ('first_person:reload_continue_empty', [('ss_reload', 0), ('ss_chamber', 21)])]
+                + [(c, [('ss_reload', 0)]) for c in CONT if c != 'first_person:reload_continue_empty']),
             'frames': dict((a, []) for a in ['first_person:reload_enter', 'first_person:exit_empty',
                                              'first_person:exit_full', 'first_person:reload_exit'] + CONT)},
         'drop_ik': ['masterchief'],
@@ -823,7 +845,10 @@ PORT = {
                          ('shotgun_ready', 'ss_ready'), ('shotgun_reload_exit', 'ss_chamber'),
                          ('shotgun_reload_loop', 'ss_reload'), ('shotgun_melee2', 'ss_melee2')),
         'graph_sound_dir': r'sound\weapons\shotgun' + '\\',
-        'gain': {},
+        # BOOT 1 (user: 'lower the volume slightly'): the gun's own sounds -2 dB against the default -3 (`gain` = the
+        # absolute gain base; the LightRifle's 'quite a bit' was -6 on the fire); the shard's flyby / burst / impact kept
+        'gain': dict((k, -5.0) for k in ('ss_fire', 'ss_fire_lod', 'ss_dryfire', 'ss_ready', 'ss_melee1', 'ss_melee2',
+                                         'ss_pose0', 'ss_pose1', 'ss_reload_enter', 'ss_reload', 'ss_chamber')),
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_scattershot_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_scattershot_graphs_before_sounds',
