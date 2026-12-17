@@ -333,7 +333,13 @@ def h4_events(cfg, refs):
             if not hit:
                 raise SystemExit('%s: no sound reference %s (graph: %s)' % (h2name, snd, refs))
             se.append((refs.index(hit[0]), f))
-        want[h2name] = (events.get(h4name, []), se)
+        fe = events.get(h4name, [])
+        # `source_events['frames']` {Halo 2 animation: [(type, frame)]} (opt-in, reach_events' rule; the Scattershot, C5:
+        # Halo 4's shell loop carries a primary keyframe at 14, Halo 2 counts a reload's round at it (B4), and the stock
+        # shotgun's reloads -- the shape boot 0 MEASURED -- carry none) REPLACES that animation's Halo 4 frame events
+        if h2name in cfg.get('source_events', {}).get('frames', {}):
+            fe = [(types[t], f) for t, f in cfg['source_events']['frames'][h2name] if t in types]
+        want[h2name] = (fe, se)
     return want
 
 
