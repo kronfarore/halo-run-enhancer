@@ -1,0 +1,69 @@
+Elite minor  shield  105.0 (energy_shield_thin_cov_elite)  body   45.0 (hard_metal_thin_cov_elite)
+     bullet_slow  shield x1      body x1
+     melee        shield x1      body x1
+Brute minor  shield    0.0 ()  body  250.0 (tough_organic_flesh_brute)
+     bullet_slow  shield x0      body x0.5
+     melee        shield x0      body x1
+Grunt minor  shield    0.0 ()  body   40.0 (soft_organic_flesh_grunt)
+     bullet_slow  shield x0      body x1
+     melee        shield x0      body x1
+Jackal minor shield    0.0 (energy_shield_thick_cov_jackal)  body   60.0 (soft_organic_flesh_jackal)
+     bullet_slow  shield x0      body x1
+     melee        shield x0      body x1
+
+H2 Shotgun: {'ammo': (36.0, 48.0), 'per': 1.0, 'reload_tag': 0.4, 'min_err': 4.0, 'err': [8.0, 10.0], 'aim': (8.0, 6.0, 40.0, 1.0), 'vel': (120.0, 120.0), 'range': 8.0}
+H2 Shotgun read: pellet 16.5 x 10, rps [1.0, 1.0], mag 12, full reload 4.80 s (objects\weapons\rifle\shotgun\shotgun.weapon :: magazines/[0]/reload time)
+
+=========== CANDIDATES ===========
+
+Halo 4 own (Original): 6 x 12.00 bullet_slow, 0.500 s a shot = 72.0 a shot, 144.0 dps; mag 5, full reload 3.50 s; 6 x 12, 0.5 s, mag 5 (15/20), shell 0.70 s, 75->10 wu/s, fuse 0.15-0.5 s (3.2-6.7 wu), cone 4-7, aim 6/7 12/6.5
+     Elite minor     3 shots  1.0 s
+     Brute minor     7 shots  6.0 s
+     Grunt minor     1 shots  0.0 s
+     Jackal minor    1 shots  0.0 s
+
+Shotgun ratio (prov.): 6 x 12.57 bullet_slow, 0.500 s a shot = 75.4 a shot, 150.9 dps; mag 10, full reload 5.25 s; 6 x 12.57, 0.5 s, mag 10, shell 0.53 s, cone 10.7-23.3, Halo 4 speed / fuse, aim x7/5.5 x6.5/5.5 of the H2 Shotgun
+     Elite minor     2 shots  0.5 s
+     Brute minor     7 shots  3.0 s
+     Grunt minor     1 shots  0.0 s
+     Jackal minor    1 shots  0.0 s
+
+Shotgun ratio, plain pellet count: 4 x 18.86 bullet_slow, 0.500 s a shot = 75.4 a shot, 150.9 dps; mag 10, full reload 5.25 s; 4 shards x 18.86 (10 x 6/15): same per shot, fewer shards
+     Elite minor     2 shots  0.5 s
+     Brute minor     7 shots  3.0 s
+     Grunt minor     1 shots  0.0 s
+     Jackal minor    1 shots  0.0 s
+
+Energy Blade ratio (alt.): 6 x 7.20 bullet_slow, 0.500 s a shot = 43.2 a shot, 86.4 dps; mag 5, full reload 3.50 s; 6 x 7.2, the rest Halo 4 own
+     Elite minor     4 shots  1.5 s
+     Brute minor    12 shots  11.5 s
+     Grunt minor     1 shots  0.0 s
+     Jackal minor    2 shots  0.5 s
+
+shell: H2 Shotgun 0.400 s, x 21/16 fr = 0.525 s
+
+=========== stock Halo 2 peers ===========
+
+Shotgun: 10 x 16.5 bullet_slow, rate [1.0, 1.0], mag 12 (ammo (36.0, 48.0)), reload 4.80 s full (0.400 a shell), vel (120.0, 120.0), range 8.0, err [8.0, 10.0] (min 4.0), aim (8.0, 6.0, 40.0, 1.0)
+     Elite minor     1  0.0 s
+     Brute minor     4  3.0 s
+     Grunt minor     1  0.0 s
+     Jackal minor    1  0.0 s
+
+Energy Blade: lunge (dash_melee) 150 melee a hit, one swing
+     Elite minor     1 lunges
+     Brute minor     2 lunges
+     Grunt minor     1 lunges
+     Jackal minor    1 lunges
+
+Mauler (port, Original): 15 x 7 bullet_slow, rate [1.3333333333333333, 1.3333333333333333] (105.0 a shot, 140.0 dps), mag 5, ammo 10.0/25.0, reload 1.83 s, vel (480.0, 480.0), range 8.0, err [10.0, 12.0], dual False
+     Elite minor     2  0.75 s
+     Brute minor     5  3.0 s
+     Grunt minor     1  0.0 s
+     Jackal minor    1  0.0 s
+
+Mauler (port, Balanced): 10 x 11.55 bullet_slow, rate [1.3333333333333333, 1.3333333333333333] (115.5 a shot, 154.0 dps), mag 10, ammo 20.0/50.0, reload 3.67 s, vel (120.0, 120.0), range 10.666667, err [10.0, 12.0], dual False
+     Elite minor     2  0.75 s
+     Brute minor     5  3.0 s
+     Grunt minor     1  0.0 s
+     Jackal minor    1  0.0 s
