@@ -529,6 +529,21 @@ PORT = {
             'rider maximum transfer damage scale (Halo 4 1)': "WRITTEN at the 4b re-run: 0.5 by the ratio (the Rider "
                 "Damage rule is about CARDS: none from Reach on)",
             "old message index 14 'by name' (list 2)": "the port's own pickup lines (lr2_*); Halo 2's index is the clone's",
+            # the user's close-out re-check (2026-12-17: 'every ported step, especially 4b'): every list-3 / 4 / 5 row with
+            # a Halo 2 field read against the PORT's value (the audit's 'target' column is the Carbine donor's); list 2 = 0
+            # in all five tags but the by-name message index; all 57 written values read back (h2_port_numbers --show)
+            'deviation angle (Halo 4 8 first struct / 2.25 mode block; list 3, a zero on one side)': "kept 0: the yardstick "
+                "BR's (no Halo 2 rifle sets it; the Needle Rifle's anchor exists, but an aim-assist change no boot saw)",
+            'weapon functions 3 (Halo 4) / 1': "Halo 4's spawn energy core / ground effects (Halo 1's C4: not ported); the "
+                "Carbine clone's one function kept",
+            "barrel 1 list 3 (rounds per shot 3, illumination 0.04, flags 131968, minimum rounds 0)": "the column shows the "
+                "DONOR; the port reads 3 / 0.04 / 3588 (partial ammo) / 0 -- Halo 4's (read back; --flags1 'already')",
+            "barrel 1 damage effect reporting type ('teh guardians', the Carbine's barrel 1) / barrel 0 'carbine'": "kill "
+                "feed only (the Carbine's own pair)",
+            'barrel 0 list 5 (shots per fire 3, soft 0.111, ramp 0, first person offset) / barrel 1 list 5 (soft 0.417, '
+            'ramp 0 / decay 0.7, first person offset)': "Halo 4's own, written (read back); the offsets at the iris",
+            'projectile flags 0 / water gravity scale 0.2 (list 3)': "the flags agree; the 0.2 written by anchor (read back)",
+            'first person weapon offset 0 (list 4)': "Halo 4's; the FP position is fp_anims model_offset + pin_base",
             'damage flags 6 (Halo 4) / 8194': "the Carbine slug's: can cause headshots (Halo 4's bit 1) + ignore seat scale",
             'detonation timer starts (when at rest)': "the bolt never rests (no detonation): the clone's kept",
             'damage reporting type forerunner rifle': "no Halo 2 value: the kill feed only (the Carbine's enums)",

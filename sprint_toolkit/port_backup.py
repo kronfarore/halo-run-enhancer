@@ -531,7 +531,9 @@ H2_SCRIPTS += tuple(s for s in (
 H2_SCRIPTS += tuple(s for s in ('h2_field_anchor.py', 'h2_su_ttk_4a.py', 'h4_standin_diffuse.py',
                                 'h2_bitmap_colors.py', 'h2_bs_ttk_4a.py', 'balance_Boltshot_Halo4_to_Halo2.json',
                                 # the LightRifle (C4): its 4a script and its (empty) table
-                                'h2_lr_ttk_4a.py', 'balance_LightRifle_Halo4_to_Halo2.json')
+                                'h2_lr_ttk_4a.py', 'balance_LightRifle_Halo4_to_Halo2.json',
+                                # its read-only checks, promoted at the close-out re-check (2026-12-17)
+                                'h2_trigger_barrels.py', 'h4_wwise_tree.py', 'h2_uv_levels.py')
                     if s not in H2_SCRIPTS and os.path.exists(os.path.join(HERE, s)))
 H2_SCRIPTS += tuple('ports_h2/' + f for f in sorted(os.listdir(os.path.join(HERE, 'ports_h2')))
                     if f.endswith('.py'))
