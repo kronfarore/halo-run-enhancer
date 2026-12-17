@@ -745,3 +745,10 @@ Hunter, far Jackal sniper, bomb-less Brute pilot, Sentinel captain + major every
 armoured chieftain on h100/sc130, sc150's Grunts/Jackals missing from its 3 sky sets);
 written to all nine kit scenarios (backup E:\HaloBackups\odst_dz_enhancer\20261217_170444),
 rebuild + ship follow. Left out: the _cin Engineer, Monitors, Truth (not enemies to field).
+ENEMY GAPS SHIPPED 2026-12-17: all nine rebuilt (233-733 s), `--check-built` ALL OK (characters
+5-9 per level, sc150 57 of 57, every one in every zone set), airborne copies and area runs
+identical to D1 (0 bad runs), shipped to E: + F: (old baselines in
+E:\HaloBackups\odst_baselines_before_20261217_181104). Growth over D1: sc100 +1.0 MB, sc110
++5.3, sc120 +5.2, sc130 +5.1, sc140 +5.5 (Engineers + Sentinel captain/major), sc150 +0.5,
+h100 / l200 / l300 +0. Every kit enemy character is now resident in every zone set of every
+ODST level. Not booted beyond Kikowani's k2.
