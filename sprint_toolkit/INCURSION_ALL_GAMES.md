@@ -728,3 +728,20 @@ Still open:
 - The draft ladders (§4) and the proposed headcounts for pure forms, Drones and
   Crawlers (§3.4), after the census.
 - Before Halo 2's full rebuild: ship the done H2 ports with it, or hold the rebuild (§5).
+
+**Kikowani Station (sc150) boots on the D1 baseline (2026-12-17):**
+- k1: the level starts and loads fine with the 44 characters resident; the five test squads
+  were never met -- Kikowani's start squads spawn from SPAWN FORMATIONS (squad +0x30,
+  element 0x6C, position +0x10), not spawn points, and the test skipped them.
+- k2 (`odst_incursion_test.py sc150 k2`, formations counted, Engineer squads and Scarab
+  riders native): the user met Sentinels, Flood combat Humans and Elites with Energy Swords
+  and Plasma Rifles in the first basin -- "I assume the enemies work". sc150's new
+  characters CONFIRMED in play; a full run through all zone sets (memory) is still open.
+
+**ENEMY GAPS (user, 2026-12-17: "put the missing enemies in the other levels"):**
+`odst_dz_enhancer.ENEMY_GAPS` -- per level, the kit's enemy characters the D1 baselines do
+not load in every zone set (Engineers x3 on sc100-sc140 and partly elsewhere, shielded
+Hunter, far Jackal sniper, bomb-less Brute pilot, Sentinel captain + major everywhere,
+armoured chieftain on h100/sc130, sc150's Grunts/Jackals missing from its 3 sky sets);
+written to all nine kit scenarios (backup E:\HaloBackups\odst_dz_enhancer\20261217_170444),
+rebuild + ship follow. Left out: the _cin Engineer, Monitors, Truth (not enemies to field).
