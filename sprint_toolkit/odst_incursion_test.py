@@ -186,6 +186,16 @@ VERSIONS['d0'] = (GROUPS_V6, 10)
 #: native), so k1 deals one per new species kind, nearest first.
 GROUPS_K1 = (GROUPS_V2[0], GROUPS_V2[1], GROUPS_V2[2], GROUPS_V1[2], GROUPS_V2[5])
 VERSIONS['k1'] = (GROUPS_K1, None)
+#: k1 boot (user, 2026-12-17): the level starts and loads fine, but none of the five squads was
+#: met -- Kikowani's START squads (sq_1a_cov_01/02, sq_1a_grunt_03, sq_1a_engineer_01, placed by
+#: the start script at once, ~250 wu out in the first basin) have no spawn points: they spawn
+#: from SPAWN FORMATIONS (squad +0x30, element 0x6C, position +0x10), which layout() skipped.
+#: k2 = every hostile on-foot squad, spawn points OR formations, nearest first, dealt in turn:
+#: Sentinels, Flood combat, Elites, Flood pure, native, Flood infection (after the native
+#: squad: corpses to revive); Sentinels as in k1.
+GROUPS_K2 = GROUPS_K1[:4] + (('native', None, ()),) + GROUPS_K1[4:]
+VERSIONS['k2'] = (GROUPS_K2, None)
+SQ_FORMATIONS, FORMATION_ES, FORMATION_POS = 0x30, 0x6C, 0x10
 SENTINEL_CHAR = _c('sentinel_aggressor')
 AERIAL_ONLY_BIT = 15
 VERSION = 'v4'
@@ -283,13 +293,21 @@ def layout(m, report):
             gi, hops = groups[gi][1], hops + 1
         if name.startswith('sq_sur') or names & bound:
             continue
+        # k2: Engineer squads fly (airborne-only areas, spawned in the air) and the Scarab's
+        # riders ride it -- both stay native
+        if VERSION == 'k2' and ('engineer' in name or name.endswith('_riders')):
+            continue
         sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
+        where = [sp + 0x14 for sp in sps]
+        if VERSION == 'k2':                      # spawn formations count too
+            where += [f + FORMATION_POS for f in
+                      m.follow_all(sq, [SQ_FORMATIONS], [FORMATION_ES], 'all')]
         cells = []
         for off in ew.CELL_BLOCKS:
             for cell in m.follow_all(sq, [off], [ew.CELL_ES], 'all'):
                 if cell not in cells:
                     cells.append(cell)
-        if not sps or not cells:
+        if not where or not cells:
             continue
         steam = _i16(m, sq + ew.SQ_TEAM)
         chars = set()
@@ -305,7 +323,7 @@ def layout(m, report):
         team = steam if steam > 0 else char_team[min(chars)] if min(chars) < len(char_team) else None
         if team in friends or any(ec._is_human(cnames[c]) or ec._is_boss(cnames[c]) for c in chars):
             continue
-        d = min(math.dist(p0, struct.unpack_from('<fff', m.data, sp + 0x14)) for sp in sps)
+        d = min(math.dist(p0, struct.unpack_from('<fff', m.data, w)) for w in where)
         cands.append((d, name, sq, cells, sps))
     cands.sort(key=lambda x: x[0])
     # ODST stores identical cell arrays ONCE (Firefight's sq_sur_* squads, Phantom-loaded
@@ -537,7 +555,7 @@ def build(level='sc120', source=None):
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, AIR_EVERY_V4
     if VERSION == 'v6':
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, 2
-    if VERSION in ('d0', 'k1'):
+    if VERSION in ('d0', 'k1', 'k2'):
         AIR_EVERY = 0                            # count the kit's copies, lift nothing
     if VERSION == 'v5':
         AIR_LIFT = AIR_LIFT_V4
@@ -547,9 +565,9 @@ def build(level='sc120', source=None):
     else:
         flyers = layout(m, report)
     airborne(m, flyers, report)
-    if VERSION in ('v4', 'v6', 'd0', 'k1'):
+    if VERSION in ('v4', 'v6', 'd0', 'k1', 'k2'):
         sentinel_range(m, report)
-    if VERSION in ('v6', 'd0', 'k1'):
+    if VERSION in ('v6', 'd0', 'k1', 'k2'):
         aerial_only(m, report)
     oat.CHEAT_WEAPON, oat.CHEAT_DAMAGE = CHEAT_WEAPON, CHEAT_DAMAGE
     cheat = []

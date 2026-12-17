@@ -146,6 +146,39 @@ CHARACTERS = tuple(_c(p) for p in (
     'sentinel_aggressor/ai/sentinel_aggressor'))
 #: levels without MCC's Firefight characters (dz_mp_globals) -- the only ones given CHARACTERS
 CHARACTER_LEVELS = ('sc150',)
+#: ENEMY GAPS (user, 2026-12-17: "put the missing enemies in the other levels"): per level, the
+#: kit's enemy characters (brute, bugger, elite, engineer, every Flood form, grunt, hunter,
+#: jackal, sentinel_aggressor; the _cin engineer left out) that the shipped D1 baseline does
+#: NOT load in every zone set -- absent, or resident in some sets only (species census +
+#: sc150's CHARACTERS). Characters MCC's dz_mp_globals brings stay out: a kit palette entry
+#: beside tool's would be a duplicate.
+_GAP_ENGINEERS = ('engineer/ai/engineer', 'engineer/ai/engineer_freeform',
+                  'engineer/ai/engineer_slaveform')
+_GAP_ALL = ('hunter/ai/hunter_shielded', 'sentinel_aggressor/ai/sentinel_aggressor_captain',
+            'sentinel_aggressor/ai/sentinel_aggressor_major')
+_SNIPER_FAR, _PILOT = 'jackal/ai/jackal_sniper_far', 'brute/ai/brute_pilot_no_bomb'
+_CHIEFTAIN = 'brute/ai/brute_chieftain_armor'
+ENEMY_GAPS = {lvl: tuple(_c(p) for p in paths) for lvl, paths in {
+    'h100': (_CHIEFTAIN, _PILOT, _SNIPER_FAR) + _GAP_ENGINEERS[:2] + _GAP_ALL,
+    'l200': (_PILOT, _SNIPER_FAR) + _GAP_ENGINEERS + _GAP_ALL,
+    'l300': (_SNIPER_FAR, _GAP_ENGINEERS[2]) + _GAP_ALL,
+    'sc100': (_SNIPER_FAR,) + _GAP_ENGINEERS + _GAP_ALL,
+    'sc110': (_SNIPER_FAR,) + _GAP_ENGINEERS + _GAP_ALL,
+    'sc120': (_PILOT, _SNIPER_FAR) + _GAP_ENGINEERS + _GAP_ALL,
+    'sc130': (_CHIEFTAIN, _PILOT, _SNIPER_FAR) + _GAP_ENGINEERS + _GAP_ALL,
+    'sc140': _GAP_ENGINEERS + _GAP_ALL,
+    # sc150: Grunts and Jackals are resident in 4 of its 7 zone sets only (not the sky ones)
+    'sc150': (_SNIPER_FAR,) + _GAP_ENGINEERS[:2] + _GAP_ALL + (
+        'grunt/ai/grunt', 'grunt/ai/grunt_heavy', 'grunt/ai/grunt_major', 'grunt/ai/grunt_ultra',
+        'jackal/ai/jackal', 'jackal/ai/jackal_major', 'jackal/ai/jackal_sniper'),
+}.items()}
+
+
+def targets(kind, lvl):
+    """The kind's targets on one level (characters differ per level)."""
+    if kind != 'character':
+        return KINDS[kind][6]
+    return (CHARACTERS if lvl in CHARACTER_LEVELS else ()) + ENEMY_GAPS.get(lvl, ())
 
 
 def _e(name):
@@ -194,7 +227,7 @@ def _paths(block):
 
 
 def kinds_for(lvl):
-    return ORDER + (('character',) if lvl in CHARACTER_LEVELS else ())
+    return ORDER + (('character',) if targets('character', lvl) else ())
 
 
 def _norm(p):
@@ -206,7 +239,9 @@ def missing_from_kit():
     out = []
     for kind in ORDER + ('character',):
         grp, ext = KINDS[kind][0], KINDS[kind][1]
-        for p in KINDS[kind][6]:
+        every = KINDS[kind][6] if kind != 'character' else \
+            CHARACTERS + tuple(t for v in ENEMY_GAPS.values() for t in v)
+        for p in dict.fromkeys(every):
             if not os.path.isfile(os.path.join(TAGS, p + '.' + ext)):
                 out.append('%s %s' % (grp, p))
     return out
@@ -320,7 +355,8 @@ class Level(object):
 
     def make_plan(self):
         for kind in self.kinds:
-            grp, ext, suffix, rfield, sfield, dzfield, targets = KINDS[kind]
+            grp, ext, suffix, rfield, sfield, dzfield, _t = KINDS[kind]
+            tg = targets(kind, self.lvl)
             sp = self.scn.root[sfield]
             rp = self.res[kind].root[rfield] if suffix else sp
             rpaths, spaths = _paths(rp), _paths(sp)
@@ -330,13 +366,13 @@ class Level(object):
                     'save the level in Sapien first' % (kind, len(spaths), len(rpaths)))
                 continue
             have = [_norm(p) for p in rpaths]
-            add = [t for t in targets if _norm(t) not in have]
+            add = [t for t in tg if _norm(t) not in have]
             final = have + [_norm(t) for t in add]
             if len(final) > rp.max_count:
                 self.problems.append('%s palette would hold %d (max %d)'
                                      % (kind, len(final), rp.max_count))
             if self.targets_only:
-                want = sorted({final.index(_norm(t)) for t in targets})
+                want = sorted({final.index(_norm(t)) for t in tg})
             else:
                 want = list(range(len(final)))
             cur = []
@@ -359,7 +395,7 @@ class Level(object):
 
     def apply(self):
         for kind in self.kinds:
-            grp, ext, suffix, rfield, sfield, dzfield, targets = KINDS[kind]
+            grp, ext, suffix, rfield, sfield, dzfield, _t = KINDS[kind]
             p = self.plan[kind]
             pals = ((self.res[kind].root[rfield],) if suffix else ()) + (self.scn.root[sfield],)
             for pal in pals:
@@ -379,17 +415,18 @@ class Level(object):
         bad = []
         again = Level(self.lvl, self.targets_only)
         for kind in self.kinds:
-            grp, ext, suffix, rfield, sfield, dzfield, targets = KINDS[kind]
+            grp, ext, suffix, rfield, sfield, dzfield, _t = KINDS[kind]
+            tg = targets(kind, self.lvl)
             sp = [_norm(x) for x in _paths(again.scn.root[sfield])]
             rp = [_norm(x) for x in _paths(again.res[kind].root[rfield])] if suffix else sp
             if rp != sp:
                 bad.append('%s: scenario and resource palettes differ' % kind)
-            for t in targets:
+            for t in tg:
                 if _norm(t) not in rp:
                     bad.append('%s: %s not in the palette' % (kind, t))
             idx = {e.get('palette index') for e in again.dz.subs[dzfield]}
             want = range(len(rp)) if not self.targets_only else \
-                {rp.index(_norm(t)) for t in targets}
+                {rp.index(_norm(t)) for t in tg}
             lost = [i for i in want if i not in idx]
             if lost:
                 bad.append('%s: dz_enhancer lacks palette indices %s' % (kind, lost))
@@ -417,7 +454,7 @@ OBJ_MODEL, HLMT_RENDER = 0x34, 0x0
 KIT_MAPS = os.path.join(EK, 'maps')
 
 
-def check_built(path, kinds=ORDER):
+def check_built(path, kinds=ORDER, lvl=None):
     """Read a BUILT map: is every target in it, with geometry, loadable from the start?
 
     'From the start' = its tag in the zone tag's GLOBAL set, or in dz_enhancer with every
@@ -469,7 +506,7 @@ def check_built(path, kinds=ORDER):
     items = []
     for kind in kinds:
         grp = KINDS[kind][0]
-        for p in KINDS[kind][6]:
+        for p in (targets(kind, lvl) if lvl else KINDS[kind][6]):
             t = rows.get((grp, _norm(p)))
             rec = {'kind': kind, 'tag': p}
             if t is None:
@@ -571,7 +608,7 @@ def main(argv=None):
             if not os.path.isfile(p):
                 print('== %s  no map at %s' % (n, p))
                 continue
-            good += report_built(n, p, check_built(p, kinds_for(n)))
+            good += report_built(n, p, check_built(p, kinds_for(n), n))
         return 0 if good == len(names) else 1
 
     print('kit: %s' % EK)
