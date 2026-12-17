@@ -137,8 +137,26 @@ GROUPS_V3 = (
     ('Sentinels', 'sentinel', (
         ('Sentinel aggressor', _c('sentinel_aggressor'), None, 1),)),
 )
-VERSIONS = {'v1': (GROUPS_V1, None), 'v2': (GROUPS_V2, None), 'v3': (GROUPS_V3, 12)}
-GROUPS, NEAREST_ONLY = VERSIONS['v3']
+#: v3 boot (user, 2026-12-17): "more indicative, not enough" -- the Sentinels settle near the
+#: ground and stay; they do not fire at longer ranges and are not aggressive. Measured
+#: (2026-12-17): ODST's Sentinel character is Halo 3's byte for byte; it may use ground AND
+#: airborne positions (Halo 3's own Sentinel objectives mix both, 070 mostly ground, and
+#: Halo 3's airborne points sit near ground height); ai\generic's sentinel_gun row (both
+#: games) caps Maximum Firing Range at 8 wu, combat range 4-8 (Carbine 23, Plasma Rifle 14).
+#: v4 = v3 with EVERY position of their areas airborne, lifted AIR_LIFT_V4 (Coastal Highway's
+#: median 4.5), and the sentinel_gun row's ranges raised (SENTINEL_RANGES).
+VERSIONS = {'v1': (GROUPS_V1, None), 'v2': (GROUPS_V2, None), 'v3': (GROUPS_V3, 12),
+            'v4': (GROUPS_V3, 12)}
+VERSION = 'v4'
+GROUPS, NEAREST_ONLY = VERSIONS[VERSION]
+AIR_LIFT_V4, AIR_EVERY_V4 = 4.5, 1
+SENTINEL_GUN = _w('support_low/sentinel_gun/sentinel_gun')
+#: ai\generic Weapons Properties fields (plugin names) -> new value; stock in the comments
+SENTINEL_RANGES = {'Maximum Firing Range': 20.0,          # 8
+                   'Minimum Firing Range': 1.0,           # 2
+                   'Normal Combat Range': 6.0, 'Normal Combat Range Max': 14.0,       # 4-8
+                   'Timid Combat Range': 8.0, 'Timid Combat Range Max': 16.0,         # 4-8
+                   'Aggressive Combat Range': 4.0, 'Aggressive Combat Range Max': 12.0}  # 4-8
 #: the cheat on a weapon no squad of the level carries (v1's Carbine is carried by Brutes
 #: and was handed to Elite majors: enemies one-shot each other)
 CHEAT_WEAPON = _w('pistol/magnum/magnum')
@@ -390,6 +408,30 @@ def airborne(m, flyers, report):
                       % (name, oi, len(areas), made, had))
 
 
+def sentinel_range(m, report):
+    """ai\\generic's Weapons Properties row for the Sentinel gun: SENTINEL_RANGES."""
+    import halo_map as hm
+    plug = hm.Plugin(os.path.join(r'E:\Assembly-1-2023-11-29-1702446457\Plugins', 'ODSTMCC', 'char.xml'))
+    fields = {f['name']: f for f in plug.fields if f['block_chain'] == ['Weapons Properties']}
+    g = dict(m.find_tags('char', 'ai' + BS + 'generic')).get('ai' + BS + 'generic')
+    off, es, at = ew.FIRING_BLOCKS[0]
+    for e in m.follow_all(g, [off], [es], 'all') if g is not None else []:
+        if (hp._tag_name_by_id(m, m.u32(e + at)) or '').lower() != SENTINEL_GUN.lower():
+            continue
+        done = []
+        for name, v in SENTINEL_RANGES.items():
+            f = fields.get(name)
+            if f is None:
+                report.append('  sentinel_gun: no plugin field %r' % name)
+                continue
+            old = struct.unpack_from('<f', m.data, e + f['offset'])[0]
+            struct.pack_into('<f', m.data, e + f['offset'], v)
+            done.append('%s %g -> %g' % (name, old, v))
+        report.append('ai\\generic sentinel_gun: ' + '; '.join(done))
+        return
+    report.append('ai\\generic: no sentinel_gun row -- ranges unchanged')
+
+
 def build(level='sc120'):
     src = os.path.join(BASELINE, level + '.map')
     out = os.path.join(MAPS, level + '_incursion_test.map')
@@ -398,8 +440,13 @@ def build(level='sc120'):
     ew.bind(GAME, m, hp)
     report = ['%s from %s' % (os.path.basename(out), src),
               'squads nearest the start first:']
+    global AIR_LIFT, AIR_EVERY
+    if VERSION == 'v4':
+        AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, AIR_EVERY_V4
     flyers = layout(m, report)
     airborne(m, flyers, report)
+    if VERSION == 'v4':
+        sentinel_range(m, report)
     oat.CHEAT_WEAPON, oat.CHEAT_DAMAGE = CHEAT_WEAPON, CHEAT_DAMAGE
     cheat = []
     oat.god_and_cheat(m, cheat)
@@ -423,5 +470,6 @@ def build(level='sc120'):
 if __name__ == '__main__':
     args = sys.argv[1:]
     if args and args[-1] in VERSIONS:            # e.g. `sc120 v2`
-        GROUPS, NEAREST_ONLY = VERSIONS[args.pop()]
+        VERSION = args.pop()
+        GROUPS, NEAREST_ONLY = VERSIONS[VERSION]
     build(args[0] if args else 'sc120')

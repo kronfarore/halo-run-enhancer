@@ -448,6 +448,25 @@ Normal), nothing else changes; their three objectives' 109 areas get every secon
 position airborne (591 lifted: zn_030_lower 384 / 1098, zn_030_upper 209 / 528). One
 question: do they FLY between positions.
 
+**BOOT 3 RESULT (user, 2026-12-17):** "more indicative, not enough" -- the Sentinels settle
+near the ground and rarely lift off again; they do not fire at longer ranges and are not
+aggressive enough. MEASURED the same day:
+- Ground and airborne positions are NOT exclusive for a Sentinel: Halo 3's own Sentinel
+  objectives mix both (070 `for_sd_sentinels`: 4 airborne vs 80 ground; 120 trench 464 vs
+  386), and Halo 3's airborne points sit near ground height. ODST's Sentinel character is
+  Halo 3's BYTE FOR BYTE (every listed difference is plugin naming): low hovering is
+  Bungie's behaviour, made worse here by v3 leaving half the positions on the ground.
+- RANGE: `ai\generic`'s Weapons Properties row for `sentinel_gun` (both games) caps
+  Maximum Firing Range at 8 wu, Minimum 2, combat ranges 4-8 (Carbine 23, Plasma Rifle 14).
+  The beam projectile itself reaches 120 wu. Vision is generic's 30 wu (no own Perception).
+  That is the "no long-range fire" and much of the passivity.
+
+**ODST TEST v4 DEPLOYED 2026-12-17:** `odst_incursion_test.py sc120 v4` = v3 (12 nearest
+squads -> 32 Sentinels) with EVERY position of their 109 areas airborne, lifted 4.5 wu
+(Coastal Highway's median; 1,127 positions), and the sentinel_gun row raised: max firing
+8 -> 20, min 2 -> 1, normal combat 4-8 -> 6-14, timid 8-16, aggressive 4-12. Questions: do
+they stay up and move; do they engage from further out.
+
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne
 positions (Drone squads, Halo 4 Watcher squads) -- few; (b) Halo 4's GROUND-SENTINEL
