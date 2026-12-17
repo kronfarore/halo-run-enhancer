@@ -611,6 +611,11 @@ ground squads move normally? Pilot files: E:\HaloBackups\odst_fpos_airborne\pilo
 (scenario, kit build, prepared + fixed map); the kit itself is BACK to its pre-pilot state
 (scenario + kit build restored), so no ODST rebuild or ship picks the pilot up by accident.
 
+**D0 BOOT RESULT (user, 2026-12-17): "a good result, and the space barely grows"** -- Sentinels
+and native ground squads share areas holding both ground positions and their airborne copies;
+the kit duplication route (script + build + `--fix-built`) is CONFIRMED for ODST. Live sc120
+restored the same day. Next: D1, on the user's go.
+
 **D1 -- all nine levels** (sc120 again -- the kit was put back -- plus h100, sc100, sc110, sc130,
 sc140, sc150, l200, l300; `--fix-built` runs inside odst_prepare_baselines): script,
 build, offline check per level, ship as baselines (E:, F:, live) the way v0.7.5's rebuild
