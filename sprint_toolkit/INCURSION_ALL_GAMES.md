@@ -527,6 +527,67 @@ plugins). Copies must sit inside each area's run, so the zone's whole block is r
   -- would still need its own answer (its Sentinels settle on ground positions in mixed
   areas, v3).
 
+### KIT DUPLICATION PLAN (user, 2026-12-17: "plan the kit duplication; test on one map first
+how much bigger they get")
+
+Goal: every ODST level carries an AIRBORNE COPY beside its ground firing positions, built in
+the Editing Kit, so ground squads keep 100% of their positions and flyers find airborne ones
+everywhere. Patch time then only sets the flyer's Movement Flags bit 15 + the sentinel_gun
+range (no lifting, no block growth at patch time). The half-lift stays the fallback.
+
+**What the kit tag holds (measured on sc120.scenario with h3_loosetag, 2026-12-17):**
+- `zones` > `firing positions` (40 bytes: position, reference frame, structure bsp, flags,
+  posture flags, area, cluster index, bsp index, sector index, normal, facing) and `areas`
+  (168 bytes; `runtime starting index` / `runtime count` are STORED in the tag: sc120
+  airborne_areas_38 = 489 / 84). The kit stores the airborne marker itself: ODST's own
+  airborne positions sit in the tag with flags 0x100, bsp index -1, sector index -1.
+- **Editor caps: 2048 firing positions per zone, 128 areas per zone** (block max counts).
+  Copies under the cap, ODST (Firefight `zn_survival` zones left out): sc100 100%, sc140
+  100%, sc110 98%, sc130 89%, l200 86%, l300 86% (zones_13 is full at 2048: 0%), sc120 79%
+  (zn_030_lower 86%, zn_040 49%), h100 71% (11 zones capped, zn_030_bottom 16%), sc150 60%.
+  A capped zone copies an EVEN fraction of every area (every k-th position), so each area
+  still gets some airborne positions.
+- The plugin knows no other reference to a firing position than the area's start / count.
+
+**The script: `sprint_toolkit/odst_fpos_airborne.py LEVEL [--write]`** (dry run by default,
+like odst_dz_enhancer.py):
+1. Refuse while sapien / guerilla / tool / foundation run; back up the scenario to
+   E:\HaloBackups\odst_fpos_airborne\<stamp>. No ODST port session uses the kit today and
+   `kit_lock.KITS` has no 'odst' entry -- add one if that changes.
+2. Per zone (skip `*survival*`): for every area, the copies of its GROUND positions (sector
+   >= 0): z + 3.0 wu (user: lower than the test's 4.5), flags 0x100, bsp index -1, sector
+   index -1; reference frame, structure bsp, posture, cluster, normal, facing and area kept.
+   Positions already airborne are not copied. Under the 2048 cap: all, else every k-th.
+3. REBUILD the zone's block grouped by area (each area: its originals, then its copies) and
+   rewrite every area's runtime start / count -- correct whether tool recomputes them or not.
+   Positions with no area keep their place at the end.
+4. Report per zone: before / after / capped fraction; tag size before / after.
+5. Idempotent: a rerun finds the copies (airborne twins at +3.0 of a ground position) and
+   adds none.
+
+**D0 -- pilot on ONE level (sc120, Kizingo Boulevard: every test so far ran there).**
+- Restore the live sc120 first (the v6 test is still on it).
+- Script `--write`, build sc120 with the ODST kit (h3_build_map.py, odst), DO NOT ship.
+- MEASURE offline (the user's question): scenario tag size, built map size, zone block
+  sizes, free zero runs (slack for the other patch-time features) -- before / after; and in
+  the BUILT map: did tool keep sector / bsp -1 on the copies and the area start / count we
+  wrote? If tool snapped the copies onto the navmesh (sector >= 0), the route needs another
+  marker -- stop and report.
+- Test map from the BUILT pilot (odst_incursion_test.py gains `--source`): v6's layout with
+  NO lifting -- Sentinels (bit 15, range 20) and native squads sharing the same areas.
+  One boot: do the Sentinels fly AND the ground squads move normally with all their
+  positions?
+- Nothing shipped until the user decides on D1.
+
+**D1 -- the other eight levels** (h100, sc100, sc110, sc130, sc140, sc150, l200, l300): script,
+build, offline check per level, ship as baselines (E:, F:, live) the way v0.7.5's rebuild
+did, h3_map_audit-style checks (dz_enhancer, markers) unchanged. sc150 also needs the
+Flood / Elite / Sentinel characters (no dz_mp_globals there) -- odst_dz_enhancer.py's
+character kind -- in the same rebuild.
+
+**Halo 3 is not solved by this:** no bit 15, so its Sentinels would still settle on the ground
+copies' neighbours. Its answer stays open (areas of their own, or accept the low hover).
+
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne
 positions (Drone squads, Halo 4 Watcher squads) -- few; (b) Halo 4's GROUND-SENTINEL
