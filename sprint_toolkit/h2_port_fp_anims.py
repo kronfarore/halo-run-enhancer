@@ -837,7 +837,8 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
     {'reverse': True, 'frames': n} (sampled backwards: a put_away from the ready) |
     {'hold': n} (the last frame held n frames: the Storm Rifle's overheated) |
     {'retime': (keep, n)} (the first keep frames as they are, the rest sampled into n frames in all:
-    the Scattershot's fire_1 against its refire)])], weapon_nodes (H2
+    the Scattershot's fire_1 against its refire) |
+    {'cut': (end, n)} (source frames 0..end, frame end held to n frames: with `end_into`, a smooth return)])], weapon_nodes (H2
     names), species {name: {'arms' (H2 arms JMS), 'source', 'seed', 'repose'}}, chief_arms (the
     masterchief JMS: the Chief's bind for the curl)."""
     cfg = dict(cfg_override or ports_h2.get(key, 'fp_anims'), _key=key)
@@ -911,6 +912,13 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
                 return out_f
             frames = ([frames[i] if i < keep else _at(keep + (i - keep) * (last - keep) / float(n - 1 - keep))
                        for i in range(n)] + [frames[last]])
+        if opt.get('cut'):
+            # {'cut': (end, n)} (opt-in; the Scattershot, C5 boot 1b, user: 'the jerk after every shot is not fixed. It's
+            # on every single shot'): Halo 4's fire_1 returns INTO idle at ~3 deg a frame (it blends the next state); any
+            # resampling of that return stops dead. The source plays to `end` (the kick's peak) and holds it to n frames,
+            # plus the usual closing duplicate -- `end_into` then bends the held frames into idle on a smoothstep
+            end, n = opt['cut']
+            frames = list(frames[:end + 1]) + [frames[end]] * (n - 1 - end) + [frames[end]]
         if opt.get('hold'):
             # {'hold': n} (the Storm Rifle, C1): the source's LAST frame held n frames -- Halo 4's own
             # `overheated` sits 16-25 cm off its neighbours (Halo 1's C1 boot 1: Halo 4 holds overheating's
