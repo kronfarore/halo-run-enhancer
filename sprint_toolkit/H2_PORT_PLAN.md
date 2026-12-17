@@ -2163,7 +2163,10 @@ heat functions (none on this gun), the plate `boxes` (the BR plate).
 
 **New to the kit (opt-in, proven by narrowed proofs, all clean -- old vs new only tool's bitmap noise, kit restored):**
 h2_port_meter `column_major` + `tick_art h3_rows` (lr1, 752159e); h2_port_scope `art images` with no chud (lr2, dbb2076);
-h2_port_sounds h4_bank `~<seconds>` (lr3); port_volume 'LightRifle' 0.18 (the next port 0.19); h2_lr_ttk_4a.py (read-only).
+h2_port_sounds h4_bank `~<seconds>` (lr3); port_volume 'LightRifle' 0.18 (the next port 0.19); read-only h2_lr_ttk_4a.py,
+h2_trigger_barrels.py (every weapon's trigger / barrel pair, H2 or `--h4`), h4_wwise_tree.py (a bank's container tree: the
+`obj_<id>` specs), h2_uv_levels.py (a bitmap's values under one material's UVs) -- the last three promoted at the
+close-out re-check (2026-12-17), when 4b lists 3 / 4 / 5 were also decided row by row and 57 written values read back.
 
 **Closed:** checks on the built Quarantine Zone (refs 0 problems, sounds all OWN + the KEEP carbine_ammo_pickup, headroom
 3.18 dB, check 10 with Halo 1's three unseen looks, glyph U+E14D captured, resident), 4b re-run (list 2 = 0 in all five
