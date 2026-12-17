@@ -60,6 +60,7 @@ ATT = DM + r'\scattershot_shard_attached_super_detonation.damage_effect'
 MAT = r'effects\materials\objects\weapons'
 # Forerunner orange (C4's, Halo 4's glow si (1, 0.416, 0.2); Halo 1's C5 boot 2: the darker shade 1, 0.33, 0.04)
 ORANGE = (1.0, 0.45, 0.1)
+FLASH = (1.0, 0.667, 0.157)    # Halo 1's C5 shot colour (~255 / 170 / 40): the bar map; at rest the shader tints it back to ORANGE
 # the render model's 11 nodes -> the port's JMS names (`tool render` strips a leading b_)
 GUN = ('gun', 'end_top', 'end', 'end_low', 'cartridge', 'base_float', 'base_low', 'mid', 'end_float', 'mid_top', 'base_top')
 NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
@@ -179,7 +180,8 @@ PORT = {
     # albedo_tint, A = the control map's R (Halo 2's env mask), on the SMG's bare-metal shader; Halo 4's SIGNED DXN normal
     # map ('bump_snorm'). THE GLOW: Halo 4's energy bars scroll grad_gun_powerup (lit on one half of U, a bell across V:
     # 0.09 / 0.31 / 0.67 / 0.97 / 1.0 / 0.77 / 0.4 / 0.1) at si x5 -- Halo 2 has no scroll here: the bell across every
-    # bar at a 0.25 floor, coloured Forerunner orange (ss_glow.png), on the fuel rod's bloom shader (C2-C4's)
+    # bar at a 0.25 floor, coloured the shot's FLASH (ss_glow.png: the shader tints it to orange at rest, step 3), on the
+    # fuel rod's bloom shader (C2-C4's)
     #   python h4_standin_diffuse.py <SBM>storm_spread_gun_control.bitmap <SRC>ss_body_base.png
     #          --mode color --color <SBM>storm_spread_gun_diff.bitmap --tint 0.827   (ss_metal_base.png: 0.634)
     'textures': {
@@ -252,6 +254,18 @@ PORT = {
         # -- smoke magenta ff6cff -> orange 1e78ff and violet f55c96 -> dark orange 1450c8; ember magenta -> orange, pale
         # pink ffb7ff -> pale orange 60c8ff; the additive burst lavender ffc1e3 / f497dd -> 80d0ff / 3090ff; the shard
         # debris magenta ff80ff -> 1e80ff (Halo 4's sg__super_detonate is a hardlight orange burst). Whole runs, unique
+        # THE PER-SHOT FLARE (point 4; Halo 4 flares the bars from `eject_port`, recovery 1.0; Halo 1's C5 'the original also
+        # lights up on every shot'): the bar map is the FLASH colour (255 / 170 / 40, ss_glow.png); the glow shader's
+        # self_illum_color slot (the fuel rod's, input empty) becomes a TRANSITION on the weapon's `illumination` -- at rest
+        # FLASH x (1, 0.675, 0.637) = Halo 4's orange, on a shot x1 = the flash, fading over the barrel's illumination
+        # recovery (0.5 s, step 4: the shotgun's muzzle light rides `illumination` too). No stock Halo 2 tag names an
+        # ejection-port function; `illumination` drives a shader in Halo 2 (C4's cards). C4: textures RESEED the shaders --
+        # re-run h2_port_weapon and h2_port_numbers after them
+        'function_edits': [(SS + r'\shaders\scattershot_glow.shader',
+                            '01200000ffffff000000000000000000ffffff000000803f0000803f',
+                            '02200300a2acffff0000000000000000ffffffff000000000000803f000000000000803f')],
+        'string_id_fills': [(SS + r'\shaders\scattershot_glow.shader', 'input name', 'animation properties', 0, 0,
+                             'illumination')],
         'byte_edits': [(FX + r'\scattershot_super_detonation.effect',
                         '04200000ff6cff000000803f00000000f55c96000000000000000000',
                         '042000001e78ff000000803f000000001450c8000000000000000000'),
@@ -440,6 +454,21 @@ PORT = {
             (ATT, 'radius', '', 0, 0, [0.375, 1.25], {'anchor': ('damage lower bound', -28)}),
             (ATT, 'AOE core radius', '', 0, 0, 0.3, {'anchor': ('damage lower bound', -4)}),
             (ATT, 'active camouflage damage', '', 0, 0, 1.0),
+            # step 4b (port_field_audit --port h2:scattershot, 2026-12-17), list 2 of the shard's impact: Halo 4's own shard
+            # values (target = the yardstick's twin there, so the ratio is Halo 4's value): camo 0.2, rider transfer 0, the
+            # forward / outward push 0.12 / 0.2, 3 / 0.5 / 0.2
+            (DM + r'\scattershot_shard_impact.damage_effect', 'active camouflage damage', '', 0, 0, 0.2),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'rider maximum transfer damage scale', '', 0, 0, 0.0),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'forward radius', '', 0, 0, 0.12),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'forward exponent', '', 0, 0, 0.2),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'outward velocity', '', 0, 0, 3.0),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'outward radius', '', 0, 0, 0.5),
+            (DM + r'\scattershot_shard_impact.damage_effect', 'outward exponent', '', 0, 0, 0.2),
+            # the bar flare's fade (the `illumination` the glow shader reads) -- 0.5 s, see step 3
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.5),
+            # C4 boot 1 from the start: the fuel rod glow clone's GREEN emissive -> orange, emissive power 5 -> 8
+            (SS + r'\shaders\scattershot_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
+            (SS + r'\shaders\scattershot_glow.shader', 'const value', 'parameters', 4, 0, 8.0),
             # the super detonation's flare: the needler's pink-white (1, 0.81, 1) -> orange-white
             (FX + r'\scattershot_super_detonation.lens_flare', 'color', 'reflections', 0, 0, [1.0, 0.7, 0.4]),
         ],
@@ -448,6 +477,55 @@ PORT = {
             ("barrel rate (Halo 4's 30/s)", "the shotgun's 0 kept: a latch fires one shot a press, the recovery is the pace"),
         ],
     },
+    # step 4b -- port_field_audit.py --port h2:scattershot: Halo 4's Scattershot against the Halo 4 twin of each tag the port
+    # tag was CLONED from (the weapon: the shotgun; the shard: the needler's; the impact damage: the shotgun pellet's), both
+    # games. The super detonation pair by `field_audit_super` (Halo 4's shard / needler super detonations)
+    'field_audit': {
+        'source_kit': 'H4EK',
+        'source': {'weapon': (SW + r'\storm_spread_gun.weapon', r'objects\weapons\rifle\storm_shotgun\storm_shotgun.weapon'),
+                   'projectile': (SW + r'\projectiles\storm_spread_gun_shard.projectile',
+                                  r"objects\weapons\pistol\storm_needler\projectiles" + r'\storm_needler_shard.projectile'),
+                   'damage_effect': (SW + r'\projectiles\damage_effects\storm_spread_gun_shard_impact.damage_effect',
+                                     r'objects\weapons\rifle\storm_shotgun\projectiles\storm_shotgun_bullet.damage_effect')},
+        'target': {'weapon': (WP, SG + r'\shotgun.weapon'),
+                   'projectile': (PJ, ND + r'\projectiles\needler_shard\needler_shard.projectile'),
+                   'damage_effect': (DM + r'\scattershot_shard_impact.damage_effect', SG + r'\damage_effects\shotgun_bullet.damage_effect')},
+        # the first run (2026-12-17, after step 4; out\ss2_4b_*.txt): list 2 rows in `numbers`; the rest decided here
+        'decisions': {
+            'magazine / aim / velocity / range / damage / recovery / error / super count (list 2, 4, 5)': "Original = Halo "
+                "4's own (written, `numbers`), Balanced = the catalog rows (4a)",
+            "projectiles per shot -> 60 (list 2)": "degenerate: Halo 4's shotgun keeps its 15 pellets in its projectile's "
+                "conical spread (Halo 1's C5 decision); 6 written",
+            "magnetism range 'by name (closest path)' -> 1.18 (list 2)": "misfires on Halo 2's first aim struct (40 / 1, the "
+                "shotgun's); Halo 4's mode block 12 / 6.5 is written to the second (the LightRifle's reading)",
+            "super det. projectile count -> 6 (list 2: H4 needler 7 = H2 needler 7)": "kept 5: Halo 4's 6 must mean AT LEAST "
+                "6 (one shot holds 6 shards, recovery 0.5 > the 0.1 s window), Halo 2 detonates ABOVE its count (B2, measured)",
+            "barrel error angle (the DUAL copy, list 3: 10 -> 12)": "the shotgun's dual copy kept: the port is not dual wielded",
+            'chamber time (Halo 4 0, its shotgun 1.167; list 3)': "0 (Halo 4's own = the shotgun's own Halo 2 value)",
+            'illumination recovery 0.04 -> 0.5 (list 4)': "deliberate: the bars' per-shot flare rides `illumination` (step 3)",
+            "the shard's response table (list 5, 46 rows)": "Halo 4's NEWER `material response` table (step 4): world bounce, "
+                "units attach, Hunter armour bounce",
+            'projectile flags / detonation timer starts / timer / acceleration range (list 3)': "Halo 2's 9 (super combining "
+                "+ oriented along velocity), immediately, 0.15 - 0.5, 2 - 3 written (Halo 4's own)",
+            "attached super detonation upper 250 -> 285.7 by the needler ratio (field_audit_super list 2)": "Halo 4's own 250 "
+                "(Original); Balanced = the shotgun per-shot factor (4a: 261.9)",
+            "area super detonation shake radius 8 -> 17.1 (field_audit_area list 2)": "Halo 4's own 8 (= the needler clone's)",
+            'damage / projectile reporting type spread gun': "no Halo 2 value: the kill feed only (the needler's / shotgun's)",
+        },
+    },
+    'field_audit_super': {
+        'source_kit': 'H4EK',
+        'source': {'damage_effect': (SW + r'\projectiles\damage_effects\storm_spread_gun_shard_attached_super_detonation.damage_effect',
+                                     r"objects\weapons\pistol\storm_needler\projectiles" + r'\damage_effects\storm_needler_shard_attached_super_detonation.damage_effect')},
+        'target': {'damage_effect': (ATT, ND + r'\damage_effects\needler_shard_attached_super_detonation.damage_effect')},
+    },
+    'field_audit_area': {
+        'source_kit': 'H4EK',
+        'source': {'damage_effect': (SW + r'\projectiles\damage_effects\storm_spread_gun_shard_super_detonation.damage_effect',
+                                     r"objects\weapons\pistol\storm_needler\projectiles" + r'\damage_effects\storm_needler_shard_super_detonation.damage_effect')},
+        'target': {'damage_effect': (SUPER, ND + r'\damage_effects\needler_shard_super_detonation.damage_effect')},
+    },
+
     # step 5 -- the SHOTGUN's authored hull (tool extract-collision-data), scaled per axis to the port's render mesh, on the
     # port's own skeleton (the Spiker's / LightRifle's nodes_from_render)
     'collision': {
