@@ -1,0 +1,9 @@
+{
+ "ported": "Scattershot",
+ "source": "Halo 4",
+ "target": "Halo 2",
+ "donor": "Shotgun",
+ "hops": [["Shotgun", "Shotgun", "Halo 4", "Halo 2"]],
+ "note": "One ratio (user 4a 2026-12-17: the Shotgun yardstick, 4 shards, the cone ratio, the super detonation ratioed with 4 shards to trigger it): every row lives in ports_h2/scattershot.py catalog.extra_rows; this table only names the entry.",
+ "rows": []
+}

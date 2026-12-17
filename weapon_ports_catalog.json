@@ -15064,6 +15064,265 @@
    "anims": {
     "reload": 0.852941
    }
+  },
+  {
+   "weapon": "Scattershot",
+   "source": "Halo 4",
+   "donor": "Shotgun",
+   "default_on": true,
+   "desc": "Halo 4's Scattershot carried into Halo 2 with its own model, textures, sounds, HUD and its own Halo 4 first-person animations for both species: a Forerunner shotgun loaded a shell at a time, whose hardlight shards bounce off walls and super-detonate when they stick together. Balanced through the Shotgun.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Projectiles Per Shot",
+     "block": "Barrels",
+     "value": 4,
+     "card": "Projectiles Per Shot",
+     "original": 6,
+     "note": "user 4a: 4 shards (10 x 6 / 15)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Error Angle",
+     "block": "Barrels",
+     "value": 10.666667,
+     "card": "Accuracy",
+     "original": 4.0,
+     "nth": 1,
+     "note": "the cone: the H2 shotgun's 8 x 4 / 3"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Error Angle Max",
+     "block": "Barrels",
+     "value": 23.333333,
+     "card": "Accuracy",
+     "original": 7.0,
+     "nth": 1,
+     "note": "the cone: the H2 shotgun's 10 x 7 / 3"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Rounds Loaded Maximum",
+     "block": "Magazines",
+     "value": 10,
+     "card": "Ammo Loaded",
+     "original": 5,
+     "note": "12 x 5 / 6"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Rounds Total Initial",
+     "block": "Magazines",
+     "value": 30,
+     "card": "Ammo Inventory",
+     "original": 15,
+     "note": "36 x 15 / 18"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Rounds Inventory Maximum",
+     "block": "Magazines",
+     "value": 30,
+     "card": "Ammo Inventory",
+     "original": 15,
+     "note": "48 x 20 / 24 = 40 total, 10 loaded"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Reload Time",
+     "block": "Magazines",
+     "value": 0.525,
+     "card": "Magazine",
+     "original": 0.7,
+     "note": "a shell 0.4 x 21 / 16 (the animations x0.75 too)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Autoaim Angle",
+     "block": null,
+     "value": 8.0,
+     "card": "Autoaim",
+     "original": 6.0,
+     "note": "the H2 shotgun's 8 x 6 / 6"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 7.636364,
+     "card": "Autoaim",
+     "original": 7.0,
+     "note": "the H2 shotgun's 6 x 7 / 5.5"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Magnetism Angle",
+     "block": null,
+     "value": 16.0,
+     "card": "Autoaim",
+     "original": 12.0,
+     "nth": 1,
+     "note": "the H2 shotgun's 16 x 12 / 12"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 7.090909,
+     "card": "Autoaim",
+     "original": 6.5,
+     "nth": 1,
+     "note": "the H2 shotgun's 6 x 6.5 / 5.5"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\scattershot\\projectiles\\scattershot_shard",
+     "field": "Super Detonation Projectile Count",
+     "block": null,
+     "value": 3,
+     "original": 5,
+     "card": "Supercombine Shard Count",
+     "note": "user 4a: 4 shards trigger it (Halo 2 detonates ABOVE the count: B2)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_impact",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 18.857143,
+     "card": "Bullet Damage",
+     "original": 12.0,
+     "note": "a shard: 12 x 10 / 4 x 165 / 157.5 / 1.6667 = 18.857 (no falloff)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_impact",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 18.857143,
+     "card": "Bullet Damage",
+     "original": 12.0,
+     "note": "a shard: 75.43 a shot / 4"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_impact",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 18.857143,
+     "card": "Bullet Damage",
+     "original": 12.0,
+     "note": "a shard: 75.43 a shot / 4"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_attached_super_detonation",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 36.666667,
+     "card": "Explosion Damage",
+     "original": 35.0,
+     "note": "x 165 / 157.5"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_attached_super_detonation",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 261.904762,
+     "card": "Explosion Damage",
+     "original": 250.0,
+     "note": "x 165 / 157.5"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_attached_super_detonation",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 261.904762,
+     "card": "Explosion Damage",
+     "original": 250.0,
+     "note": "x 165 / 157.5"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_super_detonation",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 10.47619,
+     "card": "Explosion Damage",
+     "original": 10.0,
+     "note": "x 165 / 157.5"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_super_detonation",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 41.904762,
+     "card": "Explosion Damage",
+     "original": 40.0,
+     "note": "x 165 / 157.5"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_super_detonation",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 41.904762,
+     "card": "Explosion Damage",
+     "original": 40.0,
+     "note": "x 165 / 157.5"
+    },
+    {
+     "class": "nhdt",
+     "tag": "ui\\hud\\scattershot",
+     "field": "Fullscreen Sequence Index",
+     "block": "Bitmap Widgets",
+     "index": 1,
+     "value": 1,
+     "card": null,
+     "original": 0,
+     "note": "ammo meter: the 10-pip art for the 10-round Balanced magazine"
+    },
+    {
+     "class": "nhdt",
+     "tag": "ui\\hud\\scattershot",
+     "field": "Halfscreen Sequence Index",
+     "block": "Bitmap Widgets",
+     "index": 1,
+     "value": 1,
+     "card": null,
+     "original": 0,
+     "note": "ammo meter: the 10-pip art for the 10-round Balanced magazine"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\scattershot\\scattershot",
+     "field": "Rounds Total Maximum",
+     "block": "Magazines",
+     "value": 40.0,
+     "card": "Magazine",
+     "original": null,
+     "note": "derived from Rounds Inventory Maximum + Rounds Loaded Maximum"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_scattershot\\fp_scattershot",
+   "anims": {
+    "reload": 0.75
+   }
   }
  ],
  "Halo 3: ODST": [

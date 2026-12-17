@@ -477,6 +477,64 @@ PORT = {
             ("barrel rate (Halo 4's 30/s)", "the shotgun's 0 kept: a latch fires one shot a press, the recovery is the pace"),
         ],
     },
+    # make_port_catalog_h2.py scattershot: the BALANCED rows (user 4a 2026-12-17: the Shotgun yardstick, 4 shards, the cone
+    # ratio, the super detonation ratioed and 4 shards to trigger it), over an EMPTY table (balance_Scattershot_Halo4_to_
+    # Halo2.json; C3's / C4's way). x H2 Shotgun / H4 Shotgun: a shot 165 / 157.5 (x1.047619) as 4 shards (10 x 6 / 15) of
+    # 18.857, recovery x1 (0.5), magazine 12 x 5 / 6 = 10, ammo 36 x 15 / 18 = 30 and 48 x 20 / 24 = 40 (inventory 40 - 10 =
+    # 30), the shell 0.4 x 21 / 16 = 0.525 (the reload animations x0.75: the measured pace is the continue animation's
+    # length), cone 8 -> 10 x 4 / 3, 7 / 3 = 10.667 -> 23.333, aim the shotgun's angles 8 / 16 x1 (Halo 4's 6 / 12 = its
+    # shotgun's), ranges 6 / 6 x 7 / 5.5, 6.5 / 5.5 = 7.636 / 7.091; speed / fuse / reach Halo 4's own (no rows); the super
+    # detonation x1.047619 (250 -> 261.9, 35 -> 36.67; 40 -> 41.9, 10 -> 10.48) on 4 shards (field 3: Halo 2 fires above it)
+    'catalog': {
+        'table': 'balance_Scattershot_Halo4_to_Halo2.json',
+        'weapon_tag': SS + r'\scattershot',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': SS + r'\scattershot', 'field': f, 'block': blk, 'value': v, 'card': card, 'original': o,
+              **({'nth': nth} if nth else {}), 'note': note}
+             for f, blk, nth, v, o, card, note in (
+                ('Projectiles Per Shot', 'Barrels', 0, 4, 6, 'Projectiles Per Shot', "user 4a: 4 shards (10 x 6 / 15)"),
+                ('Error Angle', 'Barrels', 1, 10.666667, 4.0, 'Accuracy', "the cone: the H2 shotgun's 8 x 4 / 3"),
+                ('Error Angle Max', 'Barrels', 1, 23.333333, 7.0, 'Accuracy', "the cone: the H2 shotgun's 10 x 7 / 3"),
+                ('Rounds Loaded Maximum', 'Magazines', 0, 10, 5, 'Ammo Loaded', '12 x 5 / 6'),
+                ('Rounds Total Initial', 'Magazines', 0, 30, 15, 'Ammo Inventory', '36 x 15 / 18'),
+                ('Rounds Inventory Maximum', 'Magazines', 0, 30, 15, 'Ammo Inventory', '48 x 20 / 24 = 40 total, 10 loaded'),
+                ('Reload Time', 'Magazines', 0, 0.525, 0.7, 'Magazine', "a shell 0.4 x 21 / 16 (the animations x0.75 too)"),
+                ('Autoaim Angle', None, 0, 8.0, 6.0, 'Autoaim', "the H2 shotgun's 8 x 6 / 6"),
+                ('Autoaim Range', None, 0, 7.636364, 7.0, 'Autoaim', "the H2 shotgun's 6 x 7 / 5.5"),
+                ('Magnetism Angle', None, 1, 16.0, 12.0, 'Autoaim', "the H2 shotgun's 16 x 12 / 12"),
+                ('Magnetism Range', None, 1, 7.090909, 6.5, 'Autoaim', "the H2 shotgun's 6 x 6.5 / 5.5"))]
+            + [{'class': 'proj', 'tag': SS + r'\projectiles\scattershot_shard', 'field': 'Super Detonation Projectile Count',
+                'block': None, 'value': 3, 'original': 5, 'card': 'Supercombine Shard Count',
+                'note': "user 4a: 4 shards trigger it (Halo 2 detonates ABOVE the count: B2)"}]
+            + [{'class': 'jpt!', 'tag': DM + '\\' + dm, 'field': f, 'block': None, 'value': v, 'card': card, 'original': o,
+                'note': note}
+               for dm, f, v, o, card, note in (
+                ('scattershot_shard_impact', 'Damage Lower Bound', 18.857143, 12.0, 'Bullet Damage', 'a shard: 12 x 10 / 4 x 165 / 157.5 / 1.6667 = 18.857 (no falloff)'),
+                ('scattershot_shard_impact', 'Damage Upper Bound', 18.857143, 12.0, 'Bullet Damage', 'a shard: 75.43 a shot / 4'),
+                ('scattershot_shard_impact', 'Damage Upper Bound Max', 18.857143, 12.0, 'Bullet Damage', 'a shard: 75.43 a shot / 4'),
+                ('scattershot_shard_attached_super_detonation', 'Damage Lower Bound', 36.666667, 35.0, 'Explosion Damage', 'x 165 / 157.5'),
+                ('scattershot_shard_attached_super_detonation', 'Damage Upper Bound', 261.904762, 250.0, 'Explosion Damage', 'x 165 / 157.5'),
+                ('scattershot_shard_attached_super_detonation', 'Damage Upper Bound Max', 261.904762, 250.0, 'Explosion Damage', 'x 165 / 157.5'),
+                ('scattershot_shard_super_detonation', 'Damage Lower Bound', 10.47619, 10.0, 'Explosion Damage', 'x 165 / 157.5'),
+                ('scattershot_shard_super_detonation', 'Damage Upper Bound', 41.904762, 40.0, 'Explosion Damage', 'x 165 / 157.5'),
+                ('scattershot_shard_super_detonation', 'Damage Upper Bound Max', 41.904762, 40.0, 'Explosion Damage', 'x 165 / 157.5'))]
+            # the meter's 10-pip art (sequence 1, `meter` sequences) for Balanced's 10-round magazine (the Mauler's rows; the
+            # shotgun HUD's meter is bitmap widget 1, ammo_meter_single)
+            + [{'class': 'nhdt', 'tag': r'ui\hud\scattershot', 'field': '%s Sequence Index' % scr, 'block': 'Bitmap Widgets',
+                'index': 1, 'value': 1, 'card': None, 'original': 0,
+                'note': 'ammo meter: the 10-pip art for the 10-round Balanced magazine'} for scr in ('Fullscreen', 'Halfscreen')]),
+        'fp_animations': r'objects\characters\*\fp\weapons\rifle\fp_scattershot\fp_scattershot',
+        # built at Halo 4's 21 frames a shell (0.7 s); Balanced 0.525 = x0.75 (the enhancer retimes every FP animation named
+        # *reload*: the enter, the four shell loops, reload_exit -- not exit_empty / exit_full)
+        'reload_mult': 0.75,
+        # FIRE RULE: the 0.5 s recovery = 15 ticks exactly, both boxes -> k 1.0 (no row)
+        'desc': ("Halo 4's Scattershot carried into Halo 2 with its own model, textures, sounds, HUD and its own Halo 4 "
+                 "first-person animations for both species: a Forerunner shotgun loaded a shell at a time, whose hardlight "
+                 "shards bounce off walls and super-detonate when they stick together. Balanced through the Shotgun."),
+    },
+
     # step 4b -- port_field_audit.py --port h2:scattershot: Halo 4's Scattershot against the Halo 4 twin of each tag the port
     # tag was CLONED from (the weapon: the shotgun; the shard: the needler's; the impact damage: the shotgun pellet's), both
     # games. The super detonation pair by `field_audit_super` (Halo 4's shard / needler super detonations)
