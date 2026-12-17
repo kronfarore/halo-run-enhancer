@@ -177,6 +177,15 @@ VERSIONS['v6'] = (GROUPS_V6, 10)
 #: build (`--source`), with NO lifting: Sentinels (bit 15, v4 range) and native squads share
 #: areas that hold both kinds. One boot: do the Sentinels fly and the ground squads move?
 VERSIONS['d0'] = (GROUPS_V6, 10)
+#: d0 boot (user, 2026-12-17): confirmed; D1 shipped all nine (Kikowani Station sc150 got the 44
+#: characters MCC's dz_mp_globals gives the other eight). k1 = Kikowani's first boot on the
+#: shipped D1 baseline: memory per zone set with all of them resident (they load whether
+#: fielded or not), each new kind fielded once, Sentinels bit 15 + v4 range on the
+#: shipped airborne copies, nothing lifted.
+#: Kikowani has only 5 hostile squads with spawn points (the rest arrive by Phantom and stay
+#: native), so k1 deals one per new species kind, nearest first.
+GROUPS_K1 = (GROUPS_V2[0], GROUPS_V2[1], GROUPS_V2[2], GROUPS_V1[2], GROUPS_V2[5])
+VERSIONS['k1'] = (GROUPS_K1, None)
 SENTINEL_CHAR = _c('sentinel_aggressor')
 AERIAL_ONLY_BIT = 15
 VERSION = 'v4'
@@ -528,7 +537,7 @@ def build(level='sc120', source=None):
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, AIR_EVERY_V4
     if VERSION == 'v6':
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, 2
-    if VERSION == 'd0':
+    if VERSION in ('d0', 'k1'):
         AIR_EVERY = 0                            # count the kit's copies, lift nothing
     if VERSION == 'v5':
         AIR_LIFT = AIR_LIFT_V4
@@ -538,9 +547,9 @@ def build(level='sc120', source=None):
     else:
         flyers = layout(m, report)
     airborne(m, flyers, report)
-    if VERSION in ('v4', 'v6', 'd0'):
+    if VERSION in ('v4', 'v6', 'd0', 'k1'):
         sentinel_range(m, report)
-    if VERSION in ('v6', 'd0'):
+    if VERSION in ('v6', 'd0', 'k1'):
         aerial_only(m, report)
     oat.CHEAT_WEAPON, oat.CHEAT_DAMAGE = CHEAT_WEAPON, CHEAT_DAMAGE
     cheat = []
