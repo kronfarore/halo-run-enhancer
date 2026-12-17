@@ -47,7 +47,7 @@ CHARACTERS (Incursion, 2026-12-17): the other eight levels get every Flood form,
 Elites, the Sentinel aggressor, Buggers, Hunters, ... from MCC's Firefight resources
 (`dz_mp_globals`, added by tool at build time -- not in the kit scenarios); sc150 does not.
 So on CHARACTER_LEVELS the 'character' kind (scenario only: the character palette has no
-resource file) puts the 47 characters all eight carry into the palette and dz_enhancer's
+resource file) puts the 44 characters all eight carry into the palette and dz_enhancer's
 character list. The units come in as the characters' dependencies.
 """
 import argparse

@@ -623,6 +623,27 @@ did, h3_map_audit-style checks (dz_enhancer, markers) unchanged. sc150 also need
 Flood / Elite / Sentinel characters (no dz_mp_globals there) -- odst_dz_enhancer.py's
 character kind -- in the same rebuild.
 
+**D1 RESULT (2026-12-17): all nine built, checked and shipped as baselines** (E: + F:; old
+baselines in E:\HaloBackups\odst_baselines_before_20261217_145911; live maps untouched --
+the next enhancer patch writes them).
+- Kit writes: sc150 characters (backup E:\HaloBackups\odst_dz_enhancer\20261217_135054,
+  palette 19 -> 63, `--targets-only` so the Scarab stays out of dz_enhancer); airborne
+  copies (backup E:\HaloBackups\odst_fpos_airborne\20261217_135102): h100 15,623 (71 %),
+  sc100 1,539 (100 %), sc110 2,959 (99 %), sc120 3,075 (79 %), sc130 2,455 (89 %), sc140
+  2,274 (100 %), sc150 3,041 (61 %), l200 6,237 (87 %), l300 10,104 (100 %) = 49,307.
+- Rerun-guard trap: sc130 zn_lobby has 9 NATIVE airborne points exactly 3.0 above ground
+  points, so "any twin = already done" skipped the zone; the guard is now twins*2 >= ground.
+- Builds 257-748 s each, all ok; `--built` 0 bad area runs everywhere; `--check-built` all
+  nine ALL OK, sc150 character 44 of 44 resident in 7 of 7 zone sets. Build-log errors "Area X
+  has no firing positions" (sc150, h100, sc130) are Bungie's: those areas were empty before.
+- Shipped maps: copies airborne after `--fix-built` -- h100 15,451, sc100 1,531, sc110 2,952,
+  sc120 3,053, sc130 2,456, sc140 2,352, sc150 3,020, l200 6,161, l300 9,543; still snapped
+  934 in all (1.9 %; l300 548 = 5.4 %) = copies whose original tool stripped of bit 6, so
+  no twin pair is seen; they stay ground points (harmless duplicates).
+- Baseline growth: sc100/sc110/sc130/sc140 +64 KB, sc120 +128 KB, l200 +256 KB, l300 +384
+  KB, h100 +640 KB; sc150 +35.6 MB (436.1 -> 473.4 MB) = the 44 characters. sc150's
+  memory per zone set is NOT booted yet -- first boot check there.
+
 **Halo 3 is not solved by this:** no bit 15, so its Sentinels would still settle on the ground
 positions beside the copies (v3). Its answer stays open (areas of their own, or accept the low hover).
 
