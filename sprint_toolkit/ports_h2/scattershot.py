@@ -170,8 +170,12 @@ PORT = {
                     'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite',
                     'primary_ejection': 'primary_ejection'},
         'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015))},
+        # BOOT 1c (user: 'the muzzle flash is happening inside the weapon and not in front of the muzzle ... we can start
+        # by moving it away from the player'): the lifted marker sat 1.2 units BEHIND the barrel's front (JMS x 26.76 vs
+        # the tip 27.95) -- the firing effect plays at primary_trigger -> 0.01 -> 0.04 forward (1.8 units past the tip);
+        # the shot start is the barrels' first person offset (step 4), not this marker
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.04, 0.0, 0.015)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.04, 0.0, 0.015))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['scattershot', r'scattershot\fp_scattershot'],
