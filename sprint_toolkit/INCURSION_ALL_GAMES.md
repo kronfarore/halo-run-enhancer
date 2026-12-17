@@ -752,3 +752,44 @@ E:\HaloBackups\odst_baselines_before_20261217_181104). Growth over D1: sc100 +1.
 +5.3, sc120 +5.2, sc130 +5.1, sc140 +5.5 (Engineers + Sentinel captain/major), sc150 +0.5,
 h100 / l200 / l300 +0. Every kit enemy character is now resident in every zone set of every
 ODST level. Not booted beyond Kikowani's k2.
+
+## HALO 2 (user, 2026-12-17: "Halo 2 under the lock. We'll refrain from rebuilding all maps until all Halo 2 ports are done")
+
+**Rule:** no all-13 Halo 2 kit pass + rebuild for Incursion until EVERY Halo 2 port is done. Until
+then Halo 2 work is one test level at a time, built under the H2 kit lock beside the port
+sessions, the kit put back byte-identical after each build.
+
+**The old "palette-added Flood / Sentinels never spawn"** (h2_port_test_map's NOT-NATIVE guard,
+2026-11-22) was never diagnosed. Measured now, from the maps:
+- every tag was IN the built map (the 05b Armed test map of 2026-11-11: Flood combat Elite +
+  infection + Sentinel aggressor characters, bipeds, models, graphs) -- residency is not it;
+- `h2_armed_test.replace_start` wrote the ORIGINAL character's team on every converted squad
+  (`team <= 0` -> the old character's team, Covenant 3). Halo 2 squads read team 0 = "the
+  character's own" (every squad on 01b / 03a / 05b; native Flood / Sentinel squads too). So every
+  converted Flood / Sentinel squad of the Armed tests sat on the COVENANT team;
+- the weapon is not it: a Halo 2 unit handed a weapon its graph lacks spawns with its biped
+  default (h2_enemy_weapons.teach, seen 2026-10-20). Sentinel aggressors hold anything ('any' in
+  every mode).
+
+**Test A: Cairo Station (01b), `h2_incursion_test.py` / `.cmd`.** 01b has no master AI resource,
+so its scenario palette is the built one: + jackal, brute, hunter, floodcombat_elite,
+flood_combat_human, flood_carrier, flood_infection, sentinel_aggressor, sentinel_enforcer. The
+weapons palette already had the Sentinel Beam, Hunter cannon and Carbine (residency pass). The
+in-progress Scattershot is neutralised in the build. Build 765 MB (kit 01b 685 MB), kit md5s
+unchanged after. The first fight's four waves (01b `1st_waves`: each wave placed once the one
+before is almost dead), every location spawning (normal = insane count = locations):
+
+| wave | squads -> | team | weapon |
+|---|---|---|---|
+| 1 | wv1_grt 5 Flood Combat Elites; wv1_elt 2 Sentinels | own (0) | kept plasma pistol; Sentinel Beam |
+| 2 | wv2_grt Flood Combat Humans / carriers / infection x3 (2 each); wv2_elt 2 Sentinels | own (0) | pistol on the Humans' own locations; Sentinels KEEP a plasma rifle |
+| 3 | wv3_grt 5 Flood Combat Elites; wv3_elt 3 Sentinels | COVENANT (3) = the old tests | kept pistol; beam |
+| 4 | wv4_grt 3 Jackals + 3 Brutes; wv4_cmp Hunter; wv4_elt 2 Sentinel Enforcers | own (0) | kept pistol (Armed teach: nothing to add); -1 |
+
+What the boot answers: waves 1-2 spawn and wave 3 does not -> the team was the old failure (the
+Incursion pass writes team 0 for a faction change, never the old character's team). Neither ->
+something else (next: compare a native level's AI resource). Also: infighting (wave 1's Flood vs
+Sentinels; Flood / Sentinels vs the Hall Covenant after), a Sentinel holding a plasma rifle (keep
+or beam fallback?), infection swarms and carriers, Brutes with a plasma pistol, Hunter, Enforcers
+in a hangar. DEPLOYED 2026-12-17 (live 01b backed up to E:\HaloBackups\h2_port_test, owner
+'incursion' in stage.json); `h2_incursion_test.cmd restore` puts it back.
