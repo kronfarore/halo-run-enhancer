@@ -43,8 +43,12 @@ the list leaves out are printed, so a new port shows up as a decision to make.
                                                     # the map, with geometry, loadable
                                                     # from the start (H3ODSTEK\maps)
 
-Later pass (enemy variants): KINDS takes 'biped' (scenario + bipeds resource) and
-'character' (scenario only) the same way; their target lists are not written yet.
+CHARACTERS (Incursion, 2026-12-17): the other eight levels get every Flood form, the four
+Elites, the Sentinel aggressor, Buggers, Hunters, ... from MCC's Firefight resources
+(`dz_mp_globals`, added by tool at build time -- not in the kit scenarios); sc150 does not.
+So on CHARACTER_LEVELS the 'character' kind (scenario only: the character palette has no
+resource file) puts the 47 characters all eight carry into the palette and dz_enhancer's
+character list. The units come in as the characters' dependencies.
 """
 import argparse
 import datetime
@@ -113,6 +117,37 @@ WEAPONS = (
 )
 
 
+def _c(path):
+    return B.join(('objects', 'characters') + tuple(path.split('/')))
+
+
+#: every character all eight Firefight levels carry (species census, 2026-12-15) and sc150 lacks
+CHARACTERS = tuple(_c(p) for p in (
+    'brute/ai/brute_bodyguard', 'brute/ai/brute_captain_major', 'brute/ai/brute_captain_ultra',
+    'brute/ai/brute_chieftain_weapon', 'brute/ai/brute_jumppack', 'brute/ai/brute_jumppack_major',
+    'brute/ai/brute_jumppack_ultra', 'brute/ai/brute_major', 'brute/ai/brute_phantom',
+    'brute/ai/brute_tracker', 'brute/ai/brute_ultra',
+    'bugger/ai/bugger', 'bugger/ai/bugger_captain', 'bugger/ai/bugger_captain_major',
+    'bugger/ai/bugger_major', 'bugger/ai/bugger_pupa', 'bugger/ai/bugger_ultra',
+    'civilians/civilian_police/ai/civilain_police_sarge_survival',      # sic, Bungie's spelling
+    'civilians/civilian_police/ai/civilian_police_survival',
+    'elite/ai/elite', 'elite/ai/elite_major', 'elite/ai/elite_specops',
+    'elite/ai/elite_specops_commander',
+    'flood_infection/ai/flood_infection', 'flood_pureforms/ai/flood_pureform',
+    'flood_ranged/ai/flood_pureform_ranged', 'flood_stalker/ai/flood_pureform_stalker',
+    'flood_tank/ai/flood_pureform_tank', 'floodcarrier/ai/flood_carrier',
+    'floodcombat_brute/ai/floodcombat_brute', 'floodcombat_brute/ai/floodcombat_brute_heavy',
+    'floodcombat_brute/ai/floodcombat_brute_stealth',
+    'floodcombat_civilian/ai/flood_combat_civilian',
+    'floodcombat_elite/ai/floodcombat_elite', 'floodcombat_elite/ai/floodcombat_elite_shielded',
+    'floodcombat_human/ai/flood_combat_human', 'floodcombat_human/ai/flood_combat_odst',
+    'grunt/ai/grunt_specops', 'hunter/ai/hunter', 'hunter/ai/hunter_classic',
+    'marine/ai/marine', 'marine/ai/marine_female', 'marine/ai/marine_sgt',
+    'sentinel_aggressor/ai/sentinel_aggressor'))
+#: levels without MCC's Firefight characters (dz_mp_globals) -- the only ones given CHARACTERS
+CHARACTER_LEVELS = ('sc150',)
+
+
 def _e(name):
     return B.join(('objects', 'equipment', name, name))
 
@@ -135,6 +170,8 @@ KINDS = {
                WEAPONS),
     'equipment': ('eqip', 'equipment', 'equipment', 'equipment palette',
                   'equipment palette', 'equipment', EQUIPMENT),
+    'character': ('char', 'character', None, None, 'character palette', 'character',
+                  CHARACTERS),
 }
 ORDER = ('weapon', 'equipment')
 
@@ -147,8 +184,17 @@ def resource_path(lvl, suffix):
     return os.path.join(ATLAS, lvl, 'resources', '%s.scenario_%s_resource' % (lvl, suffix))
 
 
+def _rf(e):
+    """The palette entry's tag reference field: 'name' (objects), 'reference' (characters)."""
+    return 'name' if 'name' in e.subs else 'reference'
+
+
 def _paths(block):
-    return [e.subs['name'].ref()[1] for e in block]
+    return [e.subs[_rf(e)].ref()[1] for e in block]
+
+
+def kinds_for(lvl):
+    return ORDER + (('character',) if lvl in CHARACTER_LEVELS else ())
 
 
 def _norm(p):
@@ -158,7 +204,7 @@ def _norm(p):
 def missing_from_kit():
     """Targets with no tag file in the kit (a typo, or a port not built yet)."""
     out = []
-    for kind in ORDER:
+    for kind in ORDER + ('character',):
         grp, ext = KINDS[kind][0], KINDS[kind][1]
         for p in KINDS[kind][6]:
             if not os.path.isfile(os.path.join(TAGS, p + '.' + ext)):
@@ -240,9 +286,11 @@ class Level(object):
         self.lvl = lvl
         self.targets_only = targets_only
         self.scn = H.LooseTag(scenario_path(lvl))
+        self.kinds = kinds_for(lvl)
         self.res = {}
-        for kind in ORDER:
-            self.res[kind] = H.LooseTag(resource_path(lvl, KINDS[kind][2]))
+        for kind in self.kinds:
+            if KINDS[kind][2]:
+                self.res[kind] = H.LooseTag(resource_path(lvl, KINDS[kind][2]))
         r = self.scn.root
         self.zones = r['designer zones']
         names = [z.subs['name'].text() for z in self.zones]
@@ -271,10 +319,10 @@ class Level(object):
         self.plan = {}
 
     def make_plan(self):
-        for kind in ORDER:
+        for kind in self.kinds:
             grp, ext, suffix, rfield, sfield, dzfield, targets = KINDS[kind]
-            rp = self.res[kind].root[rfield]
             sp = self.scn.root[sfield]
+            rp = self.res[kind].root[rfield] if suffix else sp
             rpaths, spaths = _paths(rp), _paths(sp)
             if [_norm(p) for p in rpaths] != [_norm(p) for p in spaths]:
                 self.problems.append(
@@ -310,29 +358,30 @@ class Level(object):
         return sum(len(p['add']) + len(p['dz_add']) for p in self.plan.values())
 
     def apply(self):
-        for kind in ORDER:
+        for kind in self.kinds:
             grp, ext, suffix, rfield, sfield, dzfield, targets = KINDS[kind]
             p = self.plan[kind]
-            for pal in (self.res[kind].root[rfield], self.scn.root[sfield]):
+            pals = ((self.res[kind].root[rfield],) if suffix else ()) + (self.scn.root[sfield],)
+            for pal in pals:
                 for t in p['add']:
                     e = pal.append_copy(pal[0]) if len(pal) else pal.append_new()
-                    e.set_ref('name', grp, t)
+                    e.set_ref(_rf(e), grp, t)
             blk = self.dz.subs[dzfield]
             for i in p['dz_add']:
                 e = blk.append_new()
                 e.set('palette index', i)
 
     def files(self):
-        return [self.scn] + [self.res[k] for k in ORDER]
+        return [self.scn] + [self.res[k] for k in self.kinds if k in self.res]
 
     def verify(self):
         """Re-read the files from disk and check the plan landed."""
         bad = []
         again = Level(self.lvl, self.targets_only)
-        for kind in ORDER:
+        for kind in self.kinds:
             grp, ext, suffix, rfield, sfield, dzfield, targets = KINDS[kind]
-            rp = [_norm(x) for x in _paths(again.res[kind].root[rfield])]
             sp = [_norm(x) for x in _paths(again.scn.root[sfield])]
+            rp = [_norm(x) for x in _paths(again.res[kind].root[rfield])] if suffix else sp
             if rp != sp:
                 bad.append('%s: scenario and resource palettes differ' % kind)
             for t in targets:
@@ -368,7 +417,7 @@ OBJ_MODEL, HLMT_RENDER = 0x34, 0x0
 KIT_MAPS = os.path.join(EK, 'maps')
 
 
-def check_built(path):
+def check_built(path, kinds=ORDER):
     """Read a BUILT map: is every target in it, with geometry, loadable from the start?
 
     'From the start' = its tag in the zone tag's GLOBAL set, or in dz_enhancer with every
@@ -418,7 +467,7 @@ def check_built(path):
             rows.setdefault((t.get('class'), _norm(str(t['name']))), t)
     dz_live = di is not None and masks and not unloaded
     items = []
-    for kind in ORDER:
+    for kind in kinds:
         grp = KINDS[kind][0]
         for p in KINDS[kind][6]:
             t = rows.get((grp, _norm(p)))
@@ -429,7 +478,9 @@ def check_built(path):
                 continue
             row = t['index'] & 0xFFFF if 'index' in t else None
             g, z = inpool('global', row), inpool('dz', row)
-            if kind == 'weapon':
+            if kind == 'character':
+                mode, jmad = 1, None    # no model of its own: its unit is a dependency
+            elif kind == 'weapon':
                 mode, jmad = PM.geometry(m, zb, p.rsplit(B, 1)[-1])
                 if _norm(p).startswith(_norm(_w('turret')) + B):
                     jmad = None     # carried in third person: no first-person graph
@@ -463,7 +514,7 @@ def report_built(lvl, path, r):
     else:
         print('   %s: zone %d, loaded by %d of %d zone sets'
               % (DZ, r['dz_index'], r['zone_sets'] - len(r['unloaded']), r['zone_sets']))
-    for kind in ORDER:
+    for kind in kinds_for(lvl):
         mine = [i for i in r['items'] if i['kind'] == kind]
         print('   %-9s %d of %d ok' % (kind, sum(i['verdict'] == 'ok' for i in mine), len(mine)))
     for i in bad:
@@ -485,7 +536,7 @@ def report(lv):
     print('   markers (placed equipment): %s' % (', '.join(lv.markers) or 'none') +
           ('' if len(lv.markers) == len(MARKERS) else
            '  (missing %s)' % ', '.join(m for m in MARKERS if m not in lv.markers)))
-    for kind in ORDER:
+    for kind in lv.kinds:
         p = lv.plan.get(kind)
         if not p:
             continue
@@ -520,7 +571,7 @@ def main(argv=None):
             if not os.path.isfile(p):
                 print('== %s  no map at %s' % (n, p))
                 continue
-            good += report_built(n, p, check_built(p))
+            good += report_built(n, p, check_built(p, kinds_for(n)))
         return 0 if good == len(names) else 1
 
     print('kit: %s' % EK)

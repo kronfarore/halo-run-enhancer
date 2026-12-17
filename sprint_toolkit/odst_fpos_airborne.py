@@ -21,7 +21,8 @@ rewritten -- right whether tool recomputes them at build time or not.
 Editor cap: 2048 firing positions per zone. A zone without room for every copy copies an
 EVEN share of every area (error diffusion along the block: every k-th position).
 Firefight zones (`*survival*`) are left out. A rerun finds the copies (an airborne twin
-LIFT above a ground position of the same area) and adds nothing to that zone.
+LIFT above a ground position of the same area, for at least half its ground positions) and
+adds nothing to that zone; a capped zone is full after its first run.
 
     python odst_fpos_airborne.py sc120              # dry run: what it would add
     python odst_fpos_airborne.py sc120 --write      # back up to E:, then write the kit tag
@@ -87,7 +88,10 @@ class ZonePlan(object):
         if 'survival' in self.name.lower():
             self.skip = 'Firefight zone'
             return
-        if self._twins():
+        # a duplicated zone has a twin for every ground position (or is full at the cap);
+        # a few native airborne points can sit exactly LIFT above a ground point by chance
+        # (sc130 zn_lobby: 9 of 612), so a handful of twins is no proof
+        if self._twins() * 2 >= len(self.ground) > 0:
             self.skip = 'already duplicated (%d twins)' % self._twins()
             return
         room = self.cap - self.before
