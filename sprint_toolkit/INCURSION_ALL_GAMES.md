@@ -586,7 +586,7 @@ Flood / Elite / Sentinel characters (no dz_mp_globals there) -- odst_dz_enhancer
 character kind -- in the same rebuild.
 
 **Halo 3 is not solved by this:** no bit 15, so its Sentinels would still settle on the ground
-copies' neighbours. Its answer stays open (areas of their own, or accept the low hover).
+positions beside the copies (v3). Its answer stays open (areas of their own, or accept the low hover).
 
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne
