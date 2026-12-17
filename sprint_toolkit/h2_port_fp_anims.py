@@ -892,12 +892,25 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
             # {'retime': (keep, n)} (opt-in; the Scattershot, C5 boot 1, user: 'the gun might be jerking slightly on the
             # end of every shot'): Halo 4's fire_1 is 24 frames (0.8 s) against a 0.5 s refire -- Halo 4 blends the next
             # shot in, Halo 2 restarts fire_1 from idle mid-return. The first `keep` frames (the kick) play as they are;
-            # the rest are sampled (nearest frame) so the animation lasts n frames and still ends on its own last frame
+            # the rest are resampled (each node's local rotation slerped, translation lerped between the two nearest
+            # source frames: nearest-frame picks stepped 1 / 2 / 3 frames unevenly) so the animation lasts n frames
+            # and still ends on its own last frame
             keep, n = opt['retime']
             last = len(frames) - 1
-            idx = [i if i < keep else int(round(keep + (i - keep) * (last - keep) / float(n - 1 - keep)))
-                   for i in range(n)]
-            frames = [frames[i] for i in idx] + [frames[last]]
+
+            def _at(x):
+                i = min(int(x), last - 1)
+                w = x - i
+                if w < 1e-9:
+                    return frames[i]
+                out_f = []
+                for (aq, at), (bq, bt) in zip(frames[i], frames[i + 1]):
+                    if sum(p * q for p, q in zip(aq, bq)) < 0:
+                        bq = tuple(-c for c in bq)
+                    out_f.append((qnorm(slerp(aq, bq, w)), tuple(p + w * (q - p) for p, q in zip(at, bt))))
+                return out_f
+            frames = ([frames[i] if i < keep else _at(keep + (i - keep) * (last - keep) / float(n - 1 - keep))
+                       for i in range(n)] + [frames[last]])
         if opt.get('hold'):
             # {'hold': n} (the Storm Rifle, C1): the source's LAST frame held n frames -- Halo 4's own
             # `overheated` sits 16-25 cm off its neighbours (Halo 1's C1 boot 1: Halo 4 holds overheating's
