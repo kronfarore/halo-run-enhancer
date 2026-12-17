@@ -952,6 +952,30 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
                     if sum(a * b for a, b in zip(nq, q)) < 0:
                         nq = tuple(-c for c in nq)
                     f[i] = (nq, tuple(a + w * (b - c) for a, b, c in zip(t, gt, lt)))
+        start = (cfg.get('start_from') or {}).get(h2name)
+        if start and typ != 'overlay':
+            # `start_from` {Halo 2 animation: (source Halo 2 animation, frame, n)} (opt-in; the Scattershot, C5: Halo 4's
+            # reload_enter STARTS 6.5 cm off idle -- Halo 4 blends into it, Halo 2 cuts from idle / fire): end_into's
+            # mirror -- the first n frames take a smoothstep share of (source frame - first frame), every node in model
+            # space: frame 0 lands ON the source, frame n is the animation's own. The source must come EARLIER in `map`
+            sa, sfi, n = start
+            if sa not in pre_mo:
+                raise SystemExit('start_from %s: %s is not built before it (map order)' % (h2name, sa))
+            src, first = pre_mo[sa][sfi], rows[0]
+            rows = [list(f) for f in rows]
+            n = min(n, len(rows))
+            for k in range(n):
+                w = 1.0 - k / float(n)
+                w = w * w * (3 - 2 * w)
+                f = rows[k]
+                for i, ((q, t), (fq, ft), (sq, st)) in enumerate(zip(f, first, src)):
+                    dq = qnorm(qmul(sq, (fq[0], -fq[1], -fq[2], -fq[3])))
+                    if dq[0] < 0:
+                        dq = tuple(-c for c in dq)
+                    nq = qnorm(qmul(slerp((1.0, 0.0, 0.0, 0.0), dq, w), q))
+                    if sum(a * b for a, b in zip(nq, q)) < 0:
+                        nq = tuple(-c for c in nq)
+                    f[i] = (nq, tuple(a + w * (b - c) for a, b, c in zip(t, st, ft)))
         tail = (cfg.get('end_tail') or {}).get(h2name)
         if tail and typ != 'overlay':
             # `end_tail` {Halo 2 animation: (target Halo 2 animation, frame, n)} (opt-in; the Suppressor, C2 boot 2, user:
