@@ -383,8 +383,12 @@ PORT = {
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
             # the SHOT START (C2's rule, from the start): the shotgun's first person offset 0,0,0 -> the posed FP muzzle
             # (h2_fp_marker_pose after step 9: primary_trigger view 0.366 / -0.046 / -0.016, forward / left / up, both
-            # species, idle = fire = posing) less the flash lift (0.01 forward, 0.015 up); a zero run: the Suppressor's anchor
-            (WP, 'first person offset', 'barrels', 0, 0, [0.356, -0.046, -0.031],
+            # species, idle = fire = posing) less the flash lift (0.01 forward, 0.015 up); a zero run: the Suppressor's anchor.
+            # BOOT 1b (user: 'I think the muzzle flash is not at the right position'): the FP went 3 then 4 units down, this
+            # did not -- the shards left 2.8 cm above the flash. Re-measured (h2_fp_marker_pose, model_offset -0.04): the
+            # marker 0.366 / -0.046 / -0.056, the barrel front's centre up -0.0586 (the flash 0.28 cm above it, the firing
+            # effect plays at primary_trigger) -> the front centre (the LightRifle's boot-1 iris rule)
+            (WP, 'first person offset', 'barrels', 0, 0, [0.356, -0.046, -0.059],
              {'anchor': ('illumination recovery time', -52)}),
             # THE SHARD (the needler's clone): Halo 4's 75 -> 10 wu/s over its first 2 - 3 wu, unguided, the fuse 0.15 -
             # 0.5 s started IMMEDIATELY (a free shard dies at ~3.2 - 6.7 wu), minimum velocity 5, range 26 (a cap)
@@ -681,8 +685,9 @@ PORT = {
     # events on any reload animation (the stock shotgun's carry none; Halo 4's loop has a primary keyframe at 14, which
     # Halo 2 would count the round at: B4) -- source_events 'frames' (new opt-in, proof ss1)
     'fp_anims': {
-        # Halo 1's C5: Halo 4's own placement (offset 0); BOOT 1 (user): 'lower the FP position by 3 units' -> -0.03
-        'model_offset': (0.0, 0.0, -0.03),
+        # Halo 1's C5: Halo 4's own placement (offset 0); BOOT 1 (user): 'lower the FP position by 3 units' -> -0.03;
+        # BOOT 1b: 'lower FP one more unit' -> -0.04 (the barrels' first person offset re-measured after it)
+        'model_offset': (0.0, 0.0, -0.04),
         'kind': 'h4',
         'pin_base': True,                     # C2 RULE
         'retarget': {
@@ -702,8 +707,12 @@ PORT = {
                 ('first_person:put_away', 'first_person:put_away'),
                 # BOOT 1 (user: 'the gun might be jerking slightly on the end of every shot'): Halo 4's fire_1 is 24 fr
                 # (0.8 s) against the 0.5 s refire -- Halo 2 restarts it from idle mid-return (1.5 cm / 2 deg off) ->
-                # the kick (frames 0-4) kept, the return sampled 2.1x: 15 fr = the refire, ending on idle
-                ('first_person:fire_1:var1', 'first_person:fire_1', {'retime': (5, 15)}),
+                # the kick (frames 0-4) kept, the return sampled 2.1x: 15 fr = the refire, ending on idle. BOOT 1b (user:
+                # 'the jerk after every shot is not fixed. It's on every single shot'): Halo 4's return arrives INTO idle at
+                # 3.1 deg a frame (it blends the next state), the 2.1x copy at 4.4 deg then 0.3 -- a dead stop. -> `cut`:
+                # Halo 4's frames 0-8 (the kick to 11 deg / 5 cm), the rest held and bent into idle by end_into over 8
+                # frames: a bell <= 2.0 deg / 0.94 cm a frame, the last 0.5 deg, ON idle (sim. 2026-12-17)
+                ('first_person:fire_1:var1', 'first_person:fire_1', {'cut': (8, 15)}),
                 ('first_person:reload_enter', 'first_person:reload_enter')]
                # BOOT 1 MEASURED (reports/h2_reload_probe.jsonl): Halo 2 asks reload_continue_EMPTY only for the first
                # shell of an empty magazine, reload_continue_FULL for every other one, reload_exit at the end (exit_empty
@@ -732,7 +741,8 @@ PORT = {
         # into it) -> `start_from` (new opt-in, proof ss2) eases its first 6 frames out of idle f0; the reversed exits
         # therefore end 6.5 cm off idle -> end_into idle, 6; ready 1.14 deg / melee 1 0.66 deg -> end_into idle, 8 (C2)
         'start_from': {'first_person:reload_enter': ('first_person:idle', 0, 6)},
-        'end_into': {'first_person:exit_full': ('first_person:idle', 0, 15),
+        'end_into': {'first_person:fire_1': ('first_person:idle', 0, 8),
+                     'first_person:exit_full': ('first_person:idle', 0, 15),
                      'first_person:reload_exit': ('first_person:idle', 0, 15),
                      'first_person:reload_continue_empty': ('first_person:reload_continue_full', 0, 12),
                      'first_person:ready': ('first_person:idle', 0, 8),
