@@ -1,0 +1,11 @@
+Scattershot -- BALANCED (catalog rows on the ports), legendary, body shots (ttk_halo2); not a Halo 2 weapon here: Energy Blade (no projectile: melee)
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Scattershot (port)       18.9x4       2-2       2-2  150.9   10   5.25    30/40       75/10    26   10.7-23.3    8/7.64     
+Shotgun                  16.5x10       1-1       1-1  165.0   12   4.80    36/48     120/120     8        8-10       8/6     
+Mauler (port)            11.6x10 1.33-1.33 1.33-1.33  154.0   10   3.67    20/50     120/120    11       10-12    8/7.64     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Scattershot (port)             2 / 0.50 s       7 / 3.00 s       1 / 0.00 s       1 / 0.00 s
+Shotgun                        1 / 0.00 s       4 / 3.00 s       1 / 0.00 s       1 / 0.00 s
+Mauler (port)                  2 / 0.75 s       5 / 3.00 s       1 / 0.00 s       1 / 0.00 s

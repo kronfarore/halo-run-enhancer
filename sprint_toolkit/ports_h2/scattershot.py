@@ -836,9 +836,20 @@ PORT = {
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (5, 15)},
     'residency': {'levels': 'all', 'placements': False},
+    # step 11 -- ai_firing_profile.py --h2-port scattershot: Halo 4 m020's ai\generic Scattershot entry (#18, Halo 1's C5
+    # source too) over the Halo 2 SHOTGUN's. POINT 3, SHORT RANGE, side by side (2026-12-17): Halo 4 fires from 12 wu and
+    # fights at 3 - 5, first burst 0.75 - 1.0 s; Halo 2's shotgun fires from 6 wu and fights at 0.5 - 4, first burst 0.1 -
+    # 0.25 s; the shard dies at ~3.2 - 6.7 wu (its fuse) while its maximum range reads 26 -- Halo 1's C5: Halo 4's distances
+    # left its carriers hanging back / firing into the fizzle zone, and the AI judged reach by the projectile's MAXIMUM
+    # range. Start: Halo 4's entry with the SHOTGUN's distances (inside the fuse's reach); Halo 2's own reach judgement is
+    # read at the Armed boot
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
                        'from_weapon': SW + r'\storm_spread_gun',
-                       'donor_weapon': SG + r'\shotgun'},
+                       'donor_weapon': SG + r'\shotgun',
+                       'set': ['Maximum Firing Range=6.0', 'Normal Combat Range=0.5', 'Normal Combat Range Max=4.0',
+                               'Timid Combat Range=0.5', 'Timid Combat Range Max=4.0',
+                               'Aggressive Combat Range=0.5', 'Aggressive Combat Range Max=4.0',
+                               'First Burst Delay Time=0.1', 'First Burst Delay Time Max=0.25']},
 }
 
 
