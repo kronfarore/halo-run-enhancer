@@ -177,8 +177,10 @@ PORT = {
         # further and there is at least one more flash playing, a seemingly common trap for H4 ports') -> 0.07 (4.8 units
         # past the tip); the extra flash: the 6 shards' streaks (contrail + light volume) lit 2.2 cm INSIDE the barrel's
         # front (the shot start, step 4)
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.07, 0.0, 0.015)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.07, 0.0, 0.015))},
+        # BOOT 1e (user: still too close -- video) -> 0.10 (7.8 units past the tip; along the barrel a step moves the flash
+        # ~20 px on screen, the gun's front still covers part of it)
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.10, 0.0, 0.015)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.10, 0.0, 0.015))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['scattershot', r'scattershot\fp_scattershot'],
@@ -399,6 +401,15 @@ PORT = {
             # streak (contrail + light volume): six lit inside the gun's front -> 0.38, the tip
             (WP, 'first person offset', 'barrels', 0, 0, [0.38, -0.046, -0.059],
              {'anchor': ('illumination recovery time', -52)}),
+            # BOOT 1e (the user's video, 33 frames at 30 fps: 'Still there, so I made a video for both issues'): the FP flash
+            # (lifespan 0.1 s = 3 frames) shows at the muzzle in the shot frame only; frame 2 a burst RIGHT of the gun body,
+            # half behind it, frame 3 a haze above the front sight -- the model's marker stays 5.3 cm ahead of the barrel front
+            # through all 16 fire frames (posed per frame, both species), and no shard lands near (the decals are on the far
+            # wall). Reading: the 'local' flash is born at the FP muzzle and then follows another location hidden behind the
+            # FP gun, revealed by this gun's 4.5 cm kick (the Suppressor's small kick never showed it) -> the FP system in WORLD
+            # coordinates (0; Bungie's shotgun draws its FP smoke so): it stays where it was born. A DIAGNOSTIC too: a burst
+            # still there is not the FP flash
+            (FX + r'\scattershot_fire.effect', 'coordinate system', 'particle systems', 0, 0, 0),
             # THE SHARD (the needler's clone): Halo 4's 75 -> 10 wu/s over its first 2 - 3 wu, unguided, the fuse 0.15 -
             # 0.5 s started IMMEDIATELY (a free shard dies at ~3.2 - 6.7 wu), minimum velocity 5, range 26 (a cap)
             (PJ, 'initial velocity', '', 0, 0, 75.0),
