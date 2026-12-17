@@ -499,6 +499,34 @@ normally? Yes -> ODST design = half-lift the converted flyer squads' areas + bit
 growth). Halo 3 has no such bit -> its flyers need areas of their own (copied positions in
 new areas) or the half-lift risk (v3: they settled on the ground half).
 
+**BOOT 6 RESULT (user, 2026-12-17): "useable"** -- Sentinels and ground squads share
+half-airborne areas, each using its own half. **ODST FLYER DESIGN (settled):** a squad
+converted to a flyer (Sentinel; Drones by the same rule) -> every second ground position of
+its objective's areas becomes airborne (BSP / sector -1, flags 0x100), lifted LOWER than
+the test's 4.5 wu (user: "a bit lower" -> 3.0 wu, v3's height); the flyer character gets
+Movement Flags bit 15 Only Use Aerial Firing Positions; ai\generic's sentinel_gun row range
+20 / combat 6-14. No block growth.
+
+**DUPLICATING instead of converting -- the price (measured 2026-12-17, all ODST + Halo 3
+baselines):** an area's positions are one continuous run (start + count) in its zone's
+Firing Positions block, and the area start / count are the ONLY references to them (both
+plugins). Copies must sit inside each area's run, so the zone's whole block is rewritten:
+- AT PATCH TIME it must move into one free zero run. Doubled, the largest zone block is
+  71-160 KB (ODST: sc100 71, sc140 91, sc120 109, sc150 126, l200 134, h100 137, sc110 146,
+  sc130 148, l300 160; Halo 3: 110 47, 100 75, 020 / 120 78, 030 80, 040 85, 010 105, 050
+  124, 070 133). The largest free run per map is 25-62 KB (Halo 3 010 only 25). It FITS NO
+  ODST LEVEL and only Halo 3 110 -- and the same slack feeds the cell unsharing, Spawn Count
+  growth and the scope grafts. Duplicating only the converted squads' areas (sc120
+  objective 0: +496 -> 62 KB vs 53 KB free) still does not fit; a quarter would, barely.
+- IN THE EDITING KIT it has no space limit: a script adds the airborne copies to every area
+  of each kit scenario (h3_loosetag grows blocks), then the levels are rebuilt (ODST nine,
+  Halo 3 nine; tool on the zone's own data). Patch time then only sets bit 15 on the flyer.
+  Price: one script, an 18-level rebuild cycle, a test boot (does tool keep sector -1 on the
+  copies, or recompute them?), scenario tags ~+0.3-0.6 MB. Benefit: ground units keep 100%
+  of their positions (half was "pretty normal" in boot 5) and Halo 3 -- which has NO bit 15
+  -- would still need its own answer (its Sentinels settle on ground positions in mixed
+  areas, v3).
+
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne
 positions (Drone squads, Halo 4 Watcher squads) -- few; (b) Halo 4's GROUND-SENTINEL
