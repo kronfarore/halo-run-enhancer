@@ -467,6 +467,20 @@ squads -> 32 Sentinels) with EVERY position of their 109 areas airborne, lifted 
 8 -> 20, min 2 -> 1, normal combat 4-8 -> 6-14, timid 8-16, aggressive 4-12. Questions: do
 they stay up and move; do they engage from further out.
 
+**BOOT 4 RESULT (user, 2026-12-17): "a lot better" -- all-airborne areas + the raised
+sentinel_gun range are fine for implementation.** That is the flyer route for ODST (and,
+by the same data, Halo 3): converted flyer squads get airborne positions in their areas and
+the Sentinel gun row gets range 20 / combat 6-14.
+
+**ODST TEST v5 DEPLOYED 2026-12-17 -- the opposite question (user): what do GROUND units do
+with airborne positions?** `odst_incursion_test.py sc120 v5`: no species changed. Objective 0
+(the nearest fights: Jackals, Brute Captains + Grunts, 16-27 wu) ALL airborne (496); objective
+4 (Jackal snipers, Brute + Grunt squads, Shades, 22-46 wu) HALF airborne (207 airborne, 189
+ground kept); objective 2 (38-48 wu) untouched as control; the Marines' objective 1 shares 3
+areas with objective 0. Answers: all-air fine for ground units -> converting is enough;
+half fine, all-air broken -> keep ground positions (copy, or lift only part); both broken ->
+flyers need areas of their own (copy positions into new areas).
+
 **Flyers (from boot 1):** a flying species converted onto a ground squad stays put. Routes,
 to decide per game: (a) flyers only replace squads whose task areas hold airborne
 positions (Drone squads, Halo 4 Watcher squads) -- few; (b) Halo 4's GROUND-SENTINEL

@@ -146,7 +146,17 @@ GROUPS_V3 = (
 #: v4 = v3 with EVERY position of their areas airborne, lifted AIR_LIFT_V4 (Coastal Highway's
 #: median 4.5), and the sentinel_gun row's ranges raised (SENTINEL_RANGES).
 VERSIONS = {'v1': (GROUPS_V1, None), 'v2': (GROUPS_V2, None), 'v3': (GROUPS_V3, 12),
-            'v4': (GROUPS_V3, 12)}
+            'v4': (GROUPS_V3, 12), 'v5': ((), 0)}
+#: v4 boot (user, 2026-12-17): "a lot better", fine for implementation with the raised range.
+#: v5 = the OPPOSITE question: what do GROUND units do with airborne positions? No species
+#: changes; the level's own squads near the start keep their characters, and their objectives'
+#: areas are lifted per V5_OBJECTIVES (sc120 objective index -> every Nth position airborne):
+#:   0 = the nearest fights (Jackals, Brute Captains + Grunts, 16-27 wu): ALL airborne
+#:   4 = Jackal snipers, Brute + Grunt squads, Shades (22-46 wu): HALF airborne
+#:   2 = snipers, Brute + Grunt squad, a Shade (38-48 wu): untouched control (4 of its areas
+#:       are objective 0's and go all airborne with it)
+#: The Marines' objective 1 shares 3 areas with objective 0.
+V5_OBJECTIVES = {0: 1, 4: 2}
 VERSION = 'v4'
 GROUPS, NEAREST_ONLY = VERSIONS[VERSION]
 AIR_LIFT_V4, AIR_EVERY_V4 = 4.5, 1
@@ -408,6 +418,41 @@ def airborne(m, flyers, report):
                       % (name, oi, len(areas), made, had))
 
 
+def lift_objectives(m, plan, report):
+    """{objective index: every Nth ground position airborne} over each objective's areas;
+    an area two objectives share takes the first (lowest N) plan entry."""
+    base = hp._scnr_base(m)
+    objs = m.follow_all(base, [OBJECTIVES], [OBJ_ES], 'all')
+    zones = m.follow_all(base, [ZONES], [ZONE_ES], 'all')
+    done = set()
+    for oi, every in sorted(plan.items(), key=lambda kv: kv[1]):
+        areas = set()
+        for r in m.follow_all(objs[oi], [ROLES], [ROLE_ES], 'all'):
+            for e in m.follow_all(r, [ROLE_AREAS], [ROLE_AREA_ES], 'all'):
+                areas.add((_i16(m, e + 4), _i16(m, e + 6)))
+        made = kept = 0
+        for zi, ai in sorted(areas - done):
+            arr = m.follow_all(zones[zi], [AREAS], [AREA_ES], 'all')
+            fps = m.follow_all(zones[zi], [FPOS], [FPOS_ES], 'all')
+            st, n = struct.unpack_from('<hh', m.data, arr[ai] + 0x38)
+            for k, i in enumerate(range(st, st + n)):
+                f = fps[i]
+                if struct.unpack_from('<hh', m.data, f + 0x18) == (-1, -1):
+                    continue
+                if k % every:
+                    kept += 1
+                    continue
+                z = struct.unpack_from('<f', m.data, f + 8)[0]
+                struct.pack_into('<f', m.data, f + 8, z + AIR_LIFT)
+                struct.pack_into('<H', m.data, f + 0x10, AIR_FLAGS)
+                struct.pack_into('<hh', m.data, f + 0x18, -1, -1)
+                made += 1
+        report.append('  objective %d: %d areas (%d shared, already done), every %d -> '
+                      '%d airborne, %d ground kept' % (oi, len(areas - done), len(areas & done),
+                                                       every, made, kept))
+        done |= areas
+
+
 def sentinel_range(m, report):
     """ai\\generic's Weapons Properties row for the Sentinel gun: SENTINEL_RANGES."""
     import halo_map as hm
@@ -443,7 +488,13 @@ def build(level='sc120'):
     global AIR_LIFT, AIR_EVERY
     if VERSION == 'v4':
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, AIR_EVERY_V4
-    flyers = layout(m, report)
+    if VERSION == 'v5':
+        AIR_LIFT = AIR_LIFT_V4
+        report.append('v5: no species changed; objective areas lifted:')
+        lift_objectives(m, V5_OBJECTIVES, report)
+        flyers = []
+    else:
+        flyers = layout(m, report)
     airborne(m, flyers, report)
     if VERSION == 'v4':
         sentinel_range(m, report)
