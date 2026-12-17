@@ -579,7 +579,40 @@ like odst_dz_enhancer.py):
   positions?
 - Nothing shipped until the user decides on D1.
 
-**D1 -- the other eight levels** (h100, sc100, sc110, sc130, sc140, sc150, l200, l300): script,
+**D0 PILOT RESULT (sc120, 2026-12-17):** `odst_fpos_airborne.py sc120 --write` added 3,075
+copies (79%; zn_030_lower 950 and zn_040 650 capped, zn_030_upper 528 and zn_100 947 all), tool
+built it in 513 s. SIZES:
+- kit scenario tag 15,325,875 -> 15,448,875 bytes (+123,000 = 3,075 x 40, +0.8%);
+- built map 497,553,408 -> 497,684,480 (+128 KB, +0.03%);
+- zone firing-position blocks: zn_030_lower 42 -> 80 KB, zn_030_upper 20 -> 41, zn_040 54 -> 80,
+  zn_100 36 -> 73 (zn_survival 31, untouched);
+- free zero runs for patch-time features: largest 53 -> 51 KB, total >= 8 KB 179 -> 186 KB --
+  the slack is NOT eaten (tool lays the grown blocks out itself).
+- Area runs: tool kept our grouping and start / count (0 bad runs in every zone).
+
+**TOOL RE-ANALYSES FIRING POSITIONS AT BUILD TIME.** In the built map ~97% of the copies had a
+sector again: tool recomputes the cover flags (bits 0-2; bit 6 "ground point" stays clear on
+the copies), the cluster, and projects the position down to the sector below -- at 3.0 wu
+nearly always the original's own sector (881 / 950 in zn_030_lower). Only 62 copies (over
+gaps) stayed airborne. ODST's own airborne points survive because they sit far higher. So a
+copy in the KIT is not enough: **after the build, `odst_fpos_airborne.py --fix-built MAP OUT`
+makes them airborne again in the cache map** (in each area run, a position exactly 3.0 above a
+ground point of the same run, itself without bit 6 -> bsp / sector -1, flags 0x100: the bytes
+v3-v6 wrote, no block growth). On the pilot: 2,991 fixed + 62 already = 3,053; 20 stay ground
+(tool cleared bit 6 on their originals). `odst_prepare_baselines.prepare` now runs this fix
+on every ODST level it prepares (a no-op without copies), so a shipped baseline can never
+carry hovering ground copies. `--built MAP` reports positions / copies / runs / slack.
+
+**D0 TEST MAP DEPLOYED 2026-12-17:** `odst_incursion_test.py sc120 d0 --source
+<prepared + fixed pilot>` -- v6's squads (5 Sentinel squads, 5 native, the 10 nearest),
+NOTHING lifted: objective 0 holds 430 airborne copies, objective 4 389, beside all their
+ground positions; Sentinel bit 15 + range 20. Question: do the Sentinels fly AND the native
+ground squads move normally? Pilot files: E:\HaloBackups\odst_fpos_airborne\pilot_after
+(scenario, kit build, prepared + fixed map); the kit itself is BACK to its pre-pilot state
+(scenario + kit build restored), so no ODST rebuild or ship picks the pilot up by accident.
+
+**D1 -- all nine levels** (sc120 again -- the kit was put back -- plus h100, sc100, sc110, sc130,
+sc140, sc150, l200, l300; `--fix-built` runs inside odst_prepare_baselines): script,
 build, offline check per level, ship as baselines (E:, F:, live) the way v0.7.5's rebuild
 did, h3_map_audit-style checks (dz_enhancer, markers) unchanged. sc150 also needs the
 Flood / Elite / Sentinel characters (no dz_mp_globals there) -- odst_dz_enhancer.py's

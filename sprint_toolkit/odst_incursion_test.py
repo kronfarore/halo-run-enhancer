@@ -27,7 +27,8 @@ Infection cells get x4 their count.
 
 Plus the Armed test's god shield, the Carbine cheat (secondary, x1000) and run / sneak x2.
 
-    python sprint_toolkit/odst_incursion_test.py [level]        (default sc120, Kizingo Boulevard)
+    python sprint_toolkit/odst_incursion_test.py [level] [version] [--source MAP]
+                                     (default sc120, Kizingo Boulevard, from the E: baseline)
     sprint_toolkit\odst_incursion_test.cmd deploy | restore [level]
 """
 import contextlib
@@ -170,6 +171,12 @@ GROUPS_V6 = (
     ('native', None, ()),
 )
 VERSIONS['v6'] = (GROUPS_V6, 10)
+#: v6 boot (user, 2026-12-17): "useable". KIT DUPLICATION pilot (INCURSION_ALL_GAMES.md, D0):
+#: odst_fpos_airborne.py gave every ground position of sc120's kit scenario an airborne copy
+#: (+3.0 wu, 79% under the 2048 cap) and the level was rebuilt. d0 = v6's layout on THAT
+#: build (`--source`), with NO lifting: Sentinels (bit 15, v4 range) and native squads share
+#: areas that hold both kinds. One boot: do the Sentinels fly and the ground squads move?
+VERSIONS['d0'] = (GROUPS_V6, 10)
 SENTINEL_CHAR = _c('sentinel_aggressor')
 AERIAL_ONLY_BIT = 15
 VERSION = 'v4'
@@ -421,7 +428,7 @@ def airborne(m, flyers, report):
                 if struct.unpack_from('<hh', m.data, f + 0x18) == (-1, -1):
                     had += 1
                     continue
-                if (zi, ai) in done or k % AIR_EVERY:
+                if (zi, ai) in done or not AIR_EVERY or k % AIR_EVERY:
                     continue
                 z = struct.unpack_from('<f', m.data, f + 8)[0]
                 struct.pack_into('<f', m.data, f + 8, z + AIR_LIFT)
@@ -508,8 +515,8 @@ def sentinel_range(m, report):
     report.append('ai\\generic: no sentinel_gun row -- ranges unchanged')
 
 
-def build(level='sc120'):
-    src = os.path.join(BASELINE, level + '.map')
+def build(level='sc120', source=None):
+    src = source or os.path.join(BASELINE, level + '.map')
     out = os.path.join(MAPS, level + '_incursion_test.map')
     with contextlib.redirect_stdout(io.StringIO()):
         m = hp.open_map(src, GAME)
@@ -521,6 +528,8 @@ def build(level='sc120'):
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, AIR_EVERY_V4
     if VERSION == 'v6':
         AIR_LIFT, AIR_EVERY = AIR_LIFT_V4, 2
+    if VERSION == 'd0':
+        AIR_EVERY = 0                            # count the kit's copies, lift nothing
     if VERSION == 'v5':
         AIR_LIFT = AIR_LIFT_V4
         report.append('v5: no species changed; objective areas lifted:')
@@ -529,9 +538,9 @@ def build(level='sc120'):
     else:
         flyers = layout(m, report)
     airborne(m, flyers, report)
-    if VERSION in ('v4', 'v6'):
+    if VERSION in ('v4', 'v6', 'd0'):
         sentinel_range(m, report)
-    if VERSION == 'v6':
+    if VERSION in ('v6', 'd0'):
         aerial_only(m, report)
     oat.CHEAT_WEAPON, oat.CHEAT_DAMAGE = CHEAT_WEAPON, CHEAT_DAMAGE
     cheat = []
@@ -555,7 +564,12 @@ def build(level='sc120'):
 
 if __name__ == '__main__':
     args = sys.argv[1:]
+    source = None
+    if '--source' in args:                       # e.g. a kit build: `--source F:\x\sc120.map`
+        i = args.index('--source')
+        source = args[i + 1]
+        del args[i:i + 2]
     if args and args[-1] in VERSIONS:            # e.g. `sc120 v2`
         VERSION = args.pop()
         GROUPS, NEAREST_ONLY = VERSIONS[VERSION]
-    build(args[0] if args else 'sc120')
+    build(args[0] if args else 'sc120', source)

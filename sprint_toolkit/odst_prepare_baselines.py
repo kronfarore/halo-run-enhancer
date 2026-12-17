@@ -102,6 +102,12 @@ def prepare(name):
     os.makedirs(OUT, exist_ok=True)
     out = os.path.join(OUT, name + '.map')
     m.save(out)
+    # airborne copies of the firing positions (odst_fpos_airborne.py): tool gives them the
+    # sector below them at build time, so they are made airborne again here; a level
+    # without copies is left as it is
+    import odst_fpos_airborne as FA
+    fixed, had = FA.fix_built(out, out)
+    print('  airborne firing-position copies: %d made airborne, %d already were' % (fixed, had))
     m2, zb2, ok2, miss2 = summary(out)
     good = P.report(m2, zb2, ok2)
     eq_ok, _ = P.equipment_report(m2, zb2)
