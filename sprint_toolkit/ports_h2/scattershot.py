@@ -244,9 +244,26 @@ PORT = {
                     # LightRifle's (drops only, its own lr_drop: repointed at step 10) instead
                     (r'effects\objects\weapons\rifle\light_rifle\light_rifle.material_effects', FX + r'\scattershot.material_effects'),
                     (r'effects\objects\weapons\rifle\shotgun\muzzle_flash.light', FX + r'\scattershot_muzzle_flash.light'),
-                    # the super detonation's look: the needler's, its colours made orange at the look step
-                    (XP + r'\super_detonation.effect', FX + r'\scattershot_super_detonation.effect')]
+                    # the super detonation's look: the needler's, its colours made orange (`byte_edits`), its lens own
+                    (XP + r'\super_detonation.effect', FX + r'\scattershot_super_detonation.effect'),
+                    (NFX + r'\super_detonation.lens_flare', FX + r'\scattershot_super_detonation.lens_flare')]
                    + [(BSFX + '\\' + a, FX + '\\' + b) for a, b in CHAIN]),
+        # THE SUPER DETONATION'S COLOUR (the needler clone): each emitter's tint is a function whose colours are BGRA bytes
+        # -- smoke magenta ff6cff -> orange 1e78ff and violet f55c96 -> dark orange 1450c8; ember magenta -> orange, pale
+        # pink ffb7ff -> pale orange 60c8ff; the additive burst lavender ffc1e3 / f497dd -> 80d0ff / 3090ff; the shard
+        # debris magenta ff80ff -> 1e80ff (Halo 4's sg__super_detonate is a hardlight orange burst). Whole runs, unique
+        'byte_edits': [(FX + r'\scattershot_super_detonation.effect',
+                        '04200000ff6cff000000803f00000000f55c96000000000000000000',
+                        '042000001e78ff000000803f000000001450c8000000000000000000'),
+                       (FX + r'\scattershot_super_detonation.effect',
+                        '01210000ff6cff000000803f00000000ffb7ff000000803f0000803f',
+                        '012100001e78ff000000803f0000000060c8ff000000803f0000803f'),
+                       (FX + r'\scattershot_super_detonation.effect',
+                        '01210000ffc1e3000000803f00000000f497dd000000803f0000803f',
+                        '0121000080d0ff000000803f000000003090ff000000803f0000803f'),
+                       (FX + r'\scattershot_super_detonation.effect',
+                        '01200000ff80ff000000803f00000000ffffffff0000803f0000803f',
+                        '012000001e80ff000000803f00000000ffffffff0000803f0000803f')],
         'wiring': [
             (WP, 'hlmt', SG + r'\shotgun', SS + r'\scattershot', 'world model'),
             # (the shotgun .model names mode / coll / jmad by ONE pooled path: nth 0 each; its 3P weapon graph `jmad` stays
@@ -292,6 +309,8 @@ PORT = {
             (PJ, 'effe', XP + r'\airborne_detonation', _f('scattershot_impact.effect'), 'detonation effect (airborne)'),
             (PJ, 'effe', XP + r'\standard_detonation', _f('scattershot_impact.effect'), 'detonation effect (ground)'),
             (PJ, 'effe', XP + r'\super_detonation', _f('scattershot_super_detonation.effect'), 'super detonation'),
+            (_f('scattershot_super_detonation.effect') + '.effect', 'lens', NFX + r'\super_detonation',
+             _f('scattershot_super_detonation.lens_flare'), "the super detonation's flare (orange)"),
             (PJ, 'foot', r'effects\materials\objects\weapons\needler', _f('scattershot_shard.material_effects'),
              'impact material effects (C3 chain)'),
             (PJ, 'cont', NFX + r'\projectile', _f('scattershot_streak.contrail'), 'the trail (C3 streak)'),
@@ -343,6 +362,11 @@ PORT = {
             (WP, 'magnetism range', '', 0, 1, 6.5),
             # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # the SHOT START (C2's rule, from the start): the shotgun's first person offset 0,0,0 -> the posed FP muzzle
+            # (h2_fp_marker_pose after step 9: primary_trigger view 0.366 / -0.046 / -0.016, forward / left / up, both
+            # species, idle = fire = posing) less the flash lift (0.01 forward, 0.015 up); a zero run: the Suppressor's anchor
+            (WP, 'first person offset', 'barrels', 0, 0, [0.356, -0.046, -0.031],
+             {'anchor': ('illumination recovery time', -52)}),
             # THE SHARD (the needler's clone): Halo 4's 75 -> 10 wu/s over its first 2 - 3 wu, unguided, the fuse 0.15 -
             # 0.5 s started IMMEDIATELY (a free shard dies at ~3.2 - 6.7 wu), minimum velocity 5, range 26 (a cap)
             (PJ, 'initial velocity', '', 0, 0, 75.0),
@@ -416,6 +440,8 @@ PORT = {
             (ATT, 'radius', '', 0, 0, [0.375, 1.25], {'anchor': ('damage lower bound', -28)}),
             (ATT, 'AOE core radius', '', 0, 0, 0.3, {'anchor': ('damage lower bound', -4)}),
             (ATT, 'active camouflage damage', '', 0, 0, 1.0),
+            # the super detonation's flare: the needler's pink-white (1, 0.81, 1) -> orange-white
+            (FX + r'\scattershot_super_detonation.lens_flare', 'color', 'reflections', 0, 0, [1.0, 0.7, 0.4]),
         ],
         'skipped': [
             ("the super detonation's 0.1 s window", 'no Halo 2 field: stuck shards count until they detonate (0.5 s fuse)'),
@@ -434,6 +460,72 @@ PORT = {
         'max_growth': 1.25,
         'nodes_from_render': True,
     },
+    # step 7 -- the HUD: a clone of the SHOTGUN's (the yardstick's: its 202 x 28 meter, its rifle plate). THE METER: Halo 4's
+    # own pip (ui\hud\weapons\forerunner\spread_gun ammo_spreadgun: 5 slanted pips, 48 px a pip in a 285 x 39 strip, the
+    # first one found by its gap) -- one meter a magazine (the Mauler's `sequences`): seq 0 Original's 5, seq 1 Balanced's
+    # 10 (the catalog's Balanced rows pick it)
+    'meter': {
+        'donor_meter': NEW_HUD + r'\meters\shotgun_meter',
+        'rel': NEW_HUD + r'\meters',
+        'name': 'scattershot_meter',
+        'donor_hud': r'ui\hud\shotgun',
+        'port_hud': r'ui\hud\scattershot',
+        'weapon': WP,
+        'rounds': 5, 'rows': 1,
+        'sequences': [{'rounds': 5, 'tick_w': 34}, {'rounds': 10, 'tick_w': 17}],
+        'canvas': (202, 28), 'tick_w': 34,
+        # (C4's trap: the CUI art decodes DOWNSCALED, 95 x 13 for the strip; one pip = 48 of 285 source px = 16 px)
+        'tick_art': {'h3': (H4 + SSUI + 'ammo_spreadgun', 0), 'h': 24, 'pip_w': 16},
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\scattershot_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': SS_JMS,
+        'preview': 'scattershot_meter_preview.png',
+    },
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\shotgun_bkd',
+        'other': NEW_HUD + r'\backgrounds\smg_bkd',
+        'name': 'scattershot_bkd',
+        'hud': r'ui\hud\scattershot',
+        'model_3p': SS_JMS,
+        'fallback_box': (105, 191, 5, 34),
+        'stretch': 1.4,
+    },
+    # Halo 4's crosshair, read off its CUI screen (ui\hud\weapons\forerunner\spread_gun\spread_gun.cui_screen, h4_cusc_dump
+    # overlay 0): ONE `right_tick` = the `spread` ring (forerunner_spread_gun\bitmap\spread, 384 x 384), 128 x 128 at
+    # (-61.5, -63.5), scaled 0.8 about its centre (64, 64) -> 102.4 at (-48.7, -50.7), opacity 0.8; its spread animation
+    # (reticule_spread) not reproduced. SIZE: C1's px_per_unit 1.343
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 16,
+        'name': 'scattershot_reticle',
+        'hud': r'ui\hud\scattershot',
+        'px_per_unit': 1.343,
+        'h4_art': r'ui\hud\weapons\forerunner\forerunner_spread_gun\bitmap',
+        'layout': [('spread', -48.7, -50.7, 102.4, 102.4, False, False, 0.8)],
+        'preview': 'scattershot_reticle_preview.png',
+    },
+
+    # step 8 -- the pickup icon at the reserved U+E14E by the H2 ICON RULE (untinted, Bungie's 160 x 62), and the messages
+    # (the shotgun's sg_* -> ss2_*)
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': SS_JMS,
+        'tif': 'scattershot_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's / LightRifle's
+    },
+    'messages': {
+        'donor_prefix': 'sg', 'donor_icon': '&shotgun',
+        'donor_name': 'Shotgun', 'port_name': 'Scattershot',
+        # (the shotgun's lines name it in lower case: 'Picked up a shotgun', 'shells for shotgun')
+        'names': [('a shotgun', 'a Scattershot'), ('shells for shotgun', 'shells for Scattershot'),
+                  ('shell for shotgun', 'shell for Scattershot')],
+        'weapon': WP,
+    },
+
     # step 9 -- h2_port_fp_anims.py kind 'h4' (C1-C4's route): Halo 4's OWN FP animations (the Foundry dump
     # out\h4_fp\storm_fp_spread_gun.json, 25 animations), the arms RE-SOLVED onto Halo 2's masterchief, the Dervish re-posed
     # with the SAW's three rules from the start; C2's pin_base. Seeded from Bungie's H2 SHOTGUN graphs (rifle / sg, the shell
