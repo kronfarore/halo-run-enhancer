@@ -6,7 +6,7 @@ species (team Human) and hostile Marines (Betrayal's team).
 
     python h3_incursion_test.py kit        # dry run: what the kit pass would add
     python h3_incursion_test.py build      # kit pass, build, kit put back; airborne fix; layout
-    python h3_incursion_test.py layout     # the layout again from the untouched build (no rebuild)
+    python h3_incursion_test.py layout [b] # test A's (B's) layout from the untouched build (no rebuild)
     python h3_incursion_test.py report     # what the built test map holds
     sprint_toolkit\h3_incursion_test.cmd deploy | restore
 
@@ -46,7 +46,25 @@ Flyers: no Halo 3 character has ODST's 'Only Use Aerial Firing Positions' bit, s
 and Drones get the airborne copies beside the ground positions (Halo 2 test C: its Sentinels flew
 with exactly that) and the sentinel_gun row's ODST v4 range (20, combat 6-14).
 The cheat is the SMG (x1000, lower bound = upper; no 010 squad holds one -- ODST's lesson: Carbines
-taught to Elites one-shot everyone), on the player's starting profiles only. Classic or remastered graphics both fine (a rebuilt H3 map).
+taught to Elites one-shot everyone), on the player's starting profiles only. Classic or remastered
+graphics both fine (a rebuilt H3 map).
+
+TEST A RESULT (user, 2026-12-18): every species at the start spawned; the allied Flood Elite and
+Elite did not move with the group, the allied Sentinel stopped after a moment; the hostile Marine
+squad never came (sq_jw_marines is placed ONLY by the jungle-walk insertion script); Flood combat
+forms, then Sentinels STUCK ON THE GROUND but firing; the grunt camp held pure forms, carriers, an
+Elite (and the level's Grunts, Jackal snipers, a Brute). The starting-profile cheat arrived
+inconsistently -- user: use the enhancer mark.
+
+TEST B (`layout b`, same build): the cheat SMG PLACED at enhancer_marker1/2 (the patcher's
+_apply_spawn_weapons_h3), no profile write; the Sentinel characters get Movement Flags bit 15
+(ODST's 'Only Use Aerial Firing Positions': Halo 3's plugin names no bit 15, but ODST's Sentinel
+is Halo 3's byte for byte -- does Halo 3's engine honour it?); hostile Marines (Heretic) take a
+HOSTILE squad near the start (Insurrection's real case); the groups not yet met come first:
+
+  Sentinels (bit 15) / hostile Marines / Elites / Hunter + Drones / native / Flood infection +
+  carriers / Flood combat; allies at the start as in A (Flood Elite, Elite, Brute, Sentinel --
+  watch whether they follow once the group moves).
 """
 import argparse
 import contextlib
@@ -133,6 +151,15 @@ GROUPS = (
     ('native', None, ()),
     ('Flood infection', FLOOD, (('infection x4', INFECTION, None, 4), ('carrier', CARRIER, None, 1))),
 )
+GROUPS_B = (
+    GROUPS[1],                                                        # Sentinels (bit 15)
+    ('hostile Marines', HERETIC, (('hostile Marine', MARINE, KEEP, 1),)),
+    GROUPS[2],                                                        # Elites (Prophet)
+    GROUPS[4],                                                        # Hunter + Drones
+    ('native', None, ()),
+    GROUPS[6],                                                        # infection + carriers
+    GROUPS[0],                                                        # Flood combat
+)
 #: the friendly Marine squads nearest the start, in order
 MARINE_GROUPS = (
     ('allies of other species', HUMAN, (('allied Flood combat Elite', FC_ELITE, KEEP, 1),
@@ -142,6 +169,9 @@ MARINE_GROUPS = (
     ('hostile Marines', HERETIC, (('hostile Marine', MARINE, KEEP, 1),)),
 )
 #: the cheat on a weapon no 010 squad holds (held: Carbine, Magnum, AR, Spiker, Brute Shot, ...)
+MARINE_GROUPS_B = MARINE_GROUPS[:1]
+LAYOUTS = {'a': (GROUPS, MARINE_GROUPS), 'b': (GROUPS_B, MARINE_GROUPS_B)}
+AERIAL_ONLY_BIT = 15
 CHEAT_WEAPON = _w('rifle/smg/smg')
 CHEAT_DAMAGE = _w('rifle/smg/damage_effects/smg_bullet')
 #: starting profiles that are the PLAYER's (010's Marine profiles must not get the cheat)
@@ -357,14 +387,14 @@ def _i16(m, o):
     return struct.unpack_from('<h', m.data, o)[0]
 
 
-def relayout():
+def relayout(test='a'):
     if not os.path.exists(BUILT):
         raise SystemExit('no untouched build -- run build')
     shutil.copy2(BUILT, TEST_MAP)
-    layout(TEST_MAP)
+    layout(TEST_MAP, test)
 
 
-def layout(path):
+def layout(path, test='a'):
     import enemy_count as ec
     import h3_enemy_weapons as ew
     import h3_armed_test as A
@@ -470,7 +500,8 @@ def layout(path):
 
     rows = []
     report.append('hostile squads, nearest the start first:')
-    plan = resolve(GROUPS)
+    groups, marine_groups = LAYOUTS[test]
+    plan = resolve(groups)
     for i, entry in enumerate(sorted(hostile, key=lambda x: x[0])[:len(plan)]):
         gname, team, cases = plan[i]
         if not cases:
@@ -479,7 +510,7 @@ def layout(path):
             continue
         rows.append(deal(entry, gname, team, cases))
     report.append('friendly Marine squads, nearest first:')
-    mplan = resolve(MARINE_GROUPS)
+    mplan = resolve(marine_groups)
     for i, entry in enumerate(sorted(friendly, key=lambda x: x[0])[:len(mplan)]):
         gname, team, cases = mplan[i]
         rows.append(deal(entry, gname, team, cases))
@@ -497,20 +528,43 @@ def layout(path):
     for r in trows:
         report.append('teach: %s %s %s' % (r['tag'], r['field'], r.get('new') or r.get('reason')))
     sentinel_range(m, hp, ew, report)
-    god_and_cheat(m, hp, A, report)
+    god_and_cheat(m, hp, A, report, marker=(test != 'a'))
+    if test != 'a':
+        aerial_only(m, report)
     if flyers:
         report.append('flyers (airborne copies beside the ground positions): ' + ', '.join(sorted(set(flyers))))
     m.save(path)
     print('\n'.join(report))
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     with open(REPORT, 'a') as f:
-        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': 'a', 'map': path,
+        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': test, 'map': path,
                             'bytes': os.path.getsize(path), 'squads': rows,
                             'condition': 'built test map, before the boot'}) + '\n')
 
 
-def god_and_cheat(m, hp, A, report):
-    """h3_armed_test's god shield and run x2; the cheat on CHEAT_WEAPON, player profiles only."""
+def aerial_only(m, report):
+    """Movement Flags bit AERIAL_ONLY_BIT on every Sentinel aggressor character (plugin field
+    'Movement Flags', Movement Properties +0x0 -- the same place in the Halo3MCC and ODSTMCC plugins)."""
+    import halo_map as hm
+    import halo_patch as hp
+    plug = hm.Plugin(PLUGIN)
+    f = next(x for x in plug.fields if x['name'] == 'Movement Flags')
+    for path in (SENTINEL, SENTINEL_MAJOR):
+        t = dict(m.find_tags('char', path)).get(path)
+        if t is None or m.i32(t + f['block_offsets'][0]) <= 0:
+            report.append('aerial-only: %s has no Movement Properties -- unchanged' % path.rsplit(BS, 1)[-1])
+            continue
+        b = hp._block_base(m, t + f['block_offsets'][0]) + f['offset']
+        old = m.u32(b)
+        struct.pack_into('<I', m.data, b, old | (1 << AERIAL_ONLY_BIT))
+        report.append('%s Movement Flags %#x -> %#x (bit %d: ODST\'s Only Use Aerial Firing Positions)'
+                      % (path.rsplit(BS, 1)[-1], old, m.u32(b), AERIAL_ONLY_BIT))
+
+
+def god_and_cheat(m, hp, A, report, marker=False):
+    """h3_armed_test's god shield and run x2; the cheat on CHEAT_WEAPON -- placed at each player's
+    enhancer_marker (`marker`, user 2026-12-18: the profile route arrived inconsistently), else as
+    the secondary of the player's profiles."""
     for _n, t in m.find_tags('hlmt', C + 'masterchief' + BS + 'masterchief'):
         for e in m.follow_all(t, [A.HLMT_DAMAGE], [A.HLMT_DAMAGE_ES], 'all')[:1]:
             for off, v in A.GOD:
@@ -530,7 +584,16 @@ def god_and_cheat(m, hp, A, report):
         hi = struct.unpack_from('<f', m.data, t + f['Damage Upper Bound']['offset'])[0]
         struct.pack_into('<f', m.data, t + f['Damage Lower Bound']['offset'], hi)
         report.append('cheat: %s damage x1000, lower bound = upper = %.4g' % (leaf, hi))
-    ref = hp._h3_tag_datum(m, 'weap', CHEAT_WEAPON)
+    if marker:
+        import ai_firing_profile as AFP          # the weap plugin: the magazine the drop carries
+        rows = hp._apply_spawn_weapons_h3(m, GAME, {'groups': [[CHEAT_WEAPON], [CHEAT_WEAPON]]},
+                                          AFP._plugins()(GAME))
+        for r in rows:
+            report.append('cheat placed: %s %s %s' % ('ok' if r.get('ok') else 'FAIL', r.get('field', ''),
+                                                      r.get('new') or r.get('reason') or r.get('where') or ''))
+        ref = None
+    else:
+        ref = hp._h3_tag_datum(m, 'weap', CHEAT_WEAPON)
     names = []
     for pr in m.follow_all(hp._scnr_base(m), [A.PROFILES], [A.PROFILE_ES], 'all'):
         nm = bytes(m.data[pr:pr + 32]).split(b'\0')[0].decode('latin-1')
@@ -538,7 +601,8 @@ def god_and_cheat(m, hp, A, report):
             continue
         hp._write_starting_weapon(m, pr, 'secondary', ref, -1, -1, GAME)
         names.append(nm)
-    report.append('cheat: %s as the secondary of %s' % (CHEAT_WEAPON.rsplit(BS, 1)[-1], ', '.join(names) or 'NO PROFILE'))
+    if not marker:
+        report.append('cheat: %s as the secondary of %s' % (CHEAT_WEAPON.rsplit(BS, 1)[-1], ', '.join(names) or 'NO PROFILE'))
     for _n, t in m.find_tags('matg', 'globals' + BS + 'globals'):
         for e in m.follow_all(t, [A.MATG_PLAYER], [A.MATG_PLAYER_ES], 'all'):
             for off in A.SPEED_FIELDS:
@@ -572,6 +636,7 @@ def sentinel_range(m, hp, ew, report):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('verb', choices=('kit', 'build', 'layout', 'report'))
+    ap.add_argument('test', nargs='?', choices=sorted(LAYOUTS), default='a', help='layout: which test')
     a = ap.parse_args()
     if a.verb == 'kit':
         tag = H.LooseTag(SCENARIO)
@@ -581,7 +646,7 @@ def main():
     elif a.verb == 'build':
         build()
     elif a.verb == 'layout':
-        relayout()
+        relayout(a.test)
     else:
         check_built(TEST_MAP if os.path.exists(TEST_MAP) else BUILT)
 

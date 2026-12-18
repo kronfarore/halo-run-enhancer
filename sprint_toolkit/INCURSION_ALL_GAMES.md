@@ -968,3 +968,29 @@ Questions: does every species spawn and act; do the Flood / Sentinel / Prophet t
 other and the native squad; do the allied Flood Elite / Sentinel / Elite / Brute stay on the
 player's side; do the hostile Marines attack; do the Sentinels and Drones FLY with copies beside
 the ground positions (Halo 3 has no aerial-only bit); do infection forms revive corpses.
+
+**HALO 3 TEST A RESULT (user, 2026-12-18):**
+- Every species at the start SPAWNED (allied Flood combat Elite, Sentinel, Elite, Brute). The
+  allied Flood Elite and Elite did NOT move with the group; the allied Sentinel stopped after a
+  moment. The allies' objective `obj_cc_allies` has no task filters (all 48 tasks: None) and their
+  starting locations carry nothing special, so the cause is still open -- test B watches again.
+- The hostile Marine squad never came: `sq_jw_marines` is placed ONLY by `ins_jungle_walk` (the
+  insertion script). A normal start places sq_johnson_marines (Johnson: a boss), sq_arbiter and
+  sq_marines only.
+- Flood combat forms (squad 1) met. The SENTINELS stood ON THE GROUND, firing: airborne copies
+  beside the ground positions do not lift Halo 3's Sentinels (Halo 2's flew with exactly that) --
+  ODST's v3 behaviour, without ODST's bit 15.
+- Grunt camp: pure forms, carriers, an Elite, the level's Grunts / Jackal snipers / a Brute. Not
+  seen yet: infection forms, Hunter, Drones, the Phantom drops (user ignores them).
+- The starting-profile cheat arrived inconsistently -- **user: use the enhancer mark** (all tests).
+
+**HALO 3 TEST B DEPLOYED (2026-12-18, `layout b`, same build, md5 c5155a4e):**
+- Cheat: the SMG PLACED at enhancer_marker1/2 (`_apply_spawn_weapons_h3`, residency placements 27 /
+  28 reused, 60/240 rounds), no profile write.
+- Sentinel aggressor Movement Flags 0x2000 -> 0xA000: bit 15, ODST's "Only Use Aerial Firing
+  Positions". Halo 3's plugin names no bit 15 and no Halo 3 character sets one, but ODST's Sentinel
+  is Halo 3's byte for byte. Question: does Halo 3's engine honour it (then the ODST flyer design
+  carries over: copies + bit 15)? The major has no Movement Properties of its own (inherits).
+- Nearest squads: Sentinels x6 (50 wu), hostile Marines on the Heretic team (65 wu, a hostile
+  squad: Insurrection's real case), an Elite (96), Hunters + Drones (102, 8 locations), native,
+  infection x4 + carriers, Flood combat. Allies at the start as in A.
