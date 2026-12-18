@@ -869,3 +869,27 @@ What it means (measured 2026-12-18):
   the likely cause is the spot (a perch Marines cannot leave, orders built for Covenant that jump down).
   To check: hostile Marines from a floor spawn (wave 1's).
 - Owed: whether wave 4's Flood fought the Jackals / Hunter (proves the Covenant team really applied).
+
+### HALO 2 TEST C DEPLOYED (2026-12-18, Cairo Station, same build: `h2_incursion_test.py layout c`)
+
+Halo 2 zones measured first (scnr +0x168, 0x38): an area's firing positions are ONE RUN, start /
+count at area +0x38 / +0x3A, as in ODST; area +0x24 runtime mean point and +0x34 deviation (the
+recomputed values matched tool's in all 53 areas of 01b's `1st`). Sacred Icon's Sentinel positions
+are ordinary positions with the ground-point bit 0x40 clear and their cover bits kept.
+
+Zone `1st` (the whole first fight) got an AIRBORNE COPY of every ground position, on the BUILT map
+(no tool re-analysis to undo): +3.0 wu, 0x40 cleared, everything else kept; each area's run =
+originals then copies, mean / deviation / start / count rewritten, the block relocated to the end
+of the map (grow_block). 406 positions (4 airborne) -> 808 (406 airborne). Map md5 4ce7b20b.
+
+| when | squad(s) | now | question |
+|---|---|---|---|
+| start | 1st_hum_floor_mar | 3 allied Sentinels, team Human, beam | do they fly? |
+| wave 1 | wv1_grt + wv1_elt | 7 hostile Marines, team Heretic 6, Battle Rifles, the FLOOR spawn | do they attack now? |
+| wave 2 | wv2_grt + wv2_elt | 8 Sentinels, team Sentinel 5, beam | do they fly? |
+| wave 3 | wv3_grt + wv3_elt | 8 Sentinels from the upper door | do they fly down? |
+| wave 4 | as B | Flood Humans + carriers on the COVENANT team beside Jackals + a Hunter | do the Flood fight the Jackals? |
+
+Ground units share these areas with the copies (ODST boot 6: half-airborne areas were fine for
+them). If the Sentinels now fly, Halo 2's flyer route = airborne copies in the converted squads'
+zones (patch time: grow_block, no space limit in Halo 2) -- no rebuild needed.
