@@ -831,8 +831,15 @@ PORT = {
                 # fat fore-end) it rose through the middle of the gun; the thumb poked the lower-left corner. Re-aimed
                 # (h2_port_fp_anims `finger_from`, new): both along the Chief's INDEX -- they lie under the gun beside
                 # the index, the ring wraps the far side; idle f0 digit vertices inside 181 -> 0 (pinky along the ring:
-                # 112, along the middle: 44; thumb along the middle 117, the pinky 135). No wrist offset at all
-                'finger_from': {'l_thumb': 'l_index', 'l_pinky': 'l_index'}},
+                # 112, along the middle: 44; thumb along the middle 117, the pinky 135). No wrist offset at all.
+                # BOOT 2c (user: 'I don't see any of the finger in idle now. This is better than before, but shouldn't
+                # they be somewhere?'): the thumb along the index hid under the gun, where the Chief's rises along the
+                # LEFT side. The thumb keeps its own Chief thumb and turns 15 deg outward about the gun's up axis
+                # (h2_port_fp_anims `finger_turn`, new; the axis in the hand's frame = the gun's up at idle f0):
+                # thumb vertices inside at idle f0 / f50: 79 / 87 at 0 deg, 0 / 0 from 15 deg; 15 keeps it along the
+                # gun's side like the Chief's (20 stands off). Aiming at the Chief thumb's joints ('points') left 58
+                'finger_from': {'l_pinky': 'l_index'},
+                'finger_turn': {'l_thumb': ((-0.1034, -0.9447, 0.3114), 15.0)}},
         },
         'weapon_dir': SS + r'\fp_scattershot',
     },
