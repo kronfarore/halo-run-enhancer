@@ -225,10 +225,11 @@ def build(key, level, profiles, rounds, keep_kit_map=False, armed=None, share=1.
                 profiles = [n for n in names if not n.startswith('ab_')]
             got = arm_profiles(d, weapon, profiles, rounds)
             # THE NOT-NATIVE GUARD IS LIFTED (user, 2026-12-18). It refused Flood / Sentinels off their
-            # native levels (2026-11-22: 'palette-added ones never spawn'), but every tag was in those
-            # maps: h2_armed_test.replace_start wrote the converted squad's OLD team (Covenant). With
-            # team 0 (the character's own) they spawn -- the Incursion test on Cairo Station, which has
-            # neither natively. replace_start now gives them squads of their own on team 0.
+            # native levels (2026-11-22: 'palette-added ones never spawn'). Incursion tests A + B on Cairo
+            # Station (neither natively) spawned both, on team 0 AND on the Covenant team. What is real:
+            # a Sentinel off its own level SITS STILL -- a flyer needs firing positions with the ground-point
+            # bit (0x40) clear, which ground zones barely have (01b's first zone: 4 of 406). So an Armed
+            # Sentinel may be met parked where it spawned. replace_start gives them squads of their own.
             if armed and replace:
                 added = add_characters(d, armed)
                 if os.path.exists(air):

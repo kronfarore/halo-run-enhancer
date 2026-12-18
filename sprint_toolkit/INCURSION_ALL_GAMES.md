@@ -841,3 +841,31 @@ their native levels; `h2_armed_test.replace_start` deals them into squads of the
 (Covenant squads keep their old team, as before). Checked on a copy of the 01b build: Covenant squads
 team 3, the Flood / Sentinel squad team 0. Not yet booted on a level with a master AI resource.
 Real runs still field Flood / Sentinels only where a level has them until Halo 2's all-13 kit pass.
+
+**TEST B RESULT (user, 2026-12-18):**
+- START (allies of another species, team Human 2): the Flood Combat Elite and the Elite moved with the
+  player's side; the allied SENTINEL did not move.
+- WAVE 1: Brutes spawn HOLDING plasma pistols and plasma rifles -- test A's "unarmed" was berserk. Settled.
+- WAVE 2: Flood Combat Elites seen (team Flood 4) -- the species is confirmed. The small Sentinels (5) not met.
+- WAVE 3: the hostile Marines (Heretic 6) spawned but neither moved nor attacked until the player did.
+  Enforcer wreckage seen (the Enforcers spawned and something killed them). Wave 3's spot is the upper
+  door, normally out of reach (vanilla: wv3_grt counts 0/0, wv3_elt 2 Elites).
+- WAVE 4: Flood Combat Humans, carriers, Jackals, the Hunter -- **Flood on the COVENANT team (3) SPAWN.**
+  A Sentinel was seen there too (a wave-2 aggressor parked where it spawned).
+
+What it means (measured 2026-12-18):
+- **The team was NOT why the Armed tests' Flood / Sentinels "never spawned".** Test A's team-0 diagnosis is
+  withdrawn; that failure stays undiagnosed. The old 05b Armed map's converted squads (tower1_elites_02,
+  bridge_grunts_01) sit 7-9 wu from the start with counts that spawn their Flood / Sentinel locations, on
+  team 3. The guard stays lifted (user): the claim it enforced is disproved either way.
+- **Halo 2 has the ODST flyer problem.** Scenario zones at scnr +0x168 (element 0x38: name, +0x28 firing
+  positions element 0x20 -- position, +0xE flags, +0x10 area; +0x30 areas element 0x88). Flag 0x40 = ground
+  point, as in ODST. Cairo Station's first zone `1st`: 4 of 406 positions airborne. Sacred Icon gives its
+  Sentinels zones of their own that are ALL airborne (`hall_a_sen` 196/196, `conduit_a_sen` 443/444,
+  `plug_launch_sen` 419/419), its Covenant zones none. So a Sentinel on a converted ground squad sits still.
+  Same three routes as "Flyers" above: (a) only convert squads that have airborne areas, (b) walking
+  Sentinels (Halo 4's recipe), (c) airborne copies of the zone's positions (`grow_block` in halo2_map).
+- **Hostile Marines passive:** Betrayal's Heretic team is confirmed hostile in Halo 2 (user, all six), so
+  the likely cause is the spot (a perch Marines cannot leave, orders built for Covenant that jump down).
+  To check: hostile Marines from a floor spawn (wave 1's).
+- Owed: whether wave 4's Flood fought the Jackals / Hunter (proves the Covenant team really applied).

@@ -1793,11 +1793,11 @@ Halo 2's own plasma_fast damage group.
 5. Read the target characters' 3P class / type labels before boot (an Elite holds a rifle / pr ONE-handed).
 6. Catalog `original` values are what the Original box writes: check every row's original against the kit.
 7. Armed: Flood and Sentinels only on their own levels (the test map tool enforces it now).
-   **LIFTED 2026-12-18 (user):** the guard rested on a wrong conclusion. The converted squads sat on the old
-   Covenant team; with team 0 palette-added Flood and Sentinels spawn (Incursion test A, Cairo Station).
-   `h2_armed_test.replace_start` now deals them into squads of their own on team 0, and the test map tool
-   adds them on any level. The first Armed boot that does this on a level with a master AI resource is the
-   confirmation there (01b has none).
+   **LIFTED 2026-12-18 (user):** the guard rested on a wrong conclusion. Palette-added Flood and Sentinels
+   spawn (Incursion tests A + B, Cairo Station, on team 0 and on the Covenant team). `h2_armed_test.replace_start`
+   deals them into squads of their own on team 0; the test map tool adds them on any level. Expect a SENTINEL
+   off its own level to sit still where it spawns (no airborne firing positions in ground zones) -- look for
+   it there. The first such boot on a level with a master AI resource confirms that case (01b has none).
 
 **New to the kit:** h2_port_geometry LIST marker maps; h2_port_reticle `quad` / `spokes`; make_port_catalog_h2
 `original` overrides; h2_port_test_map's not-native guard; h2_stringid's same-id-in-two-runs rename; h2_port_tool_proof's

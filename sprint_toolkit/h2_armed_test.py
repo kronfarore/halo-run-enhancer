@@ -108,11 +108,11 @@ def replace_start(m, hp, enemies):
     # and the user met only Elites and Grunts): the species are dealt round robin over the
     # STARTING LOCATIONS of the nearest squads, so the first squads to spawn carry the mix; every
     # location's character is written (one left at -1 would fall back to the squad's)
-    # FLOOD AND SENTINELS GET SQUADS OF THEIR OWN ON TEAM 0 (Incursion test A, Cairo Station,
-    # 2026-12-18): palette-added Flood and Sentinels DO spawn in Halo 2 with team 0 (the
-    # character's own). The old 'they never spawn' (h2_port_test_map's guard, 2026-11-22) came
-    # from this writer putting them on the converted squad's old team (Covenant). A squad is
-    # one kind -- Flood / Sentinel (team 0) or the rest (its old team, below) -- never mixed
+    # FLOOD AND SENTINELS GET SQUADS OF THEIR OWN ON TEAM 0 (Incursion tests A + B, Cairo
+    # Station, 2026-12-18): palette-added Flood and Sentinels DO spawn in Halo 2, on team 0 and on
+    # the Covenant team alike, so the old team write was not why they 'never spawned' (cause still
+    # open; Sentinels off their own zones sit still -- no airborne firing positions). Their own
+    # squads on team 0 keep them fighting everyone. A squad is one kind, never mixed
     n = len(usable)
     count = {e: 0 for e, _i in usable}
     rows, k = [], 0
