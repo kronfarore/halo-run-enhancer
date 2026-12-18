@@ -964,6 +964,8 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
                     fr.append(got)
             if win and win.get('reach'):
                 fr = _window_reach(win, fi, fr, names_h2, world, cfg['chief_arms'], sp['arms'])
+            if sp.get('finger_turn') and species != 'masterchief':
+                fr = _finger_turn(fr, names_h2, sp['finger_turn'])
             rows.append(fr)
         _LAST_ROWS[h2name] = rows
         hold = sp.get('hold_fingers')
@@ -1067,6 +1069,29 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
             write_jma(path, jnodes, [jma_name(nm, set(weapon_nodes)) for nm in names_h2], rows)
         out.append((h1name + ' -> ' + h2name, typ, len(frames) - 1, len(rows), os.path.basename(path)))
     return [(n, parents.get(n, -1)) for n in names_h2], out
+
+
+def _finger_turn(fr, names, turns):
+    """`finger_turn` {Elite digit: ((x, y, z) axis in the HAND's frame, deg)} (species key, opt-in; the Scattershot's
+    Dervish, C5 boot 2c, user: 'I don't see any of the finger in idle now. This is better than before, but shouldn't
+    they be somewhere?' -- the thumb along the Chief's index hid under the gun): the digit (low, mid, tip) turned about
+    its low joint, the axis riding the hand, so the re-aim follows the hand through every animation. Applied after
+    `repose` / `finger_from`, per frame; `hold_fingers` copies the turned idle grip."""
+    pose = dict(zip(names, fr))
+    for dig, (axis, deg) in turns.items():
+        hq = pose[dig.split('_')[0] + '_hand'][0]
+        n = math.sqrt(sum(c * c for c in axis)) or 1.0
+        h = math.radians(deg) / 2.0
+        r = (math.cos(h),) + tuple(math.sin(h) * c / n for c in axis)
+        rw = qnorm(qmul(qmul(hq, r), (hq[0], -hq[1], -hq[2], -hq[3])))
+        piv = pose[dig + '_low'][1]
+        for g in ('low', 'mid', 'tip'):
+            nm = '%s_%s' % (dig, g)
+            if nm in pose:
+                q, t = pose[nm]
+                d = qrot(rw, tuple(a - b for a, b in zip(t, piv)))
+                pose[nm] = (qnorm(qmul(rw, q)), tuple(a + b for a, b in zip(piv, d)))
+    return [pose[n] for n in names]
 
 
 def _elite_finger(mode, nm, pq, pt, world, elite, chief, keys, f):
