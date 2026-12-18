@@ -1010,3 +1010,37 @@ the ground positions (Halo 3 has no aerial-only bit); do infection forms revive 
 - With A: every species Halo 3 lacks on Sierra 117 spawns and acts there once resident; teams
   written on the squad decide the fights. Halo 3's groundwork for Incursion is done, apart from
   the all-nine kit pass (Phase 2 step 3) and the allied-Elite question.
+
+### HALO 3 KIT PASS, ALL NINE -- WRITTEN, NOT BUILT (user, 2026-12-18: "Prepare the maps and wait for my go on the rebuild")
+
+`h3_incursion_kit.py --write` (backup E:\HaloBackups\h3_incursion_kit\20261218_183949): 41 characters
+-- every rank of Grunt, Jackal, Brute (no chieftain armour / *_no_grenade / phantom), Drone, Hunter,
+Elite, Flood (infection, carrier, combat Human / Elite / shielded Elite / Brute, the three pure forms),
+Sentinel aggressor / major / captain, and Marine / female / sergeant / ODST / ODST sergeant -- in every
+level's character palette and dz_enhancer's character list (dz_enhancer loaded by every zone set on
+all nine), and airborne copies of every ground firing position, in the scenario AND the master AI
+resource where there is one (010, 020, 030, 120; 040-110 keep the AI in the scenario):
+
+| level | palette | copies | capped zones |
+|---|---|---|---|
+| 010 Sierra 117 | 17 -> 47 | 4,960 (+ resource) | zn_dam |
+| 020 Crow's Nest | 21 -> 49 | 4,536 (+ resource) | |
+| 030 Tsavo Highway | 15 -> 43 | 7,859 (+ resource) | |
+| 040 The Storm | 22 -> 48 | 3,929 | |
+| 050 Floodgate | 19 -> 45 | 4,802 | zn_workertown_mar, zn_lakebed_a_mar, zn_lakebed_b |
+| 070 The Ark | 26 -> 50 | 12,122 | ex, bb, sb_2, f5 |
+| 100 The Covenant | 33 -> 47 | 4,871 | |
+| 110 Cortana | 10 -> 43 | 2,950 | |
+| 120 Halo | 15 -> 47 | 2,518 (+ resource) | |
+
+Read back ok on all nine; a rerun adds nothing. 030's cinematic AI resource is an old-format tag
+(no tgly chunk) holding no AI -- left alone.
+
+**The rebuild, on the user's go:** `h3_build_all.py` (serial; ~4-7 min a level), then per level
+`h3_ship_map.py --map <lvl>` -- which now also makes the copies airborne again
+(`h3_incursion_test.fix_airborne_map`; checked on 010's test build: 4,279 + 681 = all 4,960; a no-op on
+a level without copies) -- then `h3_incursion_kit.py --check-built` (41 characters resident in every
+zone set, 0 bad area runs) and the F: baseline mirror. Before shipping 010: Incursion test B is live
+there with the old map kept as 010_jungle.map.pre_incursion -- delete that file after the ship, or a
+later `restore` would put the old map back. Patch time still owes the Sentinel bit 15 + sentinel_gun
+range (Phase 1, species_swap).

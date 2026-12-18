@@ -320,11 +320,11 @@ def _zones(m, hp):
     return [zb + i * ZONE_ES for i in range(n)] if zb else []
 
 
-def fix_airborne(src, out):
+def fix_airborne_map(m, hp):
     """In each area run, a position exactly F.LIFT above a ground position (sector >= 0) of the
     same run is one of our copies: BSP / sector -1, flags 0 (Halo 3's own airborne points).
-    Returns (made airborne, already airborne, copies tool moved off their twin -- left alone)."""
-    hp, m = _open(src)
+    In place on an open map (h3_ship_map runs it on every shipped level: a no-op without copies).
+    Returns (made airborne, already airborne)."""
     fixed = had = 0
     for z in _zones(m, hp):
         n, fb = m.i32(z + Z_FP), hp._block_base(m, z + Z_FP)
@@ -349,6 +349,12 @@ def fix_airborne(src, out):
                 struct.pack_into('<H', m.data, f + FP_FLAGS, H3_AIR_FLAGS)
                 struct.pack_into('<hh', m.data, f + FP_BSP, -1, -1)
                 fixed += 1
+    return fixed, had
+
+
+def fix_airborne(src, out):
+    hp, m = _open(src)
+    fixed, had = fix_airborne_map(m, hp)
     m.save(out)
     return fixed, had, 0
 

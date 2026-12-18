@@ -69,6 +69,13 @@ def main():
     with contextlib.redirect_stdout(io.StringIO()):
         m = hp.open_map(built, 'Halo 3')
     print('%s: %d placement(s) set Not Automatically' % (a.map, fix_placements(m, a.map)))
+    # Incursion (h3_incursion_kit.py): the kit holds an airborne copy of every ground firing position,
+    # and tool snaps them back onto the ground at build time -- make them airborne again (a no-op on a
+    # level without copies)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import h3_incursion_test as IT
+    fixed, had = IT.fix_airborne_map(m, hp)
+    print('%s: airborne copies %d made airborne, %d already were' % (a.map, fixed, had))
     base = hp.baseline_path(live, baseline_root(), SUBDIR)
     m.save(base)
     print('baseline ->', base)
