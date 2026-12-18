@@ -918,3 +918,53 @@ Wave 4 open: wave 3's live Sentinels (team Sentinel, hostile to Flood and Covena
 firing into the wave-4 spawn, so "infighting" cannot tell whether the Flood on the Covenant team
 fought the Jackals. The case the skulls need -- another species on the PLAYER's team (B) and Humans
 on Betrayal's team (C) -- is confirmed; Flood on the Covenant team is not part of any skull design.
+
+## HALO 3 (user, 2026-12-18: "Restore and let's continue" -- Cairo Station restored, md5 25bc4062)
+
+### TEST A BUILT AND DEPLOYED (2026-12-18, Sierra 117 / 010_jungle): `h3_incursion_test.py`, `.cmd`
+
+**Step 1, kit residency on one level** (no Halo 3 port session; kit put back byte-identical, backup
+E:\HaloBackups\h3_incursion_test\20261218_175117):
+- 17 characters into the character palette + `dz_enhancer`'s character list: Flood combat Human /
+  Elite / Brute, Sentinel aggressor + major, Elite minor / major / spec-ops / spec-ops commander, the
+  three pure forms, Hunter, Drone + major, infection, carrier. RESULT: all 17 resident (character +
+  biped) in all 13 live zone sets.
+- **TRAP: Halo 3 has a MASTER AI RESOURCE** (`ai_resources\010_jungle_master.scenario_ai_resource`,
+  named in the scenario's `scenario resources > ai resources`), as Halo 2 does: tool builds the
+  character palette, squads and zones from it. The first build (scenario only) died with
+  `#17 is not a valid character_palette_block index in [#0, #17)`. Every AI edit goes into BOTH.
+  On 010 the two hold the same palette but DIFFERENT firing positions (24-93 records moved per zone;
+  the resource was saved 2026-10-05); neither matches the shipped map exactly (tool re-analyses).
+- Airborne copies (odst_fpos_airborne.ZonePlan, +3.0 wu) of every ground firing position, in both
+  files: 4,960 (zn_dam capped at 2048). Built in 248 s. tool snapped them back as in ODST; the
+  post-build fix (in each area run, a position exactly 3.0 above a ground one -> BSP / sector -1,
+  flags 0 = Halo 3's own airborne marker) made all 4,960 airborne (4,279 fixed, 681 already were).
+  0 bad area runs.
+- **Halo 3 MCC cache layout (measured):** scnr zones +0x390 (0x40), firing positions +0x28 (0x28;
+  flags +0x10, area +0x14, BSP / sector +0x18 / +0x1A), areas +0x34 (0x6C; start / count +0x38 /
+  +0x3A). Built Halo 3 maps DO carry 0x40 on ground positions (010: 188 of 203 in the first zone).
+
+**Step 2, the layout** (the nearest hostile squads, one group each, team written on the squad):
+
+| squad | wu | group | team |
+|---|---|---|---|
+| sq_jw_u_cov_01 | 50 | Flood combat Human / Elite / Brute, kept Spiker / Brute Shot / Plasma Pistols | Flood |
+| sq_jw_u_grunts_01 | 65 | Sentinels (aggressor, major) | Sentinel |
+| sq_gc_jackal_02 | 96 | Elite + Carbine | Prophet (hostile) |
+| sq_gc_grunt_01 | 102 | Flood pure stalker / ranged / tank | Flood |
+| sq_gc_jackal_04 | 102 | Hunter, Drones + Carbines | Prophet |
+| sq_gc_grunt_02 | 104 | native | kept |
+| sq_gc_jackal_01 | 107 | infection x4 + carrier | Flood |
+| sq_marines (start) | 10 | ALLIES: Flood combat Elite, Sentinel, Elite, Brute | Human |
+| sq_jw_marines | 37 | HOSTILE Marines | Heretic (Betrayal's) |
+
+The Chieftain squad (100 wu) is skipped as a boss. No pair needed teaching (every kept weapon is
+in the species' graphs). The sentinel_gun row gets ODST's v4 range (20, combat 6-14). Cheat: the SMG
+(no 010 squad holds one) x1000 on the PLAYER's profiles only (h3_armed_test's cheat also armed the
+Marine profiles). God shield, run x2. Phantom seat test: no Phantom near 010's start -- not in A.
+Live 010 kept as 010_jungle.map.pre_incursion (the enhancer's patched map).
+
+Questions: does every species spawn and act; do the Flood / Sentinel / Prophet teams fight each
+other and the native squad; do the allied Flood Elite / Sentinel / Elite / Brute stay on the
+player's side; do the hostile Marines attack; do the Sentinels and Drones FLY with copies beside
+the ground positions (Halo 3 has no aerial-only bit); do infection forms revive corpses.
