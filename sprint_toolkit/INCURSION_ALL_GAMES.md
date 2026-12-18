@@ -793,3 +793,25 @@ Sentinels; Flood / Sentinels vs the Hall Covenant after), a Sentinel holding a p
 or beam fallback?), infection swarms and carriers, Brutes with a plasma pistol, Hunter, Enforcers
 in a hangar. DEPLOYED 2026-12-17 (live 01b backed up to E:\HaloBackups\h2_port_test, owner
 'incursion' in stage.json); `h2_incursion_test.cmd restore` puts it back.
+
+**BOOT RESULT (user, 2026-12-18), Cairo Station test A:**
+- SPAWN: Flood Combat forms, Sentinels, carriers, infection forms, Brutes, the Hunter, Jackals all
+  spawn on a level that never had them. **So palette-added Flood and Sentinels DO spawn in Halo 2**
+  (team 0, the character's own). Combat forms seen as "Human and Brutes": Halo 2 has no Flood Brute,
+  so the hulking ones were the Flood Combat Elites (waves 1 and 3 were nothing else).
+- ACT: carriers pop, infection forms leap at the player; the Hunter works; the factions FIGHT each
+  other as expected.
+- NOT SETTLED: whether wave 3 (Flood / Sentinels on the COVENANT team, the old tests' setting)
+  spawned -- the waves were not told apart. It does not matter for Incursion: the pass writes the
+  faction's own team (0), never the old character's.
+- Sentinels died too fast to see their weapons; Sentinels holding other weapons is already
+  established by the Armed passes (user: fine either way). Enforcer vs aggressor not told apart.
+- Brutes looked UNARMED. Not a missing teach: the kit Brute graph has `pistol` in combat
+  (h2_graph_teach, the Spike Rifle, 2026-10-22) and Brutes held the pistol-class Boltshot in its
+  Armed boot 8. Likely BERSERK (Halo 2 Brutes drop the gun and charge when packmates die; the
+  one-shot Carbine kills fast). An observation: check in a later boot that they spawn holding it.
+- Halo 2 test A is DONE. Still owed from Phase 2 step 2: the Phantom seat test (who leaves a
+  dropship; 01b has none). Steps 3-5 (kit pass on all 13 + rebuild, cards) wait for every Halo 2
+  port to be done (user rule) and for Phase 1.
+- The Armed-test guard (h2_port_test_map: no Flood / Sentinels off their native levels) rests on
+  the old wrong conclusion; lifting it = replace_start writing team 0 for Flood / Sentinel targets.
