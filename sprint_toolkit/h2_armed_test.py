@@ -56,16 +56,30 @@ BASE_CHAR = {'Grunt': 'grunt', 'Jackal': 'jackal', 'Elite': 'elite', 'Brute': 'b
 PER_SPECIES = 2
 #: species dealt into squads of their own on team 0 (replace_start)
 WILD = ('Flood Combat Form', 'Sentinel')
+#: THE FIRST ENCOUNTER, BY THE LEVEL'S SCRIPT (the Scattershot, C5 boot 2b on The Arbiter, 2026-12-18, user: 'None of
+#: the species early in the map. If we test them, you have to replace the normal enemies. There is no reason to go
+#: through multiple encounters'): distance from the player start picks the wrong squads where the start is far from
+#: the first fight. 04a: the start is ~180 wu from the recycling centre; the nearest squad, bday_party (23 wu), is the
+#: Grunt Birthday Party Easter egg (placed inside vol_grunt_bday, its script woken in the dogfight segment);
+#: rec_center_heretic_06 / grunts_07 (61 wu) come later. Per level: the enemy squads in the order the level's
+#: script ai_places them (h2_script_dump: 04a's recycling_center_start), dealt FIRST and ONE species a squad --
+#: `ai_place <squad> <n>` places only n of its locations, so a mixed squad could show one kind. Levels not listed
+#: keep the distance order
+START_SQUADS = {
+    '04a_gasgiant': ('rec_center_heretic_01', 'rec_center_heretic_02', 'rec_center_grunts_01',
+                     'rec_center_grunts_02R', 'rec_center_grunts_02L'),
+}
 
 
-def replace_start(m, hp, enemies):
+def replace_start(m, hp, enemies, level=None):
     """THE ARMED TEST LAYOUT (user, 2026-10-21: 'replace enemies to test them all quickly at the
     start'; memory halo-test-enemy-placement): the enemy squads nearest the first player starting
     location (on foot: no vehicle) become the tested types, round robin PER STARTING LOCATION until
     each has PER_SPECIES units --
     the squad's character, every location's own character, location variants cleared (a variant
     is per species). Story characters, bosses, Hunters and Sentinels are never touched. Flood and
-    Sentinel targets fill squads of their own, on team 0."""
+    Sentinel targets fill squads of their own, on team 0. `level` (the map's basename): its
+    START_SQUADS go first, one species each."""
     import math
     import h2_enemy_weapons as E
     base = hp._scnr_base(m)
@@ -103,6 +117,13 @@ def replace_start(m, hp, enemies):
         d = min(math.dist(p0, struct.unpack_from('<fff', m.data, l + 4)) for l in locs)
         cands.append((d, sq, locs, team))
     cands.sort(key=lambda x: x[0])
+    # START_SQUADS first, in the script's order (stable: the rest keep the distance order)
+    listed = [s.lower() for s in START_SQUADS.get(level or '', ())]
+
+    def _name(sq):
+        return m.data[sq:sq + 0x20].split(b'\0')[0].decode('latin-1').lower()
+    if listed:
+        cands.sort(key=lambda x: listed.index(_name(x[1])) if _name(x[1]) in listed else len(listed))
     # PER LOCATION, not per squad (the AR pilot, 2026-10-21 -- 04a's first --armed all: whole
     # squads by distance gave the Brutes / Jackals / Drones squads the level's script places LATER,
     # and the user met only Elites and Grunts): the species are dealt round robin over the
@@ -123,6 +144,8 @@ def replace_start(m, hp, enemies):
         first = next((u for u in order if count[u[0]] < PER_SPECIES), order[0])
         wild = first[0] in WILD
         kind = [u for u in order if (u[0] in WILD) == wild]
+        if _name(sq) in listed:
+            kind = [first]                      # a START_SQUADS squad: one species (ai_place counts)
         got = []
         for l in locs:
             short = [u for u in kind if count[u[0]] < PER_SPECIES]
@@ -281,7 +304,8 @@ def arm(map_path, weapon, species, share=1.0, out=None, balanced=True, m=None, r
         raise SystemExit('%s is not in the weapon palette of %s' % (weapon, map_path))
     sys.path.insert(0, HERE)
     import ai_firing_profile as A
-    layout = replace_start(m, hp, list(cards)) if replace else []
+    layout = replace_start(m, hp, list(cards), level=os.path.splitext(os.path.basename(map_path))[0]) \
+        if replace else []
     rows = layout + E.apply(m, hp, {'cards': cards, 'balanced': [weapon] if balanced else []},
                    registry=A._plugins()('Halo 2'), salt=os.path.basename(map_path))
     if own:
