@@ -179,8 +179,12 @@ PORT = {
         # front (the shot start, step 4)
         # BOOT 1e (user: still too close -- video) -> 0.10 (7.8 units past the tip; along the barrel a step moves the flash
         # ~20 px on screen, the gun's front still covers part of it)
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.10, 0.0, 0.015)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.10, 0.0, 0.015))},
+        # BOOT 1g-1i, CALIBRATED BY POKE (the FP model's markers moved in the staged map): forward never read as moving
+        # (along the barrel a step is ~20 px); +6 cm UP took the flash from 'inside the gun' to 'around the muzzle' /
+        # 'a bit higher', +4.5 cm 'slightly right and down' -> +5.25 cm up, 1 cm left. The FP flash draws LOW in game
+        # (C2's rule said ~3 cm; here ~5): the marker sits 6.75 cm above the bore line to show the flash AT the muzzle
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.10, 0.01, 0.0675)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.10, 0.01, 0.0675))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['scattershot', r'scattershot\fp_scattershot'],
@@ -291,7 +295,17 @@ PORT = {
                         '0121000080d0ff000000803f000000003090ff000000803f0000803f'),
                        (FX + r'\scattershot_super_detonation.effect',
                         '01200000ff80ff000000803f00000000ffffffff0000803f0000803f',
-                        '012000001e80ff000000803f00000000ffffffff0000803f0000803f')],
+                        '012000001e80ff000000803f00000000ffffffff0000803f0000803f')] + [
+            # BOOT 1i (user: 'Second burst is gone ... I can still see the green flash'): the FP flash (system 0, both
+            # emitters) lives ONE tick (0.1 -> 0.03 s): the burst came from its 2nd / 3rd tick (the video: 3 frames, the
+            # burst from frame 2, while the gun kicks 4.65 cm back in one frame). The lifespan function is byte-identical
+            # in all five emitters (3P too), so each FP one is found beside system 0 emitter 0's UNIQUE size (1.5 - 2):
+            # emitter 0's lifespan just BEFORE it, emitter 1's the first AFTER it ('within' keeps a re-run off the 3P ones)
+            (FX + r'\scattershot_fire.effect', '01000000cdcccc3dcdcccc3d00000000000000000000803f0000803f',
+             '010000008fc2f53c8fc2f53c00000000000000000000803f0000803f',
+             {'before' if k == 0 else 'after': '010100000000c03f0000004000000000000000000000803f0000803f',
+              'within': 256 if k == 0 else 512})
+            for k in (0, 1)],
         'wiring': [
             (WP, 'hlmt', SG + r'\shotgun', SS + r'\scattershot', 'world model'),
             # (the shotgun .model names mode / coll / jmad by ONE pooled path: nth 0 each; its 3P weapon graph `jmad` stays
@@ -409,7 +423,12 @@ PORT = {
             # FP gun, revealed by this gun's 4.5 cm kick (the Suppressor's small kick never showed it) -> the FP system in WORLD
             # coordinates (0; Bungie's shotgun draws its FP smoke so): it stays where it was born. A DIAGNOSTIC too: a burst
             # still there is not the FP flash
-            (FX + r'\scattershot_fire.effect', 'coordinate system', 'particle systems', 0, 0, 0),
+            # BOOT 1f-1i (pokes on the staged map, h2_map_poke): WORLD removed the burst but the flash stayed where it was
+            # born ('when I move it's where it was created') -- every Bungie FP flash is LOCAL (shotgun, SMG, BR, magnum,
+            # carbine, needler, plasma rifle, brute shot, sniper, beam rifle; world = smoke / casings only), and at a walk the
+            # camera moves up to 7.5 cm a tick -> back to LOCAL (1); the burst is killed by a ONE-TICK lifespan instead
+            # (byte_edits, step 3). The burst is NOT the 3P gun (its marker poked 15 cm left: the burst stayed right)
+            (FX + r'\scattershot_fire.effect', 'coordinate system', 'particle systems', 0, 0, 1),
             # THE SHARD (the needler's clone): Halo 4's 75 -> 10 wu/s over its first 2 - 3 wu, unguided, the fuse 0.15 -
             # 0.5 s started IMMEDIATELY (a free shard dies at ~3.2 - 6.7 wu), minimum velocity 5, range 26 (a cap)
             (PJ, 'initial velocity', '', 0, 0, 75.0),
