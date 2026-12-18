@@ -994,3 +994,19 @@ the ground positions (Halo 3 has no aerial-only bit); do infection forms revive 
 - Nearest squads: Sentinels x6 (50 wu), hostile Marines on the Heretic team (65 wu, a hostile
   squad: Insurrection's real case), an Elite (96), Hunters + Drones (102, 8 locations), native,
   infection x4 + carriers, Flood combat. Allies at the start as in A.
+
+**HALO 3 TEST B RESULT (user, 2026-12-18):**
+- **SENTINELS FLY with bit 15.** Halo 3's engine honours ODST's Movement Flags bit 15 "Only Use
+  Aerial Firing Positions" although Halo 3's plugin names no such bit. **HALO 3 FLYER DESIGN = ODST's:**
+  airborne copies of the ground positions (kit pass into the scenario AND the master AI resource,
+  then the post-build fix) + bit 15 on the flyer character + sentinel_gun range 20 / combat 6-14.
+- Hostile Marines (Heretic team, in a hostile squad) spawn and fight -- they fought the Sentinels.
+- Hunters and Drones spawn; the DRONES FLY (no bit needed: they fly on the copies).
+- Infection forms REVIVE corpses.
+- Still open: the allied Flood combat Elite and Elite at the start do not move with the group
+  (same as A); the allied Brute and Marines of the same squad do. Both are Elite-bodied, so the
+  suspects are the Elite body's size on the start's narrow paths, or the Elite characters' own
+  behaviour as Human-team allies -- not the objective (no task filters).
+- With A: every species Halo 3 lacks on Sierra 117 spawns and acts there once resident; teams
+  written on the squad decide the fights. Halo 3's groundwork for Incursion is done, apart from
+  the all-nine kit pass (Phase 2 step 3) and the allied-Elite question.
