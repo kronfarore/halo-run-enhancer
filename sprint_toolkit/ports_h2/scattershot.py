@@ -113,7 +113,7 @@ PORT = {
     'wave': 'C5',
     'name': 'Scattershot',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': SW + r'\storm_spread_gun',
     'reservations': {
         'message_prefix': 'ss2',

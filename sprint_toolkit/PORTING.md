@@ -4483,6 +4483,71 @@ Quarantine Zone (Armed Flood / Sentinel at share 1). Every point confirmed by th
 * ARMED: Halo 4 m020 #16 over the Carbine (special fire 0, the AI never zooms); two-handed: shieldless Jackals, the Grunt
   half rate. Elite, Grunt, Jackal, Brute, Drone, Flood, Sentinel carry / fire / drop; Marine / Elite / Grunt trades.
 
+### Halo 2: the Scattershot, wave C5 (2026-12-17 / 12-18) -- the Halo 4 route's first shotgun: a measured shell reload, bouncing shards, a one-tick FP flash, the Arbiter's two thumbs
+
+Halo 4's Scattershot (`ports_h2/scattershot.py`), alone, on the C1-C4 route. Weapon donor Halo 2's SHOTGUN (latch,
+magazine, pellets: 12 -> 5 rounds, 10 -> 6 projectiles; 3P rifle / sg), the NEEDLER's shard as the projectile (super
+combining), C3's orange impact chain cloned whole (impact, fizzle, soft terrain, scorch, streak), the Shotgun's HUD with
+Halo 4's shell pip; Halo 4's model, FP animations (both species), Wwise sounds, CUI spread reticle and numbers. 15 boots,
+CLASSIC (three of them live pokes of the staged map): Outskirts (boot 0 the stock shotgun's reload probe; 1-1j Original:
+reload, FP, flash; Marine trade), The Arbiter (2-2d Balanced: Armed Elite / Grunt / Sentinel, then Jackal shieldless /
+Brute / Drone / Flood at share 1, Elite trade, the Arbiter's hand). Every point confirmed by the user.
+
+* 4a (user): the SHOTGUN yardstick (both games have it). Balanced 4 shards x 18.857 (6 x 12 by the plain count ratio),
+  the cone by the Shotgun ratio (10.67-23.33), magazine 10 / 30 / 40, reload 0.525 s (the animation x0.75 + its own
+  balanced reload sound), the Shotgun's aim; the SUPER DETONATION ported and ratioed by the per-shot factor, its count
+  4 shards Balanced (field 3) / 6 Original (field 5). The HUD's 10-pip sequence rides the Balanced magazine (index 1).
+  h2_ss_ttk_4a.py, reports/h2_scattershot_4a.md / _5b.txt; catalog 24 rows (0b3155bd).
+* THE SHELL RELOAD, MEASURED (h2_reload_probe.py, new, read-only; reports/h2_reload_probe.jsonl): the stock shotgun's
+  reload_enter adds no round; one continue a round, the PACE = the continue animation's length (16 fr = 0.533 s, not the
+  tag's 0.4 s), the round added one tick after each continue ends; then the exit. On the port graph (EACH LABEL ITS OWN
+  animation, so the probe names the label): Halo 2 asks reload_continue_EMPTY only for the first shell of an empty
+  magazine, reload_continue_FULL for every other, reload_exit at the end -- exit_empty / exit_full / reload_empty /
+  reload_full never. Not Halo 1's shape (enter = cycle 1, reload-full for the last). The user's B: the empty reload's
+  first shell = Halo 4's shell + chamber_1 (the pump; +1.3 s on an empty reload only).
+* THE SHARDS: Halo 4's shard carries Halo 2's needler table as `old material responses` beside its own NEWER `material
+  response` (4 rows); Halo 4 reads the newer -> written: world bounce (chance 1, 0-90 deg, never against units), units
+  attach, Hunter armour bounce; zero-valued fields pinned by anchors. Super count: Halo 2 detonates ABOVE its count
+  (B2) -> field = wanted - 1. The player's own shards supercombine on enemies with no patch (B2's gates are for shards
+  stuck IN the player).
+* FP ANIMATIONS (kind 'h4'; new opt-ins, each proven): source_events 'frames' (no frame events on the reloads: Halo 2
+  counts a round at a keyframe); `start_from` (Halo 4's reload_enter starts 6.5 cm off idle -> eased out of idle);
+  fire_1 `cut` (Halo 4's 24-frame fire returns INTO idle at ~3 deg a frame -- Halo 4 blends the next state -- and any
+  resampling, `retime` included, stops dead on arrival: frames 0-8, the kick, held and bent into idle by end_into over
+  8); the exits = the shell loop's pose held 15 frames and eased into idle. FP position model_offset z -0.04 (user).
+* THE FP FLASH (boots 1c-1j): the FP flash (system 0, 'only in first person', the SMG's via the Boltshot clone) is
+  placed by the FP model's primary_trigger / muzzle_flash marker and drew ~5 cm LOW; forward marker moves never read on
+  screen (~20 px a step along the barrel). Calibrate by POKING the staged map (h2_map_poke; MCC re-reads the map at
+  level start) -- a control colour proves which marker places it: final (0.10, 0.01, 0.0675). The second burst right of
+  the gun = the same particles' ticks 2-3 (lifespan 0.1 s = 3 ticks) while this gun kicks 4.65 cm in ONE frame. WORLD
+  coordinates removed it but left the flash where it was born (the FP camera moves up to 7.5 cm a tick at a walk; every
+  Bungie FP flash is LOCAL, world only for smoke / casings) -> LOCAL + a ONE-TICK lifespan (0.03) by anchored byte_edits.
+  The map DEDUPLICATES function data (that 0.1 lifespan: 108 refs; colour runs shared by FP and 3P): a poke re-points a
+  property's pointer to an existing constant rather than writing a shared value.
+* THE LOOK: decal_lift 0.06 (the glow bars 0.7 mm off the body); the per-shot bar flare = the glow map in the flash
+  colour + self_illum_color as a transition on `illumination` (measured: weapon +0x1C0 = 1.0 on a shot, back to 0 over
+  0.5 s); the flash colour pale (255 / 230 / 160) because the rest colour's red was already full. Halo 4's patterned
+  full-bar glow dropped (user). The shot start at the barrel TIP (0.38, -0.046, -0.059): a marker-measured start sat
+  inside the bore and the six glowing shards spawned inside the gun; re-measured after every FP move.
+* THE ARBITER'S HAND (boots 2-2d): hand_offset_anims is keyed by the SOURCE animation (the retarget runs before the map's
+  renames) -- keyed by Halo 2 names, fire_1 (Halo 4's fire_1:var1), the second fidget and the pump had no offset and
+  the hand jumped 2.2 units into the gun on every shot. A vertex COUNT cannot judge a grip: moving the hand out cleared
+  the count and left it 'off the gun' (palm 4.5 under). At the Chief's own wrist the palm sits on the underside (-0.27)
+  and the culprits were the two thumbs: the Elite's l_pinky is a second thumb at the palm's base; along the Chief's
+  little finger (up the far side of Halo 4's fat fore-end) it rose through the gun -> `finger_from` (new): along the
+  Chief's index, under the gun. The thumb along the index hid ('shouldn't they be somewhere?') -> its own Chief thumb
+  turned 15 deg outward about the gun's up axis, `finger_turn` (new; the axis in the hand's frame): visible along the
+  gun's side like the Chief's. Measure with h2_fp_hand_check palm + per-digit counts, and look (orthographic views).
+* ARMED: Halo 4 m020 #18 over the Shotgun with the SHOTGUN's distances (max 6, combat 0.5-4, first burst 0.1-0.25):
+  enemies fire from mid-close range and do not close in -- Halo 2's Shotgun behaviour (closing in is the character's:
+  the Flood rush, mostly to melee). Two-handed: shieldless Jackals, the Grunt half rate. Elite, Grunt, Jackal, Brute,
+  Drone, Flood, Sentinel carry / fire; Marine and Elite trades. THE TEST LAYOUT (h2_armed_test `START_SQUADS`, new): The
+  Arbiter's start is ~180 wu from its first fight and the nearest squad was the Grunt Birthday Party Easter egg; a
+  listed level's first-encounter squads (its script's ai_place order, h2_script_dump) go first, one species a squad.
+* SOUNDS: h4_bank from spread_gun_player into the seed's 8 slots; the gun's sounds -2 dB (user); port_volume
+  'Scattershot' 0.19 (entries -5.19 / -3.19 dB, headroom 3.19 dB); KEEP the Shotgun's ammo pickup.
+* TRAP: `timeout N python ...` in Git Bash runs the Windows Store python alias -- every line of output lost, rc 0.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

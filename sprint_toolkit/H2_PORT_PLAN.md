@@ -2223,3 +2223,63 @@ close-out re-check (2026-12-17), when 4b lists 3 / 4 / 5 were also decided row b
 tags but the weapon's 'old message index' by name: the port's own lines; bounding radius 0 / rider transfer 0.5 written),
 5b reports/h2_lightrifle_5b.txt, fire rule k 1.0577 by hand, catalog 24 rows (2ea84ef), AI entry (m020 #16), port_backup
 F:\HaloPortBackups (lightrifle-h2-final), enhancer hand-off in the shared notes (`c4_lightrifle_progress.md`).
+
+## C5: what the Scattershot taught (2026-12-17 / 12-18, Step 13 alone, the Halo 4 route's first shotgun, DONE) -- for the Halo 4 ports after it
+
+Halo 4's Scattershot is a complete Halo 2 port: `ports_h2/scattershot.py`. Tested in game, CLASSIC, 15 boots (three of
+them live pokes of the staged map): Outskirts (boot 0 the stock shotgun's reload probe; 1-1j Original: the reload, the FP
+pose and seams, the FP flash; Marine trade), The Arbiter (2-2d Balanced: Armed Elite / Grunt / Sentinel, then Jackal
+shieldless / Brute / Drone / Flood at share 1; Elite trade; the Arbiter's hand). Every item confirmed by the user.
+Residency: palette entry in all 13; ships with the batched rebuild. PORTING "Halo 2: the Scattershot, wave C5" is the
+recipe; the shared notes' `c5_scattershot_progress.md` the log.
+
+**Step 4a (user):** the SHOTGUN yardstick; Balanced 4 shards x 18.857 (the plain count ratio), the cone by the Shotgun
+ratio, magazine 10 / 30 / 40, reload x0.75; the super detonation ported and ratioed, its count 4 shards Balanced / 6
+Original (field = wanted - 1: B2's rule, HELD).
+
+**Earlier rules, exercised here -- all HELD:** pin the FP base; Halo 4 blends / Halo 2 cuts (start_from, end_into, cut:
+no seam left); h4_bank; the CUI reticle; the Armed rules for a two-handed port; C3's impact chain cloned whole (glass
+orange in game; soft terrain field-identical to C3's confirmed chain); C4's 'a second barrel shares the magazine' not
+exercised (one barrel). Three observations now seen on a SECOND port -> **RULES**:
+- **Glow surfaces that ride the body z-fight** (C4): the bars sit 0.7 mm off the body here -> geometry `decal_lift` from
+  the start.
+- **A Halo 4 shot start measured from a marker can sit INSIDE the bore** (C4's primary_trigger 1.2 cm in): here the six
+  glowing shards spawned inside the gun -> the barrels' `first person offset` at the barrel TIP, re-measured after every
+  FP move (model_offset moves the tip).
+- **The FP flash draws LOW** (C2 ~3 cm, here ~5 cm): the FP model's primary_trigger / muzzle_flash marker places it ->
+  lift that marker, CALIBRATE BY POKE (h2_map_poke on the staged map; a control colour shows which marker draws it).
+
+**New observations (one port each):**
+- **Halo 2's shell reload, measured** (h2_reload_probe.py): enter adds no round; one continue a round at the continue
+  ANIMATION's pace; continue_EMPTY only for an empty magazine's first shell, continue_FULL for the rest, reload_exit at the
+  end; exit_empty / exit_full / reload_empty / reload_full never. Give each label its own animation and the probe names
+  it. A shotgun from another game: measure, then map.
+- **The extra FP flash was the flash's own later ticks** during a big ONE-frame kick (4.65 cm): lifespan 0.1 s = 3 ticks.
+  World coordinates hide it but leave the flash where it was born (every Bungie FP flash is LOCAL) -> local + a ONE-TICK
+  lifespan by anchored byte_edits. C2-C4 carry the same flash (suppressor_fire -> boltshot_fire -> light_rifle_fire /
+  scattershot_fire, 0.1 s) unchanged: their small kicks never showed it. The built map DEDUPLICATES function data (one 0.1 lifespan: 108 refs): poke a pointer, never a shared value.
+- **A big-kick fire animation** (Halo 4 blends its 24-frame fire into idle at ~3 deg a frame): every resampling stops dead
+  on arrival -> `cut` (the kick, held, bent into idle by end_into).
+- **The Dervish's wrist offset is keyed by the SOURCE animation** (h1_fp_retarget runs before the map's renames): a port
+  that renames its source animations must key them by the Halo 4 name, or those animations jump.
+- **A vertex count cannot judge a grip**: the fewest-inside wrist offset hung the palm 4.5 under the gun ('off the gun').
+  Judge the palm on the underside (h2_fp_hand_check palm) at the CHIEF'S wrist first, then the digits one by one. The
+  Elite's l_pinky is a SECOND THUMB at the palm's base: along the Chief's little finger it can rise through a fat
+  fore-end -> `finger_from` / `finger_turn` per digit; keep a thumb visible where the Chief's is (user).
+- **An AI shotgun in Halo 2 does not close in**: the Shotgun's distances give mid-close fire; closing in is the
+  character's (the Flood rush, mostly to melee) -- Halo 2's own behaviour, kept.
+- **The Armed test layout must replace the FIRST FIGHT**: The Arbiter's nearest squad by distance is the Grunt Birthday
+  Party Easter egg (the start is ~180 wu from the first fight) -> h2_armed_test `START_SQUADS` (04a listed; add a level
+  when its test misses: h2_script_dump's startup chain gives the ai_place order).
+
+**New to the kit (opt-in, proven by narrowed proofs, all byte-identical old vs new):** h2_reload_probe.py (read-only);
+h2_port_fp_anims source_events 'frames' (ss1), `start_from` (ss2), `retime` (ss3 / ss4), `cut` (ss5), `finger_from`
+(05b995b5: LightRifle 16 / Flamethrower 14 Dervish files), `finger_turn` (26e3e6f9: LightRifle 16 / Storm Rifle 18);
+h2_port_weapon `byte_edits` used with anchors for a duplicated function; h2_armed_test `START_SQUADS` (62e731b0: Outskirts
+and Cairo Station layouts byte-identical); port_volume 'Scattershot' 0.19 (the next port 0.20).
+
+**Closed:** checks on the built Arbiter (refs 0 problems, sounds all OWN + the KEEP shotgun_ammo, headroom 3.19 dB, the
+FP flash confirmed, glyph U+E14E captured (b172e58b), resident), 4b re-run (list 2: every row a recorded decision;
+written values read back = Halo 4's own), 5b reports/h2_scattershot_5b.txt, catalog 24 rows (0b3155bd), AI entry (m020 #18
+over the Shotgun), port_backup F:\HaloPortBackups (scattershot-h2-final), enhancer hand-off in the shared notes
+(`c5_scattershot_progress.md`).
