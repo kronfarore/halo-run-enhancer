@@ -69,7 +69,12 @@ FLASH = (1.0, 0.902, 0.627)
 GUN = ('gun', 'end_top', 'end', 'end_low', 'cartridge', 'base_float', 'base_low', 'mid', 'end_float', 'mid_top', 'base_top')
 NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
 # the Dervish's left wrist offset (gun frame, wu: out, down) -- the SAW's / Storm Rifle's / Suppressor's / LightRifle's
-DERVISH_LEFT = (0.0, 0.01, -0.02)
+# (0, 0.01, -0.02); BOOT 2 (04a, user: 'one finger is inside the weapon', a screenshot of the idle): the thumb's and the
+# lower thumb's (pinky's) tips sat in the gun's left side (h2_fp_hand_check clip, idle, l fingers: the Dervish 1489 verts
+# against the Chief's 347; thumb_tip 586, pinky 504). A scan of extra wrist offsets (the hand moved rigidly in the gun's
+# frame): 0.5 out leaves both, 0.75-1.0 out clears both (total 252-295), 1.25 out pushes the index / ring tips in ->
+# one unit further out, half a unit lower
+DERVISH_LEFT = (0.0, 0.02, -0.025)
 # the Halo 4 FP skeleton less what Halo 2's masterchief arms lack (every storm_fp graph shares the rig)
 DROP = (['pedestal', 'aim_pitch', 'aim_yaw'] +
         ['%s_%s' % (s, n) for s in 'lr' for n in
@@ -817,21 +822,25 @@ PORT = {
                 'repose': 'direction',
                 'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
                                  'anims': ['first_person:posing:var0', 'first_person:posing:var1']},
+                # hand_offset_anims is keyed by the SOURCE (Halo 4) animation: h1_fp_retarget runs before the map's
+                # renames. BOOT 2 (04a): keyed by the Halo 2 names, fire_1 (Halo 4's fire_1:var1), the second fidget
+                # (Halo 4's posing:var2) and the pump (chamber_1: the empty reload's tail, exit_empty) carried NO wrist
+                # offset -- the hand jumped 2.2 units up into the gun on every shot (gun-frame l_hand at frame 0: idle
+                # 3.16 / -0.85, fire 2.16 / 1.15). The exits (exit_full, reload_exit) are the shell loop held: its key.
+                # reload_enter now fades back OUT too ('out' 6): it runs into the loop, which starts at the full offset
                 'retarget': {'hand_offset_anims': dict(
                     {a: {'l': DERVISH_LEFT} for a in (
-                        'first_person:idle', 'first_person:posing:var0', 'first_person:posing:var1',
-                        'first_person:fire_1', 'first_person:moving', 'first_person:look')},
-                    **{a: {'l': DERVISH_LEFT, 'edges': e} for a, e in (
-                        [(c, {'in': 6, 'out': 6}) for c in CONT] + [
-                        ('first_person:reload_enter', {'in': 6}),
-                        ('first_person:exit_empty', {'out': 10}),
-                        ('first_person:exit_full', {'out': 6}),
-                        ('first_person:reload_exit', {'out': 6}),
+                        'first_person:idle', 'first_person:posing:var1', 'first_person:posing:var2',
+                        'first_person:fire_1:var1', 'first_person:moving', 'first_person:look')},
+                    **{a: {'l': DERVISH_LEFT, 'edges': e} for a, e in [
+                        ('first_person:reload_continue_empty', {'in': 6, 'out': 6}),
+                        ('first_person:chamber_1', {'in': 6, 'out': 10}),
+                        ('first_person:reload_enter', {'in': 6, 'out': 6}),
                         ('first_person:melee_strike_1', {'in': 6, 'out': 8}),
                         ('first_person:melee_strike_2', {'in': 6, 'out': 8}),
                         ('first_person:throw_grenade', {'in': 8, 'out': 8}),
                         ('first_person:ready', {'out': 8}),
-                        ('first_person:put_away', {'in': 3})])})}},
+                        ('first_person:put_away', {'in': 3})]})}},
         },
         'weapon_dir': SS + r'\fp_scattershot',
     },
