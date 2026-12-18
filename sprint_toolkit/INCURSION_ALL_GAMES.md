@@ -893,3 +893,28 @@ of the map (grow_block). 406 positions (4 airborne) -> 808 (406 airborne). Map m
 Ground units share these areas with the copies (ODST boot 6: half-airborne areas were fine for
 them). If the Sentinels now fly, Halo 2's flyer route = airborne copies in the converted squads'
 zones (patch time: grow_block, no space limit in Halo 2) -- no rebuild needed.
+
+**TEST C RESULT (user, 2026-12-18):**
+- Start: the allied Sentinels FLY above the ground (they cannot follow the player the way Marines do
+  -- the ceiling is too low -- which is fine).
+- Wave 1: the hostile Marines (Heretic team) spawn, MOVE AND FIRE from the floor spawn. Test B's
+  passive Marines were the perch spawn, not the team: **Insurrection's team change works.**
+- Wave 2: Sentinels flying, moving in and firing (4 seen of 8) despite the lower ceiling.
+- Wave 3: 7 Sentinels STUCK at the upper door.
+- Wave 4: not fully seen -- most dead from infighting before the user got there.
+
+**HALO 2 FLYER ROUTE (settled by C):** airborne copies of the converted flyer squads' zone (ground
+positions +3 wu, 0x40 cleared, cover bits kept; area runs rebuilt), written at PATCH TIME on the
+cache map with grow_block (Halo 2 has no slack limit: the block moves to the end of the map). No
+level rebuild. Ground units keep every position.
+
+Why wave 3 stuck (measured on the test map): the squad spawns on the upper perch (z 5); its order
+`1st_cov_wv3` holds the floor areas (z 3) that wave 2 flew in PLUS two perch areas (49, 50; ground
+z 5, copies z 8). The Covenant who normally spawn there jump down (a ground path with a jump);
+a flyer has no such link, and stays on the perch areas. Rule for the cards: a flyer conversion of a
+squad that spawns on a perch / behind a door may stay there -- acceptable, or skip such squads
+(spawn-height vs order-area check) when Phase 1 is written.
+Wave 4 open: wave 3's live Sentinels (team Sentinel, hostile to Flood and Covenant both) were
+firing into the wave-4 spawn, so "infighting" cannot tell whether the Flood on the Covenant team
+fought the Jackals. The case the skulls need -- another species on the PLAYER's team (B) and Humans
+on Betrayal's team (C) -- is confirmed; Flood on the Covenant team is not part of any skull design.
