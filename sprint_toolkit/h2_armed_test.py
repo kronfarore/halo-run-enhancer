@@ -54,6 +54,8 @@ BASE_CHAR = {'Grunt': 'grunt', 'Jackal': 'jackal', 'Elite': 'elite', 'Brute': 'b
              'Flood Combat Form': 'floodcombat_elite', 'Marine': 'marine',
              'Sentinel': 'sentinel_aggressor'}
 PER_SPECIES = 2
+#: species dealt into squads of their own on team 0 (replace_start)
+WILD = ('Flood Combat Form', 'Sentinel')
 
 
 def replace_start(m, hp, enemies):
@@ -62,7 +64,8 @@ def replace_start(m, hp, enemies):
     location (on foot: no vehicle) become the tested types, round robin PER STARTING LOCATION until
     each has PER_SPECIES units --
     the squad's character, every location's own character, location variants cleared (a variant
-    is per species). Story characters, bosses, Hunters and Sentinels are never touched."""
+    is per species). Story characters, bosses, Hunters and Sentinels are never touched. Flood and
+    Sentinel targets fill squads of their own, on team 0."""
     import math
     import h2_enemy_weapons as E
     base = hp._scnr_base(m)
@@ -105,22 +108,39 @@ def replace_start(m, hp, enemies):
     # and the user met only Elites and Grunts): the species are dealt round robin over the
     # STARTING LOCATIONS of the nearest squads, so the first squads to spawn carry the mix; every
     # location's character is written (one left at -1 would fall back to the squad's)
-    rows, k, need = [], 0, PER_SPECIES * len(usable)
+    # FLOOD AND SENTINELS GET SQUADS OF THEIR OWN ON TEAM 0 (Incursion test A, Cairo Station,
+    # 2026-12-18): palette-added Flood and Sentinels DO spawn in Halo 2 with team 0 (the
+    # character's own). The old 'they never spawn' (h2_port_test_map's guard, 2026-11-22) came
+    # from this writer putting them on the converted squad's old team (Covenant). A squad is
+    # one kind -- Flood / Sentinel (team 0) or the rest (its old team, below) -- never mixed
+    n = len(usable)
+    count = {e: 0 for e, _i in usable}
+    rows, k = [], 0
     for d, sq, locs, team in cands:
-        if k >= need:
+        if all(c >= PER_SPECIES for c in count.values()):
             break
+        order = [usable[(k + j) % n] for j in range(n)]
+        first = next((u for u in order if count[u[0]] < PER_SPECIES), order[0])
+        wild = first[0] in WILD
+        kind = [u for u in order if (u[0] in WILD) == wild]
         got = []
         for l in locs:
-            e, ci = usable[k % len(usable)]
-            if k == 0 or not got:
+            short = [u for u in kind if count[u[0]] < PER_SPECIES]
+            e, ci = (short or kind)[0]          # the next one still short, else round robin
+            if not got:
                 struct.pack_into('<h', m.data, sq + 0x36, ci)
             struct.pack_into('<h', m.data, l + 0x20, ci)
             struct.pack_into('<I', m.data, l + 0x30, 0)
             got.append(e)
-            k += 1
+            count[e] += 1
+            k = (usable.index((e, ci)) + 1) % n
+            i = kind.index((e, ci))
+            kind = kind[i + 1:] + kind[:i + 1]
+        if wild:
+            struct.pack_into('<h', m.data, sq + 0x24, 0)
         # keep the squad on ITS side: a Team of 0 means 'the character's team', so a hostile
         # Sentinel squad turned into Elites would join the Arbiter -- write the team it had
-        if team is not None and team > 0:
+        elif team is not None and team > 0:
             struct.pack_into('<h', m.data, sq + 0x24, team)
         nm = m.data[sq:sq + 0x20].split(b'\0')[0].decode('latin-1')
         rows.append({'tag': 'scnr squads', 'field': 'Test layout: %s' % nm, 'ok': True,

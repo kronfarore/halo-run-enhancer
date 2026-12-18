@@ -815,3 +815,29 @@ in a hangar. DEPLOYED 2026-12-17 (live 01b backed up to E:\HaloBackups\h2_port_t
   port to be done (user rule) and for Phase 1.
 - The Armed-test guard (h2_port_test_map: no Flood / Sentinels off their native levels) rests on
   the old wrong conclusion; lifting it = replace_start writing team 0 for Flood / Sentinel targets.
+
+**TEST B: Cairo Station again (user, 2026-12-18: "test changing their factions again, because the
+faction change skulls depend on it"; re-check the Brutes and the species not told apart).** Same build
+(`h2_incursion_test.py layout b`, no rebuild), every wave ONE look, every team WRITTEN the way the
+faction skulls write it:
+
+| when | squads -> | team | weapon |
+|---|---|---|---|
+| start | 1st_hum_floor_mar (the floor Marines): Flood Combat Elite, Sentinel, Elite | Human (2): allies of another species | kept BR / SMG |
+| 1 | wv1_grt 5 + wv1_elt 2: Brutes only | own (0) | kept plasma pistol / plasma rifle |
+| 2 | wv2_grt 6 Flood Combat Elites; wv2_elt 2 small Sentinels | Flood (4); Sentinel (5) | kept pistol; beam |
+| 3 | wv3_grt 5 Marines; wv3_elt 3 Sentinel Enforcers (the big ones) | Heretic (6) = Halo 2's Betrayal team (Insurrection); Sentinel (5) | kept pistol; -1 |
+| 4 | wv4_grt Flood Combat Humans + carriers x3 each; wv4_cmp Hunter; wv4_elt 2 Jackals | COVENANT (3) for the Flood; own for the rest | pistol on the Humans; -1; kept plasma rifle (taught) |
+
+What it answers: allies of another species stay on the player's side and fight (the skulls convert
+allies too); explicit faction teams 4 / 5 / 6 spawn and fight each other; Brutes spawn holding their
+gun (watch them before firing: berserk follows dead packmates); Flood Elites and Enforcers seen on
+their own; wave 4 settles the old question -- Flood on the Covenant team: if they spawn and leave
+the Jackals and Hunter alone, the Covenant team was NOT why the Armed tests' Flood never spawned.
+DEPLOYED 2026-12-18 (live md5 f5bbf52d; the original 01b still on E:\HaloBackups\h2_port_test).
+
+**ARMED GUARD LIFTED (user, 2026-12-18).** `h2_port_test_map` no longer refuses Flood / Sentinels off
+their native levels; `h2_armed_test.replace_start` deals them into squads of their own on team 0
+(Covenant squads keep their old team, as before). Checked on a copy of the 01b build: Covenant squads
+team 3, the Flood / Sentinel squad team 0. Not yet booted on a level with a master AI resource.
+Real runs still field Flood / Sentinels only where a level has them until Halo 2's all-13 kit pass.

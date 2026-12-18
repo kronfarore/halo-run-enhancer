@@ -4,7 +4,7 @@ character palette, the first fight's four Covenant waves turned into the test sp
 
     python h2_incursion_test.py build      # kit lock: palette + cheat Carbine, build, kit put back,
                                            # then the test layout on the built copy
-    python h2_incursion_test.py layout     # the layout again from the untouched build (no rebuild)
+    python h2_incursion_test.py layout [b] # test A's (or B's) layout from the untouched build (no rebuild)
     python h2_incursion_test.py deploy     # live 01b backed up (E:\HaloBackups\h2_port_test), test copied live
     python h2_incursion_test.py restore    # the live 01b put back
     python h2_incursion_test.py report     # the layout of the built test map
@@ -27,6 +27,15 @@ and wave 3 repeats the old Covenant team:
 Each wave comes through the blasted bulkhead once the one before is almost dead (01b's 1st_waves
 script). Every location spawns (normal = insane count = locations). God shield, Covenant Carbine
 x1000 as the secondary, run x2 (the Armed test rules). Classic graphics only (a rebuilt H2 map).
+
+TEST B (user, 2026-12-18: 'test changing their factions again, the faction skulls depend on it' and
+the species not told apart in A) -- the same build, `layout b`; every wave ONE look, teams WRITTEN:
+
+  start   the floor Marines -> an allied Flood Combat Elite, Sentinel, Elite   team Human (2)
+  wave 1  Brutes only (kept plasma pistols / rifles)                           own team
+  wave 2  Flood Combat Elites (team Flood 4) + small Sentinels (team Sentinel 5, beam)
+  wave 3  hostile Marines (team Heretic 6 = Halo 2's Betrayal team) + big Sentinel Enforcers (5)
+  wave 4  Flood Combat Humans + carriers on the COVENANT team (3) beside Jackals + a Hunter (own)
 """
 import argparse
 import json
@@ -69,7 +78,11 @@ CHARS = {
     'sentinel': char('sentinel_aggressor'), 'enforcer': char('sentinel_enforcer'),
 }
 BEAM = BS.join(['objects', 'characters', 'sentinel_aggressor', 'weapons', 'beam', 'sentinel_aggressor_beam'])
-OWN, COVENANT = 0, 3                  # squad Team: 0 = the character's own; 3 = Covenant (TEAM_NAMES)
+#: native to Cairo Station: fielded by test B, never added
+NATIVE = {'elite': char('elite'), 'marine': char('marine')}
+#: squad Team (enemy_count.TEAM_NAMES): 0 = the character's own
+OWN, HUMAN, COVENANT, FLOOD, SENTINEL, HERETIC = 0, 2, 3, 4, 5, 6
+TEAM_NAME = {0: 'own (0)', 2: 'Human (2)', 3: 'Covenant (3)', 4: 'Flood (4)', 5: 'Sentinel (5)', 6: 'Heretic (6)'}
 KEEP, NONE = 'keep', 'none'           # weapon: the squad's own / -1 (Hunter's arm gun, Enforcer, Flood forms)
 SWARM = 3                             # infection forms per location (06b's own use 2-3)
 
@@ -85,6 +98,21 @@ LAYOUT = (
     ('1st_cov_wv4_cmp', ('hunter',), OWN, NONE),
     ('1st_cov_wv4_elt', ('enforcer',), OWN, NONE),
 )
+#: test B: the faction changes the faction skulls make (an ally of another species stays on the
+#: player's side; Insurrection's hostile Humans take Betrayal's team), each wave one look
+LAYOUT_B = (
+    ('1st_hum_floor_mar', ('flood_elite', 'sentinel', 'elite'), HUMAN, KEEP),
+    ('1st_cov_wv1_grt', ('brute',), OWN, KEEP),
+    ('1st_cov_wv1_elt', ('brute',), OWN, KEEP),
+    ('1st_cov_wv2_grt', ('flood_elite',), FLOOD, KEEP),
+    ('1st_cov_wv2_elt', ('sentinel',), SENTINEL, BEAM),
+    ('1st_cov_wv3_grt', ('marine',), HERETIC, KEEP),
+    ('1st_cov_wv3_elt', ('enforcer',), SENTINEL, NONE),
+    ('1st_cov_wv4_grt', ('flood_human', 'carrier'), COVENANT, KEEP),
+    ('1st_cov_wv4_cmp', ('hunter',), OWN, NONE),
+    ('1st_cov_wv4_elt', ('jackal',), OWN, KEEP),
+)
+LAYOUTS = {'a': LAYOUT, 'b': LAYOUT_B}
 NO_WEAPON = ('carrier', 'infection', 'hunter', 'enforcer')
 TEACH_AS = {'jackal': 'Jackal', 'brute': 'Brute'}
 
@@ -155,20 +183,20 @@ def build():
     relayout()
 
 
-def relayout():
+def relayout(test='a'):
     """The test layout on a fresh copy of the untouched build (BUILT), so it can be redone
     without a rebuild (the cheat and god shield multiply, they must not run twice)."""
     if not os.path.exists(BUILT):
         raise SystemExit('no untouched build -- run build')
     shutil.copy2(BUILT, TEST_MAP)
-    layout(TEST_MAP)
+    layout(TEST_MAP, test)
 
 
 def _h(m, o):
     return struct.unpack_from('<h', m.data, o)[0]
 
 
-def layout(path):
+def layout(path, test='a'):
     import halo_patch as hp
     import h2_armed_test as A
     import h2_enemy_weapons as E
@@ -180,13 +208,14 @@ def layout(path):
     wnames = [(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in wp]
     widx = {w.lower(): i for i, w in enumerate(wnames)}
     beam = widx.get(BEAM.lower())
-    missing = [k for k, p in CHARS.items() if p.lower() not in cidx]
+    chars = dict(CHARS, **NATIVE)
+    missing = [k for k, p in chars.items() if p.lower() not in cidx]
     if missing or beam is None:
         raise SystemExit('not in the built map: %s' % ', '.join(missing + ([] if beam is not None else ['beam'])))
     squads = {bytes(m.data[s:s + 0x20]).split(b'\0')[0].decode('latin-1'): s
               for s in m.follow_all(base, [SQ], [SQ_ES], 'all')}
     rows, taught = [], {}
-    for name, species, team, weapon in LAYOUT:
+    for name, species, team, weapon in LAYOUTS[test]:
         sq = squads.get(name)
         if sq is None:
             raise SystemExit('%s: no squad %s' % (LEVEL, name))
@@ -199,7 +228,7 @@ def layout(path):
         got = []
         for k, loc in enumerate(locs):
             s = species[k % len(species)]
-            struct.pack_into('<h', m.data, loc + LOC_CHAR, cidx[CHARS[s].lower()])
+            struct.pack_into('<h', m.data, loc + LOC_CHAR, cidx[chars[s].lower()])
             struct.pack_into('<I', m.data, loc + LOC_VARIANT, 0)
             struct.pack_into('<h', m.data, loc + LOC_SWARM, SWARM if s == 'infection' else 0)
             if s in NO_WEAPON or weapon in (NONE, BEAM):
@@ -207,7 +236,7 @@ def layout(path):
             elif mixed and _h(m, loc + LOC_W) < 0:
                 struct.pack_into('<hh', m.data, loc + LOC_W, old_w, old_w2)
             got.append(s)
-        struct.pack_into('<h', m.data, sq + SQ_CHAR, cidx[CHARS[species[0]].lower()])
+        struct.pack_into('<h', m.data, sq + SQ_CHAR, cidx[chars[species[0]].lower()])
         if weapon == BEAM:
             struct.pack_into('<hh', m.data, sq + SQ_W, beam, -1)
         elif weapon == NONE or mixed or all(s in NO_WEAPON for s in species):
@@ -220,7 +249,7 @@ def layout(path):
                 if s in TEACH_AS:
                     taught.setdefault(TEACH_AS[s], set()).add(wnames[w])
         rows.append({'squad': name, 'locations': len(locs), 'species': got,
-                     'team': 'own (0)' if team == OWN else 'Covenant (3)',
+                     'team': TEAM_NAME[team],
                      'weapon': wnames[w].rsplit(BS, 1)[-1] if w >= 0 else '-1 (own)',
                      'was': wnames[old_w].rsplit(BS, 1)[-1] if old_w >= 0 else '-1'})
     teach = []
@@ -237,7 +266,7 @@ def layout(path):
     print('   god shield: %s; cheat: %s' % (', '.join(god) or 'NO player model', '; '.join(cheat) or 'NOTHING'))
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     with open(REPORT, 'a') as f:
-        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'map': path,
+        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': test, 'map': path,
                             'bytes': os.path.getsize(path), 'squads': rows,
                             'condition': 'built test map, before the boot'}) + '\n')
 
@@ -250,7 +279,7 @@ def report():
     cn = [(hp._tag_name_by_id(m, m.u32(e + 4)) or '').rsplit(BS, 1)[-1] for e in cp]
     wp = m.follow_all(base, [0x98], [0x28], 'all')
     wn = [(hp._tag_name_by_id(m, m.u32(e + 4)) or '').rsplit(BS, 1)[-1] for e in wp]
-    want = {n for n, *_r in LAYOUT}
+    want = {n for lay in LAYOUTS.values() for n, *_r in lay}
     for sq in m.follow_all(base, [SQ], [SQ_ES], 'all'):
         nm = bytes(m.data[sq:sq + 0x20]).split(b'\0')[0].decode('latin-1')
         if nm not in want:
@@ -266,12 +295,13 @@ def report():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('verb', choices=('build', 'layout', 'deploy', 'restore', 'report'))
+    ap.add_argument('test', nargs='?', choices=sorted(LAYOUTS), default='a', help='layout: which test (a, b)')
     ap.add_argument('--force', action='store_true')
     a = ap.parse_args()
     if a.verb == 'build':
         build()
     elif a.verb == 'layout':
-        relayout()
+        relayout(a.test)
     elif a.verb == 'report':
         report()
     elif a.verb == 'deploy':
