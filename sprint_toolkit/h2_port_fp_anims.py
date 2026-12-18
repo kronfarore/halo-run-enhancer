@@ -686,6 +686,14 @@ def jms_binds(path):
 
 
 CHIEF_W, ELITE_W, ELITE_AXIS = {}, {}, {}
+# `finger_from` {Elite digit: Chief digit} (species key, opt-in; the Scattershot's Dervish, C5 boot 2b, 2026-12-18,
+# user: 'one finger is inside the weapon', then, with the hand moved out, 'the hand is now off the gun'): under
+# 'direction' / 'points' an Elite digit aims along the NAMED Chief digit's segments instead of its namesake's. The
+# Elite's l_pinky is a second THUMB at the palm's base (h2_phase0_fp_skeletons): along the Chief's little finger,
+# which curls up the far side of Halo 4's fat fore-end, it rose through the middle of the gun; the thumb poked the
+# lower-left corner. With both along the Chief's index, idle f0 at the Chief's own wrist: 0 digit vertices inside
+# the gun (from 181), the palm on the underside (gap -0.26, the Arbiter's accepted -0.30). Filled per build_h1
+FINGER_FROM = {}
 
 
 def bone_axes(binds):
@@ -850,6 +858,9 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
     pre_mo = {}      # this run's rows per Halo 2 animation, before model_offset (`end_into` targets)
     ELITE_W.clear()
     ELITE_AXIS.clear()
+    FINGER_FROM.clear()
+    for a, b in (sp.get('finger_from') or {}).items():
+        FINGER_FROM.update({'%s_%s' % (a, g): '%s_%s' % (b, g) for g in ('low', 'mid', 'tip')})
     if sp.get('repose') in ('direction', 'points') or any(
             w.get('mode') in ('direction', 'points') for w in (sp.get('repose_window') or {}).values()):
         ELITE_AXIS.update(bone_axes(elite))
@@ -1063,14 +1074,15 @@ def _elite_finger(mode, nm, pq, pt, world, elite, chief, keys, f):
     _par, (eq, et) = elite[nm]
     d = qrot(pq, et)
     here = (pt[0] + d[0], pt[1] + d[1], pt[2] + d[2])
-    if mode == 'points' and _seg_next(nm) and _seg_next(nm) in world:
+    src = FINGER_FROM.get(nm, nm)                   # `finger_from`: the Chief digit this one follows
+    if mode == 'points' and _seg_next(src) and _seg_next(src) in world:
         # `repose` 'points' (04a boot 3, user: 'the fingers phase into the weapon'): the
         # Elite's fingers are LONGER than the Chief's, so the Chief's directions push the
         # tips through the grip -- each segment aims at the Chief's NEXT JOINT instead
         # (a longer finger reaching the same points curls tighter, along the Chief's
         # path round the grip); a tip keeps the direction rule
         q0 = qnorm(qmul(pq, eq))
-        aim = tuple(b - a for a, b in zip(here, world[_seg_next(nm)][1]))
+        aim = tuple(b - a for a, b in zip(here, world[_seg_next(src)][1]))
         return qnorm(qmul(_rot_between(qrot(q0, ELITE_AXIS[nm]), aim), q0)), here
     if mode in ('direction', 'points'):
         # `repose` 'direction' (the SAW rework, 04a boot 2: the idle's LEFT fingers stood
@@ -1079,7 +1091,7 @@ def _elite_finger(mode, nm, pq, pt, world, elite, chief, keys, f):
         # the Chief's segment in model space (this joint -> the next; a tip along the
         # Chief tip's direction from its parent) -- h1_fp_retarget's fingers by direction
         q0 = qnorm(qmul(pq, eq))
-        return qnorm(qmul(_rot_between(qrot(q0, ELITE_AXIS[nm]), chief_dir(world, nm)), q0)), here
+        return qnorm(qmul(_rot_between(qrot(q0, ELITE_AXIS[nm]), chief_dir(world, src)), q0)), here
     if mode == 'world':
         # `repose` 'world' (the SAW rework, boot on 04a: 'strangely large fingers' --
         # Halo 4's re-solved finger turns are far from the bind, and the two hands'
