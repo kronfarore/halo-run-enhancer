@@ -1044,3 +1044,18 @@ zone set, 0 bad area runs) and the F: baseline mirror. Before shipping 010: Incu
 there with the old map kept as 010_jungle.map.pre_incursion -- delete that file after the ship, or a
 later `restore` would put the old map back. Patch time still owes the Sentinel bit 15 + sentinel_gun
 range (Phase 1, species_swap).
+
+**HALO 3 REBUILD SHIPPED (user, 2026-12-19: "Rebuild now"):** `h3_build_all.py` -- all nine OK
+(274-467 s each, scripts=EDIT: the keep-HUD edit compiled); `h3_ship_map.py` per level (baseline E:,
+010's .bak sibling, live; 110 re-flagged its 11 Not Automatically placements as always) with the
+airborne fix: 010 4,279 + 681 already = 4,960 of 4,960, 020 4,536 / 4,536, 030 7,851 / 7,859,
+040 3,878 / 3,929, 050 4,802 / 4,802, 070 12,110 / 12,122, 100 4,844 / 4,871, 110 2,950 / 2,950,
+120 2,517 / 2,518 (the rest: copies tool moved off their original's height -- harmless ground
+duplicates, ODST's 1.9 % case). `h3_incursion_kit.py --check-built` on the E: baselines: ALL nine OK
+-- 41 characters resident in every zone set (7-19 sets per level), 0 bad area runs. E:, F:
+(halo3\maps) and live identical. Old baselines: E:\HaloBackups\h3_baselines_before_20261219_185641.
+Sizes: 010 575 MB, 020 610, 030 631, 040 670, 050 663, 070 734, 100 786, 110 485, 120 660. Test B's
+010_jungle.map.pre_incursion and the test map deleted (superseded). Not booted beyond Sierra 117's
+tests; memory per zone set with all 41 resident is the first play run's check. The enhancer's pool
+cache keys on size + mtime, so it refreshes by itself. Patch time still owes the Sentinel bit 15 +
+sentinel_gun range (Phase 1).
