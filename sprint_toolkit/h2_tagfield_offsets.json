@@ -185,6 +185,17 @@
  "damage_effect@objects\\weapons\\rifle\\plasma_repeater\\damage_effects\\plasma_repeater_bolt": {
   "instantaneous acceleration": 144
  },
+ "damage_effect@objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_attached_super_detonation": {
+  "AOE core radius": 104,
+  "radius": 80
+ },
+ "damage_effect@objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_impact": {
+  "instantaneous acceleration": 144,
+  "rider maximum transfer damage scale": 152
+ },
+ "damage_effect@objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_super_detonation": {
+  "instantaneous acceleration": 144
+ },
  "damage_effect@objects\\weapons\\rifle\\storm_rifle\\damage_effects\\storm_rifle_bolt": {
   "instantaneous acceleration": 144
  },
@@ -259,6 +270,7 @@
   "radius": 104
  },
  "effect": {
+  "particle systems[0].coordinate system": 529,
   "particle systems[0].flags": 295,
   "particle systems[1].camera mode": 607,
   "particle systems[1].flags": 363,
@@ -271,6 +283,9 @@
  "effect@effects\\objects\\weapons\\rifle\\saw\\saw_fire": {
   "particle systems[1].camera mode": 589,
   "particle systems[2].camera mode": 657
+ },
+ "effect@effects\\objects\\weapons\\rifle\\scattershot\\scattershot_fire": {
+  "particle systems[0].coordinate system": 529
  },
  "effect@effects\\objects\\weapons\\rifle\\spike_rifle\\spike_rifle_fire": {
   "particle systems[2].camera mode": 675
@@ -366,6 +381,7 @@
   "animations[15].production flags": 5049,
   "animations[16].production flags": 5621,
   "animations[17].production flags": 5419,
+  "animations[18].production flags": 5242,
   "animations[19].production flags": 5403,
   "animations[1].production flags": 3508,
   "animations[2].production flags": 3047,
@@ -383,6 +399,7 @@
   "sound references[12].flags": 2309,
   "sound references[13].flags": 2329,
   "sound references[14].flags": 2349,
+  "sound references[2].flags": 2460,
   "sound references[3].flags": 2358,
   "sound references[4].flags": 2378,
   "sound references[5].flags": 2169,
@@ -554,6 +571,24 @@
   "sound references[7].flags": 1945,
   "sound references[8].flags": 1965,
   "sound references[9].flags": 1985
+ },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_scattershot\\fp_scattershot": {
+  "animations[0].production flags": 2746,
+  "animations[10].production flags": 3986,
+  "animations[12].production flags": 4234,
+  "animations[13].production flags": 4358,
+  "animations[14].production flags": 4482,
+  "animations[15].production flags": 4606,
+  "animations[16].production flags": 4730,
+  "animations[17].production flags": 4839,
+  "animations[18].production flags": 4978,
+  "animations[19].production flags": 5087,
+  "animations[2].production flags": 2979,
+  "animations[4].production flags": 3242,
+  "animations[5].production flags": 3366,
+  "animations[9].production flags": 3862,
+  "sound references[3].flags": 2216,
+  "sound references[4].flags": 2236
  },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_storm_rifle\\fp_storm_rifle": {
   "animations[11].production flags": 4379,
@@ -807,6 +842,24 @@
   "sound references[7].flags": 2209,
   "sound references[8].flags": 2229,
   "sound references[9].flags": 2249
+ },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_scattershot\\fp_scattershot": {
+  "animations[0].production flags": 3010,
+  "animations[10].production flags": 4250,
+  "animations[12].production flags": 4498,
+  "animations[13].production flags": 4622,
+  "animations[14].production flags": 4746,
+  "animations[15].production flags": 4870,
+  "animations[16].production flags": 4994,
+  "animations[17].production flags": 5103,
+  "animations[18].production flags": 5242,
+  "animations[19].production flags": 5351,
+  "animations[2].production flags": 3243,
+  "animations[4].production flags": 3506,
+  "animations[5].production flags": 3630,
+  "animations[9].production flags": 4126,
+  "sound references[2].flags": 2460,
+  "sound references[3].flags": 2480
  },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_storm_rifle\\fp_storm_rifle": {
   "animations[11].production flags": 4643,
@@ -1078,12 +1131,24 @@
   "material responses[0].perpendicular friction": 1368,
   "material responses[0].response": 1329,
   "material responses[0].response#1": 1248,
+  "material responses[1].between": 1968,
+  "material responses[1].chance fraction": 1964,
+  "material responses[1].flags#1": 1962,
+  "material responses[1].initial friction": 2024,
+  "material responses[1].parallel friction": 2036,
   "material responses[1].response": 1495,
+  "material responses[1].response#1": 1960,
+  "material responses[2].between": 2080,
+  "material responses[2].chance fraction": 2076,
+  "material responses[2].flags#1": 2074,
+  "material responses[2].initial friction": 2136,
+  "material responses[2].parallel friction": 2148,
   "material responses[2].response": 1655,
   "material responses[3].and": 1744,
   "material responses[3].angular noise": 1788,
   "material responses[3].between": 1736,
   "material responses[3].chance fraction": 1674,
+  "material responses[3].flags#1": 2186,
   "material responses[3].parallel friction": 1844,
   "material responses[3].perpendicular friction": 1848,
   "material responses[3].response": 1636,
@@ -1096,11 +1161,19 @@
   "material responses[4].perpendicular friction": 2008,
   "material responses[4].response": 1975,
   "material responses[4].response#1": 1830,
+  "material responses[5].angular noise": 2448,
+  "material responses[5].between": 2412,
+  "material responses[5].chance fraction": 2408,
+  "material responses[5].flags#1": 2410,
+  "material responses[5].parallel friction": 2484,
+  "material responses[5].perpendicular friction": 2484,
   "material responses[5].response": 2129,
+  "material responses[5].response#1": 2404,
   "material responses[6].and": 2224,
   "material responses[6].angular noise": 2268,
   "material responses[6].between": 2216,
   "material responses[6].chance fraction": 2154,
+  "material responses[6].flags#1": 2522,
   "material responses[6].parallel friction": 2324,
   "material responses[6].perpendicular friction": 2328,
   "material responses[6].response": 2116,
@@ -1232,6 +1305,67 @@
   "targeted leading fraction": 668,
   "timer": 360,
   "water gravity scale": 628
+ },
+ "projectile@objects\\weapons\\rifle\\scattershot\\projectiles\\scattershot_shard": {
+  "air damage range": 620,
+  "final velocity": 644,
+  "initial velocity": 640,
+  "material responses[0].angular noise": 1888,
+  "material responses[0].between": 1856,
+  "material responses[0].chance fraction": 1852,
+  "material responses[0].flags#1": 1850,
+  "material responses[0].parallel friction": 1924,
+  "material responses[0].perpendicular friction": 1924,
+  "material responses[0].response": 1822,
+  "material responses[0].response#1": 1848,
+  "material responses[1].between": 1968,
+  "material responses[1].chance fraction": 1964,
+  "material responses[1].flags#1": 1962,
+  "material responses[1].initial friction": 2024,
+  "material responses[1].parallel friction": 2036,
+  "material responses[1].perpendicular friction": 2036,
+  "material responses[1].response": 1934,
+  "material responses[1].response#1": 1960,
+  "material responses[2].between": 2080,
+  "material responses[2].chance fraction": 2076,
+  "material responses[2].flags#1": 2074,
+  "material responses[2].initial friction": 2136,
+  "material responses[2].parallel friction": 2148,
+  "material responses[2].perpendicular friction": 2148,
+  "material responses[2].response": 2046,
+  "material responses[2].response#1": 2068,
+  "material responses[3].angular noise": 2224,
+  "material responses[3].between": 2192,
+  "material responses[3].chance fraction": 2188,
+  "material responses[3].flags#1": 2186,
+  "material responses[3].parallel friction": 2260,
+  "material responses[3].perpendicular friction": 2260,
+  "material responses[3].response": 2158,
+  "material responses[3].response#1": 2184,
+  "material responses[4].angular noise": 2336,
+  "material responses[4].between": 2304,
+  "material responses[4].chance fraction": 2300,
+  "material responses[4].parallel friction": 2372,
+  "material responses[4].perpendicular friction": 2372,
+  "material responses[4].response": 2270,
+  "material responses[4].response#1": 2296,
+  "material responses[5].angular noise": 2448,
+  "material responses[5].between": 2416,
+  "material responses[5].chance fraction": 2412,
+  "material responses[5].flags#1": 2410,
+  "material responses[5].parallel friction": 2484,
+  "material responses[5].perpendicular friction": 2484,
+  "material responses[5].response": 2382,
+  "material responses[5].response#1": 2408,
+  "material responses[6].angular noise": 2560,
+  "material responses[6].between": 2528,
+  "material responses[6].chance fraction": 2524,
+  "material responses[6].flags#1": 2522,
+  "material responses[6].parallel friction": 2596,
+  "material responses[6].perpendicular friction": 2596,
+  "material responses[6].response": 2494,
+  "material responses[6].response#1": 2520,
+  "maximum range": 372
  },
  "projectile@objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_rifle_spike": {
   "acceleration range": 856,
@@ -1415,6 +1549,9 @@
   "parameters[3].const color": 455
  },
  "shader@objects\\weapons\\rifle\\light_rifle\\shaders\\light_rifle_glow": {
+  "parameters[2].const color": 401
+ },
+ "shader@objects\\weapons\\rifle\\scattershot\\shaders\\scattershot_glow": {
   "parameters[2].const color": 401
  },
  "shader@objects\\weapons\\rifle\\suppressor\\shaders\\suppressor_glow": {
@@ -1718,6 +1855,7 @@
   "barrels[0].first person offset": 3091,
   "barrels[0].illumination recovery time": 3143,
   "barrels[0].rounds per second": 2971,
+  "barrels[0].rounds per shot": 3009,
   "barrels[0].shots per fire": 2995,
   "barrels[0].soft recovery fraction": 3003,
   "barrels[1].acceleration time#1": 3278,
@@ -1780,6 +1918,21 @@
   "magazines[0].rounds reloaded": 2524,
   "magazines[0].rounds total initial": 2520,
   "magazines[0].rounds total maximum": 2522
+ },
+ "weapon@objects\\weapons\\rifle\\scattershot\\scattershot": {
+  "barrels[0].deceleration time#1": 3056,
+  "barrels[0].error angle#1": 3112,
+  "barrels[0].fire recovery time": 3028,
+  "barrels[0].first person offset": 3120,
+  "barrels[0].illumination recovery time": 3172,
+  "barrels[0].minimum error": 3077,
+  "barrels[0].minimum error#1": 3101,
+  "barrels[0].projectiles per shot": 3102,
+  "barrels[0].rounds per shot": 3031,
+  "magazines[0].reload time": 2661,
+  "magazines[0].rounds loaded maximum": 2655,
+  "magazines[0].rounds total initial": 2651,
+  "magazines[0].rounds total maximum": 2653
  },
  "weapon@objects\\weapons\\rifle\\shotgun\\shotgun": {
   "barrels[0].minimum error#1": 3021,
