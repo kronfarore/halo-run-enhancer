@@ -2283,3 +2283,15 @@ FP flash confirmed, glyph U+E14E captured (b172e58b), resident), 4b re-run (list
 written values read back = Halo 4's own), 5b reports/h2_scattershot_5b.txt, catalog 24 rows (0b3155bd), AI entry (m020 #18
 over the Shotgun), port_backup F:\HaloPortBackups (scattershot-h2-final), enhancer hand-off in the shared notes
 (`c5_scattershot_progress.md`).
+
+**Close-out re-check (user, 2026-12-19: 'check if every ported step is done, especially 4b; check if any tools used and
+needed are left uncommitted'):** 4b lists 3 / 4 / 5 of all three audits decided ROW BY ROW in the config (29 decisions;
+new: Halo 4's flashlight / power_on / ground / reload weapon effects and its two stuck-shard sounds not carried -- Halo 2's
+own Needler shard has none; the detonation damage flags = the Needler clone's; the plain detonation damage, in no audit,
+zero and read back). Every step section present (1-5, 5b, 7-11, residency, catalog). The scratch measurements a later
+port needs PROMOTED (dcd30f81, 44edb9e8): h2_fp_hand_check `digits` / `views` / `eye` / `swing`, h2_squads.py (a level's
+ai_place order: START_SQUADS), h2_port_test_map `--stage-built`, h2_map_poke `--tol`, h2_fp_anim_seams `--chain`,
+h2_effect_particles' coordinate system, h2_decal_gap.py. The new `--chain` found Halo 4's shell loop leaving the left
+INDEX flexed (~86 deg over frames 16-19, never returned: Halo 4 blends the next shell) -- a finger snap at each shell
+in BOTH species, not reported in game; offered, not changed. TRAP (this re-check): `--stage-built` on a level another
+session had BUILT staged it -- The Great Journey was staged and restored at once (SHA-1 identical); list port_test first.

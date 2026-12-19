@@ -4537,13 +4537,15 @@ Brute / Drone / Flood at share 1, Elite trade, the Arbiter's hand). Every point 
   little finger (up the far side of Halo 4's fat fore-end) it rose through the gun -> `finger_from` (new): along the
   Chief's index, under the gun. The thumb along the index hid ('shouldn't they be somewhere?') -> its own Chief thumb
   turned 15 deg outward about the gun's up axis, `finger_turn` (new; the axis in the hand's frame): visible along the
-  gun's side like the Chief's. Measure with h2_fp_hand_check palm + per-digit counts, and look (orthographic views).
+  gun's side like the Chief's. Measure with h2_fp_hand_check `palm`, then `digits` (per digit, `--wrist` shifts),
+  and LOOK: `views` (both species, digits coloured, gun frame), `eye`; `swing` gives finger_turn's (axis, deg).
 * ARMED: Halo 4 m020 #18 over the Shotgun with the SHOTGUN's distances (max 6, combat 0.5-4, first burst 0.1-0.25):
   enemies fire from mid-close range and do not close in -- Halo 2's Shotgun behaviour (closing in is the character's:
   the Flood rush, mostly to melee). Two-handed: shieldless Jackals, the Grunt half rate. Elite, Grunt, Jackal, Brute,
   Drone, Flood, Sentinel carry / fire; Marine and Elite trades. THE TEST LAYOUT (h2_armed_test `START_SQUADS`, new): The
   Arbiter's start is ~180 wu from its first fight and the nearest squad was the Grunt Birthday Party Easter egg; a
-  listed level's first-encounter squads (its script's ai_place order, h2_script_dump) go first, one species a squad.
+  listed level's first-encounter squads (its script's ai_place order: `h2_squads.py <level>`) go first, one
+  species a squad.
 * SOUNDS: h4_bank from spread_gun_player into the seed's 8 slots; the gun's sounds -2 dB (user); port_volume
   'Scattershot' 0.19 (entries -5.19 / -3.19 dB, headroom 3.19 dB); KEEP the Shotgun's ammo pickup.
 * TRAP: `timeout N python ...` in Git Bash runs the Windows Store python alias -- every line of output lost, rc 0.

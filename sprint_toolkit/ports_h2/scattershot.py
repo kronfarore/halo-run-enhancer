@@ -617,6 +617,43 @@ PORT = {
                 "(Original); Balanced = the shotgun per-shot factor (4a: 261.9)",
             "area super detonation shake radius 8 -> 17.1 (field_audit_area list 2)": "Halo 4's own 8 (= the needler clone's)",
             'damage / projectile reporting type spread gun': "no Halo 2 value: the kill feed only (the needler's / shotgun's)",
+            # THE CLOSE-OUT RE-CHECK (2026-12-19, user: 'check if every ported step is done, especially 4b'): every row of
+            # lists 3 / 4 / 5 in all three audits (out\ss2_close_4b*.txt, written values read back) has a line here
+            'barrel deceleration time 0.25 (list 4)': "Halo 4's own (both source tags agree), written; read back 0.25",
+            'first person weapon offset 0 (list 4) / its override 0,0,-0.015 (list 3, no Halo 2 field)': "Halo 4's 0; the FP "
+                "position is fp_anims model_offset z -0.04 (user, boots 1 / 1b) on the pinned base",
+            "barrel minimum error 0 (list 5; the Shotgun's 2)": "written: Halo 4's bloom on the single-wield copy (`numbers`); "
+                "the cone is the error angle (Original 4-7, Balanced 10.67-23.33)",
+            'barrel first person offset 0.38 / -0.046 / -0.059 (list 5)': "the barrel TIP (boot 1e: a marker-measured start sat "
+                "inside the bore), re-measured after every FP move",
+            "lightmap shadow mode 'always' (list 3)": "the Shotgun clone's 'default' kept (a lightmap-bake setting)",
+            'object functions 5 (Halo 4) / 2 (list 3)': "Halo 4's power / ground / reload functions drive its attachments (not "
+                "ported, below); the Shotgun clone's kept; the per-shot flare rides `illumination`",
+            'weapon attachments 4 (Halo 4: flashlight, power_on, ground, reload effects) / 1 (list 3)': "the port's one = the "
+                "muzzle light at primary_trigger on `illumination` (the flare, step 3); Halo 2's flashlight is the player's "
+                "(the Arbiter flashlight rule); power_on / ground / reload effects not ported (the LightRifle's ground effects)",
+            'aim assist modes (Halo 4 two; falloff ranges, stick time / angle; list 3)': "no Halo 2 fields; mode 0's autoaim / "
+                "magnetism written to Halo 2's second aim struct (the magnetism row above)",
+            'deviation angle 0 (list 3)': "kept 0 (the Shotgun's and Halo 4's)",
+            'first time pickup type / ammopack rounds 20 / 25 (list 3)': "no Halo 2 fields (the Ammopack trait is Halo 4's)",
+            'projectile attachments 3 (Halo 4: the energy ball + two attached-shard sounds) / 2 (list 3)': "the energy ball = "
+                "C3's streak light volume + contrail (the look confirmed in game); Halo 4's stuck-shard loops (needler hum, "
+                "needle rifle attach) NOT carried -- Halo 2's own needler shard has none either (open: the user's call)",
+            'danger stimuli / danger group burst counts / super det. time 0.1 / ai velocity and guided scales / guided angular '
+            'velocity at rest / guided error radius (projectile list 3)': "no Halo 2 fields; the shards are not guided (Halo "
+                "4's 0); Halo 2's supercombine window is its own (the count rule above)",
+            "the projectile's `material response` rows (list 3: Halo 4's newer table)": "written into Halo 2's `material "
+                "responses` (the list 5 line above)",
+            'damage effect custom response labels / damage sounds (list 3)': 'no Halo 2 fields',
+            'area / attached super detonation flags (list 3: Halo 4 long flags) and secondary flags': "the Needler clone's "
+                "Halo 2 flags kept (area 32 = detonates explosives; attached 24736 = flaming death / detonates explosives / "
+                "...): the two games' bits differ; secondary flags: no Halo 2 field",
+            'area / attached super radius 0.375-1.25, aoe core 0.3, active camouflage damage 1, instantaneous acceleration 2 '
+            '(list 4)': "Halo 4's own (both source tags agree), written; read back",
+            'damage effect list 2, 8 already written (camouflage damage, acceleration, rider transfer, forward / outward)': "read "
+                "back at the re-check",
+            "the plain detonation damage (scattershot_shard_detonation: in no audit -- Halo 4 names none)": "zero, written "
+                "(damage 0 / 0, acceleration 0; read back at the re-check): a single shard's end hurts nothing",
         },
     },
     'field_audit_super': {
