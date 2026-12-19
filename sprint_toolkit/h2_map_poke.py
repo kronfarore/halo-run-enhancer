@@ -78,6 +78,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('map')
     ap.add_argument('--find')
+    ap.add_argument('--tol', type=float, default=2e-6, help='--find match per float (the Scattershot, C5: a marker '
+                    'z of 0.0544 sat at 0.0544000007 and x at 0.357612 -- 1e-3 finds a value read off a tool)')
     ap.add_argument('--at')
     ap.add_argument('--expect')
     ap.add_argument('--set')
@@ -87,7 +89,7 @@ def main():
     ap.add_argument('--write', action='store_true')
     a = ap.parse_args()
     if a.find:
-        for off, vals, own in find(a.map, floats(a.find)):
+        for off, vals, own in find(a.map, floats(a.find), a.tol):
             print('0x%08X  %s  %s' % (off, ','.join('%.9g' % v for v in vals), own))   # 9 digits: pass back to --expect
         return
     if a.checksum:

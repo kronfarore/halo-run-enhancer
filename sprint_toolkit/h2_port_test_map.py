@@ -4,6 +4,7 @@ Halo 2 counterpart of h1_port_test_map.py, replacing the SAW-only h2_saw_place.p
 
     python h2_port_test_map.py <key> --level 03a [--profiles "starting profile,respawn profile"]
                                      [--rounds 72,216] [--stage] [--keep-kit-map]
+    python h2_port_test_map.py <key> --level 03a --stage-built     stage the last build, no rebuild
                                      [--armed all | elite,grunt,jackal[,brute]] [--share 1]
                                      [--original] [--mortal]
     python h2_port_test_map.py <key> --restore <level>
@@ -340,6 +341,9 @@ def main():
     ap.add_argument('--profiles', default='')
     ap.add_argument('--rounds', default='')
     ap.add_argument('--stage', action='store_true')
+    ap.add_argument('--stage-built', action='store_true',
+                    help='stage the test map ALREADY BUILT in port_test, no rebuild (the Scattershot, C5: the level '
+                         'was still loaded when the build ended -- MCC holds the live map until the user leaves it)')
     ap.add_argument('--restore')
     ap.add_argument('--status', action='store_true')
     ap.add_argument('--force', action='store_true')
@@ -374,6 +378,13 @@ def main():
                        cfg['reservations'].get('test_level') or '')
     if not level:
         raise SystemExit('--level, please')
+    if a.stage_built:
+        built = os.path.join(TEST_DIR, level + '.map')
+        if not os.path.isfile(built):
+            raise SystemExit('no built test map %s -- build it first' % built)
+        with kit_lock.held('h2_port_test_map %s --stage %s' % (a.key, level), owner=a.key, kit='h2'):
+            stage(a.key, level, built, a.force)
+        return
     rounds = tuple(int(x) for x in a.rounds.split(',')) if a.rounds else \
         tuple((cfg.get('test') or {}).get('rounds') or ()) or None
     profiles = [x.strip() for x in a.profiles.split(',') if x.strip()]

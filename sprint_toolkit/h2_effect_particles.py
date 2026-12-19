@@ -5,7 +5,7 @@ was cloned from, before boot 1. Read-only (tool export-tag-to-xml through ttk_co
     python h2_effect_particles.py <key> [--all]          the port, its donor, its source (config)
     python h2_effect_particles.py --effect H2EK:<path.effect> --effect H3EK:<path.effect> ...
 
-Per particle system (first person only unless --all): the particle tag, camera mode, the location
+Per particle system (first person only unless --all): the particle tag, camera mode, coordinate system, the location
 MARKER, and per emitter:
   HALO 2   count, lifespan, SIZE, emission radius / angle (the emitter's function constants: Halo 2
            stores each property as a function; byte 0 = its type, the two floats at +4 / +8 its
@@ -65,7 +65,8 @@ def h2_systems(path):
                                 offset=v.get(q + 'translational offset', ('', ''))[1],
                                 direction=v.get(q + 'relative direction', ('', ''))[1]))
             out.append(dict(event=ev, particle=v[p + 'particle'][1].split('\\')[-1], marker=loc,
-                            camera=v.get(p + 'camera mode', ('', ''))[1], emitters=ems))
+                            camera=v.get(p + 'camera mode', ('', ''))[1], emitters=ems,
+                            coords=v.get(p + 'coordinate system', ('', ''))[1]))
     return locs, out
 
 
@@ -82,7 +83,8 @@ def xml_systems(kit, path):
                      for e in range(int(v.get(p + 'emitters/#count', ('', '0'))[1]))
                      if (p + 'emitters/[%d]/bounding radius estimate' % e) in v]
             out.append(dict(event=ev, particle=v[p + 'particle'][1].split(',')[0].split('\\')[-1],
-                            marker=loc, camera=v.get(p + 'camera mode', ('', ''))[1], radii=radii))
+                            marker=loc, camera=v.get(p + 'camera mode', ('', ''))[1], radii=radii,
+                            coords=v.get(p + 'coordinate system', ('', ''))[1]))
     return locs, out
 
 
@@ -107,7 +109,10 @@ def show(label, kit, path, everything):
     for s in systems:
         if not everything and not first_person(s['camera']):
             continue
-        print('  ev%d %-30s %-16s %s' % (s['event'], s['particle'][:30], s['marker'], s['camera']))
+        # the COORDINATE SYSTEM (the Scattershot, C5 boots 1f-1j): a first-person flash in 'world' stays where it
+        # was born while the camera walks on; every Bungie FP flash is 'local' (world: smoke and casings only)
+        print('  ev%d %-30s %-16s %s%s' % (s['event'], s['particle'][:30], s['marker'], s['camera'],
+                                         '  [%s coordinates]' % s['coords'].split(',')[-1] if s.get('coords') else ''))
         if kit != 'H2EK':
             print('      bounding radius estimate %s wu' % [round(r, 3) for r in s['radii']])
             continue

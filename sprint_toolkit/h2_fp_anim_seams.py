@@ -2,6 +2,9 @@ r"""Where a Halo 2 port's FP animations CUT: each source animation's last frame 
 the animation it hands over to, per species (the gun, both hands, and the node that moves most).
 
     python h2_fp_anim_seams.py <key> [--species dervish] [--gun-move 0.001] [--gun-turn 0.5]
+    python h2_fp_anim_seams.py <key> --chain 'reload-enter:reload-continue-empty,reload-continue-empty:reload-exit'
+        explicit hand-overs instead of the by-name successors ('a@frame:b@frame', default a@-1 = its last frame,
+        b@0): a SHELL reload's enter -> loop -> loop -> exit chain never passes through idle (the Scattershot, C5).
 
 Reach (and Halo 3 / 4) BLEND an animation into the next; Halo 2 CUTS. An animation that ends off its successor's
 first frame jerks the whole gun at the cut. The Focus Rifle (B7, boots 4-5, 2026-12-03): 'a jerky movement at the
@@ -50,6 +53,7 @@ def main():
     ap.add_argument('--species', choices=('masterchief', 'dervish'))
     ap.add_argument('--gun-move', type=float, default=0.001, help='wu')
     ap.add_argument('--gun-turn', type=float, default=0.5, help='degrees')
+    ap.add_argument('--chain', help="'a[@frame]:b[@frame],...' explicit hand-overs (default a@-1 -> b@0)")
     a = ap.parse_args()
     for species in [a.species] if a.species else ['masterchief', 'dervish']:
         try:
@@ -62,12 +66,21 @@ def main():
         names = [n for n in names if not n.endswith(('overlays', 'pitch-and-turn', 'moving'))]   # overlays add, not cut
         print('== %s (%s)' % (species, adir))
         cuts = 0
-        for name in names:
-            nxt = successor(name)
-            if nxt is None or nxt not in names:
-                continue
-            A, n = frame(adir, name, -1)
-            B, _ = frame(adir, nxt, 0)
+        pairs = []
+        if a.chain:
+            for item in a.chain.split(','):
+                x, y = item.split(':')
+                xn, _s, xf = x.partition('@')
+                yn, _s, yf = y.partition('@')
+                pairs.append((xn.strip(), int(xf) if xf else -1, yn.strip(), int(yf) if yf else 0))
+        else:
+            pairs = [(name, -1, successor(name), 0) for name in names
+                     if successor(name) is not None and successor(name) in names]
+        for name, fa, nxt, fb in pairs:
+            A, n = frame(adir, name, fa)
+            B, _ = frame(adir, nxt, fb)
+            if fa != -1:
+                n = fa + 1
             common = [k for k in A if k in B]
             worst = max(common, key=lambda k: turn(A[k][0], B[k][0]))
             g = 'gun' if 'gun' in A and 'gun' in B else None
@@ -77,8 +90,8 @@ def main():
                              for h in ('r_hand', 'l_hand') if h in A and h in B)
             bad = gm > a.gun_move or gt > a.gun_turn
             cuts += bad
-            print('   %-18s f%-3d -> %-10s f0  gun %.4f wu / %.2f deg  %s  most: %s %.1f deg%s' % (
-                name, n - 1, nxt, gm, gt, hands, worst, turn(A[worst][0], B[worst][0]), '   <-- CUT' if bad else ''))
+            print('   %-18s f%-3d -> %-10s f%s  gun %.4f wu / %.2f deg  %s  most: %s %.1f deg%s' % (
+                name, n - 1, nxt, fb, gm, gt, hands, worst, turn(A[worst][0], B[worst][0]), '   <-- CUT' if bad else ''))
         print('   %d cut(s) over %.4f wu / %.2f deg' % (cuts, a.gun_move, a.gun_turn))
 
 
