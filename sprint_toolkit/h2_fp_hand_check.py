@@ -17,6 +17,18 @@ animation (memory h2-saw-rework).
         side / barrel / below views of the left arm + gun in the gun's frame: Halo 2's arms over the
         SOURCE game's own (the config's arms_rm). Write it OUTSIDE the repo.
 
+    python h2_fp_hand_check.py digits <key> <species> <anim> [<anim> ...] [--hand l|r] [--step 4]
+                                      [--wrist dx,dy,dz ...]
+        per DIGIT (hand, thumb, index, middle, ring, pinky): vertices inside the gun, and the palm gap at frame 0;
+        --wrist moves the hand rigidly in the gun's frame first (JMS units; a hand_offset_anims stand-in).
+    python h2_fp_hand_check.py views  <key> <anim> <frame> <out.png> [--hand l|r]
+        barrel / side / below views in the gun's frame, BOTH species, each digit coloured (no source arms needed).
+    python h2_fp_hand_check.py eye    <key> <species> <anim> <frame> <out.png> [--fov 40]
+        the eye's view aimed at the hand, digits coloured, the vertices inside the gun as red dots.
+    python h2_fp_hand_check.py swing  <key> <species> <anim> <frame> --digit thumb
+        the digit turned about its low joint around each gun axis, 0-60 deg: vertices inside, and each axis in the
+        HAND's frame -- h2_port_fp_anims `finger_turn`'s (axis, deg).
+
 <anim> is the file stem after 'first-person ' (idle, posing var1, melee-strike-1, ...). The arms
 are the config's fp_anims species 'arms' JMS, the gun the weapon_dir's render\*.jms. Read-only.
 """
@@ -302,6 +314,209 @@ def ortho(a):
     print(a.out, 'frame', min(a.frame, n - 1), 'of', n)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# PER DIGIT (the Scattershot's Dervish, C5 boots 2-2d, 2026-12-18): a hand-vertex TOTAL picked a wrist that hid the
+# clipping and left the palm 4.5 under the gun ('the hand is now off the gun'). Judge the palm (palm) at the Chief's own
+# wrist, then each digit: `digits` counts them (and tries wrist shifts), `views` / `eye` show them coloured, `swing`
+# finds the turn that clears one (h2_port_fp_anims `finger_from` / `finger_turn`).
+DIGIT_RGB = {'hand': (200, 170, 120), 'thumb': (230, 70, 70), 'index': (70, 210, 70), 'middle': (230, 230, 60),
+             'ring': (80, 120, 255), 'pinky': (230, 70, 230)}
+
+
+def _digit_of(k, side='l'):
+    """The digit a node key belongs to on one side ('hand' = the hand node itself), else None."""
+    if not k.startswith(side + '_'):
+        return None
+    if k == side + '_hand':
+        return 'hand'
+    return next((f for f in FINGERS if f in k), None)
+
+
+def _main_keys(m):
+    keys = [key(n.name) for n in m.nodes]
+    return [keys[max(v.influences, key=lambda t: t[1])[0]] if v.influences else '' for v in m.verts]
+
+
+def _gap(pv, gv):
+    """palm()'s measure on gun-frame points: the gun's underside above the palm's footprint minus the palm top."""
+    x0, x1 = np.percentile(pv[:, 0], 10), np.percentile(pv[:, 0], 90)
+    y0, y1 = np.percentile(pv[:, 1], 10), np.percentile(pv[:, 1], 90)
+    over = gv[(gv[:, 0] >= x0) & (gv[:, 0] <= x1) & (gv[:, 1] >= y0 - 0.5) & (gv[:, 1] <= y1 + 0.5)]
+    return (over[:, 2].min() if len(over) else float('nan')) - np.percentile(pv[:, 2], 95)
+
+
+def digits(a):
+    """Per DIGIT of one hand: vertices inside the gun over every --step'th frame (clip's count, split), and the palm
+    gap at frame 0; --wrist 'dx,dy,dz' (JMS units in the gun's frame, repeatable) moves the hand rigidly first -- a
+    stand-in for hand_offset_anims (the Scattershot: 0.5 out left the thumbs in, 1.25 out pushed the index in)."""
+    import h2_jms
+    arms_p, gun_p, adir = paths(a.key, a.species)
+    arms, gun = h2_jms.read(arms_p), h2_jms.read(gun_p)
+    dig = [_digit_of(k, a.hand) for k in _main_keys(arms)]
+    sel = [i for i, d in enumerate(dig) if d]
+    shifts = [tuple(float(c) for c in w.split(',')) for w in (a.wrist or ['0,0,0'])]
+    for an in a.anims:
+        path = anim_file(adir, an)
+        n = read_jma(path, 0)[1]
+        tally = [dict.fromkeys(DIGIT_RGB, 0) for _s in shifts]
+        gaps = [None] * len(shifts)
+        frames = list(range(0, n, a.step))
+        for f in frames:
+            pose = read_jma(path, f)[0]
+            pv = posed_verts(arms, pose, lambda k: _digit_of(k, a.hand) is not None)
+            gv = posed_verts(gun, pose)
+            tris = np.array([[gv[i] for i in t] for _m, t in gun.tris])
+            pts = np.array([pv[i] for i in sel])
+            for s, sh in enumerate(shifts):
+                d = np.array(qrot(pose['gun'][0], sh)) if 'gun' in pose else np.array(sh)
+                for i, hit in zip(sel, inside(pts + d, tris)):
+                    if hit:
+                        tally[s][dig[i]] += 1
+                if f == frames[0]:
+                    palm_pts = to_gun(pose, [pv[i] for i in sel if dig[i] == 'hand']) + np.array(sh)
+                    gaps[s] = _gap(palm_pts, to_gun(pose, gv))
+        for s, sh in enumerate(shifts):
+            print('%-12s %-18s wrist %+.2f %+.2f %+.2f  palm gap %6.2f  inside (%d frames) total %5d  %s'
+                  % (a.species, an, sh[0], sh[1], sh[2], gaps[s], len(frames), sum(tally[s].values()),
+                     ' '.join('%s %d' % (k, v) for k, v in tally[s].items() if k == 'hand' or v)))
+
+
+def _flat_poly(dr, items):
+    for _d, pts, col in sorted(items, key=lambda t: t[0]):
+        dr.polygon(pts, fill=col)
+
+
+def views(a):
+    """Barrel (from behind the gun: the player's side) / side / below views IN THE GUN'S FRAME of one hand, both
+    species, each digit coloured (thumb red, index green, middle yellow, ring blue, pinky magenta; the Elite's pinky
+    is its SECOND THUMB) over the gun -- needs no source arms (ortho's arms_rm). Write it OUTSIDE the repo."""
+    from PIL import Image, ImageDraw
+    import h2_jms
+    S, W = 28, 520
+    panels = []
+    for sp in ('masterchief', 'dervish'):
+        arms_p, gun_p, adir = paths(a.key, sp)
+        arms, gun = h2_jms.read(arms_p), h2_jms.read(gun_p)
+        pose, n = read_jma(anim_file(adir, a.anim), a.frame)
+        main = _main_keys(arms)
+        av = to_gun(pose, posed_verts(arms, pose))
+        gv = to_gun(pose, posed_verts(gun, pose))
+        lh = av[[i for i, m in enumerate(main) if m == a.hand + '_hand']].mean(0)
+        for view, (ax, bx), flip in (('barrel', (1, 2), True), ('side', (0, 2), False), ('below', (0, 1), False)):
+            img = Image.new('RGB', (W, W), (36, 40, 48))
+            dr = ImageDraw.Draw(img)
+            cx, cy = lh[ax], lh[bx] + (3 if view != 'below' else 0)
+            dax = 3 - ax - bx
+            sgn = 1 if view == 'barrel' else -1
+
+            def P(p):
+                return (W / 2 + (p[ax] - cx) * S * (-1 if flip else 1), W / 2 - (p[bx] - cy) * S)
+            items = []
+            for m, vs, keys in ((gun, gv, None), (arms, av, main)):
+                for _m, (i, j, k) in m.tris:
+                    tri = [vs[i], vs[j], vs[k]]
+                    if keys is not None:
+                        d = _digit_of(keys[i], a.hand)
+                        if d is None or np.linalg.norm(vs[i] - lh) > 25:
+                            continue
+                        col = DIGIT_RGB[d]
+                    else:
+                        if view == 'barrel' and abs(tri[0][0] - lh[0]) > 12:
+                            continue
+                        col = (110, 190, 220)
+                    nrm = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+                    sh = 0.45 + 0.55 * abs(nrm[dax]) / (np.linalg.norm(nrm) or 1)
+                    items.append((sgn * sum(t[dax] for t in tri) / 3.0, [P(t) for t in tri], tuple(int(c * sh) for c in col)))
+            _flat_poly(dr, items)
+            dr.text((6, 6), '%s %s %s f%d' % (sp, view, a.anim, a.frame), fill=(255, 255, 255))
+            panels.append(img)
+    out = Image.new('RGB', (W * 3, W * 2))
+    for k, p in enumerate(panels):
+        out.paste(p, ((k % 3) * W, (k // 3) * W))
+    out.save(a.out)
+    print(a.out)
+
+
+def eye(a):
+    """The first-person eye's view AIMED AT one hand (camera at the origin, --fov degrees), digits coloured, the hand
+    vertices inside the gun as red dots -- what the player sees of the grip. Write it OUTSIDE the repo."""
+    from PIL import Image, ImageDraw
+    import h2_jms
+    arms_p, gun_p, adir = paths(a.key, a.species)
+    arms, gun = h2_jms.read(arms_p), h2_jms.read(gun_p)
+    pose, n = read_jma(anim_file(adir, a.anim), a.frame)
+    main = _main_keys(arms)
+    av, gv = posed_verts(arms, pose), posed_verts(gun, pose)
+    tris = np.array([[gv[i] for i in t] for _m, t in gun.tris])
+    lh = np.array(pose[a.hand + '_hand'][1])
+    d = lh / np.linalg.norm(lh)
+    right = np.cross(d, (0.0, 0.0, 1.0))
+    right /= np.linalg.norm(right)
+    up = np.cross(right, d)
+    W, H = 900, 700
+    f = (W / 2.0) / math.tan(math.radians(a.fov) / 2.0)
+    light = np.array((0.4, 0.5, 0.75))
+
+    def proj(p):
+        x = float(np.dot(p, d))
+        return x, (W / 2.0 + f * float(np.dot(p, right)) / x, H / 2.0 - f * float(np.dot(p, up)) / x)
+    near = [i for i, p in enumerate(av) if p is not None and _digit_of(main[i], a.hand)]
+    hits = [i for i, h in zip(near, inside([av[i] for i in near], tris)) if h]
+    items = []
+    for m, vs, keys in ((arms, av, main), (gun, gv, None)):
+        for _m, (i, j, k) in m.tris:
+            tri = [np.array(vs[i]), np.array(vs[j]), np.array(vs[k])]
+            pr = [proj(p) for p in tri]
+            if any(x <= 0.5 for x, _ in pr):
+                continue
+            col = (110, 200, 230) if keys is None else DIGIT_RGB.get(_digit_of(keys[i], a.hand) or 'hand')
+            nrm = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+            sh = 0.35 + 0.65 * abs(float(np.dot(nrm, light)) / (np.linalg.norm(nrm) or 1.0))
+            items.append((-sum(x for x, _ in pr) / 3.0, [q for _, q in pr], tuple(int(c * sh) for c in col)))
+    img = Image.new('RGB', (W, H), (40, 44, 52))
+    dr = ImageDraw.Draw(img)
+    _flat_poly(dr, items)
+    for i in hits:
+        _x, q = proj(np.array(av[i]))
+        dr.ellipse([q[0] - 2, q[1] - 2, q[0] + 2, q[1] + 2], fill=(255, 40, 40))
+    img.save(a.out)
+    print(a.out, 'frame', min(a.frame, n - 1), 'of', n, '-', len(hits), 'hand vertices inside the gun')
+
+
+def _axis_rot(axis, deg):
+    x, y, z = np.array(axis, float) / np.linalg.norm(axis)
+    t = math.radians(deg)
+    c, s = math.cos(t), math.sin(t)
+    return np.array([[c + x * x * (1 - c), x * y * (1 - c) - z * s, x * z * (1 - c) + y * s],
+                     [y * x * (1 - c) + z * s, c + y * y * (1 - c), y * z * (1 - c) - x * s],
+                     [z * x * (1 - c) - y * s, z * y * (1 - c) + x * s, c + z * z * (1 - c)]])
+
+
+def swing(a):
+    """One digit turned about its LOW joint around each gun-frame axis (+-x forward, +-y left, +-z up) at 0-60 deg:
+    its vertices inside the gun at that frame, and each axis in the HAND's frame -- the (axis, deg) h2_port_fp_anims
+    `finger_turn` takes (the Scattershot's Dervish thumb: +z, 15 deg cleared it and kept it visible)."""
+    import h2_jms
+    arms_p, gun_p, adir = paths(a.key, a.species)
+    arms, gun = h2_jms.read(arms_p), h2_jms.read(gun_p)
+    pose, n = read_jma(anim_file(adir, a.anim), a.frame)
+    main = _main_keys(arms)
+    av = to_gun(pose, [p if p is not None else (0.0, 0.0, 0.0) for p in posed_verts(arms, pose)])
+    gv = to_gun(pose, posed_verts(gun, pose))
+    tris = np.array([[gv[i] for i in t] for _m, t in gun.tris])
+    side = a.hand
+    idx = [i for i, m in enumerate(main) if m.startswith('%s_%s' % (side, a.digit))]
+    j = to_gun(pose, [pose['%s_%s_low' % (side, a.digit)][1]])[0]
+    hq, gq = pose[side + '_hand'][0], pose['gun'][0]
+    print('%s %s %s f%d: %s_%s, %d vertices, low joint (gun frame) %.2f %.2f %.2f'
+          % (a.key, a.species, a.anim, min(a.frame, n - 1), side, a.digit, len(idx), *j))
+    for axis in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
+        hand_ax = qrot((hq[0], -hq[1], -hq[2], -hq[3]), qrot(gq, axis))
+        line = '  '.join('%2d:%4d' % (deg, int(inside((av[idx] - j) @ _axis_rot(axis, deg).T + j, tris).sum()))
+                         for deg in (0, 10, 15, 20, 30, 45, 60))
+        print('   gun axis %-11s %s   hand-frame axis (%.4f, %.4f, %.4f)' % (axis, line, *hand_ax))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='verb', required=True)
@@ -330,8 +545,37 @@ def main():
     o.add_argument('anim')
     o.add_argument('frame', type=int)
     o.add_argument('out')
+    g = sub.add_parser('digits')
+    g.add_argument('key')
+    g.add_argument('species')
+    g.add_argument('anims', nargs='+')
+    g.add_argument('--hand', choices=('l', 'r'), default='l')
+    g.add_argument('--step', type=int, default=4)
+    g.add_argument('--wrist', action='append', help="'dx,dy,dz' JMS units in the gun frame (repeatable)")
+    v = sub.add_parser('views')
+    v.add_argument('key')
+    v.add_argument('anim')
+    v.add_argument('frame', type=int)
+    v.add_argument('out')
+    v.add_argument('--hand', choices=('l', 'r'), default='l')
+    e = sub.add_parser('eye')
+    e.add_argument('key')
+    e.add_argument('species')
+    e.add_argument('anim')
+    e.add_argument('frame', type=int)
+    e.add_argument('out')
+    e.add_argument('--hand', choices=('l', 'r'), default='l')
+    e.add_argument('--fov', type=float, default=40.0)
+    w = sub.add_parser('swing')
+    w.add_argument('key')
+    w.add_argument('species')
+    w.add_argument('anim')
+    w.add_argument('frame', type=int)
+    w.add_argument('--digit', required=True, choices=FINGERS)
+    w.add_argument('--hand', choices=('l', 'r'), default='l')
     a = ap.parse_args()
-    {'clip': clip, 'render': render, 'palm': palm, 'ortho': ortho}[a.verb](a)
+    {'clip': clip, 'render': render, 'palm': palm, 'ortho': ortho, 'digits': digits, 'views': views, 'eye': eye,
+     'swing': swing}[a.verb](a)
 
 
 if __name__ == '__main__':
