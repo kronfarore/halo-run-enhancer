@@ -1122,3 +1122,20 @@ ground squad (20) is dealt, the groups cycling -- Knights / Crawlers / Watchers 
 Crawlers (Brute 4), Hunters, hostile Marines (Brute 4), native -- so whatever comes first is a test
 species; two stay native (right_jackal_attack, right_rear) beside the Phantom-dropped Covenant. Allies
 as in A.
+
+**HALO 4 TEST B RESULT (user, 2026-12-20):** Crawlers and Knights FIGHT THE COVENANT; the hostile
+Marine (Brute team 4) attacked the player; Hunters seen. No Watcher seen. Forerunner-team and
+Brute-team groups could not be told apart in play -- the data settles it instead:
+- **Team alliances in Halo 4 come only from the levels' scripts** (`ai_allegiance`, read with
+  enemy_count.h3_script_refs over every hsdt): Reclaimer (m40) is the ONLY level allying covenant +
+  forerunner; Composer allies mule / spare with covenant, spare with human + player; Requiem allies
+  player + forerunner (its Sentinels). No level allies the Brute team (4) with anything.
+- So the **Promethean faction = team Forerunner (8)**: it fights the Covenant everywhere except
+  Reclaimer, where the level itself allies them (keep that, or use team 4 there). Hostile Humans =
+  team Brute (4), Halo 4's Betrayal team (confirmed: they attack).
+- Allied Prometheans (team Human) spawn but do not follow the player. Whether that squad's own
+  Marines follow in the shipped level could not be read: Halo 4's objective roles are mostly unnamed
+  in the plugin (Follow = 1 on 20 of 442 roles on Composer; the squad -> objective link at the
+  plugin's +0x22 reads 0 for every squad). Same open point as Halo 3's allied Elites; it matters for
+  the faction skulls (allies turned into another species), not for Incursion.
+- Watchers: three squads were dealt (left_snipers2, right_front_2, center_snipers_left), none seen.
