@@ -61,6 +61,8 @@ GUN = ('gun', 'left_spinner_01', 'right_spinner_02', 'scope', 'right_spinner_01'
        'right_flap_01', 'upper_barrel', 'left_barrel_vent', 'ammo', 'right_flap_02', 'lower_barrel', 'spin',
        'left_spinner_02', 'right_barrel_vent', 'left_flap_02', 'right_flap_03', 'cover')
 NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
+# the Dervish's left wrist offset (gun frame, wu: out, down) -- the SAW's / Storm Rifle's / Suppressor's / LightRifle's start
+DERVISH_LEFT = (0.0, 0.01, -0.02)
 # the Halo 4 FP skeleton less what Halo 2's masterchief arms lack (every storm_fp graph shares the rig)
 DROP = (['pedestal', 'aim_pitch', 'aim_yaw'] +
         ['%s_%s' % (s, n) for s in 'lr' for n in
@@ -344,6 +346,110 @@ PORT = {
             ('reload time', 'the FP animation drives it: the tag field 0'),
             ("Halo 4's zoomed error x0.1 (iron sights modifiers)", "no Halo 2 field: `use error when unzoomed` (user 4a)"),
         ],
+    },
+
+    # step 9 -- h2_port_fp_anims.py kind 'h4' (C1-C5's route): Halo 4's OWN FP animations (the Foundry dump
+    # out\h4_fp\storm_fp_forerunner_sniper_rifle.json, Halo 1's C6: 24 animations), the arms RE-SOLVED onto Halo 2's
+    # masterchief, the Dervish re-posed with the SAW's three rules from the start (the wrist offset keyed by the SOURCE
+    # names: C5's lesson; here every name maps 1:1 but look); C2's pin_base. SEEDED FROM THE CARBINE (C4's graphs, rifle /
+    # cb), NOT the sniper: the sniper's FP graphs carry FOUR sound slots, Halo 4 cues SIX sounds (ready, melee, two fidgets,
+    # the two reloads); the Carbine's six (C4). Not reproduced: ready_initial, first_time_pickup, sprint / jump / land /
+    # fall / acceleration_screens (no Halo 2 slot); the put_away and throw_grenade foley (no slot).
+    # Halo 4: fire_1 var1 / var2 23 frames (the 1.0 s refire = 30: no restart mid-return), reload_empty 85 / reload_full
+    # 70 (primary keyframe 42 both: the round counted there), melee 33, ready 20, posing 69 / 88
+    'fp_anims': {
+        # Halo 1's C6: Halo 4's own placement (offset 0) was 'good' at its boot 1 -- an observation to check on boot 1
+        'model_offset': (0.0, 0.0, 0.0),
+        'kind': 'h4',
+        'pin_base': True,                     # C2 RULE
+        'retarget': {
+            'graph': H4 + SFP + '.model_animation_graph',
+            'render_model': RM,
+            'nodes': dict((n, 'frame ' + n) for n in GUN),
+            'drop_nodes': tuple(DROP),
+        },
+        'chief_arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+        'weapon_nodes': list(GUN),
+        'clear_verify': True,
+        # (the targets of `end_into` first: idle)
+        'map': [('first_person:idle', 'first_person:idle', {'loop': True}),
+                ('first_person:posing:var1', 'first_person:posing:var1', {'loop': True}),
+                ('first_person:posing:var2', 'first_person:posing:var2', {'loop': True}),
+                ('first_person:ready', 'first_person:ready'),
+                ('first_person:put_away', 'first_person:put_away'),
+                ('first_person:fire_1:var1', 'first_person:fire_1:var1'),
+                ('first_person:fire_1:var2', 'first_person:fire_1:var2'),
+                ('first_person:reload_empty', 'first_person:reload_empty'),
+                ('first_person:reload_full', 'first_person:reload_full'),
+                ('first_person:melee_strike_1', 'first_person:melee_strike_1'),
+                ('first_person:throw_grenade', 'first_person:throw_grenade'),
+                ('first_person:moving', 'first_person:moving'),
+                ('first_person:look', 'first_person:overlays'),
+                ('first_person:look', 'first_person:pitch_and_turn')],
+        'overlay_reference': 'first_person:idle',
+        # C2 RULE (Halo 4 blends, Halo 2 CUTS): h2_fp_anim_seams on the first write, both species alike -- melee 1.34 deg
+        # (fingers 40), ready 0.39 deg / l_thumb 1.6, reload_full 1.38 deg / 1.1 cm (the `spin` node 104 deg off idle) ->
+        # their last 8 frames eased onto idle f0 (fire 0.06 deg, reload_empty 0.29: no seam)
+        'end_into': {a: ('first_person:idle', 0, 8) for a in (
+            'first_person:melee_strike_1', 'first_person:ready', 'first_person:reload_full')},
+        # Halo 4's FRAME events (its .frame_event_list) and one sound per Halo 4 cue at its frame (the SAW's rule); a
+        # fidget's two cues folded into one sound (C4: `~<seconds>` in step 10): var1 a @0 + b @14, var2 a @4 + b @53
+        'source_events': {'cues': {
+            'first_person:ready': [('bi_ready', 0)],
+            'first_person:melee_strike_1': [('bi_melee', 0)],
+            'first_person:reload_empty': [('bi_reload_empty', 0)],
+            'first_person:reload_full': [('bi_reload_full', 0)],
+            'first_person:posing:var1': [('bi_pose1', 0)],
+            'first_person:posing:var2': [('bi_pose2', 4)]}},
+        'drop_ik': ['masterchief'],
+        'clear_sound_ref_flags': True,
+        'weights': {'first_person:posing:var1': 0.5, 'first_person:posing:var2': 0.5},
+        'species': {
+            'masterchief': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+                'source': r'objects\characters\masterchief\fp\weapons\rifle\fp_binary_rifle',
+                'seed': r'objects\characters\masterchief\fp\weapons\rifle\fp_covenant_carbine\fp_covenant_carbine'},
+            'dervish': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_dervish\dervish_fp_arms.jms',
+                'source': r'objects\characters\dervish\fp\weapons\rifle\fp_binary_rifle',
+                'seed': r'objects\characters\dervish\fp\weapons\rifle\fp_covenant_carbine\fp_covenant_carbine',
+                # the SAW's three Dervish rules (H2_PORT_PLAN "SAW rework" 1-3), from the start
+                'repose': 'direction',
+                'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
+                                 'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
+                # THE LEFT HAND (C5's lesson from the start, measured 2026-12-20 with h2_fp_hand_check): with the SAW-era
+                # wrist offset DERVISH_LEFT the palm hung 1.85 units UNDER the gun (C5 boot 2b's 'off the gun'); at the
+                # CHIEF'S own wrist (no offset) it meets the underside (gap -0.15; the Chief's -0.64). The digits inside
+                # at idle are the Elite's l_pinky -- its SECOND THUMB at the palm's base (527-618 vertices over 5 frames,
+                # C5's culprit) -> along the Chief's INDEX (C5's `finger_from`): idle 527 -> 137. The thumb next (221 inside
+                # at idle vs the Chief's 10): `swing` at idle f0 -- 15 deg about the gun's UP axis is the sweep's best (93 ->
+                # 58 vertices), C5's angle too -> `finger_turn` (the axis in the hand's frame)
+                'finger_from': {'l_pinky': 'l_index'},
+                'finger_turn': {'l_thumb': ((-0.0034, -0.9940, -0.1097), 15.0)}},
+        },
+        'weapon_dir': BI + r'\fp_binary_rifle',
+    },
+
+    # step 10 -- h2_port_sounds.py (filled in at step 10); the graph slots now: the Carbine seed's 6 references (both
+    # species) onto the port's FP sounds
+    'sounds': {
+        'graph_sounds': (('carbine_posing1', 'bi_pose1'), ('carbine_posing2', 'bi_pose2'),
+                         ('carbine_posing3', 'bi_melee'), ('melee_2nd_hit', 'bi_reload_full'),
+                         ('ready', 'bi_ready'), ('reload_empty', 'bi_reload_empty')),
+        'graph_sound_dir': r'sound\weapons\covenant_carbine' + '\\',
+    },
+
+    # step 5 -- the SNIPER's authored hull (tool extract-collision-data), scaled per axis to the port's render mesh, on the
+    # port's own skeleton (nodes_from_render, the LightRifle's / Scattershot's)
+    'collision': {
+        'donor': SR + r'\sniper_rifle',
+        'port': BI + r'\binary_rifle',
+        'src': r'sniper_rifle\collision\sniper_rifle_collision.jms',
+        'out': BI + r'\collision\binary_rifle.jms',
+        'port_render_jms': BI + r'\render\binary_rifle.jms',
+        'donor_render_jms': r'sniper_rifle\render\L5_sniper_rifle.jms',
+        'max_growth': 1.25,
+        'nodes_from_render': True,
     },
 }
 
