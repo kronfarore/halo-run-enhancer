@@ -28,7 +28,15 @@ The config's `reticle` section:
 A Reach source: wave B's pilot adds its art reader. Every crosshair widget naming the port's
 bitmap gets its three sequence indices set to 0 (a one-image bitmap; the SAW's were already 0).
 
-    python h2_port_reticle.py <key> [--write]
+`--section <name>` (opt-in, the Binary Rifle C6, 2026-12-20: Halo 4's reticle PAIR -- brackets unzoomed,
+tightened ticks zoomed -- on Halo 2's zoom-gated widgets) reads another section of the same shape for a
+SECOND one-image reticle; its `hud_from` (default `donor`) names the bitmap the HUD's widgets are repointed
+FROM (every copy), e.g. the zoom-level widgets' own sheet; `widgets` (opt-in) [names] repoints only those
+widgets' copies of `hud_from` (each its k-th copy in widget order, the last first -- h2_port_scope's
+`carriers` rule), e.g. the zoom-level widgets left on h2_port_scope's blank. The default section `reticle`
+runs as before.
+
+    python h2_port_reticle.py <key> [--write] [--section reticle_zoomed]
 """
 import argparse
 import glob
@@ -59,10 +67,18 @@ H3_ART = {}
 H4_SIZE = {}     # opt-in `px_per_unit` / `canvas` (the Storm Rifle, C1) -- see compose()
 
 
-def setup(key):
-    global REL, DONOR, NAME, PORT, HUD, H4_ART, PREVIEW, DONOR_SEQUENCE, FOOTPRINT, LAYOUT
-    r = ports_h2.get(key, 'reticle')
+HUD_FROM = None    # opt-in `hud_from` (--section): the path the HUD's widgets are repointed from
+ONLY = None        # opt-in `widgets` (--section): repoint only these widgets' copies
+
+
+def setup(key, section='reticle'):
+    global REL, DONOR, NAME, PORT, HUD, H4_ART, PREVIEW, DONOR_SEQUENCE, FOOTPRINT, LAYOUT, HUD_FROM, ONLY
+    r = ports_h2.load(key).get(section) if section != 'reticle' else ports_h2.get(key, 'reticle')
+    if r is None:
+        raise SystemExit('ports_h2/%s.py has no %r section' % (key, section))
     REL, DONOR, NAME, HUD, H4_ART = r['rel'], r['donor'], r['name'], r['hud'], r.get('h4_art')
+    HUD_FROM = r.get('hud_from') or DONOR
+    ONLY = list(r['widgets']) if r.get('widgets') else None
     PORT = B.join([REL, NAME])
     DONOR_SEQUENCE, FOOTPRINT = r['donor_sequence'], r.get('footprint')
     H4_SIZE.clear()
@@ -362,8 +378,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('key')
     ap.add_argument('--write', action='store_true')
+    ap.add_argument('--section', default='reticle')
     a = ap.parse_args(argv)
-    setup(a.key)
+    setup(a.key, a.section)
 
     donor = donor_image()
     art = h3_compose(donor) if H3_ART else compose(donor)
@@ -398,18 +415,25 @@ def main(argv=None):
 
     hud = os.path.join(TAGS, HUD + '.new_hud_definition')
     have = h2_tagref.references(hud)
-    if ('bitm', PORT) in have:
+    import h2_port_scope
+    if ONLY:
+        # `widgets`: those widgets only, each the k-th copy of HUD_FROM in widget order, the last first
+        for idx, name, ref, _sq in reversed(h2_port_scope.widgets(hud)):
+            if name not in ONLY or ref != HUD_FROM:
+                continue
+            nth = sum(1 for i, _n, r, _s in h2_port_scope.widgets(hud) if r == HUD_FROM and i < idx)
+            h2_tagref.set_reference(hud, 'bitm', HUD_FROM, PORT, nth=nth)
+    elif ('bitm', PORT) in have:
         print('   the HUD already points at the port reticle')
     else:
         try:
-            h2_tagref.set_reference(hud, 'bitm', DONOR, PORT, every=True)
+            h2_tagref.set_reference(hud, 'bitm', HUD_FROM, PORT, every=True)
         except ValueError:
             # every=True refuses when another record has the path's length (the Energy Blade's HUD:
             # crosshair + crosshair_friendly, and a third 47-character bitmap -- the Gravity Hammer,
             # 2026-10-29): one copy at a time, as h2_port_hud_plate does
-            for _k in range(have.count(('bitm', DONOR))):
-                h2_tagref.set_reference(hud, 'bitm', DONOR, PORT, nth=0)
-    import h2_port_scope
+            for _k in range(have.count(('bitm', HUD_FROM))):
+                h2_tagref.set_reference(hud, 'bitm', HUD_FROM, PORT, nth=0)
     import h2_tagfield
     for idx, _name, ref, seq in h2_port_scope.widgets(hud):
         if ref == PORT and any(seq):
