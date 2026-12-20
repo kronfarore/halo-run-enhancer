@@ -162,8 +162,10 @@ PORT = {
         'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
         # BOOT 1 (user: 'muzzle flash is not (always) right at the muzzle, maybe slightly to the left and down'): the FP
         # flash draws low (C5 RULE) -> 1.5 cm more up, 0.5 cm right
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, -0.005, 0.03)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, -0.005, 0.03))},
+        # BOOT 1b (user: 'moved the wrong direction: move it twice as much to the left and down') -> 1 cm left, 3 cm down
+        # from boot 1b's: (0.01, +0.005, 0.0) -- the C5 'draws low' rule does not hold for this gun (an observation)
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, 0.005, 0.0)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, 0.005, 0.0))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['binary_rifle', r'binary_rifle\fp_binary_rifle'],
@@ -345,9 +347,15 @@ PORT = {
             # first point one update out) -- the muzzle-to-there stretch runs along the eye's line, i.e. from the screen
             # centre. EXPERIMENT (boot 1b): the beam leaves at 150 wu/s and reaches 2799 within its first 5 wu (Halo 2's
             # acceleration range, C2's field) -- its first update ends 5 wu out, still beside the muzzle
-            (PJ, 'initial velocity', '', 0, 0, 150.0),
+            # BOOT 1b (user's screenshot: the trail starts ~30 px right of the crosshair = a point a few units out, which
+            # perspective puts almost at the screen centre; 'unzoomed the angle varies a lot' = Halo 4's 4 deg hip spread):
+            # the hypothesis held -- the trail begins at the beam's position after its first update. For that point to show
+            # beside the muzzle it must lie within ~0.2 wu of it (a point 3-4 cm off the eye's line and 1 wu out already
+            # projects halfway to the centre) -> launch at 6 wu/s (0.2 wu in the first tick), full speed within 0.4 wu
+            # (the second tick already ~47 wu). Minimum velocity 0: no fizzle at the slow launch
+            (PJ, 'initial velocity', '', 0, 0, 6.0),
             (PJ, 'final velocity', '', 0, 0, 2799.0),
-            (PJ, 'acceleration range', '', 0, 0, [0.0, 5.0], {'anchor': ('final velocity', 12)}),   # C2's anchor
+            (PJ, 'acceleration range', '', 0, 0, [0.0, 0.4], {'anchor': ('final velocity', 12)}),   # C2's anchor
             (PJ, 'maximum range', '', 0, 0, 500.0),
             (PJ, 'air damage range', '', 0, 0, [0.0, 500.0]),
             # THE DAMAGE (the sniper bullet's clone: bullet_fast / sniper, can cause headshots): 129, no falloff,
@@ -512,6 +520,10 @@ PORT = {
         # glyph (h2_port_glyph's line + body drawing, kept as source\bi_plate_icon.tif) as the coverage (h2_port_hud_plate
         # `icon_art` `png`, new opt-in), filled solid and painted with the plate's ramp
         'icon_art': {'png': SRC + 'bi_plate_icon.tif', 'flip': False},
+        # BOOT 1b (user: 'still smeared', in-game screenshot): the symbol's green ramp (Bungie's: ~225 at its top row to ~7
+        # at its bottom) leaves the Binary's long thin FRONT -- in the bottom rows -- nearly plate-coloured; Bungie's sniper
+        # keeps its barrel high. The ramp's bottom raised to 120 (top Bungie's)
+        'ramp': ((0, 225, 215), (0, 120, 215)),
         'fallback_box': (105, 191, 5, 34),
         'stretch': 1.4,
     },
