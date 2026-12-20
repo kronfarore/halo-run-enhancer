@@ -9,7 +9,7 @@ PORT = {
     'wave': 'C6',
     'name': 'Binary Rifle',
     'source': 'Halo 4',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\storm_forerunner_sniper_rifle',
     'reservations': {
         'message_prefix': 'bi2',
