@@ -1270,6 +1270,56 @@ H1_PORT_PLAN "C5: what the Scattershot taught" and PORTING "Halo 1: the Scatters
 > Armed boot; (5) the Armed rules for a TWO-handed port, every species at `--share 1`; Elites hold it as a rifle.
 > Then the COMMON DONE of "Step 13", "C5: what the Scattershot taught" last.
 
+### Step 14: C6 Binary Rifle ALONE (prepared 2026-12-20)
+
+User, 2026-12-20: "Scattershot port is done, start the next one." ONE session, with no other port session on the H2 kit.
+Done before it: 19 ports (wave A, S1, the SAW rework, wave B, C1-C5). The 13-level rebuild has still NOT run (the user's
+go; memory incursion-all-games-plan: no all-13 Halo 2 rebuild until every Halo 2 port is done). The Binary Rifle is the
+Halo 4 route's first SNIPER: a 2-round magazine, two zoom levels, a one-hit-kill fast beam.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C6 Binary Rifle | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 13", plus "C5: what the Scattershot taught" (three more RULES: decal_lift, the barrel `first
+person offset` at the barrel TIP, the FP flash marker lifted and calibrated by poke; the one-tick FP flash; START_SQUADS),
+the shared notes' `c5_scattershot_progress.md`, "B7: what the Focus Rifle taught" (two zoom levels on Halo 2's scope, a
+sniper-class AI), "A2: what the Spartan Laser taught" (Halo 2's beam / contrail machinery), H1_PORT_PLAN "C6: what the
+Binary Rifle taught" and PORTING "Halo 1: the Binary Rifle, wave C6" (the two-stage polyart scope, the contrail from the
+muzzle). COMMON DONE: as "Step 13", "C6: what the Binary Rifle taught" last.
+
+### The Binary Rifle (C6), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the BINARY RIFLE into Halo 2 (H2_PORT_PLAN.md wave C, #C6, "Step 14"). Source: Halo 4,
+> `objects\weapons\rifle\storm_forerunner_sniper_rifle\storm_forerunner_sniper_rifle` (H4EK), on the Halo 4 route
+> (`c1_halo4_route.md`, the RULES of C2 / C4 / C5; copy `ports_h2/lightrifle.py` / `scattershot.py` section by section).
+> Your config: ports_h2/binary_rifle.py (a stub). Reserved: prefix `bi2`, glyph U+E14F (DECIMAL 57679),
+> `objects\weapons\rifle\binary_rifle`, effects `effects\objects\weapons\rifle\binary_rifle`, FP graph
+> `weapons\rifle\fp_binary_rifle\fp_binary_rifle`, HUD `ui\hud\binary_rifle` + `binary_rifle_*`, sounds
+> `sound\weapons\binary_rifle_port`, catalog name `Binary Rifle`, port_volume 0.20.
+> STEP 4a WITH ME first: candidates in the config (provisional the SNIPER RIFLE, Halo 1's pick, in both games;
+> alternatives the Beam Rifle -- a heat weapon in Halo 2, so magazine ratios degenerate -- and the Rocket Launcher; peers
+> Sniper Rifle, Beam Rifle, Spartan Laser). Halo 4's shot kills in one hit where Halo 2's Sniper Rifle needs a head or a
+> second body shot on Legendary: show what the ratio does to that and let me choose.
+> NEW for this port: (1) READ THE TRIGGER FIRST (C4's question for this gun): does Halo 4's Binary Rifle switch barrels
+> on zoom (h2_trigger_barrels.py `--h4`)? Name every Halo 4 flag through its field name, never by bit (Halo 1's step 4a
+> misread one). Donor the Sniper Rifle (latch, magazine, 2 zooms; 4 -> 2 rounds) unless the trigger says the Carbine's
+> two-barrel shape; (2) THE TWO-STAGE POLYART SCOPE: one scope picture PER zoom level (Halo 1's `levels`; the user took
+> stage 1's layout for both there), joined to Halo 2's h2_port_scope with C4's polyart route and B7's two levels; one
+> aim reticle at every zoom, zoomed or unzoomed picked with me; (3) THE FAST BEAM: Halo 4's shot is a very fast
+> projectile drawn as a beam; Halo 2's Sniper Rifle and the Spartan Laser show what Halo 2 offers (contrail, beam,
+> tracer). Seen from the muzzle, not the eye: the barrel `first person offset` at the tip (C5 RULE) from boot 1; beam
+> colours from a screenshot of a shot if the palettes read off; whether the source carries a visible aiming LASER and
+> what Halo 2 can do with it -- read, then ask; (4) THE LOOK and SOUND: C4 / C5's glow RULES from the start, the
+> impact CHAIN on SAND and GLASS, a Halo 4 event with several actions = layers, a pickup event in a shared bank
+> (`weapon_sync`) before keeping a borrow; Halo 1's three unseen looks before the Armed boot; (5) THE AI: a
+> sniper-class weapon -- read the stock users of the Sniper Rifle and Beam Rifle (Marines, Jackals) beside Halo 4's
+> m020 entry before the firing profile; the Armed rules for a TWO-handed port, every species at `--share 1`,
+> START_SQUADS on the level you test; Elites hold it as a rifle.
+> Then the COMMON DONE of "Step 14", "C6: what the Binary Rifle taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
