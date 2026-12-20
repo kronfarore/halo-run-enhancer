@@ -26,7 +26,14 @@ PORT = {
     'donor': {'weapon': 'objects\\weapons\\rifle\\sniper_rifle\\sniper_rifle', 'message_prefix': 'sn',
               'why': 'latch magazine instant, 2 zooms; magazine 4 -> 2'},
     'yardstick': {
-        'pick': None, 'reason': None,          # step 4a, WITH the user
+        'pick': 'Sniper Rifle',
+        'reason': ("user, step 4a 2026-12-20 (reports/h2_binary_rifle_4a.md, h2_bi_ttk_4a.py): the SNIPER ratio "
+                   "(H2 Sniper x Binary / H4 Sniper), Halo 1's pick. ORIGINAL = Halo 4's own; BALANCED = the ratio: "
+                   "72.56 a shot (45 x 129/80), recovery 0.652 (0.5 x 1.0/0.767; fires every 20 ticks), magazine 2 "
+                   "(6 / 10), reload x86/86. THE ONE-HIT KILL: kept the ratio (user) -- Elite minor 2 body / 1 head "
+                   "on Legendary (one body shot needs 97.5); Original 129 keeps it. ERROR (user): Halo 4's own 4 deg "
+                   "unzoomed, 0 scoped (H2 'use error when unzoomed') in both -- the ratio's 40 deg degenerates. "
+                   "Beam Rifle ratio = the same damage (both stock pairs 45 / 80); Rocket ratio not taken"),
         'candidates': {
             'provisional': 'Sniper Rifle',
             'alternatives': ['Beam Rifle (H4 storm_beam_rifle; a heat weapon -- magazine ratios degenerate)', 'Rocket Launcher'],
