@@ -1105,3 +1105,20 @@ Questions: do Knights / Crawlers / Watchers spawn and act on a level that never 
 fly -- on Covenant nav data?); do Forerunner-team Prometheans fight the Covenant (in the campaign
 they are allies) -- or only the Brute-team ones; do the Hunters spawn now; do the hostile Marines
 attack; do the allied Prometheans stay on the player's side and follow.
+
+**HALO 4 TEST A RESULT (user, 2026-12-20):** the opening is NOT ordered by distance from the marker:
+the first groups met were vanilla Grunts / Jackals / an Elite (sq_hs_* squads A left alone). Then one
+Hunter (sq_hs_start_platform_run_1; more seen spawning, gone when reached -- a 'run' squad), later
+the FRIENDLY Crawler and Knight (sq_hs_building_ally_1, team Human: allied Prometheans spawn), then
+an ENEMY Crawler (roof_2b), and the vanilla Hunter pair before the cutscene. So: Prometheans and
+Hunters spawn on Composer once resident; allied Prometheans exist. Not yet seen: Knights / Watchers
+as enemies, any Promethean-vs-Covenant fight, hostile Marines. Measured after: the nearest
+"Phantom" squads (phantom_center_drop_*, phantom_hits_shield, sq_hs_start_phantom_left) are Phantom
+CREWS (pilot seat type 3, gunners 2), not passengers; Composer's passengers are separate squads
+(sq_pdrop_*, the lab) -- the Phantom seat test waits for a level whose opening drops passengers.
+
+**HALO 4 TEST B DEPLOYED (2026-12-20, `layout b`, same build, md5 5f2e79cb):** EVERY hostile sq_hs_*
+ground squad (20) is dealt, the groups cycling -- Knights / Crawlers / Watchers (Forerunner), Knights +
+Crawlers (Brute 4), Hunters, hostile Marines (Brute 4), native -- so whatever comes first is a test
+species; two stay native (right_jackal_attack, right_rear) beside the Phantom-dropped Covenant. Allies
+as in A.

@@ -102,7 +102,14 @@ CHEATS = (('storm_br', '*storm_br_bullet'), ('storm_magnum', '*storm_magnum*'), 
 #: distance picks the lab's and the return's squads; Phantom drop squads are script-seated but Halo 4's
 #: script reader does not mark them)
 PREFIX = 'sq_hs_'
-SKIP_WORDS = ('phantom', 'pdrop', 'drop', 'dead')
+SKIP_WORDS = ('phantom', 'pdrop', 'drop', 'dead', 'killed')
+#: TEST A RESULT (user, 2026-12-20): the opening is not ordered by distance -- the first groups met were
+#: vanilla sq_hs_* squads the layout had left alone; then one of the Hunters (more seen spawning, gone
+#: when reached), the friendly Crawler + Knight, an enemy Crawler, the vanilla Hunter pair before the
+#: cutscene. TEST B: EVERY hostile sq_hs_* ground squad (21) is dealt, the groups cycling, so whatever
+#: comes first is a test species.
+GROUPS_B = GROUPS[:3] + GROUPS[4:] + (GROUPS[3],)
+LAYOUTS = {'a': (GROUPS, False), 'b': (GROUPS_B, True)}
 
 # Halo 4 cache layout (h4_armed_test, h3_enemy_weapons LAYOUTS['Halo 4'], enemy_count.CELL_LAYOUT)
 SQUADS, SQ_ES, SQ_TEAM = 0x3F0, 0x6C, 0x24
@@ -202,11 +209,11 @@ def _i16(m, o):
     return struct.unpack_from('<h', m.data, o)[0]
 
 
-def relayout():
+def relayout(test='a'):
     if not os.path.exists(BUILT):
         raise SystemExit('no untouched build -- run build')
     shutil.copy2(BUILT, TEST_MAP)
-    layout(TEST_MAP)
+    layout(TEST_MAP, test)
 
 
 def _one(m, hp, blk, idx):
@@ -220,7 +227,7 @@ def _one(m, hp, blk, idx):
     struct.pack_into('<iI', m.data, blk, 1, m.off2data(got[0]))
 
 
-def layout(path):
+def layout(path, test='a'):
     import halo_patch as hp
     import enemy_count as ec
     with contextlib.redirect_stdout(io.StringIO()):
@@ -333,8 +340,9 @@ def layout(path):
 
     report.append('hostile %s* squads (no Phantom drops), nearest the first enhancer marker first:' % PREFIX)
     hostile = [s for s in squads if not s[5] and not s[6]]
-    for i, entry in enumerate(hostile[:len(GROUPS)]):
-        gname, team, cases = GROUPS[i]
+    groups, cycle = LAYOUTS[test]
+    for i, entry in enumerate(hostile if cycle else hostile[:len(groups)]):
+        gname, team, cases = groups[i % len(groups)]
         if not cases:
             report.append('  %-34s %5.0f wu  native (kept)' % (entry[1], entry[0]))
             rows.append({'squad': entry[1], 'group': 'native'})
@@ -352,7 +360,7 @@ def layout(path):
     print('\n'.join(report))
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     with open(REPORT, 'a') as f:
-        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': 'a', 'map': path,
+        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': test, 'map': path,
                             'bytes': os.path.getsize(path), 'squads': rows,
                             'condition': 'built test map, before the boot'}) + '\n')
 
@@ -393,11 +401,12 @@ def god_and_cheat(m, hp, held, wnames, report):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('verb', choices=('build', 'layout', 'report'))
+    ap.add_argument('test', nargs='?', choices=sorted(LAYOUTS), default='a')
     a = ap.parse_args()
     if a.verb == 'build':
         build()
     elif a.verb == 'layout':
-        relayout()
+        relayout(a.test)
     else:
         check_built(TEST_MAP if os.path.exists(TEST_MAP) else BUILT)
 
