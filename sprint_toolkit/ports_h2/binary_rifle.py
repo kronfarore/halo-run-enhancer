@@ -401,6 +401,11 @@ PORT = {
             (HUD, 'fullscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
             (HUD, 'halfscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
             (HUD, 'quarterscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
+            # BOOT 2 (user: 'the reticle doesn't change to red when hovering over an enemy'): the zoomed ticks' widgets read
+            # input 1 'BASIC zero' (the sniper's zoom LABELS); the crosshair's is 18 'UNIT autoaimed' -> 18 (a zero byte:
+            # [y] unit flags -4, measured on widget 3)
+            (HUD, 'input 1', 'bitmap widgets', 7, 0, 18, {'anchor': ('[y] unit flags', -4)}),
+            (HUD, 'input 1', 'bitmap widgets', 8, 0, 18, {'anchor': ('[y] unit flags', -4)}),
             # BOOT 1 (user: 'the crosshair isn't centered when zoomed in'): `5x` / `10x` register their sprite at its
             # TOP-LEFT (0, 0), the crosshair at its centre (0.5, 0.5) -> 0.5, 0.5 (a zero run: [y] unit flags +72 / +80 /
             # +88, measured on widget 3 where both are non-zero)
@@ -648,7 +653,11 @@ PORT = {
                 ('first_person:fire_1:var2', 'first_person:fire_1:var2'),
                 ('first_person:reload_empty', 'first_person:reload_empty'),
                 ('first_person:reload_full', 'first_person:reload_full'),
-                ('first_person:melee_strike_1', 'first_person:melee_strike_1'),
+                # BOOT 2 (user: 'the end of melee needs to be smoothed into the idle pose'): Halo 4's return still moves 3-5
+                # deg a frame at its last frame (f30-33) and then stops dead (Halo 4 blends the next state) -- the C5 fire
+                # jerk's shape -> C5's `cut`: the strike kept through f26 (the impact, 17-23 deg a frame), held, and bent
+                # into idle over 14 frames by end_into (40 frames in all)
+                ('first_person:melee_strike_1', 'first_person:melee_strike_1', {'cut': (26, 40)}),
                 ('first_person:throw_grenade', 'first_person:throw_grenade'),
                 ('first_person:moving', 'first_person:moving'),
                 ('first_person:look', 'first_person:overlays'),
@@ -657,8 +666,8 @@ PORT = {
         # C2 RULE (Halo 4 blends, Halo 2 CUTS): h2_fp_anim_seams on the first write, both species alike -- melee 1.34 deg
         # (fingers 40), ready 0.39 deg / l_thumb 1.6, reload_full 1.38 deg / 1.1 cm (the `spin` node 104 deg off idle) ->
         # their last 8 frames eased onto idle f0 (fire 0.06 deg, reload_empty 0.29: no seam)
-        'end_into': {a: ('first_person:idle', 0, 8) for a in (
-            'first_person:melee_strike_1', 'first_person:ready', 'first_person:reload_full')},
+        'end_into': dict({a: ('first_person:idle', 0, 8) for a in ('first_person:ready', 'first_person:reload_full')},
+                         **{'first_person:melee_strike_1': ('first_person:idle', 0, 14)}),
         # Halo 4's FRAME events (its .frame_event_list) and one sound per Halo 4 cue at its frame (the SAW's rule); a
         # fidget's two cues folded into one sound (C4: `~<seconds>` in step 10): var1 a @0 + b @14, var2 a @4 + b @53
         'source_events': {'cues': {
