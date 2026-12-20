@@ -1,0 +1,80 @@
+Elite minor  shield  105.0 (energy_shield_thin_cov_elite)  body   45.0 (hard_metal_thin_cov_elite)
+     bullet_fast/sniper         shield x2      body x1
+     plasma_fast/sniper         shield x2      body x1
+     explosion_large/           shield x0.5    body x1
+Brute minor  shield    0.0 ()  body  250.0 (tough_organic_flesh_brute)
+     bullet_fast/sniper         shield x0      body x1
+     plasma_fast/sniper         shield x0      body x1
+     explosion_large/           shield x0      body x1
+Grunt minor  shield    0.0 ()  body   40.0 (soft_organic_flesh_grunt)
+     bullet_fast/sniper         shield x0      body x1
+     plasma_fast/sniper         shield x0      body x1
+     explosion_large/           shield x0      body x1
+Jackal minor shield    0.0 (energy_shield_thick_cov_jackal)  body   60.0 (soft_organic_flesh_jackal)
+     bullet_fast/sniper         shield x0      body x1
+     plasma_fast/sniper         shield x0.5    body x1
+     explosion_large/           shield x0.5    body x1
+
+H2 Sniper: 45 bullet_fast/sniper, recovery 0.5 (rate [2.0, 2.0]), mag 4, ammo 12.0/24.0, reload 2.40 s (30), heat 0 loss 0/0, vel (1200.0, 1200.0), range 120.0, err [0.5, 0.5], autoaim (1.0, 10.0), magnetism (4.0, 14.0), zoom (2.0, [3.5, 9.5])
+
+H2 Beam Rifle: 45 plasma_fast/sniper, recovery 0.25 (rate [4.0, 4.0]), mag 0, ammo 0/0, reload 0.00 s (time), heat 0.65 loss 0.575/0.3, vel (1200.0, 1200.0), range 120.0, err [0.5, 0.5], autoaim (1.0, 10.0), magnetism (4.0, 14.0), zoom (2.0, [3.5, 9.5])
+
+H2 Rocket: 150 explosion_large/, recovery 0.8 (rate [1.25, 1.25]), mag 2, ammo 4.0/8.0, reload 5.00 s (time), heat 0 loss 0/0, vel (8.0, 20.0), range 175.0, err [0.0, 0.0], autoaim (5.0, 45.0), magnetism (10.0, 25.0), zoom (1.0, [1.8, 1.8])
+
+=========== CANDIDATES ===========
+
+Halo 4 own (Original): 129.00 bullet_fast/sniper; a shot every 1.000 s (1.00/s), 129.0 dps; mag 2, reload 2.87 s; 129 a shot in the H2 Sniper's groups (bullet_fast / sniper), 1.0 s, mag 2 (6/8), reload 2.87 s, 2799 wu/s, range 500, zoom 4x / 10x, error 4 hip
+     Elite minor  body    1 shots     0.0 s   head 1
+     Brute minor  body    2 shots     1.0 s   head 1
+     Grunt minor  body    1 shots     0.0 s   head 1
+     Jackal minor body    1 shots     0.0 s   head 1
+
+Sniper ratio (prov.): 72.56 bullet_fast/sniper; a shot every 0.667 s (1.50/s), 108.8 dps; mag 2, reload 2.40 s; x0.5625 damage = 72.56, recovery 1.0 x 0.5/0.766667 = 0.652, mag 2 (ammo 6.0 / 9.6), reload 2.40 s, vel 1200.0 x1, range 120.0 x1, zoom 3.50x / 10.56x, aim the H2 Sniper's (H4 aim struct equal)
+     Elite minor  body    2 shots    0.67 s   head 1
+     Brute minor  body    4 shots    3.73 s   head 1
+     Grunt minor  body    1 shots     0.0 s   head 1
+     Jackal minor body    1 shots     0.0 s   head 1
+
+Beam Rifle ratio (alt.): 72.56 plasma_fast/sniper; a shot every 0.633 s (1.58/s), 114.6 dps; mag 2, reload 2.40 s; x0.5625 damage = 72.56 (plasma_fast), recovery 1.0 x 0.25/0.4 = 0.625; magazine: no ratio (heat on both sides) -> the Sniper ratio's 2, reload 2.40 s
+     Elite minor  body    2 shots    0.63 s   head 1
+     Brute minor  body    4 shots    3.67 s   head 1
+     Grunt minor  body    1 shots     0.0 s   head 1
+     Jackal minor body    1 shots     0.0 s   head 1
+
+Rocket ratio (alt.): 80.62 bullet_fast/sniper; a shot every 1.000 s (1.00/s), 80.6 dps; mag 2, reload 2.40 s; x0.6250 damage = 80.62 (the explosion 150/240; kept a sniper bullet), recovery x1.000, mag 2
+     Elite minor  body    2 shots     1.0 s   head 1
+     Brute minor  body    4 shots     4.4 s   head 1
+     Grunt minor  body    1 shots     0.0 s   head 1
+     Jackal minor body    1 shots     0.0 s   head 1
+
+=========== stock Halo 2 peers ===========
+
+Sniper Rifle: 45.00 bullet_fast/sniper; a shot every 0.500 s (2.00/s), 90.0 dps; mag 4, reload 2.40 s; (stock)
+     Elite minor  body    3 shots     1.0 s   head 2
+     Brute minor  body    6 shots     4.4 s   head 1
+     Grunt minor  body    1 shots     0.0 s   head 1
+     Jackal minor body    2 shots     0.5 s   head 1
+
+Beam Rifle: 45.00 plasma_fast/sniper; a shot every 0.267 s (3.75/s), 168.8 dps; mag 0, reload 0.00 s; (stock)
+     Elite minor  body    3 shots    4.03 s   head 2
+     Brute minor  body    6 shots    8.33 s   head 1
+     Grunt minor  body    1 shots     0.0 s   head 1
+     Jackal minor body    2 shots    0.27 s   head 1
+
+Rocket Launcher (explosion only): 150.00 explosion_large/; a shot every 0.800 s (1.25/s), 187.5 dps; mag 2, reload 5.00 s; (stock)
+     Elite minor  body    2 shots     0.8 s   head 2
+     Brute minor  body    2 shots     0.8 s   head 1
+     Grunt minor  body    1 shots     0.0 s   head 1
+     Jackal minor body    1 shots     0.0 s   head 1
+
+Spartan Laser (port, Original): 570.00 explosion_large/all; a shot every 4.767 s (0.21/s), 119.6 dps; mag 0, reload 0.00 s; charge 2.5 s, vel (4000.0, 4000.0) range 120.0
+     Elite minor  body    1 shots     2.5 s   head 1
+     Brute minor  body    1 shots     2.5 s   head 1
+     Grunt minor  body    1 shots     2.5 s   head 1
+     Jackal minor body    1 shots     2.5 s   head 1
+
+Spartan Laser (port, Balanced): 453.40 explosion_large/all; a shot every 4.767 s (0.21/s), 95.1 dps; mag 0, reload 0.00 s; charge 2.5 s, vel (4000.0, 4000.0) range 120.0
+     Elite minor  body    1 shots     2.5 s   head 1
+     Brute minor  body    1 shots     2.5 s   head 1
+     Grunt minor  body    1 shots     2.5 s   head 1
+     Jackal minor body    1 shots     2.5 s   head 1
