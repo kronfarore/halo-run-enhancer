@@ -109,11 +109,24 @@ SKIP_WORDS = ('phantom', 'pdrop', 'drop', 'dead', 'killed')
 #: cutscene. TEST B: EVERY hostile sq_hs_* ground squad (21) is dealt, the groups cycling, so whatever
 #: comes first is a test species.
 GROUPS_B = GROUPS[:3] + GROUPS[4:] + (GROUPS[3],)
-LAYOUTS = {'a': (GROUPS, False), 'b': (GROUPS_B, True)}
+#: TEST B RESULT (user, 2026-12-20): Knights + Crawlers fight the Covenant, hostile Marines attack,
+#: Hunters -- NO Watcher seen. Measured: storm_bishop's Movement Flags 0x88080 already carry bit 15
+#: 'Only Use Aerial Firing Positions', and Halo 4's airborne positions are Halo 3's (firing position
+#: +0xC / +0xE = 0xFFFF: no sector; +0x14 bit 0x40 'ground point' clear; ~2.8 wu above the ground
+#: points near them; in ordinary areas). Forerunner holds 1,747, Composer 104 -- so the Watchers had
+#: nothing to fly to. TEST C: every second ground position near the opening squads made airborne (in
+#: place, ODST v6's 'usable' half-and-half: ground units keep half) and the opening dealt Watchers /
+#: Knights / Watchers / Crawlers / native in turn (Watchers support Knights).
+GROUPS_C = (GROUPS[2], GROUPS[0], GROUPS[2], GROUPS[1], ('native', None, ()))
+LAYOUTS = {'a': (GROUPS, False), 'b': (GROUPS_B, True), 'c': (GROUPS_C, True)}
+#: Halo 4 zones (Halo4MCC scnr plugin): scnr +0x3FC (0x58), firing positions +0x24 (0x30: position 0,
+#: sector pair +0xC / +0xE, flags +0x14, area +0x18), areas +0x30 (0xC8)
+ZONES, ZONE_ES, Z_FP, FP_ES, FP_SECTOR, FP_FLAGS, GROUND_POINT = 0x3FC, 0x58, 0x24, 0x30, 0xC, 0x14, 0x40
+LIFT, NEAR = 3.0, 40.0
 
 # Halo 4 cache layout (h4_armed_test, h3_enemy_weapons LAYOUTS['Halo 4'], enemy_count.CELL_LAYOUT)
 SQUADS, SQ_ES, SQ_TEAM = 0x3F0, 0x6C, 0x24
-SP, SP_ES, SP_POS, SP_CHAR, SP_WEAP, SP_WEAP2, SP_VAR, SP_VEH = 0x3C, 0x7C, 0x8, 0x2E, 0x30, 0x32, 0x40, 0x36
+SP, SP_ES, SP_POS, SP_CHAR, SP_WEAP, SP_WEAP2, SP_VAR, SP_VEH = 0x3C, 0x7C, 0xC, 0x2E, 0x30, 0x32, 0x40, 0x36
 CELLS = (0x54, 0x60)
 CELL_ES, CELL_CHARS, CELL_WEAPS, CELL_WEAPS2, ARR_ES, ARR_IDX, CELL_VEH = 0x64, 0xC, 0x18, 0x24, 0x8, 0x4, 0x3E
 WPAL, CPAL, PAL_ES, PAL_ID = 0x1BC, 0x444, 0x10, 0xC
@@ -355,6 +368,9 @@ def layout(path, test='a'):
     else:
         report.append('  NONE')
 
+    if test == 'c':
+        lift_near(m, hp, [struct.unpack_from('<fff', m.data, sp + SP_POS)
+                          for s_ in squads for sp in s_[3]], report)
     god_and_cheat(m, hp, held, wnames, report)
     m.save(path)
     print('\n'.join(report))
@@ -363,6 +379,36 @@ def layout(path, test='a'):
         f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': test, 'map': path,
                             'bytes': os.path.getsize(path), 'squads': rows,
                             'condition': 'built test map, before the boot'}) + '\n')
+
+
+def lift_near(m, hp, points, report):
+    """Every second GROUND firing position within NEAR wu of `points` (the opening squads' spawn
+    points), counted per area run, becomes airborne: z + LIFT, sector pair 0xFFFF, ground bit off."""
+    base = hp._scnr_base(m)
+    made = had = 0
+    zones = []
+    for z in m.follow_all(base, [ZONES], [ZONE_ES], 'all'):
+        n = 0
+        for i, f in enumerate(m.follow_all(z, [Z_FP], [FP_ES], 'all')):
+            x, y, zz = struct.unpack_from('<3f', m.data, f)
+            if struct.unpack_from('<H', m.data, f + FP_SECTOR)[0] == 0xFFFF:
+                had += 1
+                continue
+            if not any(abs(x - p[0]) < NEAR and abs(y - p[1]) < NEAR and abs(zz - p[2]) < NEAR
+                       and math.dist((x, y, zz), p) < NEAR for p in points):
+                continue
+            n += 1
+            if n % 2:
+                continue
+            struct.pack_into('<f', m.data, f + 8, zz + LIFT)
+            struct.pack_into('<HH', m.data, f + FP_SECTOR, 0xFFFF, 0xFFFF)
+            fl = struct.unpack_from('<H', m.data, f + FP_FLAGS)[0]
+            struct.pack_into('<H', m.data, f + FP_FLAGS, fl & ~GROUND_POINT)
+            made += 1
+        if n:
+            zones.append('%s %d' % (bytes(m.data[z:z + 32]).split(b'\0')[0].decode('latin-1'), n // 2))
+    report.append('airborne: %d ground positions within %.0f wu of the opening made airborne (+%.1f wu), '
+                  '%d airborne in the map already; zones: %s' % (made, NEAR, LIFT, had, ', '.join(zones)))
 
 
 def god_and_cheat(m, hp, held, wnames, report):

@@ -1139,3 +1139,18 @@ Brute-team groups could not be told apart in play -- the data settles it instead
   plugin's +0x22 reads 0 for every squad). Same open point as Halo 3's allied Elites; it matters for
   the faction skulls (allies turned into another species), not for Incursion.
 - Watchers: three squads were dealt (left_snipers2, right_front_2, center_snipers_left), none seen.
+
+**HALO 4 TEST C -- WATCHERS (user, 2026-12-20: "Watcher test"), DEPLOYED (`layout c`, same build, md5 7e2c2616):**
+- **Why no Watcher was seen:** `storm_bishop`'s Movement Flags (0x88080) already carry bit 15 "Only Use
+  Aerial Firing Positions". Halo 4's airborne positions are Halo 3's: firing position (scnr zones
+  +0x3FC / 0x58, positions +0x24 / 0x30) +0xC / +0xE = 0xFFFF (no sector), +0x14 bit 0x40 (ground
+  point) clear, ~2.8 wu above the ground points near them, in ordinary areas (flags 0 / 1). Forerunner
+  holds 1,747 of them, Composer 104 -- the Watchers had (nearly) nothing to use.
+- **A WRONG OFFSET in tests A / B:** the spawn-point POSITION is +0xC (Halo4MCC plugin); +0x8 is the
+  cell index -- A / B "distances" were garbage, which is why their "nearest" squads were not the first
+  met. Fixed; the opening squads sit 17-60 wu from enhancer_marker1.
+- Test C: every second ground position within 40 wu of the opening squads made airborne in place (+3.0
+  wu, sector 0xFFFF, ground bit off; 666 positions in zone_right / center / sniper / building and their
+  ally zones, a few in the lab's) -- ODST v6's half-and-half; the 20 opening squads dealt Watchers /
+  Knights / Watchers / Crawlers / native in turn (8 Watcher squads, the nearest at 17 wu), allies
+  (sq_hs_left_ally_1, 54 wu) Knight + Crawler. Question: do the Watchers appear, fly and act?
