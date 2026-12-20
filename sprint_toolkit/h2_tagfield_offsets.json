@@ -13,6 +13,20 @@
   "point velocity": 88,
   "texture repeats u": 108
  },
+ "contrail@effects\\objects\\weapons\\rifle\\binary_rifle\\binary_rifle_beam_core": {
+  "point states[0].color lower bound": 537,
+  "point states[0].color upper bound": 553,
+  "point states[0].duration": 469,
+  "point states[0].transition duration": 477,
+  "point states[0].width": 533
+ },
+ "contrail@effects\\objects\\weapons\\rifle\\binary_rifle\\binary_rifle_beam_glow": {
+  "point states[0].color lower bound": 531,
+  "point states[0].color upper bound": 547,
+  "point states[0].duration": 463,
+  "point states[0].transition duration": 471,
+  "point states[0].width": 527
+ },
  "contrail@effects\\objects\\weapons\\rifle\\concussion_rifle\\bolt": {
   "point states[0].color lower bound": 530,
   "point states[0].color upper bound": 546,
@@ -431,6 +445,18 @@
   "sound references[4].flags": 1957,
   "sound references[5].flags": 1977
  },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_binary_rifle\\fp_binary_rifle": {
+  "animations[10].production flags": 4277,
+  "animations[11].production flags": 4401,
+  "animations[12].production flags": 4525,
+  "animations[13].production flags": 4649,
+  "animations[3].production flags": 3409,
+  "animations[7].production flags": 3905,
+  "animations[8].production flags": 4029,
+  "sound references[3].flags": 2613,
+  "sound references[4].flags": 2633,
+  "sound references[5].flags": 2653
+ },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_concussion_rifle\\fp_concussion_rifle": {
   "animations[10].production flags": 4461,
   "animations[12].production flags": 4709,
@@ -695,6 +721,18 @@
   "animations[10].weight": 3778,
   "animations[9].weight": 3654
  },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_binary_rifle\\fp_binary_rifle": {
+  "animations[10].production flags": 4541,
+  "animations[11].production flags": 4665,
+  "animations[12].production flags": 4789,
+  "animations[13].production flags": 4913,
+  "animations[3].production flags": 3673,
+  "animations[7].production flags": 4169,
+  "animations[8].production flags": 4293,
+  "sound references[3].flags": 2877,
+  "sound references[4].flags": 2897,
+  "sound references[5].flags": 2917
+ },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_concussion_rifle\\fp_concussion_rifle": {
   "animations[10].production flags": 4725,
   "animations[12].production flags": 4973,
@@ -935,6 +973,7 @@
  "new_hud_definition": {
   "bitmap widgets[0].halfscreen sequence index": 221,
   "bitmap widgets[0].quarterscreen sequence index": 222,
+  "bitmap widgets[10].[n] unit flags": 1372,
   "bitmap widgets[10].anchor": 1384,
   "bitmap widgets[10].fullscreen offset": 1424,
   "bitmap widgets[10].fullscreen registration point": 1436,
@@ -943,6 +982,7 @@
   "bitmap widgets[10].halfscreen sequence index": 1421,
   "bitmap widgets[10].input 1": 1360,
   "bitmap widgets[10].quarterscreen sequence index": 1422,
+  "bitmap widgets[11].[y] extra flags": 1486,
   "bitmap widgets[11].flags": 1506,
   "bitmap widgets[11].fullscreen offset": 1544,
   "bitmap widgets[11].fullscreen sequence index": 1540,
@@ -967,12 +1007,15 @@
   "bitmap widgets[1].fullscreen sequence index": 340,
   "bitmap widgets[1].halfscreen sequence index": 341,
   "bitmap widgets[1].quarterscreen sequence index": 342,
+  "bitmap widgets[2].[n] unit flags": 412,
   "bitmap widgets[2].fullscreen sequence index": 460,
   "bitmap widgets[2].halfscreen sequence index": 461,
   "bitmap widgets[2].quarterscreen sequence index": 462,
+  "bitmap widgets[3].[n] extra flags": 534,
   "bitmap widgets[3].fullscreen sequence index": 580,
   "bitmap widgets[3].halfscreen sequence index": 581,
   "bitmap widgets[3].quarterscreen sequence index": 582,
+  "bitmap widgets[4].flags": 666,
   "bitmap widgets[4].fullscreen offset": 704,
   "bitmap widgets[4].fullscreen sequence index": 700,
   "bitmap widgets[4].halfscreen sequence index": 701,
@@ -991,6 +1034,7 @@
   "bitmap widgets[7].fullscreen sequence index": 1060,
   "bitmap widgets[7].halfscreen offset": 1068,
   "bitmap widgets[7].halfscreen sequence index": 1061,
+  "bitmap widgets[7].quarterscreen offset": 1072,
   "bitmap widgets[7].quarterscreen sequence index": 1062,
   "bitmap widgets[8].[N] extra flags": 1134,
   "bitmap widgets[8].[N] unit flags": 1132,
@@ -1023,6 +1067,16 @@
   "bitmap widgets[14].fullscreen sequence index": 1900,
   "bitmap widgets[14].halfscreen sequence index": 1901,
   "bitmap widgets[14].quarterscreen sequence index": 1902
+ },
+ "new_hud_definition@ui\\hud\\binary_rifle": {
+  "bitmap widgets[10].[n] unit flags": 1372,
+  "bitmap widgets[11].[n] unit flags": 1492,
+  "bitmap widgets[11].[y] extra flags": 1486,
+  "bitmap widgets[2].[n] unit flags": 412,
+  "bitmap widgets[3].[n] extra flags": 534,
+  "bitmap widgets[3].[n] unit flags": 532,
+  "bitmap widgets[4].flags": 666,
+  "bitmap widgets[7].quarterscreen offset": 1072
  },
  "new_hud_definition@ui\\hud\\brute_mauler": {
   "bitmap widgets[7].[N] extra flags": 1014,
@@ -1236,6 +1290,9 @@
  "projectile@objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet": {
   "material responses[9].maximum distance": 2752
  },
+ "projectile@objects\\weapons\\rifle\\binary_rifle\\projectiles\\binary_rifle_beam": {
+  "water gravity scale": 828
+ },
  "projectile@objects\\weapons\\rifle\\concussion_rifle\\projectiles\\concussion_rifle_bolt": {
   "air damage range": 620,
   "collision radius": 348,
@@ -1366,6 +1423,9 @@
   "material responses[6].response": 2494,
   "material responses[6].response#1": 2520,
   "maximum range": 372
+ },
+ "projectile@objects\\weapons\\rifle\\sniper_rifle\\projectiles\\sniper_bullet": {
+  "material responses[2].response": 1575
  },
  "projectile@objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_rifle_spike": {
   "acceleration range": 856,
@@ -1539,6 +1599,9 @@
   "parameters[3].const color": 455
  },
  "shader@objects\\weapons\\pistol\\boltshot\\shaders\\boltshot_glow": {
+  "parameters[2].const color": 401
+ },
+ "shader@objects\\weapons\\rifle\\binary_rifle\\shaders\\binary_rifle_glow": {
   "parameters[2].const color": 401
  },
  "shader@objects\\weapons\\rifle\\concussion_rifle\\shaders\\cr_bolt_luminous": {
@@ -1778,6 +1841,19 @@
   "barrels[0].deceleration time#1": 2989,
   "barrels[0].fire recovery time": 2961,
   "bounding offset": 88
+ },
+ "weapon@objects\\weapons\\rifle\\binary_rifle\\binary_rifle": {
+  "ai scariness": 888,
+  "barrels[0].error angle#1": 3350,
+  "barrels[0].fire recovery time": 3266,
+  "barrels[0].first person offset": 3358,
+  "barrels[0].illumination recovery time": 3410,
+  "barrels[0].soft recovery fraction": 3270,
+  "bounding offset": 88,
+  "magazines[0].rounds loaded maximum": 2883,
+  "magazines[0].rounds reloaded": 2893,
+  "magazines[0].rounds total initial": 2879,
+  "magazines[0].rounds total maximum": 2881
  },
  "weapon@objects\\weapons\\rifle\\concussion_rifle\\concussion_rifle": {
   "barrels[0].error angle#1": 2828,

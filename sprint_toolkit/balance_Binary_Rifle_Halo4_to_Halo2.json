@@ -1,0 +1,9 @@
+{
+ "ported": "Binary Rifle",
+ "source": "Halo 4",
+ "target": "Halo 2",
+ "donor": "Sniper Rifle",
+ "hops": [["Sniper Rifle", "Sniper Rifle", "Halo 4", "Halo 2"]],
+ "note": "One ratio (user 4a 2026-12-20: the Sniper ratio, the one-hit kill left to the ratio, error Halo 4's own 4 deg unzoomed / 0 scoped): every row lives in ports_h2/binary_rifle.py catalog.extra_rows; this table only names the entry.",
+ "rows": []
+}

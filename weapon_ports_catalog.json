@@ -15323,6 +15323,181 @@
    "anims": {
     "reload": 0.75
    }
+  },
+  {
+   "weapon": "Binary Rifle",
+   "source": "Halo 4",
+   "donor": "Sniper Rifle",
+   "default_on": true,
+   "desc": "Halo 4's Binary Rifle carried into Halo 2 with its own model, textures, sounds, scope and its own Halo 4 first-person animations for both species: a Forerunner two-shot sniper with two zoom levels whose shot is a fast orange beam. Balanced through the Sniper Rifle.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Fire Recovery Time",
+     "block": "Barrels",
+     "value": 0.652174,
+     "card": "Rate of Fire",
+     "original": 1.0,
+     "note": "1.0 x 0.5 / 0.766667 (the H2 Sniper / H4 Sniper)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Rounds Loaded Maximum",
+     "block": "Magazines",
+     "value": 2,
+     "card": "Ammo Loaded",
+     "original": 2,
+     "note": "4 x 2 / 4 = 2 (= Halo 4's; the total derives from it)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Rounds Inventory Maximum",
+     "block": "Magazines",
+     "value": 8,
+     "card": "Ammo Inventory",
+     "original": 6,
+     "note": "24 x 8 / 20 = 9.6 -> 10 total, 2 loaded"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Magnification Range",
+     "block": null,
+     "value": 3.5,
+     "card": "Zoom",
+     "original": 4.0,
+     "note": "zoom 1: 3.5 x 4 / 4"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Magnification Range Max",
+     "block": null,
+     "value": 10.555556,
+     "card": "Zoom",
+     "original": 10.0,
+     "note": "zoom 2: 9.5 x 10 / 9"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Autoaim Angle",
+     "block": null,
+     "value": 1.0,
+     "card": "Autoaim",
+     "original": 1.0,
+     "note": "the H2 Sniper's 1 x 1 / 1 (mode blocks)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 10.0,
+     "card": "Autoaim",
+     "original": 25.0,
+     "note": "the H2 Sniper's 10 x 25 / 25"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Magnetism Angle",
+     "block": null,
+     "value": 3.2,
+     "card": "Autoaim",
+     "original": 1.6,
+     "nth": 1,
+     "note": "the H2 Sniper's 4 x 1.6 / 2"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 14.0,
+     "card": "Autoaim",
+     "original": 25.0,
+     "nth": 1,
+     "note": "the H2 Sniper's 14 x 25 / 25"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\projectiles\\binary_rifle_beam",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 1200.0,
+     "card": "Projectile Velocity",
+     "original": 2799.0,
+     "note": "2799 x 1200 / 2799 (the sniper bullets)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\projectiles\\binary_rifle_beam",
+     "field": "Final Velocity",
+     "block": null,
+     "value": 1200.0,
+     "card": "Projectile Velocity",
+     "original": 2799.0,
+     "note": "2799 x 1200 / 2799"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\projectiles\\binary_rifle_beam",
+     "field": "Maximum Range",
+     "block": null,
+     "value": 120.0,
+     "card": "Projectile Range",
+     "original": 500.0,
+     "note": "500 x 120 / 500"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\damage_effects\\binary_rifle_bullet",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 72.5625,
+     "card": "Bullet Damage",
+     "original": 129.0,
+     "note": "129 x 45 / 80 (user 4a: the one-hit kill left to the ratio)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\damage_effects\\binary_rifle_bullet",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 72.5625,
+     "card": "Bullet Damage",
+     "original": 129.0,
+     "note": "129 x 45 / 80 (user 4a: the one-hit kill left to the ratio)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\damage_effects\\binary_rifle_bullet",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 72.5625,
+     "card": "Bullet Damage",
+     "original": 129.0,
+     "note": "129 x 45 / 80 (user 4a: the one-hit kill left to the ratio)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\rifle\\binary_rifle\\binary_rifle",
+     "field": "Rounds Total Maximum",
+     "block": "Magazines",
+     "value": 10.0,
+     "card": "Magazine",
+     "original": null,
+     "note": "derived from Rounds Inventory Maximum + Rounds Loaded Maximum"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\rifle\\fp_binary_rifle\\fp_binary_rifle",
+   "anims": {
+    "reload": 0.837209
+   }
   }
  ],
  "Halo 3: ODST": [

@@ -370,6 +370,29 @@ PORT = {
             (WP, 'bounding radius', '', 0, 0, 0.325),
             (WP, 'bounding offset', '', 0, 0, [0.1, 0.0, 0.0], {'anchor': ('bounding radius', 4)}),
             (PJ, 'water gravity scale', '', 0, 0, 0.2, {'anchor': ('air damage range', 8)}),
+            # THE HUD (step 7; the sniper HUD clone, its widgets gated by zoom: unit flags 64 unzoomed, 128 zoom 1, 256 zoom 2,
+            # 16 single / 32 dual wielding). THE RETICLE PAIR: the brackets (`crosshair`, `crosshair_friend`) hidden while
+            # zoomed ([n] 0 -> 384; zero runs anchored on their neighbours: [n] extra flags 17 at +2, the friend's [y] extra
+            # flags 1 at -6), the zoomed ticks on `5x` (zoom 1) / `10x` (zoom 2) centred (offsets 0)
+            (HUD, '[n] unit flags', 'bitmap widgets', 3, 0, 384, {'anchor': ('[n] extra flags', -2)}),
+            (HUD, '[n] unit flags', 'bitmap widgets', 11, 0, 384, {'anchor': ('[y] extra flags', 6)}),
+            (HUD, 'fullscreen offset', 'bitmap widgets', 7, 0, [0, 0]),
+            (HUD, 'halfscreen offset', 'bitmap widgets', 7, 0, [0, 0]),
+            (HUD, 'quarterscreen offset', 'bitmap widgets', 7, 0, [0, 0]),
+            (HUD, 'fullscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
+            (HUD, 'halfscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
+            (HUD, 'quarterscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
+            # THE SCOPE halves (`scope` images: 859 x 967 bitmap px each, registered at their top-left corner): offsets in
+            # bitmap px from the screen centre (the LightRifle's); the sniper HUD's LEFT crosshair flips its sprite (C4's
+            # trap, mirrored: the BR HUD's right one) -> flags 0
+            (HUD, 'flags', 'bitmap widgets', 4, 0, 0),
+            (HUD, 'fullscreen offset', 'bitmap widgets', 4, 0, [-859, -483]),
+            (HUD, 'fullscreen offset', 'bitmap widgets', 5, 0, [0, -483]),
+            # THE METER: the strip (`ammo_meter_single`) at every zoom ([n] 416 -> 32: dual wielding only), the sniper's
+            # zoomed 4-bullet column (`ammo_meter_zoomed`, a sequence the port's meter has not) never ([n] 96 -> 112: it
+            # needs single wielding and refuses it)
+            (HUD, '[n] unit flags', 'bitmap widgets', 2, 0, 32),
+            (HUD, '[n] unit flags', 'bitmap widgets', 10, 0, 112),
         ],
         'skipped': [
             ("barrel rate (Halo 4's 30/s)", "the sniper's 0 kept: a latch fires one shot a press, the recovery is the pace"),
@@ -395,6 +418,7 @@ PORT = {
               'original': o, **({'nth': nth} if nth else {}), 'note': note}
              for f, blk, nth, v, o, card, note in (
                 ('Fire Recovery Time', 'Barrels', 0, 0.652174, 1.0, 'Rate of Fire', '1.0 x 0.5 / 0.766667 (the H2 Sniper / H4 Sniper)'),
+                ('Rounds Loaded Maximum', 'Magazines', 0, 2, 2, 'Ammo Loaded', "4 x 2 / 4 = 2 (= Halo 4's; the total derives from it)"),
                 ('Rounds Inventory Maximum', 'Magazines', 0, 8, 6, 'Ammo Inventory', '24 x 8 / 20 = 9.6 -> 10 total, 2 loaded'),
                 ('Magnification Range', None, 0, 3.5, 4.0, 'Zoom', 'zoom 1: 3.5 x 4 / 4'),
                 ('Magnification Range Max', None, 0, 10.555556, 10.0, 'Zoom', 'zoom 2: 9.5 x 10 / 9'),
@@ -480,6 +504,8 @@ PORT = {
         'name': 'binary_rifle_reticle',
         'hud': r'ui\hud\binary_rifle',
         'px_per_unit': 1.343,
+        # the brackets reach +-77 units = +-103 px: the donor's 40-px canvas clipped them all (first write) -> 212
+        'canvas': 212,
         'h4_art': r'ui\hud\weapons\forerunner\attach_beam\bitmap',
         'layout': [('outer', -59, -54, 24, 32, False, False, 0.9),
                    ('outer', 33, -54, 24, 32, True, False, 0.9),
@@ -544,9 +570,11 @@ PORT = {
         'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's / LightRifle's
     },
     'messages': {
-        'donor_prefix': 'sn', 'donor_icon': '&sniper_rifle',
+        'donor_prefix': 'sn', 'donor_icon': '&sniper',
         'donor_name': 'Sniper Rifle', 'port_name': 'Binary Rifle',
-        'names': [],          # filled from the sniper's own lines (step 8 dry run)
+        # (the sniper's lines name it in lower case: 'Picked up a sniper rifle', 'rounds for sniper rifle')
+        'names': [('a sniper rifle', 'a Binary Rifle'), ('rounds for sniper rifle', 'rounds for Binary Rifle'),
+                  ('round for sniper rifle', 'round for Binary Rifle')],
         'weapon': WP,
     },
 
