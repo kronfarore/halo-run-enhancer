@@ -160,8 +160,10 @@ PORT = {
         'markers': {'primary_trigger': 'primary_trigger',
                     'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite'},
         'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
-        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015)),
-                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, 0.0, 0.015))},
+        # BOOT 1 (user: 'muzzle flash is not (always) right at the muzzle, maybe slightly to the left and down'): the FP
+        # flash draws low (C5 RULE) -> 1.5 cm more up, 0.5 cm right
+        'marker_offsets': {'primary_trigger': ((0.0, 0.0, 0.0), (0.01, -0.005, 0.03)),
+                           'muzzle_flash': ((0.0, 0.0, 0.0), (0.01, -0.005, 0.03))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['binary_rifle', r'binary_rifle\fp_binary_rifle'],
@@ -325,7 +327,9 @@ PORT = {
             # runs on to 50.6); posed (h2_fp_marker_pose, model_offset 0, both species, idle = fire): view 0.534 / -0.050 /
             # +0.002 with the C2 lift (0.01 forward, 0.015 up) -> the face itself 0.524 / -0.050 / -0.013. A zero run: the
             # Suppressor's anchor. Re-measure after every FP move (C5)
-            (WP, 'first person offset', 'barrels', 0, 0, [0.524, -0.050, -0.013],
+            # BOOT 1 FP move (0, 1 left, 2 down) re-measured: the marker 0.534 / -0.040 / -0.018 with the old lift -> the
+            # face 0.524 / -0.040 / -0.033
+            (WP, 'first person offset', 'barrels', 0, 0, [0.524, -0.040, -0.033],
              {'anchor': ('illumination recovery time', -52)}),
             # the glow flare's fade (step 3) and the muzzle light: 4b list 2's ratio 0.2 (Halo 4's own 0.1 x the H2 sniper
             # 0.1 / Halo 4's sniper 0.05)
@@ -335,8 +339,15 @@ PORT = {
             (BI + r'\shaders\binary_rifle_glow.shader', 'const value', 'parameters', 4, 0, 8.0),
             # THE BEAM (the Beam Rifle's projectile): Halo 4's 2799 wu/s flat to 500 wu, no gravity; air damage range inert.
             # (glass OVERPENETRATES, as Halo 4's and Halo 2's sniper bullet: a `byte_edits` row in step 3, a zero element)
-            (PJ, 'initial velocity', '', 0, 0, 2799.0),
+            # BOOT 1 (user: 'the visible beam starts from the center of the screen, not the muzzle'; the shot start IS the
+            # muzzle, 0.524 / -0.050 / -0.013 read back): at 2799 wu/s the beam is 93 wu out after its first tick, and the
+            # trail appears to begin where the projectile first is after an update (Halo 1's C6 finding: its contrail's
+            # first point one update out) -- the muzzle-to-there stretch runs along the eye's line, i.e. from the screen
+            # centre. EXPERIMENT (boot 1b): the beam leaves at 150 wu/s and reaches 2799 within its first 5 wu (Halo 2's
+            # acceleration range, C2's field) -- its first update ends 5 wu out, still beside the muzzle
+            (PJ, 'initial velocity', '', 0, 0, 150.0),
             (PJ, 'final velocity', '', 0, 0, 2799.0),
+            (PJ, 'acceleration range', '', 0, 0, [0.0, 5.0], {'anchor': ('final velocity', 12)}),   # C2's anchor
             (PJ, 'maximum range', '', 0, 0, 500.0),
             (PJ, 'air damage range', '', 0, 0, [0.0, 500.0]),
             # THE DAMAGE (the sniper bullet's clone: bullet_fast / sniper, can cause headshots): 129, no falloff,
@@ -382,6 +393,11 @@ PORT = {
             (HUD, 'fullscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
             (HUD, 'halfscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
             (HUD, 'quarterscreen offset', 'bitmap widgets', 8, 0, [0, 0]),
+            # BOOT 1 (user: 'the crosshair isn't centered when zoomed in'): `5x` / `10x` register their sprite at its
+            # TOP-LEFT (0, 0), the crosshair at its centre (0.5, 0.5) -> 0.5, 0.5 (a zero run: [y] unit flags +72 / +80 /
+            # +88, measured on widget 3 where both are non-zero)
+        ] + [(HUD, scr + ' registration point', 'bitmap widgets', i, 0, [0.5, 0.5], {'anchor': ('[y] unit flags', d)})
+             for i in (7, 8) for scr, d in (('fullscreen', 72), ('halfscreen', 80), ('quarterscreen', 88))] + [
             # THE SCOPE halves (`scope` images: 859 x 967 bitmap px each, registered at their top-left corner): offsets in
             # bitmap px from the screen centre (the LightRifle's); the sniper HUD's LEFT crosshair flips its sprite (C4's
             # trap, mirrored: the BR HUD's right one) -> flags 0
@@ -429,8 +445,8 @@ PORT = {
             + [{'class': 'proj', 'tag': BI + r'\projectiles\binary_rifle_beam', 'field': f, 'block': None, 'value': v,
                 'card': card, 'original': o, 'note': note}
                for f, v, o, card, note in (
-                ('Initial Velocity', 1200.0, 2799.0, 'Projectile Velocity', '2799 x 1200 / 2799 (the sniper bullets)'),
-                ('Final Velocity', 1200.0, 2799.0, 'Projectile Velocity', '2799 x 1200 / 2799'),
+                # (the initial 150 is the beam-start launch, boot 1b: not ratioed)
+                ('Final Velocity', 1200.0, 2799.0, 'Projectile Velocity', '2799 x 1200 / 2799 (the sniper bullets)'),
                 ('Maximum Range', 120.0, 500.0, 'Projectile Range', '500 x 120 / 500'))]
             + [{'class': 'jpt!', 'tag': DM + r'\binary_rifle_bullet', 'field': f, 'block': None, 'value': 72.5625,
                 'card': 'Bullet Damage', 'original': 129.0, 'note': '129 x 45 / 80 (user 4a: the one-hit kill left to the ratio)'}
@@ -475,7 +491,9 @@ PORT = {
         'weapon': WP,
         'rounds': 2, 'rows': 1,
         'canvas': (203, 11), 'tick_w': 100,
-        'tick_art': {'h3': (H4 + BIUI + 'ammo_forerunnersniper', 0), 'h': 11, 'pip_w': 120},
+        # BOOT 1 (user: 'shows 4 bullets and uses 2'): the CUI strip decodes at a THIRD of its source (C4's trap: 90 x 12,
+        # not 270 x 36) -- pip_w 120 took BOTH shards into each tick -> one shard = 41 px
+        'tick_art': {'h3': (H4 + BIUI + 'ammo_forerunnersniper', 0), 'h': 11, 'pip_w': 41},
         'backpack': NEW_HUD + r'\backpack_weapons',
         'backpack_port': NEW_HUD + r'\binary_rifle_backpack',
         'backpack_size': (62, 30),
@@ -489,6 +507,11 @@ PORT = {
         'name': 'binary_rifle_bkd',
         'hud': r'ui\hud\binary_rifle',
         'model_3p': BI_JMS,
+        # BOOT 1 (user: 'the big HUD icon is no good'): the mesh drawing smears the thin prongs / vents into one ramp
+        # (with or without the glow material); Halo 4 draws no HUD icon of the Binary -> the port's own APPROVED pickup
+        # glyph (h2_port_glyph's line + body drawing, kept as source\bi_plate_icon.tif) as the coverage (h2_port_hud_plate
+        # `icon_art` `png`, new opt-in), filled solid and painted with the plate's ramp
+        'icon_art': {'png': SRC + 'bi_plate_icon.tif', 'flip': False},
         'fallback_box': (105, 191, 5, 34),
         'stretch': 1.4,
     },
@@ -588,8 +611,9 @@ PORT = {
     # Halo 4: fire_1 var1 / var2 23 frames (the 1.0 s refire = 30: no restart mid-return), reload_empty 85 / reload_full
     # 70 (primary keyframe 42 both: the round counted there), melee 33, ready 20, posing 69 / 88
     'fp_anims': {
-        # Halo 1's C6: Halo 4's own placement (offset 0) was 'good' at its boot 1 -- an observation to check on boot 1
-        'model_offset': (0.0, 0.0, 0.0),
+        # Halo 1's C6: Halo 4's own placement (offset 0) was 'good' at its boot 1 -- not here: BOOT 1 (user: 'move 2
+        # units down and 1 unit to the left') -> (0, +0.01 left, -0.02); the shot start re-measured after it (C5)
+        'model_offset': (0.0, 0.01, -0.02),
         'kind': 'h4',
         'pin_base': True,                     # C2 RULE
         'retarget': {
@@ -719,7 +743,9 @@ PORT = {
                          ('carbine_posing3', 'bi_melee'), ('melee_2nd_hit', 'bi_reload_full'),
                          ('ready', 'bi_ready'), ('reload_empty', 'bi_reload_empty')),
         'graph_sound_dir': r'sound\weapons\covenant_carbine' + '\\',
-        'gain': {},
+        # BOOT 1 (user: 'like all Halo 4 ports, the firing sounds are too loud'): fire -6 dB against the default -3 (the
+        # LightRifle's 'quite a bit'; `gain` = the absolute gain base)
+        'gain': {'bi_fire': -9.0, 'bi_fire_lod': -9.0},
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_binary_rifle_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_binary_rifle_graphs_before_sounds',

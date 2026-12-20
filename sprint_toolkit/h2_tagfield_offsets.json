@@ -446,13 +446,13 @@
   "sound references[5].flags": 1977
  },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_binary_rifle\\fp_binary_rifle": {
-  "animations[10].production flags": 4277,
-  "animations[11].production flags": 4401,
-  "animations[12].production flags": 4525,
+  "animations[10].production flags": 4269,
+  "animations[11].production flags": 4393,
+  "animations[12].production flags": 4517,
   "animations[13].production flags": 4649,
-  "animations[3].production flags": 3409,
-  "animations[7].production flags": 3905,
-  "animations[8].production flags": 4029,
+  "animations[3].production flags": 3401,
+  "animations[7].production flags": 3897,
+  "animations[8].production flags": 4021,
   "sound references[3].flags": 2613,
   "sound references[4].flags": 2633,
   "sound references[5].flags": 2653
@@ -722,13 +722,13 @@
   "animations[9].weight": 3654
  },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_binary_rifle\\fp_binary_rifle": {
-  "animations[10].production flags": 4541,
-  "animations[11].production flags": 4665,
-  "animations[12].production flags": 4789,
+  "animations[10].production flags": 4533,
+  "animations[11].production flags": 4657,
+  "animations[12].production flags": 4781,
   "animations[13].production flags": 4913,
-  "animations[3].production flags": 3673,
-  "animations[7].production flags": 4169,
-  "animations[8].production flags": 4293,
+  "animations[3].production flags": 3665,
+  "animations[7].production flags": 4161,
+  "animations[8].production flags": 4285,
   "sound references[3].flags": 2877,
   "sound references[4].flags": 2897,
   "sound references[5].flags": 2917
@@ -1012,8 +1012,12 @@
   "bitmap widgets[2].halfscreen sequence index": 461,
   "bitmap widgets[2].quarterscreen sequence index": 462,
   "bitmap widgets[3].[n] extra flags": 534,
+  "bitmap widgets[3].[y] unit flags": 524,
+  "bitmap widgets[3].fullscreen registration point": 596,
   "bitmap widgets[3].fullscreen sequence index": 580,
+  "bitmap widgets[3].halfscreen registration point": 604,
   "bitmap widgets[3].halfscreen sequence index": 581,
+  "bitmap widgets[3].quarterscreen registration point": 612,
   "bitmap widgets[3].quarterscreen sequence index": 582,
   "bitmap widgets[4].flags": 666,
   "bitmap widgets[4].fullscreen offset": 704,
@@ -1029,6 +1033,7 @@
   "bitmap widgets[6].halfscreen sequence index": 941,
   "bitmap widgets[6].quarterscreen sequence index": 942,
   "bitmap widgets[7].[Y] extra flags": 1006,
+  "bitmap widgets[7].[y] unit flags": 1004,
   "bitmap widgets[7].flags": 1026,
   "bitmap widgets[7].fullscreen offset": 1064,
   "bitmap widgets[7].fullscreen sequence index": 1060,
@@ -1040,6 +1045,7 @@
   "bitmap widgets[8].[N] unit flags": 1132,
   "bitmap widgets[8].[N] weapon flags": 1136,
   "bitmap widgets[8].[Y] unit flags": 1124,
+  "bitmap widgets[8].[y] unit flags": 1124,
   "bitmap widgets[8].anchor": 1144,
   "bitmap widgets[8].flags": 1146,
   "bitmap widgets[8].fullscreen offset": 1184,
@@ -1075,8 +1081,20 @@
   "bitmap widgets[2].[n] unit flags": 412,
   "bitmap widgets[3].[n] extra flags": 534,
   "bitmap widgets[3].[n] unit flags": 532,
+  "bitmap widgets[3].[y] unit flags": 524,
+  "bitmap widgets[3].fullscreen registration point": 596,
+  "bitmap widgets[3].halfscreen registration point": 604,
+  "bitmap widgets[3].quarterscreen registration point": 612,
   "bitmap widgets[4].flags": 666,
-  "bitmap widgets[7].quarterscreen offset": 1072
+  "bitmap widgets[7].[y] unit flags": 1004,
+  "bitmap widgets[7].fullscreen registration point": 1076,
+  "bitmap widgets[7].halfscreen registration point": 1084,
+  "bitmap widgets[7].quarterscreen offset": 1072,
+  "bitmap widgets[7].quarterscreen registration point": 1092,
+  "bitmap widgets[8].[y] unit flags": 1124,
+  "bitmap widgets[8].fullscreen registration point": 1196,
+  "bitmap widgets[8].halfscreen registration point": 1204,
+  "bitmap widgets[8].quarterscreen registration point": 1212
  },
  "new_hud_definition@ui\\hud\\brute_mauler": {
   "bitmap widgets[7].[N] extra flags": 1014,
@@ -1291,6 +1309,7 @@
   "material responses[9].maximum distance": 2752
  },
  "projectile@objects\\weapons\\rifle\\binary_rifle\\projectiles\\binary_rifle_beam": {
+  "acceleration range": 856,
   "water gravity scale": 828
  },
  "projectile@objects\\weapons\\rifle\\concussion_rifle\\projectiles\\concussion_rifle_bolt": {
@@ -1844,16 +1863,16 @@
  },
  "weapon@objects\\weapons\\rifle\\binary_rifle\\binary_rifle": {
   "ai scariness": 888,
-  "barrels[0].error angle#1": 3350,
-  "barrels[0].fire recovery time": 3266,
-  "barrels[0].first person offset": 3358,
-  "barrels[0].illumination recovery time": 3410,
-  "barrels[0].soft recovery fraction": 3270,
+  "barrels[0].error angle#1": 3374,
+  "barrels[0].fire recovery time": 3290,
+  "barrels[0].first person offset": 3382,
+  "barrels[0].illumination recovery time": 3434,
+  "barrels[0].soft recovery fraction": 3294,
   "bounding offset": 88,
-  "magazines[0].rounds loaded maximum": 2883,
-  "magazines[0].rounds reloaded": 2893,
-  "magazines[0].rounds total initial": 2879,
-  "magazines[0].rounds total maximum": 2881
+  "magazines[0].rounds loaded maximum": 2907,
+  "magazines[0].rounds reloaded": 2917,
+  "magazines[0].rounds total initial": 2903,
+  "magazines[0].rounds total maximum": 2905
  },
  "weapon@objects\\weapons\\rifle\\concussion_rifle\\concussion_rifle": {
   "barrels[0].error angle#1": 2828,
