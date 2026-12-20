@@ -1059,3 +1059,49 @@ Sizes: 010 575 MB, 020 610, 030 631, 040 670, 050 663, 070 734, 100 786, 110 485
 tests; memory per zone set with all 41 resident is the first play run's check. The enhancer's pool
 cache keys on size + mtime, so it refreshes by itself. Patch time still owes the Sentinel bit 15 +
 sentinel_gun range (Phase 1).
+
+## HALO 4 (user, 2026-12-20: "continue with Halo 4")
+
+### TEST A BUILT AND DEPLOYED (2026-12-20, Composer / m80_delta): `h4_incursion_test.py`, `.cmd`
+
+**Step 1, kit residency on one level:** `h4_dz_add.py` (ManagedBlam in Blender) gained `--kind
+character` and `--tags a,b,...`. The CHARACTER palette merges depth-first over the scenario tree
+exactly like the equipment palette (m80: 27 scenarios, merged 26 = the built map's 26), so each new
+character goes into the LAST scenario of the walk (m80_streaming) + dz_enhancer's reference and
+character index. Added: Knight / Ranger / Commander / Battlewagon, Crawler / Prime / Sniper, Watcher
+(new palette 26 -> 34) and the Hunter's dz index (it was resident in 2 of 30 sets). Built in
+~28 min; RESULT: all nine resident in all 30 zone sets. Kit scenarios and the kit's own m80 map put
+back (md5-checked; the kit map = the E: baseline). Backups E:\HaloBackups\h4_incursion_test\
+20261220_144423 and h4_dz_add\20261220_144506.
+- TRAP 1: tool names Composer's zone sets `crash` -- `(crash) portal connectivity zone set: crash`
+  is a report line; a crash check on the word 'crash' threw away a good build. Success = tool's
+  "successfully built cache file." + no -FATAL- / ASSERTION FAILED / `message crash:` lines.
+- TRAP 2: every Editing Kit's tool is `tool.exe`; another session's short tool call made the
+  busy-guard refuse once. Re-run when it is gone.
+
+**Step 2, the layout:** Composer loops back past its start, so plain distance picks the lab's and the
+return's squads, and Halo 4's script reader does not mark Phantom-seated squads: the test deals only
+the opening's ground squads (`sq_hs_*`, no phantom / drop / dead names). Every spawn point and cell
+of a dealt squad gets the species, each cell a private character array; shared cell blocks copied
+private first; team WRITTEN (H4 teams: default, player, human, covenant, brute 4 = Betrayal's,
+mule, spare, covenant_player, forerunner 8).
+
+| squad | wu from marker 1 | group | team |
+|---|---|---|---|
+| sq_hs_building_ally_1 | 126 | ALLIES: Knight, Crawler, Watcher | Human |
+| sq_hs_building_roof_2a | 131 | Knight, Ranger, Commander, Battlewagon | Forerunner |
+| sq_hs_building_roof_2b | 131 | Crawler, Prime, Sniper | Forerunner |
+| sq_hs_left_snipers2 | 133 | Watchers | Forerunner |
+| sq_hs_left_snipers1 | 138 | native Jackal snipers | kept |
+| sq_hs_left_2 | 139 | Knight, Ranger | BRUTE (4) |
+| sq_hs_start_platform_run_1 | 141 | Hunters x4 | own |
+| sq_hs_right_jackal_attack | 148 | hostile Marines (storm_marine_oni) | BRUTE (4) |
+
+Cheat: the Battle Rifle (no squad on Composer holds one), damage x1000, placed at
+enhancer_marker1/2 with full magazines (`_apply_spawn_weapons`). God shield, run x2. Live map kept
+as m80_delta.map.pre_incursion.
+
+Questions: do Knights / Crawlers / Watchers spawn and act on a level that never had them (Watchers
+fly -- on Covenant nav data?); do Forerunner-team Prometheans fight the Covenant (in the campaign
+they are allies) -- or only the Brute-team ones; do the Hunters spawn now; do the hostile Marines
+attack; do the allied Prometheans stay on the player's side and follow.

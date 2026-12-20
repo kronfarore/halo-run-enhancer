@@ -34,6 +34,10 @@ Run inside the portable Blender (Foundry's ManagedBlam, H4EK bound first):
     blender --background --python h4_dz_add.py -- --write          # write (backs up first)
     blender --background --python h4_dz_add.py -- --maps m020,m60_rescue
     blender --background --python h4_dz_add.py -- --tag <rel path with extension> --kind weapon
+    blender --background --python h4_dz_add.py -- --maps m80_delta --kind character --tags a.character,b.character
+
+`--tags` (comma-separated) adds several tags of one kind in one run, in order: each lands at the
+end of the merged palette after the one before it.
 
 Then rebuild each changed map (tool build-cache-file environments\solo\<m>\<m> pc) and
 install the build as the patch baseline, E:\HaloBaselines\halo4\maps\<m>.map.
@@ -55,7 +59,8 @@ MAPS = ('m10_crash', 'm020', 'm30_cryptum', 'm40_invasion', 'm60_rescue', 'm70_l
         'm80_delta', 'm90_sacrifice')
 ZONE = 'dz_enhancer'
 DEFAULT_TAG = r'objects\equipment\sprint\sprint.equipment'
-PALETTE = {'equipment': 'equipment palette', 'weapon': 'weapon palette'}
+PALETTE = {'equipment': 'equipment palette', 'weapon': 'weapon palette',
+           'character': 'character palette'}      # Incursion (2026-12-20)
 BACKUP_ROOT = r'E:\HaloBackups\h4_dz_add'
 REPORT = os.path.join(HERE, 'reports', 'h4_dz_add.txt')
 BUSY = ('sapien.exe', 'foundation.exe', 'tool.exe', 'tool_fast.exe', 'guerilla.exe')
@@ -178,10 +183,14 @@ def main(argv):
         maps = [x.strip() for x in argv[argv.index('--maps') + 1].split(',') if x.strip()]
     if '--tag' in argv:
         tag = argv[argv.index('--tag') + 1]
+    tags = [tag]
+    if '--tags' in argv:
+        tags = [x.strip() for x in argv[argv.index('--tags') + 1].split(',') if x.strip()]
     if '--kind' in argv:
         kind = argv[argv.index('--kind') + 1]
-    if not os.path.exists(os.path.join(TAGS, tag)):
-        raise SystemExit('no such tag in H4EK: %s' % tag)
+    for tag in tags:
+        if not os.path.exists(os.path.join(TAGS, tag)):
+            raise SystemExit('no such tag in H4EK: %s' % tag)
     if write:
         b = busy()
         if b:
@@ -189,6 +198,14 @@ def main(argv):
     mb, T = bind()
     stamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
     dest = os.path.join(BACKUP_ROOT, stamp)
+    changed = []
+    for tag in tags:
+        changed += one(T, tag, kind, maps, write, dest, stamp)
+    if write:
+        say('changed: %s; backups in %s' % (', '.join(sorted(set(changed))) or 'none', dest))
+
+
+def one(T, tag, kind, maps, write, dest, stamp):
     say('h4_dz_add %s: %s -> %s.%s on %s (%s)' % (stamp, tag, ZONE, kind, ', '.join(maps),
                                                  'WRITE' if write else 'dry run'))
     changed = []
@@ -216,7 +233,8 @@ def main(argv):
         os.makedirs(dest, exist_ok=True)
         if not info['in_palette']:
             lp = os.path.join(TAGS, info['leaf'])
-            shutil.copy2(lp, os.path.join(dest, os.path.basename(lp)))
+            if not os.path.exists(os.path.join(dest, os.path.basename(lp))):
+                shutil.copy2(lp, os.path.join(dest, os.path.basename(lp)))
             with T(path=lp) as lt:
                 pb = _block(lt.tag.Fields, PALETTE[kind])
                 e = pb.AddElement()
@@ -244,8 +262,7 @@ def main(argv):
         ok = back['in_palette'] and back['in_refs'] and back['in_idx']
         say('%-14s   read back: %s (merged palette %d, index %d)'
             % (name, 'OK' if ok else 'NOT THERE', back['merged'], back['index']))
-    if write:
-        say('changed: %s; backups in %s' % (', '.join(changed) or 'none', dest))
+    return changed
 
 
 def _finish():
