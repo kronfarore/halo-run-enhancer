@@ -44,6 +44,13 @@ SFP = r'objects\characters\storm_fp\weapons\rifle\fp_forerunner_sniper_rifle\sto
 SBM = SW + r'\bitmaps\storm_forerunner_sniper_rifle_default' + '\\'
 H2EK = r'F:\SteamLibrary\steamapps\common\H2EK'
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
+BIUI = r'ui\hud\weapons\forerunner\attach_beam\bitmap' + '\\'   # Halo 4's Binary HUD art (CUI attach_beam)
+# Halo 1's rasterized Binary scope (h4_polyart_scope.py, 2026-10-16: full.png = 1920 x 1080 coverage at 1080p, fitted to
+# the user's Halo 4 zoom-1 screenshot; the user took this stage-1 layout for both zooms there and here)
+H1_SCOPE = r'F:\SteamLibrary\steamapps\common\HCEEK\data\weapons\binary rifle\scope' + '\\'
+# widget_simple_flash_red's normal_color (the HUD blue: Chief 117, 186, 255 / Elite 237, 166, 255), BGR bytes each
+NORMAL = '00200000%s000000000000000000%s00'
+HUD = r'ui\hud\binary_rifle.new_hud_definition'
 BI_JMS = H2EK + r'\data' + '\\' + BI + r'\render\binary_rifle.jms'     # the mesh the HUD art is drawn from
 SRC = H2EK + r'\data' + '\\' + BI + r'\source' + '\\'                  # prepared PNGs
 WP = BI + r'\binary_rifle.weapon'
@@ -215,14 +222,18 @@ PORT = {
                     (BRFX + r'\beam_rifle_inner.contrail', FX + r'\binary_rifle_beam_core.contrail'),
                     (BRFX + r'\beam_rifle_outer.contrail', FX + r'\binary_rifle_beam_glow.contrail'),
                     (SSFX + r'\scattershot_fire.effect', FX + r'\binary_rifle_fire.effect')]
-                   + [(BSFX + '\\' + a, FX + '\\' + b) for a, b in CHAIN]),
+                   + [(BSFX + '\\' + a, FX + '\\' + b) for a, b in CHAIN]
+                   # the scope art's colour (the Needle Rifle's / LightRifle's recipe): a clone of widget_simple_flash_red
+                   + [(r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\binary_rifle_scope_art.shader')]),
         # THE FIRING FLARE (C5's recipe; Halo 1's C6 boot 1: 'more intense orange when firing'): the glow map is the FLASH
         # colour; the glow shader's self_illum_color slot (the fuel rod's) becomes a TRANSITION on the weapon's
         # `illumination` -- at rest FLASH x (1, 0.49, 0.32) = ORANGE, on a shot x1 = the flash, fading over the barrel's
         # illumination recovery (step 4). C4: textures RESEED the shaders -- re-run h2_port_weapon and h2_port_numbers
         'function_edits': [(BI + r'\shaders\binary_rifle_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
-                            '02200300527dffff0000000000000000ffffffff000000000000803f000000000000803f')],
+                            '02200300527dffff0000000000000000ffffffff000000000000803f000000000000803f'),
+                           # the scope's orange, both species: Halo 1's C6 scope colour 255 / 110 / 30 (BGR 1e6eff)
+                           (r'ui\hud\binary_rifle_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e6eff', '1e6eff'))],
         'string_id_fills': [(BI + r'\shaders\binary_rifle_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination')],
         # GLASS OVERPENETRATES (Halo 4's Binary, Halo 2's sniper bullet): the Beam Rifle beam's brittle_glass row reads
@@ -292,7 +303,7 @@ PORT = {
             # 4 deg flat on the single-wield copy (nth 1) with the sniper's `use error when unzoomed` (user 4a: exact
             # scoped; Halo 4's 0.4 zoomed has no Halo 2 field)
             (WP, 'fire recovery time', 'barrels', 0, 0, 1.0),
-            (WP, 'soft recovery fraction', 'barrels', 0, 0, 0.2),
+            (WP, 'soft recovery fraction', 'barrels', 0, 0, 0.2, {'anchor': ('fire recovery time', 4)}),
             (WP, 'error angle', 'barrels', 0, 1, [4.0, 4.0]),
             # THE MAGAZINE: Halo 4's 2 (6 / 8); reload time 0 = the FP animation drives it (the sniper's, the DMR's rule)
             (WP, 'rounds loaded maximum', 'magazines', 0, 0, 2),
@@ -309,8 +320,16 @@ PORT = {
             (WP, 'magnetism range', '', 0, 1, 25.0),
             # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
-            # Halo 4's illumination recovery 0.1 (= the sniper's): the glow flare's fade (step 3) and the muzzle light
-            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.1),
+            # THE SHOT START (C2 / C5 RULE, from the start): the sniper's first person offset -> the barrel TIP. Halo 4's
+            # primary_trigger sits ON the upper barrel's front face (JMS x 47.04; that barrel ends at 47.03, the lower prong
+            # runs on to 50.6); posed (h2_fp_marker_pose, model_offset 0, both species, idle = fire): view 0.534 / -0.050 /
+            # +0.002 with the C2 lift (0.01 forward, 0.015 up) -> the face itself 0.524 / -0.050 / -0.013. A zero run: the
+            # Suppressor's anchor. Re-measure after every FP move (C5)
+            (WP, 'first person offset', 'barrels', 0, 0, [0.524, -0.050, -0.013],
+             {'anchor': ('illumination recovery time', -52)}),
+            # the glow flare's fade (step 3) and the muzzle light: 4b list 2's ratio 0.2 (Halo 4's own 0.1 x the H2 sniper
+            # 0.1 / Halo 4's sniper 0.05)
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.2),
             # C3's chain glow shader: C4 boot 1 from the start -- the fuel rod glow clone's GREEN emissive -> orange, power 8
             (BI + r'\shaders\binary_rifle_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
             (BI + r'\shaders\binary_rifle_glow.shader', 'const value', 'parameters', 4, 0, 8.0),
@@ -331,21 +350,204 @@ PORT = {
             # thin and short (Halo 1's 0.08, 0.2 - 0.25 s + 0.2 - 0.3 fade), the glow wide and longer (0.25, 0.4 - 0.6 s +
             # 0.3 - 0.4). argb
             (FX + r'\binary_rifle_beam_core.contrail', 'width', 'point states', 0, 0, 0.08),
-            (FX + r'\binary_rifle_beam_core.contrail', 'duration', 'point states', 0, 0, [0.2, 0.25]),
+            (FX + r'\binary_rifle_beam_core.contrail', 'duration', 'point states', 0, 0, [0.2, 0.25],
+             {'anchor': ('transition duration', -8)}),
             (FX + r'\binary_rifle_beam_core.contrail', 'transition duration', 'point states', 0, 0, [0.2, 0.3]),
             (FX + r'\binary_rifle_beam_core.contrail', 'color lower bound', 'point states', 0, 0, [1.0, 1.0, 1.0, 0.867]),
             (FX + r'\binary_rifle_beam_core.contrail', 'color upper bound', 'point states', 0, 0, [1.0, 1.0, 1.0, 0.561]),
             (FX + r'\binary_rifle_beam_glow.contrail', 'width', 'point states', 0, 0, 0.25),
-            (FX + r'\binary_rifle_beam_glow.contrail', 'duration', 'point states', 0, 0, [0.4, 0.6]),
+            (FX + r'\binary_rifle_beam_glow.contrail', 'duration', 'point states', 0, 0, [0.4, 0.6],
+             {'anchor': ('transition duration', -8)}),
             (FX + r'\binary_rifle_beam_glow.contrail', 'transition duration', 'point states', 0, 0, [0.3, 0.4]),
             (FX + r'\binary_rifle_beam_glow.contrail', 'color lower bound', 'point states', 0, 0, [1.0, 1.0, 0.686, 0.325]),
             (FX + r'\binary_rifle_beam_glow.contrail', 'color upper bound', 'point states', 0, 0, [1.0, 0.824, 0.4, 0.169]),
+            # step 4b (port_field_audit --port h2:binary_rifle, 2026-12-20; out\bi2_4b.txt). List 2, the ratio Halo 4 Binary /
+            # Halo 4 Sniper x the H2 Sniper: ai scariness 8 x 5 / 8 = 5, illumination recovery 0.1 x 0.1 / 0.05 = 0.2 (the
+            # glow flare's fade). List 3, a zero on one side = the source value: Halo 4's BOUNDING SPHERE 0.325 at 0.1 (Halo 1's
+            # C6 close-out find: the template's 0.4125 at 0 left the muzzle outside it; the offset a zero run, anchored on the
+            # Energy Blade: bounding radius +4), the beam's water gravity 0.2 (the LightRifle's anchor)
+            (WP, 'ai scariness', '', 0, 0, 5.0),
+            (WP, 'bounding radius', '', 0, 0, 0.325),
+            (WP, 'bounding offset', '', 0, 0, [0.1, 0.0, 0.0], {'anchor': ('bounding radius', 4)}),
+            (PJ, 'water gravity scale', '', 0, 0, 0.2, {'anchor': ('air damage range', 8)}),
         ],
         'skipped': [
             ("barrel rate (Halo 4's 30/s)", "the sniper's 0 kept: a latch fires one shot a press, the recovery is the pace"),
             ('reload time', 'the FP animation drives it: the tag field 0'),
             ("Halo 4's zoomed error x0.1 (iron sights modifiers)", "no Halo 2 field: `use error when unzoomed` (user 4a)"),
         ],
+    },
+
+    # make_port_catalog_h2.py binary_rifle: the BALANCED rows (user 4a 2026-12-20: the SNIPER ratio), over an EMPTY table
+    # (balance_Binary_Rifle_Halo4_to_Halo2.json; C3-C5's way). x H2 Sniper / H4 Sniper: damage 45 / 80 (129 -> 72.5625),
+    # recovery 0.5 / 0.766667 (1.0 -> 0.652174), magazine 4 / 4 x 2 = 2 (no row), ammo 12 x 6 / 12 = 6 (no row) and 24 x 8 /
+    # 20 = 9.6 -> 10 total (inventory 10 - 2 = 8; Original 8 - 2 = 6), speed 1200 x 2799 / 2799, range 120 x 500 / 500, zoom
+    # (3.5, 9.5) x (4 / 4, 10 / 9) = 3.5 / 10.556, aim (Halo 4's MODE blocks: Binary 1 / 25, 1.6 / 25; Sniper 1 / 25, 2 / 25)
+    # x the H2 Sniper's 1 / 10, 4 / 14 -> 1 / 10, 3.2 / 14; error none (user 4a: Halo 4's own); reload 72 fr (the H2
+    # sniper's reload_empty) x 86 / 86 against the port's 86 = x0.837209 on every reload animation
+    'catalog': {
+        'table': 'balance_Binary_Rifle_Halo4_to_Halo2.json',
+        'weapon_tag': BI + r'\binary_rifle',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': BI + r'\binary_rifle', 'field': f, 'block': blk, 'value': v, 'card': card,
+              'original': o, **({'nth': nth} if nth else {}), 'note': note}
+             for f, blk, nth, v, o, card, note in (
+                ('Fire Recovery Time', 'Barrels', 0, 0.652174, 1.0, 'Rate of Fire', '1.0 x 0.5 / 0.766667 (the H2 Sniper / H4 Sniper)'),
+                ('Rounds Inventory Maximum', 'Magazines', 0, 8, 6, 'Ammo Inventory', '24 x 8 / 20 = 9.6 -> 10 total, 2 loaded'),
+                ('Magnification Range', None, 0, 3.5, 4.0, 'Zoom', 'zoom 1: 3.5 x 4 / 4'),
+                ('Magnification Range Max', None, 0, 10.555556, 10.0, 'Zoom', 'zoom 2: 9.5 x 10 / 9'),
+                ('Autoaim Angle', None, 0, 1.0, 1.0, 'Autoaim', "the H2 Sniper's 1 x 1 / 1 (mode blocks)"),
+                ('Autoaim Range', None, 0, 10.0, 25.0, 'Autoaim', "the H2 Sniper's 10 x 25 / 25"),
+                ('Magnetism Angle', None, 1, 3.2, 1.6, 'Autoaim', "the H2 Sniper's 4 x 1.6 / 2"),
+                ('Magnetism Range', None, 1, 14.0, 25.0, 'Autoaim', "the H2 Sniper's 14 x 25 / 25"))]
+            + [{'class': 'proj', 'tag': BI + r'\projectiles\binary_rifle_beam', 'field': f, 'block': None, 'value': v,
+                'card': card, 'original': o, 'note': note}
+               for f, v, o, card, note in (
+                ('Initial Velocity', 1200.0, 2799.0, 'Projectile Velocity', '2799 x 1200 / 2799 (the sniper bullets)'),
+                ('Final Velocity', 1200.0, 2799.0, 'Projectile Velocity', '2799 x 1200 / 2799'),
+                ('Maximum Range', 120.0, 500.0, 'Projectile Range', '500 x 120 / 500'))]
+            + [{'class': 'jpt!', 'tag': DM + r'\binary_rifle_bullet', 'field': f, 'block': None, 'value': 72.5625,
+                'card': 'Bullet Damage', 'original': 129.0, 'note': '129 x 45 / 80 (user 4a: the one-hit kill left to the ratio)'}
+               for f in ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max')]),
+        'fp_animations': r'objects\characters\*\fp\weapons\rifle\fp_binary_rifle\fp_binary_rifle',
+        # built at Halo 4's own 86 / 71 frames; the ratio's reload = the H2 sniper's 72 fr x 86 / 86
+        'reload_mult': round(72.0 / 86.0, 6),
+        # FIRE RULE: the Balanced 0.6522 s recovery fires every 20 ticks (0.6667 s): 2.2 % slow, under the 5 % line -> k 1
+        # (no row); Original 1.0 s = 30 ticks exactly
+        'desc': ("Halo 4's Binary Rifle carried into Halo 2 with its own model, textures, sounds, scope and its own Halo 4 "
+                 "first-person animations for both species: a Forerunner two-shot sniper with two zoom levels whose shot "
+                 "is a fast orange beam. Balanced through the Sniper Rifle."),
+    },
+
+    # step 4b -- port_field_audit.py --port h2:binary_rifle: Halo 4's Binary against the Halo 4 twin of each tag the port tag
+    # was CLONED from (the weapon: the sniper; the beam: the Beam Rifle's beam; the damage: the sniper bullet's), both games
+    'field_audit': {
+        'source_kit': 'H4EK',
+        'source': {'weapon': (SW + r'\storm_forerunner_sniper_rifle.weapon',
+                              r'objects\weapons\rifle\storm_sniper_rifle\storm_sniper_rifle.weapon'),
+                   'projectile': (SW + r'\projectiles\storm_forerunner_sniper_rifle_bullet.projectile',
+                                  r'objects\weapons\rifle\storm_beam_rifle\projectiles\storm_beam_rifle_beam.projectile'),
+                   'damage_effect': (SW + r'\projectiles\storm_forerunner_sniper_rifle_bullet.damage_effect',
+                                     r'objects\weapons\rifle\storm_sniper_rifle\projectiles\storm_sniper_rifle_bullet.damage_effect')},
+        'target': {'weapon': (WP, SR + r'\sniper_rifle.weapon'),
+                   'projectile': (PJ, BRW + r'\projectiles\beam_rifle_beam.projectile'),
+                   'damage_effect': (DM + r'\binary_rifle_bullet.damage_effect', SR + r'\damage_effects\sniper_rifle_bullet.damage_effect')},
+        'decisions': {},
+    },
+
+    # step 7 -- the HUD: a clone of the SNIPER's (the yardstick's: its plate, its two zoom levels, its zoom-gated widgets).
+    # THE METER: Halo 4's own shard pips (ui\hud\weapons\forerunner\attach_beam ammo_forerunnersniper: 2 pips in 270 x 36, a
+    # pip 120 px) on the sniper strip's 203 x 11 canvas, 2 ticks of 100; one sequence (Balanced 2 too). The sniper HUD
+    # swaps the strip for a big 4-bullet column when zoomed (sequence 1): the strip stays at every zoom instead, the
+    # column widget never shows (`numbers`: their widget flags)
+    'meter': {
+        'donor_meter': NEW_HUD + r'\meters\sniper_rifle_meter',
+        'rel': NEW_HUD + r'\meters',
+        'name': 'binary_rifle_meter',
+        'donor_hud': r'ui\hud\sniper_rifle',
+        'port_hud': r'ui\hud\binary_rifle',
+        'weapon': WP,
+        'rounds': 2, 'rows': 1,
+        'canvas': (203, 11), 'tick_w': 100,
+        'tick_art': {'h3': (H4 + BIUI + 'ammo_forerunnersniper', 0), 'h': 11, 'pip_w': 120},
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\binary_rifle_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': BI_JMS,
+        'preview': 'binary_rifle_meter_preview.png',
+    },
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\sniper_rifle_bkd',
+        'other': NEW_HUD + r'\backgrounds\beam_rifle_bkd',
+        'name': 'binary_rifle_bkd',
+        'hud': r'ui\hud\binary_rifle',
+        'model_3p': BI_JMS,
+        'fallback_box': (105, 191, 5, 34),
+        'stretch': 1.4,
+    },
+    # THE RETICLE PAIR (user 2026-12-20: 'Halo 4's pair'; Halo 1 had one reticle at every zoom, Halo 2 gates widgets by
+    # zoom). UNZOOMED, Halo 4's attach_beam.cui_screen at rest (Halo 1's reading): four `outer` brackets 24 x 32 at opacity
+    # 0.9 -- centres (-47, -38), (45, -38) flip x, (-47, 39) flip y, (45, 39) flip x+y -- and four `inner_2` ticks 16 x 16
+    # at opacity 0.2 at (-69, -12) flip x, (66, -12), (-69, 14) flip x+y, (65, 14) flip y (layout = box top-left). On the
+    # sniper HUD's `crosshair` (+ `crosshair_friend`), hidden while zoomed (`numbers`). SIZE: C1's px_per_unit 1.343
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 22,                 # the sniper HUD's crosshair
+        'name': 'binary_rifle_reticle',
+        'hud': r'ui\hud\binary_rifle',
+        'px_per_unit': 1.343,
+        'h4_art': r'ui\hud\weapons\forerunner\attach_beam\bitmap',
+        'layout': [('outer', -59, -54, 24, 32, False, False, 0.9),
+                   ('outer', 33, -54, 24, 32, True, False, 0.9),
+                   ('outer', -59, 23, 24, 32, False, True, 0.9),
+                   ('outer', 33, 23, 24, 32, True, True, 0.9),
+                   ('inner_2', -77, -20, 16, 16, True, False, 0.2),
+                   ('inner_2', 58, -20, 16, 16, False, False, 0.2),
+                   ('inner_2', -77, 6, 16, 16, True, True, 0.2),
+                   ('inner_2', 57, 6, 16, 16, False, True, 0.2)],
+        'preview': 'binary_rifle_reticle_preview.png',
+    },
+    # ZOOMED (h2_port_reticle --section reticle_zoomed, new opt-in): Halo 4's tightened reticle off the user's 1080p zoom-1
+    # screenshot (h4_zoom1.png): four `inner_2` steps, ink 16 x 10 px each centred at +-11 / +-7.5 px = +-7.33 / +-5.0 CUI
+    # units (1.5 px a unit), the art at its native 16 x 16 (ink 11 x 7 units, centred 7.33 units into the box; flipped x
+    # 8.67), full opacity; top-left and bottom-right mirrored. On the sniper HUD's per-level `5x` / `10x` widgets (left on
+    # h2_port_scope's blank: run AFTER the scope), centred (`numbers`)
+    'reticle_zoomed': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 22,
+        'name': 'binary_rifle_reticle_zoomed',
+        'hud': r'ui\hud\binary_rifle',
+        'hud_from': NEW_HUD + r'\scope_masks\binary_rifle_scope_blank',
+        'widgets': ['5x', '10x'],
+        'px_per_unit': 1.343,
+        'h4_art': r'ui\hud\weapons\forerunner\attach_beam\bitmap',
+        'layout': [('inner_2', -16.0, -12.33, 16, 16, True, False, 1.0),
+                   ('inner_2', 0.0, -12.33, 16, 16, False, False, 1.0),
+                   ('inner_2', -14.67, -2.33, 16, 16, False, False, 1.0),
+                   ('inner_2', -1.33, -2.33, 16, 16, True, False, 1.0)],
+        'preview': 'binary_rifle_reticle_zoomed_preview.png',
+    },
+    # THE SCOPE (point 2; user 2026-12-20: stage 1's layout at both zooms): Halo 4's attach_beam_scope is POLYART. Halo 1
+    # rasterized it (h4_polyart_scope, fitted to the user's zoom-1 screenshot: x 1.025 / y 1.0, 120 px up) into scope\full.png
+    # -- C4's route: its LEFT and RIGHT halves (960 x 1080 screen px = 859 x 967 bitmap px at 1.117) on the sniper HUD's
+    # left / right zoom widgets (both gated zoom 1 + 2), registered at their top-left corner (offsets in `numbers`), flat
+    # art coloured by a widget_simple_flash clone in Halo 1's C6 scope orange 255 / 110 / 30 at 0.6, gamma 1.6. Every other
+    # sniper zoom widget blank: Halo 4 draws no dark mask (C4)
+    'scope': {
+        'rel': NEW_HUD + r'\scope_masks',
+        'donor': NEW_HUD + r'\scope_masks\sniper_rifle_scope_mask',
+        'name': 'binary_rifle_scope_blank',
+        'hud': HUD,
+        'widgets': ('scope_mask', 'left_crosshair', 'right_crosshair', 'bottom_crosshair', '5x', '10x'),
+        'size': (8, 8),
+        'art': {'images': [
+                    {'widget': 'left_crosshair', 'name': 'binary_rifle_scope_l', 'png': H1_SCOPE + 'full.png',
+                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 0.6, 'gamma': 1.6},
+                    {'widget': 'right_crosshair', 'name': 'binary_rifle_scope_r', 'png': H1_SCOPE + 'full.png',
+                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 0.6, 'gamma': 1.6}],
+                'shaders': {'left_crosshair': r'ui\hud\binary_rifle_scope_art',
+                            'right_crosshair': r'ui\hud\binary_rifle_scope_art'}},
+    },
+
+    # step 8 -- the pickup icon at the reserved U+E14F by the H2 ICON RULE (untinted, Bungie's 160 x 62), and the messages
+    # (the sniper's sn_* -> bi2_*)
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': BI_JMS,
+        'tif': 'binary_rifle_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's / LightRifle's
+    },
+    'messages': {
+        'donor_prefix': 'sn', 'donor_icon': '&sniper_rifle',
+        'donor_name': 'Sniper Rifle', 'port_name': 'Binary Rifle',
+        'names': [],          # filled from the sniper's own lines (step 8 dry run)
+        'weapon': WP,
     },
 
     # step 9 -- h2_port_fp_anims.py kind 'h4' (C1-C5's route): Halo 4's OWN FP animations (the Foundry dump
@@ -430,14 +632,79 @@ PORT = {
         'weapon_dir': BI + r'\fp_binary_rifle',
     },
 
-    # step 10 -- h2_port_sounds.py (filled in at step 10); the graph slots now: the Carbine seed's 6 references (both
-    # species) onto the port's FP sounds
+    # step 10 -- h2_port_sounds.py: Halo 4's OWN sounds from MCC's Wwise packages (`h4_bank`), the player bank
+    # forerunner_sniper_player (Halo 1's C6 events and layers). THE FIRE: play_wea_forerunner_sniper_player_fire's 6 actions
+    # are LAYERS (C4's obj_ specs): randoms 0x2b993bae / 0x091068ba / 0x07d539ba / 0x13f48f32 + the single sounds 0x3d5e806e
+    # / 0x272b3727, every source in the bank (no switch). One sound per Halo 4 cue (the frame_event_list): ready @0, melee
+    # @0, reload_empty / reload_full their own foley @0, posing var1 a @0 + b @14, var2 a @4 + b @53 (each pair folded into
+    # one sound, C4's `~`: the Carbine seed's six slots). The ammo PICKUP: Halo 4's play_weapon_ammo_pickup_fallback in the
+    # weapon_sync bank (Halo 1's C6 find: own, no borrow). Drop: the LightRifle's homing_rifle_player event; flyby Halo 4's
+    # whizby LARGE on the beam; impact the Forerunner pair (C3's chain)
     'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\binary_rifle_fire.effect',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'binary_rifle'),
+        'audio_key': 'Binary Rifle',
+        'wwise_bank': 'forerunner_sniper_player',
+        'h4_bank': {
+            'bi_fire': ['obj_2b993bae', 'obj_091068ba', 'obj_07d539ba', 'obj_3d5e806e', 'obj_13f48f32', 'obj_272b3727'],
+            'bi_fire_lod': ['obj_2b993bae'],
+            'bi_dryfire': ['play_wea_forerunner_sniper_player_dry_fire'],
+            'bi_ready': ['play_storm_fp_forerunner_sniper_rifle_ready'],
+            'bi_melee': ['play_storm_fp_forerunner_sniper_rifle_melee_strike'],
+            'bi_reload_empty': ['play_storm_fp_forerunner_sniper_rifle_reload_empty'],
+            'bi_reload_full': ['play_storm_fp_forerunner_sniper_rifle_reload_full'],
+            'bi_pose1': ['play_sniper_first_person_posing_var1_player_a',
+                         'play_sniper_first_person_posing_var1_player_b~0.466667'],
+            'bi_pose2': ['play_sniper_first_person_posing_var2_player_a',
+                         'play_sniper_first_person_posing_var2_player_b~1.633333'],
+            'bi_zoom_in': ['play_wea_forerunner_sniper_player_zoom_in'],
+            'bi_zoom_out': ['play_wea_forerunner_sniper_player_zoom_out'],
+            'bi_ammo': ['play_weapon_ammo_pickup_fallback@weapon_sync'],
+            'bi_drop': ['play_wea_drop_rifle_shotgun_nonplayer@homing_rifle_player'],
+            'bi_flyby': ['play_proj_forerunner_whizby_large@proj_forerunner_whizby_large'],
+            'bi_impact': ['play_wea_plasma_impact_dirt@plasma_impact_generic',
+                          'play_wea_forerunner_impact_generic@forerunner_impact_sweetener']},
+        'sounds': {'bi_fire': ('bi_fire', 'weapon_fire'), 'bi_fire_lod': ('bi_fire_lod', 'weapon_fire'),
+                   'bi_dryfire': ('bi_dryfire', 'weapon_empty'),
+                   'bi_ready': ('bi_ready', 'weapon_ready'), 'bi_melee': ('bi_melee', 'weapon_melee'),
+                   'bi_reload_empty': ('bi_reload_empty', 'weapon_reload'),
+                   'bi_reload_full': ('bi_reload_full', 'weapon_reload'),
+                   'bi_pose1': ('bi_pose1', 'weapon_animation'), 'bi_pose2': ('bi_pose2', 'weapon_animation'),
+                   'bi_zoom_in': ('bi_zoom_in', 'weapon_ready'), 'bi_zoom_out': ('bi_zoom_out', 'weapon_ready'),
+                   'bi_ammo': ('bi_ammo', 'weapon_ready'),
+                   'bi_drop': ('bi_drop', 'object_impacts'),
+                   'bi_flyby': ('bi_flyby', 'projectile_flyby'),
+                   'bi_impact': ('bi_impact', 'projectile_impact')},
+        'repoint_fx': [(r'sound\weapons\scattershot_port\ss_fire', 'bi_fire'),
+                       (r'sound\weapons\scattershot_port\ss_fire_lod', 'bi_fire_lod')],
+        'repoint_weapon': [(r'sound\weapons\sniper_rifle\zoom_in', 'bi_zoom_in'),
+                           (r'sound\weapons\sniper_rifle\zoom_out', 'bi_zoom_out'),
+                           (r'sound\weapons\battle_rifle\dryfire', 'bi_dryfire'),
+                           (r'sound\weapons\sniper_rifle\sniper_ammo', 'bi_ammo')],
+        'repoint_tags': [(PJ, r'sound\weapons\beam_rifle\beam_rifle_flyby', 'bi_flyby'),
+                         (FX + r'\binary_rifle.material_effects', r'sound\weapons\lightrifle_port\lr_drop', 'bi_drop'),
+                         (FX + r'\binary_rifle_beam.material_effects', r'sound\weapons\boltshot_port\bs_drop', 'bi_drop'),
+                         (FX + r'\binary_rifle_beam.material_effects', r'sound\weapons\boltshot_port\bs_impact', 'bi_impact')],
+        # the Carbine seed's 6 references (both species) onto the port's FP sounds
         'graph_sounds': (('carbine_posing1', 'bi_pose1'), ('carbine_posing2', 'bi_pose2'),
                          ('carbine_posing3', 'bi_melee'), ('melee_2nd_hit', 'bi_reload_full'),
                          ('ready', 'bi_ready'), ('reload_empty', 'bi_reload_empty')),
         'graph_sound_dir': r'sound\weapons\covenant_carbine' + '\\',
+        'gain': {},
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_binary_rifle_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_binary_rifle_graphs_before_sounds',
     },
+    # BORROWED sounds kept ON PURPOSE (port_sound_refs prints them KEEP)
+    'sound_keeps': {r'sound_remastered\weapons\impacts_riccs\plasma_impact_water':
+                    "the LightRifle material effects' water entry (a remastered global, the LightRifle's / Scattershot's own)"},
+
+    'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (2, 6)},
+    'residency': {'levels': 'all', 'placements': False},
+    'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
+                       'from_weapon': SW + r'\storm_forerunner_sniper_rifle',
+                       'donor_weapon': SR + r'\sniper_rifle'},
 
     # step 5 -- the SNIPER's authored hull (tool extract-collision-data), scaled per axis to the port's render mesh, on the
     # port's own skeleton (nodes_from_render, the LightRifle's / Scattershot's)
