@@ -113,8 +113,15 @@ def icon_mask(w, h):
     import h3_hud_art
     top = ICON.get('top', 0)       # rows of the box left free above the drawing
     h -= top
-    img, sprites = h3_hud_art.decode(ICON['sheet'])
-    l, r, t, b = sprites[ICON['sprite']][:4]
+    if ICON.get('png'):
+        # `png` (opt-in, the Binary Rifle C6 boot 1: 'the big HUD icon is no good' -- Halo 4 draws no HUD icon of
+        # it, and its thin prongs / vents rasterise as a smear): a prepared picture, e.g. the port's own approved
+        # pickup glyph (h2_port_glyph's line + body drawing), its alpha the coverage, the whole image the sprite
+        img, sprites = Image.open(ICON['png']).convert('RGBA'), [(0.0, 1.0, 0.0, 1.0)]
+        l, r, t, b = sprites[0]
+    else:
+        img, sprites = h3_hud_art.decode(ICON['sheet'])
+        l, r, t, b = sprites[ICON['sprite']][:4]
     W, H = img.size
     art = img.crop((int(l * W), int(t * H), int(r * W), int(b * H)))
     a = np.asarray(art)[:, :, 3]
