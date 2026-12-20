@@ -520,11 +520,12 @@ PORT = {
         # glyph (h2_port_glyph's line + body drawing, kept as source\bi_plate_icon.tif) as the coverage (h2_port_hud_plate
         # `icon_art` `png`, new opt-in), filled solid and painted with the plate's ramp
         'icon_art': {'png': SRC + 'bi_plate_icon.tif', 'flip': False},
-        # BOOT 1b (user: 'still smeared', in-game screenshot): the symbol's green ramp (Bungie's: ~225 at its top row to ~7
-        # at its bottom) leaves the Binary's long thin FRONT -- in the bottom rows -- nearly plate-coloured; Bungie's sniper
-        # keeps its barrel high. The ramp's bottom raised to 120 (top Bungie's)
-        'ramp': ((0, 225, 215), (0, 120, 215)),
-        'fallback_box': (105, 191, 5, 34),
+        # BOOT 1c (user: 'the HUD icon is unchanged' after a ramp change -- green is the plate's, the symbol is marked by
+        # BLUE + full alpha, hard-edged): the box was the BR-sized fallback 105..191, but Bungie's sniper symbol spans x
+        # 70..195, y 10..31 (measured on sniper_rifle_bkd image 0). The plate behind the symbol is rebuilt by interpolating
+        # each row between the pixels either side of the box -- with the box inside the sniper's drawing, those were the
+        # SNIPER's blue: its stock left standing and blue ramps across the front rows (the 'smear') -> the sniper's box
+        'fallback_box': (68, 197, 5, 34),
         'stretch': 1.4,
     },
     # THE RETICLE PAIR (user 2026-12-20: 'Halo 4's pair'; Halo 1 had one reticle at every zoom, Halo 2 gates widgets by
