@@ -29861,6 +29861,7 @@
 		},
 		"Friend Recharge": {
 			"desc": "How fast friendly shields recharge",
+			"note": "Direction settled by the user, 2026-12-20: Friend Recharge is a scale and higher is better in every game, whatever the stock ladder (Halo 1 ships 0.5 / 1 / 1.5 / 2 from Easy to Legendary, every later game 1 / 1 / 1 / 1). The + step, easier when increased, stays.",
 			"tag": "matg globals\\globals",
 			"targets": [
 				{ "step": "+1", "field": "Friend Recharge", "block": "Difficulty", "difficulty": true, "easier_when": "increased" }
