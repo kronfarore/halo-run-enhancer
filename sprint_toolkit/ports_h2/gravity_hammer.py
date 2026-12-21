@@ -565,6 +565,10 @@ PORT = {
             'blast list 3: rider scales, random translation, wobble, falloff early, impulse / shake duration':
                 "Tartarus's clone's kept (riders: Rider Damage is not carded from Halo 2 on this weapon; the "
                 "rest have no Halo 2 field or are feel, decided in game)",
+            'slam (impact) rider scales 0 / 0 / 0':
+                "kept (user, 2026-12-21): every Halo 2 player melee (dash, smash, slice, strike, Tartarus's "
+                "hammer melee) is 0 / 0 / 0 and Halo 3's crush = its dash, so the slam = Halo 2's sword lunge; "
+                "riders take the blast (1 / 0.5 / 0)",
             "blast flags (Halo 3 2049)": "Halo 2 bit 0 'does not hurt owner' (numbers); 'transfer dmg always uses min' has no H2 bit",
             'functions / attachments': "the beam rifle's one attachment = its overheat loop, scaled by "
                                        "'overheated' -- never plays (no heat), blanked at the closing check; Halo 3's hammer_on arcs not ported "
