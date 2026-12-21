@@ -2345,3 +2345,64 @@ h2_effect_particles' coordinate system, h2_decal_gap.py. The new `--chain` found
 INDEX flexed (~86 deg over frames 16-19, never returned: Halo 4 blends the next shell) -- a finger snap at each shell
 in BOTH species, not reported in game; offered, not changed. TRAP (this re-check): `--stage-built` on a level another
 session had BUILT staged it -- The Great Journey was staged and restored at once (SHA-1 identical); list port_test first.
+
+## C6: what the Binary Rifle taught (2026-12-20 / 12-21, Step 14 alone, the Halo 4 route's first sniper, DONE) -- for the Halo 4 ports after it
+
+Halo 4's Binary Rifle is a complete Halo 2 port: `ports_h2/binary_rifle.py`. Tested in game, CLASSIC, 6 boots: Outskirts
+(Original, boots 1-1c: FP position, meter, zoomed reticle, flash, plate, the beam's start; Marine trade), The Arbiter
+(Balanced, boots 2-2b: Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade; melee;
+the red zoomed reticle). Every item confirmed by the user. Residency: palette entry in all 13; ships with the batched
+rebuild. PORTING "Halo 2: the Binary Rifle, wave C6" is the recipe; the shared notes' `c6_binary_rifle_progress.md` the log.
+
+**Step 4a (user):** the SNIPER ratio (Halo 1's pick), the one-hit kill left to the ratio (on Legendary an Elite minor needs
+97.5 a shot for one body shot: Original 129 does it, Balanced 72.6 takes 2 body / 1 head), error Halo 4's own 4 deg hip / 0
+scoped. A sniper's 4a needs HEAD counts beside body counts (h2_bi_ttk_4a.py: Halo 2's head sections are `headshottable`).
+
+**THE TRIGGER (C4's question):** Halo 4's Binary is a plain latch on one barrel (h2_trigger_barrels --h4) -> the Sniper donor.
+Read every Halo 4 port's trigger first: only zoom-switched weapons need the Carbine shape.
+
+**Earlier rules, exercised here -- all HELD but one:** pin the FP base; Halo 4 blends / Halo 2 cuts (3 seams eased); h4_bank
+with the absolute gain (fire -6 dB, the third port to want it: start Halo 4 fire sounds at gain -9); the CUI reticle at 1.343;
+decal_lift on the glow from the start; the barrel `first person offset` at the TIP (here Halo 4's primary_trigger sits on the
+face), re-measured after every FP move; C3's impact chain cloned; C5's FP flash clone (local, one tick) -- no second burst;
+the Armed rules for a two-handed port. **C5's Arbiter hand (no wrist offset, the l_pinky along the index, the thumb turned
+about the gun's up axis) HELD on a second gun -> RULE:** start every kind 'h4' Dervish there, judge the palm, then the digits;
+the SAW-era DERVISH_LEFT hung the palm 1.85 units under this gun. **C5's `cut` HELD (the melee) -> RULE:** an animation whose
+last frames still move (Halo 4 blends the rest) gets `cut` + a long end_into, not a longer ease. **C4's 'CUI art decodes
+downscaled' HELD -> RULE:** pip_w from the decoded sprite (the Binary's strip decodes at a third; pip_w 120 drew both shards
+in each tick). **C4's 'too few seed sound slots' HELD -> RULE:** count the seed graph's sound references against Halo 4's cues
+before step 9 and pick the seed for it (the sniper's 4 vs 6 cues -> the Carbine's 6).
+**NOT HELD: C2's 'the FP flash draws LOW' (C5: ~5 cm).** Here the lift went the wrong way ('moved the wrong direction'); the
+final marker is 0.5 cm LEFT and no higher than the bore. The rule is now: put the flash marker at the muzzle and CALIBRATE it
+(user's direction, or C5's poke) -- no blind lift.
+
+**New observations (one port each):**
+- **A fast projectile's trail begins after its FIRST UPDATE** (2799 wu/s = 93 wu out), so in first person it seems to start at
+  the screen centre however right the barrel's `first person offset` is (any point a few units out projects next to the
+  crosshair). A SLOW LAUNCH puts that first point beside the muzzle: initial 6 wu/s, full speed within 0.4 wu (`acceleration
+  range`); 150 wu/s over 5 wu was not enough. Halo 1's C6 met the same first point (its fix was the offset alone). Balance
+  rows: the final velocity only.
+- **Halo 2's HUD gates every widget by zoom**, so Halo 4's reticle PAIR is possible (Halo 1's one-reticle limit was Halo 1's):
+  the unzoomed crosshair hidden while zoomed, the zoomed reticle on the sniper HUD's per-level LABEL widgets
+  (h2_port_reticle `--section`). Reused label widgets register at their top-left and read input 'BASIC zero': centre them
+  (0.5, 0.5) and give them 'UNIT autoaimed' to turn red.
+- **THE PLATE'S BOX MUST COVER THE DONOR'S SYMBOL.** The plate behind the symbol is rebuilt from the pixels beside the box; a
+  fallback box inside the sniper's drawing left its stock and blue ramps (the 'smear' twice, through two redraws). Measure the
+  donor symbol's extent (blue + alpha) on image 0; green is the plate's. A port with no source HUD icon can draw from its own
+  approved pickup glyph (`icon_art` `png`).
+- **A zero ELEMENT has no anchor**: byte_edits on the run ending in the element's material string id (unique), tool-checked.
+  A new path the same length as the shader's old one makes the pooled swap refuse: repoint that map first. h2_port_numbers
+  prints FAILED and goes on: grep every write.
+- **Glass**: Halo 2's BSP glass in Outskirts stops the stock Sniper too -- a material row is not the whole story; test a
+  stock twin before chasing it.
+
+**New to the kit (opt-in, proven by narrowed proofs -- old vs new only the bitmap tags restamped, kit restored 0):**
+h2_port_reticle `--section` / `hud_from` / `widgets` (c6r, 84706c87); h2_port_hud_plate `icon_art` `png` (c6p); read-only
+h2_bi_ttk_4a.py; port_backup's H2 list now carries C5's and C6's scripts / tables; port_volume 'Binary Rifle' 0.20 (the next
+port 0.21).
+
+**Closed:** checks on the built The Arbiter (refs 0 problems, sounds all OWN with no keep, headroom 3.2 dB, check 10, glyph
+U+E14F captured, resident), 4b re-run (list 2 = 0 in all three tags; 61 written values + the glass byte edit read back;
+lists 3 / 4 / 5 decided row by row, 22 decisions; not carried: Halo 4's scoped glare -- user), 5b reports/h2_binary_rifle_5b.txt,
+fire rule k 1 by hand (2.2 %), catalog 15 rows, AI entry (m020 #26 over the sniper), port_backup
+F:\HaloPortBackups\2026-12-21_binary-rifle-h2-final, enhancer hand-off in the shared notes (`c6_binary_rifle_progress.md`).

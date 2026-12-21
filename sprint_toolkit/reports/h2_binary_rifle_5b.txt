@@ -1,6 +1,6 @@
 Binary Rifle -- BALANCED (catalog rows on the ports), legendary, body shots (ttk_halo2)
 weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
-Binary Rifle (port)        72.6 1.53-1.53 1.53-1.53  111.3    2   2.40     6/10   1200/1200   120         4-4      1/10     
+Binary Rifle (port)        72.6 1.53-1.53 1.53-1.53  111.3    2   2.40     6/10      6/2799   120         4-4      1/10     
 Sniper Rifle                 45       2-2       2-2   90.0    4   2.40    12/24   1200/1200   120     0.5-0.5      1/10     
 Beam Rifle                   45       4-4       4-4  180.0    -   0.00      0/0   1200/1200   120     0.5-0.5      1/10     
 Spartan Laser (port)        453 0.211-0.211 0.211-0.211   95.5    -   0.00      0/0   4000/4000   120         0-0      1/25     
@@ -11,3 +11,5 @@ Binary Rifle (port)            2 / 0.65 s       4 / 3.70 s       1 / 0.00 s     
 Sniper Rifle                   3 / 1.00 s       6 / 4.40 s       1 / 0.00 s       2 / 0.50 s
 Beam Rifle                     3 / 3.77 s       6 / 8.12 s       1 / 0.00 s       2 / 0.25 s
 Spartan Laser (port)           1 / 2.50 s       1 / 2.50 s       1 / 2.50 s       1 / 2.50 s
+
+NOTE (hand-corrected, 2026-12-21): the port's vel column reads the tag's 6 / 2799 -- the Balanced FINAL velocity is 1200 (catalog row; this tool lays Initial Velocity rows only). The 6 wu/s launch over 0.4 wu is the beam-start fix (boot 1c), in both boxes. Fire rule: 0.6522 s fires every 20 ticks (0.6667 s, 2.2% slow: no correction).

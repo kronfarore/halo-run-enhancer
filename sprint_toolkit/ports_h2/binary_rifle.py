@@ -107,7 +107,7 @@ PORT = {
     'wave': 'C6',
     'name': 'Binary Rifle',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': SW + r'\storm_forerunner_sniper_rifle',
     'reservations': {
         'message_prefix': 'bi2',
@@ -487,7 +487,53 @@ PORT = {
         'target': {'weapon': (WP, SR + r'\sniper_rifle.weapon'),
                    'projectile': (PJ, BRW + r'\projectiles\beam_rifle_beam.projectile'),
                    'damage_effect': (DM + r'\binary_rifle_bullet.damage_effect', SR + r'\damage_effects\sniper_rifle_bullet.damage_effect')},
-        'decisions': {},
+        # the first run (2026-12-20, after step 4; out\bi2_4b.txt): list 2's rows written in `numbers`. THE CLOSE-OUT RE-RUN
+        # (2026-12-21, out\bi2_4b_final.txt): list 2 = 0 in all three tags; all 61 written values read back ('already'),
+        # the glass byte edit 'already'; every list-3 / 4 / 5 row with a Halo 2 field decided here
+        'decisions': {
+            'magazine / aim / velocity / range / damage / recovery / zoom (list 2, 4, 5)': "Original = Halo 4's own (written, "
+                "`numbers`), Balanced = the catalog rows (4a: the Sniper ratio)",
+            'ai scariness 5 / illumination recovery 0.2 (list 2, first run)': "the ratio's, written (Halo 4 x the H2 Sniper / "
+                "Halo 4's Sniper)",
+            "autoaim angle / range 'by name' (list 2, first run: 0 / 0)": "misfires on Halo 4's first aim struct (unzoomed: "
+                "none); the zoomed MODE block 1 / 25, 1.6 / 25 written, the sniper's 'aim assists only when zoomed' kept",
+            'bounding radius 0.325 / offset 0.1, 0, 0 (list 3)': "Halo 4's own, written (Halo 1's C6 close-out find)",
+            'deviation angle (Halo 4 0 first struct / 0.4 zoomed modes; list 3)': "kept 0: the yardstick sniper's (Halo 2 has "
+                "one field, no zoom modes)",
+            "barrel soft recovery 0.2 (list 3)": "Halo 4's own, written (anchored: fire recovery +4)",
+            "barrel deceleration time' 0 / error angle (the dual copy) 0 (list 3)": "Halo 4's 0 / the sniper's dual copy kept: "
+                "the port is not dual wielded; the single-wield cone 4 deg written (user 4a), exact zoomed by the sniper's "
+                "'use error when unzoomed'",
+            "barrel error angle' 4 (list 5)": "Halo 4's own 4 deg (user 4a), written",
+            'barrel first person offset (list 3: Halo 4 0)': "the upper barrel's face (0.524 / -0.040 / -0.033, re-measured "
+                "after boot 1's FP move); Halo 4 starts its shot from its own marker",
+            'first person weapon offset 0 (list 4) / its override 0, 0, -0.01 (no Halo 2 field)': "Halo 4's 0; the FP "
+                "position is fp_anims model_offset (0, 0.01, -0.02: user, boot 1) on the pinned base",
+            'weapon flags 576 / secondary flags (list 3)': "the sniper's Halo 2 flags kept (the two games' bits differ); the "
+                "barrel's 'don't clear fire bit after recovering' is in both",
+            'attachments 3 (Halo 4: ready / ammo energy-core effects, the ground effect) / 1 (list 3)': "the port's one = the "
+                "sniper's muzzle light on `illumination`; Halo 4's energy-core and ground effects not ported (the LightRifle's "
+                "/ Scattershot's ground effects)",
+            'zoom effect (Halo 4: scoped_beams -- the scoped glare)': "NOT CARRIED (user 2026-12-20): Halo 2's weapon has no "
+                "zoom-effect field",
+            'iron sights modifiers spread x0.1 / aim assist modes 3 / aim swim / accuracy penalties / first person fov '
+            'scale 1.25 / first time pickup / ammopack rounds 8 / 10 (no Halo 2 fields)': 'not carried',
+            'first person block count 1 / 2': "Halo 2's two species (masterchief, dervish) on one FP model, the sniper's",
+            'damage effect reporting type / projectile damage reporting type forerunner sniper': "kill feed only (the "
+                "sniper's / beam rifle's enums)",
+            'projectile initial velocity 6 / acceleration range 0 - 0.4 (list 4)': "deliberate (boots 1b / 1c): the trail "
+                "begins at the beam's position after its first update -- a slow launch puts it beside the muzzle; full speed "
+                "within 0.4 wu",
+            'projectile air damage range 0 - 500 (list 4)': "Halo 4's range (Balanced 120)",
+            'projectile water gravity scale 0.2 (list 3)': "Halo 4's own, written (anchored: air damage range +8)",
+            "projectile material responses: glass (list 5) and Halo 4's other rows (old + new tables: thin metal / thin "
+            "shields overpenetrate)": "glass overpenetrates by a byte edit (a zero element); the Beam Rifle beam's rows "
+                "otherwise kept: Halo 2's sniper bullet stops at thin metal / shields too (the yardstick's behaviour). Outskirts' "
+                "glass stops the stock Sniper as well (user, boot 1b)",
+            'damage flags 268435462 (Halo 4) / 0': "the sniper bullet's Halo 2 flags kept (can cause headshots, forces hard "
+                "ping, ignore seat scale); the bits differ",
+            'damage instantaneous acceleration 0.5 (list 4)': "Halo 4's own, written",
+        },
     },
 
     # step 7 -- the HUD: a clone of the SNIPER's (the yardstick's: its plate, its two zoom levels, its zoom-gated widgets).
@@ -850,3 +896,18 @@ if __name__ == '__main__':
     import sys as _sys
     if '--repoint-impacts' in _sys.argv:
         repoint_impacts()
+
+# ------------------------------------------------------------------------------------------------- DONE 2026-12-21
+# Six boots, CLASSIC, every point confirmed by the user: Outskirts boots 1 / 1b / 1c (Original: FP position 2 down / 1
+#   left, the shard meter one a round, the zoomed reticle centred, the flash calibrated by two moves, fire -6 dB, the plate
+#   from the pickup glyph on the sniper's own box, THE BEAM START by a slow launch; Marine trade), The Arbiter boots 2 / 2b
+#   (BALANCED: Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade; the Arbiter's
+#   hand at the Chief's wrist + C5's finger_from / finger_turn; the melee eased by C5's cut; the zoomed ticks red on target).
+# Closing checks (boot 2b's built The Arbiter): port_refs_audit 0 problems (own beam / bullet / trigger damage, melee
+#   GLOBAL); port_sound_refs all OWN (no keep left); port_volume #fire -9.2, rest -3.2, headroom 3.2 dB; check 10 (C5's FP
+#   flash clone, local, one tick); glyph U+E14F captured (port_glyphs --capture --game halo2); resident (palette in all 13,
+#   both test maps). 4b re-run: list 2 = 0 in all three tags, 61 written values + the glass byte edit read back, lists 3 /
+#   4 / 5 decided row by row (field_audit decisions). 5b: reports/h2_binary_rifle_5b.txt (Elite minor 2 shots / 0.65 s
+#   against the Sniper's 3 / 1.0 s). Fire rule by hand: k 1 (2.2 %). Catalog 15 rows. AI: Halo 4 m020 #26 over the sniper.
+#   Not rebuilt into the 13 levels (the batched rebuild: the user's go).
+

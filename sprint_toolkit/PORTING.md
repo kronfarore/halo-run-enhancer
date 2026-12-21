@@ -4550,6 +4550,60 @@ Brute / Drone / Flood at share 1, Elite trade, the Arbiter's hand). Every point 
   'Scattershot' 0.19 (entries -5.19 / -3.19 dB, headroom 3.19 dB); KEEP the Shotgun's ammo pickup.
 * TRAP: `timeout N python ...` in Git Bash runs the Windows Store python alias -- every line of output lost, rc 0.
 
+### Halo 2: the Binary Rifle, wave C6 (2026-12-20 / 12-21) -- the Halo 4 route's first sniper: a beam that must start at the muzzle, a reticle pair, a plate drawn from the pickup glyph
+
+Halo 4's Binary Rifle (`ports_h2/binary_rifle.py`), alone, on the C1-C5 route. Weapon donor Halo 2's SNIPER RIFLE (latch, a
+magazine 4 -> 2, two zoom levels, `use error when unzoomed`, `aim assists only when zoomed`; 3P rifle / sr): Halo 4's trigger
+is a plain latch on one barrel (h2_trigger_barrels --h4: no zoom switch). The beam = the BEAM RIFLE's projectile (two additive
+contrails: A2's Spartan Laser route) coloured to Halo 1's C6 colour stops, its damage the sniper bullet's clone (bullet_fast /
+sniper, can cause headshots), C3's orange impact chain, C5's FP flash (local, one tick); the Sniper's HUD; Halo 4's model, FP
+animations (both species, on the CARBINE seed), Wwise sounds, CUI crosshair pair, polyart scope and numbers. 6 boots, CLASSIC:
+Outskirts (1-1c Original: FP position, meter, reticle, flash, plate, beam start; Marine trade), The Arbiter (2-2b Balanced:
+Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade; melee; red reticle). Every point
+confirmed by the user.
+
+* 4a (user): the SNIPER ratio (H2 Sniper x Binary / H4 Sniper), Halo 1's pick: 72.56 a shot, recovery 0.652 (fires every 20
+  ticks: 2.2 % slow, no fire-rule k), magazine 2 (6 / 10), reload x72/86, 1200 wu/s, range 120, zoom 3.5 / 10.56, aim by the
+  mode blocks (1 / 10, 3.2 / 14). THE ONE-HIT KILL left to the ratio: on Legendary an Elite minor needs 97.5 for one body
+  shot (shield 105 x2 `sniper`, body 45) -- Original 129 one-shots it, Balanced takes 2 body / 1 head. Error Halo 4's own 4
+  deg hip / 0 scoped (the ratio's 40 degenerates). h2_bi_ttk_4a.py (body AND head counts per Elite rank),
+  reports/h2_binary_rifle_4a.md / _5b.txt; catalog 15 rows.
+* THE BEAM START (boots 1-1c): the barrel's first person offset IS the muzzle (read back), yet the trail began at the screen
+  centre: Halo 2 draws a contrail from the projectile's position AFTER ITS FIRST UPDATE (93 wu at 2799 wu/s; Halo 1's C6
+  finding, in Halo 2 too), and any point a few units out projects next to the crosshair. Fixed by a SLOW LAUNCH: initial
+  velocity 6 wu/s (0.2 wu in the first tick), final 2799 within 0.4 wu (`acceleration range`, C2's field and anchor) -- 150
+  wu/s over 5 wu still began 'from the centre' (user's screenshot). Balanced rows the FINAL velocity only.
+* THE RETICLE PAIR (user's pick; Halo 1 could show one): Halo 2 gates HUD widgets by zoom ([y]/[n] unit flags: 64 unzoomed,
+  128 / 256 zoom 1 / 2). Unzoomed = Halo 4's at-rest attach_beam brackets on `crosshair` (hidden zoomed: [n] 384; canvas 212,
+  the donor's 40 px clipped them); zoomed = the four `inner_2` steps measured off the user's zoom-1 screenshot on the sniper
+  HUD's per-level `5x` / `10x` widgets -- h2_port_reticle `--section` + `hud_from` / `widgets` (new, proof c6r). Those label
+  widgets register at their TOP-LEFT (0, 0 -> 0.5, 0.5) and read input 'BASIC zero' (-> 18 'UNIT autoaimed' to turn red);
+  unzoomed no aim assist = never red (Halo 4's and the stock sniper's behaviour).
+* THE SCOPE: Halo 1's stage-1 polyart picture at both zooms (user), C4's halves route; the sniper HUD flips its LEFT
+  crosshair (C4's trap, other side). The meter: Halo 4's shard pips -- the CUI strip decodes at a THIRD (pip_w 120 took both
+  shards: 'shows 4, uses 2'), one a round at pip_w 41; the sniper's zoomed 4-bullet column never shown, the strip at every
+  zoom (widget flags).
+* THE PLATE ('the big HUD icon is no good', twice): the mesh drawing smeared the thin prongs; Halo 4 draws no HUD icon of the
+  Binary -> h2_port_hud_plate `icon_art` `png` (new, proof c6p) from the port's APPROVED pickup glyph. The smear persisted
+  until the BOX matched the donor's symbol (x 70..195): the plate behind the symbol is interpolated row by row from the
+  pixels beside the box -- a box inside the sniper's drawing kept its stock and blue ramps. The symbol is BLUE + alpha; green
+  is the plate's (a ramp change did nothing).
+* FP: the Sniper seed has FOUR sound slots for Halo 4's SIX cues -> seeded from the Carbine (six, C4). Position (0, 1 left,
+  2 down) (user). The Arbiter: C5's hand fix from the start (no wrist offset, l_pinky along the index, the thumb turned 15 deg
+  about the gun's up axis) -- counts on par with the Chief, 'good' in game. The melee: Halo 4's return still moves 3-5 deg a
+  frame at its last frame -> C5's `cut` (strike to f26, bent into idle over 14). 3 seams eased.
+* THE FLASH: C2's 'draws low' lift went the WRONG way here: (0.01, -0.005, 0.03) 'moved the wrong direction' -> (0.01,
+  +0.005, 0.0) right. Halo 4's primary_trigger sits ON the upper barrel's face (not in the bore).
+* STEP 3 / 4 TRAPS: a new bitmap path of the SAME LENGTH as the shader's old one makes the pooled swap refuse -> repoint that
+  map first; a zero ELEMENT (the Beam Rifle beam's glass row: every neighbour 0) has no anchor -> `byte_edits` on the run
+  ending in the material's string id (b300000d = index 0xb3, 13 chars), tool-verified 'response' only; h2_port_numbers
+  prints FAILED for an unanchored zero field and GOES ON (soft recovery and both contrail durations, first write) -- grep.
+* SOUNDS: forerunner_sniper_player, the fire's 6 actions as layers, both fidgets folded (`~`), the ammo pickup from
+  weapon_sync (own: no keep left); fire -6 dB (user); port_volume 'Binary Rifle' 0.20, headroom 3.2 dB.
+* ARMED: Halo 4 m020 #26 over the sniper (fires to 100 wu, fights 15-25, one shot every 2-2.8 s). Two-handed; Grunt / Brute
+  type teach sr, Drone / Jackal rifle. Elite, Grunt, Sentinel, Jackal, Brute, Drone, Flood carry / fire; Marine and Elite
+  trades. Glass in Outskirts stops the stock Sniper too (Halo 2's): nothing to change.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

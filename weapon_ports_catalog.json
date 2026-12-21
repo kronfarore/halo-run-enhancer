@@ -15426,22 +15426,12 @@
     {
      "class": "proj",
      "tag": "objects\\weapons\\rifle\\binary_rifle\\projectiles\\binary_rifle_beam",
-     "field": "Initial Velocity",
-     "block": null,
-     "value": 1200.0,
-     "card": "Projectile Velocity",
-     "original": 2799.0,
-     "note": "2799 x 1200 / 2799 (the sniper bullets)"
-    },
-    {
-     "class": "proj",
-     "tag": "objects\\weapons\\rifle\\binary_rifle\\projectiles\\binary_rifle_beam",
      "field": "Final Velocity",
      "block": null,
      "value": 1200.0,
      "card": "Projectile Velocity",
      "original": 2799.0,
-     "note": "2799 x 1200 / 2799"
+     "note": "2799 x 1200 / 2799 (the sniper bullets)"
     },
     {
      "class": "proj",
