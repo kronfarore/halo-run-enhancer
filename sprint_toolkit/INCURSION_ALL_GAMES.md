@@ -1154,3 +1154,18 @@ Brute-team groups could not be told apart in play -- the data settles it instead
   ally zones, a few in the lab's) -- ODST v6's half-and-half; the 20 opening squads dealt Watchers /
   Knights / Watchers / Crawlers / native in turn (8 Watcher squads, the nearest at 17 wu), allies
   (sq_hs_left_ally_1, 54 wu) Knight + Crawler. Question: do the Watchers appear, fly and act?
+
+**HALO 4 TEST C RESULT (user, 2026-12-21):** WATCHERS SPAWN now, hover in place and sometimes attack
+(about 4 met); most enemies met were vanilla (the opening's other encounters -- Phantom-delivered and
+non-`sq_hs_` squads -- were not dealt). So a Watcher needs airborne firing positions nearby, exactly
+like ODST's / Halo 3's Sentinels (it already carries bit 15). **HALO 4 FLYER DESIGN:** a squad converted
+to Watchers gets every second ground position near its spawn points made airborne at patch time (in
+place: +3 wu, sector 0xFFFF, ground bit off -- no block growth, which Halo 4's slack rarely allows);
+the kit route (copies, as ODST / Halo 3) would need ManagedBlam firing-position edits and is not
+needed for that. Whether they roam more with a full copy set is left open.
+
+**Halo 4 groundwork after A-C:** Knights, Crawlers, Watchers and Hunters spawn and act on a level that
+never had them once resident (kit: `h4_dz_add.py --kind character`, 30 / 30 zone sets on Composer);
+Prometheans fight the Covenant on team Forerunner (allied only on Reclaimer, by its script);
+hostile Humans attack on team Brute (4); allied Prometheans spawn but do not follow (open, as Halo 3's
+allied Elites). Left: Phase 2 step 3 (all eight kit pass + rebuild), the Phantom seat test.
