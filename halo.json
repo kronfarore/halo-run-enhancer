@@ -20965,6 +20965,7 @@
 					"skip_games": ["Halo 1"],
 					"dead_by_value": {"Halo 1": "[Friend Killed Panic Chance] *1.2 on 0.0 / 1.0; [Leader Killed Panic Chance] *1.2 on 0.0 / 1.0"},
 					"color": "defensive",
+					"exclusive": "Retreat Chance",
 					"desc": "Friend Killed Panic Chance, Leader Killed Panic Chance",
 					"debug_desc": "Flee Timeout (Halo 3 on) caps how long a fleeing enemy keeps running before it turns back to fight -- shorter is harder. 0 would mean NO timeout, so the card never goes below 0.1. Only offered where this enemy really ships a value (behaviour_census, every map, 2026-09-17). Measured: Halo 3/ODST 2-20 s, Reach and Halo 4 4 s. Halo 1's counterpart is the actr Retreat Time range (how long they retreat from an unopposable enemy, 8-20 s on grunts).",
 					"tag": {"Halo 1": "actr characters\\grunt\\*", "Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt", "Halo 3": "char objects\\characters\\grunt\\ai\\grunt*", "Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"},
@@ -20983,6 +20984,29 @@
 							{ "step": "*1.2", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased" },
 							{ "step": "*1.2", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased" },
 							{ "step": "*1.2", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased" }
+						]
+					}
+				},
+				"Less Retreat": {
+					"color": "defensive",
+					"exclusive": "Retreat Chance",
+					"desc": "They flee less often when their squad takes losses.",
+					"debug_desc": "The mirror of **Retreat Chance**: the same chances, lowered by the step instead of raised. The two cards block each other (`exclusive`): drafting one takes the other out of this enemy's pool for the rest of the run, so a run moves these chances one way only (user, 2026-12-20). No twin where every stock chance is 0 (Jackal, Skirmisher): there is nothing to lower.",
+					"tag": {"Halo 1": "actr characters\\grunt\\*", "Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt", "Halo 3": "char objects\\characters\\grunt\\ai\\grunt*", "Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"},
+					"targets": {
+						"Halo 1": [
+							{ "step": "*0.8", "field": "Friend Killed Panic Chance", "min": 0, "max": 1, "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Leader Killed Panic Chance", "min": 0, "max": 1, "harder_when": "decreased" }
+						],
+						"Halo 4": [
+							{ "step": "*0.8", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" }
+						],
+						"Halo 2": [
+							{ "step": "*0.8", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" },
+							{ "step": "*0.8", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" }
 						]
 					}
 				},
@@ -25835,6 +25859,7 @@
 				},
 				"Retreat Chance": {
 					"color": "defensive",
+					"exclusive": "Retreat Chance",
 					"desc": "Leader Dead Retreat Chance, Peer Dead Retreat Chance, Second Peer Dead Retreat Chance",
 					"debug_desc": "Flee Timeout (Halo 3 on) caps how long a fleeing enemy keeps running before it turns back to fight -- shorter is harder. 0 would mean NO timeout, so the card never goes below 0.1. Only offered where this enemy really ships a value (behaviour_census, every map, 2026-09-17). Measured 5 s in ODST and Reach.",
 					"game": ["Halo 3: ODST", "Halo Reach"],
@@ -25844,6 +25869,19 @@
 						{ "step": "*1.2", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased" }
+					]
+				},
+				"Less Retreat": {
+					"color": "defensive",
+					"exclusive": "Retreat Chance",
+					"desc": "They flee less often when their squad takes losses.",
+					"debug_desc": "The mirror of **Retreat Chance**: the same chances, lowered by the step instead of raised. The two cards block each other (`exclusive`): drafting one takes the other out of this enemy's pool for the rest of the run, so a run moves these chances one way only (user, 2026-12-20). No twin where every stock chance is 0 (Jackal, Skirmisher): there is nothing to lower.",
+					"game": ["Halo 3: ODST", "Halo Reach"],
+					"tag": "char objects\\characters\\engineer\\ai\\engineer*",
+					"targets": [
+						{ "step": "*0.8", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased" }
 					]
 				},
 				"Flee Timeout": {
@@ -26623,6 +26661,7 @@
 				},
 				"Retreat Chance": {
 					"color": "defensive",
+					"exclusive": "Retreat Chance",
 					"desc": "Leader Dead Retreat Chance, Peer Dead Retreat Chance, Second Peer Dead Retreat Chance",
 					"debug_desc": "Flee Timeout (Halo 3 on) caps how long a fleeing enemy keeps running before it turns back to fight -- shorter is harder. 0 would mean NO timeout, so the card never goes below 0.1. Only offered where this enemy really ships a value (behaviour_census, every map, 2026-09-17). Measured 3 s.",
 					"game": ["Halo 4"],
@@ -26632,6 +26671,19 @@
 						{ "step": "*1.2", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "group": "Retreat Chance", "min": 0, "max": 1, "index": "all", "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "group": "Retreat Chance", "min": 0, "max": 1, "index": "all", "harder_when": "increased" },
 						{ "step": "*1.2", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "group": "Retreat Chance", "min": 0, "max": 1, "index": "all", "harder_when": "increased" }
+					]
+				},
+				"Less Retreat": {
+					"color": "defensive",
+					"exclusive": "Retreat Chance",
+					"desc": "They flee less often when their squad takes losses.",
+					"debug_desc": "The mirror of **Retreat Chance**: the same chances, lowered by the step instead of raised. The two cards block each other (`exclusive`): drafting one takes the other out of this enemy's pool for the rest of the run, so a run moves these chances one way only (user, 2026-12-20). No twin where every stock chance is 0 (Jackal, Skirmisher): there is nothing to lower.",
+					"game": ["Halo 4"],
+					"tag": "char objects\\characters\\storm_pawn\\ai\\storm_pawn*",
+					"targets": [
+						{ "step": "*0.8", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "group": "Retreat Chance", "min": 0, "max": 1, "index": "all", "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "group": "Retreat Chance", "min": 0, "max": 1, "index": "all", "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "group": "Retreat Chance", "min": 0, "max": 1, "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Flee Timeout": {
@@ -27713,12 +27765,22 @@
 				},
 				"Retreat Chance": {
 					"color": "defensive",
+					"exclusive": "Retreat Chance",
 					"split_from": "Retreat",
 					"desc": "How likely they are to flee when their squad takes losses.",
 					"game": ["Halo 1", "Halo 3: ODST"],
 					"tag": {"Halo 1": "actr characters\\marine* & characters\\crewman\\*", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*"},
 					"targets": {"Halo 1": [{"step": "*1.2", "field": "Friend Killed Panic Chance", "harder_when": "increased"}, {"step": "*1.2", "field": "Leader Killed Panic Chance", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased"}, {"step": "*1.2", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased"}, {"step": "*1.2", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "increased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Friend Killed Panic Chance: crewman, crewman set, marine, marine major +2 more 0..0.8; Halo 1 Leader Killed Panic Chance: marine_armored, marine_armored major 0..1; Halo 3: ODST Leader Dead Retreat Chance: civilian_police 0..1; Halo 3: ODST Peer Dead Retreat Chance: civilian_police 0..0.25; Halo 3: ODST Second Peer Dead Retreat Chance: civilian_police 0..0.5."
+				},
+				"Less Retreat": {
+					"color": "defensive",
+					"exclusive": "Retreat Chance",
+					"desc": "They flee less often when their squad takes losses.",
+					"game": ["Halo 1", "Halo 3: ODST"],
+					"tag": {"Halo 1": "actr characters\\marine* & characters\\crewman\\*", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*"},
+					"targets": {"Halo 1": [{"step": "*0.8", "field": "Friend Killed Panic Chance", "harder_when": "decreased"}, {"step": "*0.8", "field": "Leader Killed Panic Chance", "harder_when": "decreased"}], "Halo 3: ODST": [{"step": "*0.8", "field": "Leader Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased"}, {"step": "*0.8", "field": "Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased"}, {"step": "*0.8", "field": "Second Peer Dead Retreat Chance", "block": "Retreat Properties", "index": "all", "min": 0, "max": 1, "group": "Retreat Chance", "harder_when": "decreased"}]},
+					"debug_desc": "The mirror of **Retreat Chance**: the same chances, lowered by the step instead of raised. The two cards block each other (`exclusive`): drafting one takes the other out of this enemy's pool for the rest of the run, so a run moves these chances one way only (user, 2026-12-20). No twin where every stock chance is 0 (Jackal, Skirmisher): there is nothing to lower."
 				},
 				"Flee Timeout": {
 					"color": "defensive",
