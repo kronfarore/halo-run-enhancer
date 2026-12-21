@@ -1169,3 +1169,20 @@ never had them once resident (kit: `h4_dz_add.py --kind character`, 30 / 30 zone
 Prometheans fight the Covenant on team Forerunner (allied only on Reclaimer, by its script);
 hostile Humans attack on team Brute (4); allied Prometheans spawn but do not follow (open, as Halo 3's
 allied Elites). Left: Phase 2 step 3 (all eight kit pass + rebuild), the Phantom seat test.
+
+### HALO 4 KIT PASS, ALL EIGHT -- WRITTEN, NOT BUILT (user, 2026-12-21: "prepare all maps. We skip the rebuild, unless we need the characters for tests on other maps")
+
+`h4_dz_add.py -- --write --kind character --tags <25>` (backups E:\HaloBackups\h4_dz_add\20261221_160845):
+every level's merged character palette (new entries in the last scenario of the depth-first walk) and
+dz_enhancer's character references + indices now hold 25 characters -- Grunt / imperial / space /
+ultra, Jackal / major / ranger / ranger shield / sniper, Elite / officer / ranger / zealot / general,
+Hunter, Knight / ranger / commander / battlewagon, Crawler / prime / sniper, Watcher, Marine, AI
+Spartan (level copies, pilots, taxi driver, civilians and the parked Sentinel left out). 200 of 200
+read back OK; a rerun finds all 25 on all eight. Merged palettes now: m020 27, m10 26, m30 29, m40 33,
+m60 31, m70 31, m80 36, m90 34.
+
+**NOT REBUILT (user's call):** the shipped Halo 4 baselines are unchanged; a level is rebuilt only when a
+test on it needs the characters (`tool build-cache-file environments\solo\<m>\<m> pc`, 13-28 min; then
+install as the baseline). The KIT IS CHANGED: any Halo 4 build from now on (a port session's too)
+carries these characters -- residency only, nothing fields them until a card does.
+Patch time still owes: Watcher squads' half-lifted airborne positions (Halo 4 flyer design).
