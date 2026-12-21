@@ -709,6 +709,25 @@ PORT = {
              {'anchor': ('damage lower bound', -28)}),
             (FT + r'\damage_effects\flame_burn.damage_effect', 'AOE core radius', '', 0, 0, 0.1,
              {'anchor': ('damage lower bound', -4)}),
+            # RIDER DAMAGE (user 2026-12-21: 'a gap in the port for the Rider Damage field'): both damage
+            # effects are clones of globals\flaming_death, a status effect with 0 / 0 / 0 -- a rider was
+            # immune to the flame and the Rider Damage card scaled zero. Halo 1 has no rider fields (4b:
+            # 'no such field'), so Halo 2's own counterparts: the flame = the yardstick's (Plasma Rifle
+            # bolt, as the SMG bullet) 0.75 / 0.75 / 0; the burn, a stuck projectile's detonation = the
+            # plasma grenade's attached explosion 1 / 1 / 0.5. Zeros cannot be probed, and flaming_death is
+            # an OLD-format tag ('BALM', 572-byte root; tool converts it on load): the three sit at damage
+            # upper bound +48 / +52 / +56 there (file 0xA0 / 0xA4 / 0xA8, found by writing a distinct value
+            # into each zero slot of a copy) -- not the current layout's +36 / +40 / +44
+            (FT + r'\damage_effects\flame.damage_effect', 'rider direct damage scale', '', 0, 0, 0.75,
+             {'anchor': ('damage upper bound', 48)}),
+            (FT + r'\damage_effects\flame.damage_effect', 'rider maximum transfer damage scale', '', 0, 0, 0.75,
+             {'anchor': ('damage upper bound', 52)}),
+            (FT + r'\damage_effects\flame_burn.damage_effect', 'rider direct damage scale', '', 0, 0, 1.0,
+             {'anchor': ('damage upper bound', 48)}),
+            (FT + r'\damage_effects\flame_burn.damage_effect', 'rider maximum transfer damage scale', '', 0, 0, 1.0,
+             {'anchor': ('damage upper bound', 52)}),
+            (FT + r'\damage_effects\flame_burn.damage_effect', 'rider minimum transfer damage scale', '', 0, 0, 0.5,
+             {'anchor': ('damage upper bound', 56)}),
             # the HUD (the BR's clone) drew the BR's WEAK-SPOT / HEADSHOT indicators inside the crosshair
             # on vulnerable targets (Armed test: 'another symbol appears within the crosshair'): a
             # flamethrower has neither -- each widget's [N] condition = its own [Y] one (never shown).
