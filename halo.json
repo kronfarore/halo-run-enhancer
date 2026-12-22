@@ -22881,6 +22881,8 @@
 					]
 				},
 				"Melee Radius": {
+					"ignore": "yes",
+					"note": "Held out in every game (user, 2026-12-21: 'Set it to ignore, so it doesn't show up at all'). Halo 2 and Halo 3 ship no radius on the Infection Form's hit (see dead_by_value); Halo 1 ships 1.0 / 1.0 and the card worked there.",
 					"skip_games": ["Halo 2", "Halo 3"],
 					"dead_by_value": {"Halo 2": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0", "Halo 3": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0"},
 					"color": "aggressive",
