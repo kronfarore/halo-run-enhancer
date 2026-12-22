@@ -1604,8 +1604,7 @@
 					"dual_only": true
 				},
 				"Dual Weapon Damage": {
-					"skip_games": ["Halo 2"],
-					"dead_by_value": {"Halo 2": "[Dual Wield Damage Scale] *1.2 on 0.0"},
+					"note": "A stored 0 in Dual Wield Damage Scale is no scaling, not no damage (the Halo 2 Magnum and ODST's automag hold 0 and both plainly do damage dual wielded): the row reads it as 1.0 (zero_is; user, 2026-12-21).",
 					"desc": "Damage dealt while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": {
@@ -1614,7 +1613,7 @@
 						"Halo 3: ODST": "weap objects\\weapons\\pistol\\magnum\\magnum & objects\\weapons\\pistol\\automag\\automag"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": "Dual Wield Damage Scale", "block": "Barrels", "min": "0", "easier_when": "increased" }
+						{ "step": "*1.2", "field": "Dual Wield Damage Scale", "block": "Barrels", "zero_is": 1.0, "min": "0", "easier_when": "increased" }
 					],
 					"dual_only": true
 				},
@@ -2035,14 +2034,12 @@
 					"dual_only": true
 				},
 				"Dual Weapon Damage": {
-					"ignore": "yes",
-					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 2": "[Dual Wield Damage Scale] *1.2 on 0.0", "Halo 3": "[Dual Wield Damage Scale] *1.2 on 0.0", "Halo 3: ODST": "[Dual Wield Damage Scale] *1.2 on 0.0"},
+					"note": "A stored 0 in Dual Wield Damage Scale is no scaling, not no damage (the Plasma Pistol holds 0 in Halo 2, Halo 3 and ODST and both plainly do damage dual wielded): the row reads it as 1.0 (zero_is; user, 2026-12-21).",
 					"desc": "Damage dealt while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": { "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol" },
 					"targets": [
-						{ "step": "*1.2", "field": "Dual Wield Damage Scale", "block": "Barrels", "min": "0", "easier_when": "increased" }
+						{ "step": "*1.2", "field": "Dual Wield Damage Scale", "block": "Barrels", "zero_is": 1.0, "min": "0", "easier_when": "increased" }
 					],
 					"dual_only": true
 				},
