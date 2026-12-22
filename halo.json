@@ -1338,7 +1338,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased", "games": ["Halo 1", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Inventory Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] }
 					]
@@ -1351,7 +1351,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] }
 					]
@@ -1713,7 +1713,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Ammo Loaded": {
@@ -1723,7 +1723,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Reload Time": {
@@ -3017,7 +3017,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Ammo Loaded": {
@@ -3027,7 +3027,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Reload Time": {
@@ -3329,7 +3329,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Ammo Loaded": {
@@ -3339,7 +3339,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Reload Time": {
@@ -3684,7 +3684,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Ammo Loaded": {
@@ -3694,7 +3694,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Reload Time": {
@@ -3989,7 +3989,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Ammo Loaded": {
@@ -3999,7 +3999,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Reload Time": {
@@ -5223,7 +5223,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Inventory Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] }
 					]
@@ -5236,7 +5236,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 3", "Halo 3: ODST"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] }
 					]
@@ -6189,7 +6189,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "games": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Inventory Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"], "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "games": ["Halo 1"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 1"], "easier_when": "increased" }
 					]
@@ -6202,7 +6202,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "games": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"], "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo 3", "Halo 3: ODST", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "games": ["Halo 1"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "games": ["Halo 1"], "easier_when": "increased" }
 					]
@@ -9819,7 +9819,8 @@
 					"tag": "weap objects\\weapons\\turret\\missile_pod\\missile_pod & objects\\weapons\\turret\\missile_pod\\missile_pod_integrated",
 					"split_from": "Magazine",
 					"targets": [
-						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased" }
+						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased" },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] }
 					]
 				},
 				"Zoom": {
@@ -10132,7 +10133,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -10147,7 +10148,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -10492,7 +10493,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -10507,7 +10508,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo 4", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -11332,7 +11333,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -11347,7 +11348,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -11792,7 +11793,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": { "Halo 1": "Rounds Total Maximum", "Halo 2": "Rounds Inventory Maximum" }, "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -11807,7 +11808,7 @@
 					"targets": [
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 2", "Halo Reach"], "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "easier_when": "increased", "games": ["Halo 2"] },
@@ -13761,7 +13762,7 @@
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Maximum", "block": "Magazines", "games": ["Halo 1"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "games": ["Halo 2"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Inventory Maximum", "block": "Magazines", "games": ["Halo 2"], "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"], "games": ["Halo 2"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"], "games": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Inventory Maximum", "block": "Magazines", "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Total Initial", "block": "Magazines", "games": ["Halo Reach"], "easier_when": "increased" },
@@ -13781,7 +13782,7 @@
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "games": ["Halo 1"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "games": ["Halo 2"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "games": ["Halo 2"], "easier_when": "increased" },
-						{ "field": "Rounds Total Maximum", "block": "Magazines", "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"], "games": ["Halo 2"] },
+						{ "field": "Rounds Total Maximum", "block": "Magazines", "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"], "games": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach"] },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Reloaded", "block": "Magazines", "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
 						{ "min": 1, "step": "*1.5", "inverse_steps": ["*0.75", "*0.5", "*0.25", "*0.1"], "field": "Rounds Loaded Maximum", "block": "Magazines", "games": ["Halo Reach"], "easier_when": "increased" },
