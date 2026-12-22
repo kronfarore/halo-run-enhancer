@@ -16,12 +16,12 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `h4b` | Halo 4, Requiem | mission start | 7c again | played 2026-12-22, the user's map is back |
 | `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | played 2026-12-22, the user's map is back |
 | `lead` | Halo: Reach, Lone Wolf | mission start | 6 | played 2026-12-22: the lane works, but no red reticle, so no answer |
-| `wolf` | Halo: Reach, Lone Wolf | mission start | 2c, 6 | third build played 2026-12-22: the boundary still kills, no reading. Fourth build live since 18:15, not played yet: the stations stand inside the boundary |
+| `wolf` | Halo: Reach, Lone Wolf | mission start | 2c, 6 | third build played 2026-12-22: the boundary still kills, no reading. Fourth build (stations inside the boundary) played the same day: both tests answered; the user's map is back |
 | `h3` | Halo 3, The Covenant | mission start | 6 | staged, never installed; a beach fight with allies, replaced by `lead` (see test 6) |
 | `camo3` | Halo 3, Cortana | mission start | A | played 2026-12-22, the user's map is back |
 | `camo2` | Halo 2, Gravemind | mission start | B | played 2026-12-22 |
 | `camo2b` | Halo 2, Gravemind | mission start | B again | played 2026-12-22: a lent shader changes nothing, still totally invisible |
-| `camo2c` | Halo 2, Gravemind | mission start | B, third copy | live since 2026-12-22 18:15, not played yet: model flag on Elites, order bit on Grunts, Brutes, Jackals |
+| `camo2c` | Halo 2, Gravemind | mission start | B, third copy | played 2026-12-22: answered; the user's map is back |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db), tests A and B the same day (commit 4dfd6459).
 
@@ -167,9 +167,22 @@ So the hold-in-place script works, seen for the first time: a command script of 
 
 Counts for test 2c: Needler blue 1, gold 2, red 5, white 0 (held); Plasma Rifle red 5, white 0; Needle Rifle white 0, red 5. The gold and blue Elites with the Plasma Rifle and the Plasma Repeater are test 6's stations.
 
-**Seen.** Pending (boot `wolf`).
+**Seen** (user, 2026-12-22, boot `wolf`, fourth build). "Elites work exactly as proclaimed: Unmoving, fire at close range and unkillable." Shots in one 6 s burst:
 
-**What it means for the card.** Pending. The three rows together give the rule for a number against 0 on a full automatic: what a held trigger fires (the weapon's rate, with or without its ramp) and what limits pulls (nothing, the weapon's rate, or the recovery). From those two the point where 0 is slower follows for every weapon from its own tag values.
+| Weapon | Blue, 1 pull | Gold, 2 pulls | Red, 5 pulls | White, held |
+|---|---|---|---|---|
+| Needler, a flat 2 rounds a second | 6 | 12 | about 24 | 12 |
+| Plasma Rifle, a flat 2 a second, 0.5 s recovery | (test 6) | (test 6) | about 24 | 12 |
+| Needle Rifle, automatic, 1 rising to 3 | | | about 24 | 15 |
+
+**What it means for the card: the rule for a full automatic in enemy hands.**
+
+- **A number is that many shots.** Each pull fires one shot: 1 a second gave 6, 2 gave 12, 5 gave about 24, the same on all three weapons. Five pulls came out as about four shots a second, so pulls are honoured a little under their number.
+- **The weapon does not cap the pulls.** 24 is twice what the weapon's own Rounds Per Second (2) allows a held trigger, and on the Plasma Rifle twice what its 0.5 s Fire Recovery Time would allow. Neither field limits an enemy's pulls.
+- **0 is the weapon's own rate, ramp included.** The held trigger fired 12 on the two flat weapons and 15 on the ramping one, which is the ramp climbed (6 in the first 3 s, 9 in the next).
+- **So the answer to the question:** 0 is slower than a number exactly when that number is above the weapon's own rounds a second at that moment of its ramp, and faster when it is below. On a shipped Needler (8 rising to 12 a second) 0 beats every number up to about 12; a larger number would fire faster than the weapon was built to. 0 is not the top of the ladder: there is no top short of how fast the engine lets an enemy pull, which this test did not find (5 pulls gave 4 shots a second).
+
+Only Reach was measured, on Elites.
 
 ## Test 3. Engineer / Detonation Body Vitality in Reach
 
@@ -274,7 +287,22 @@ The player's side (does a player's shot lead) is not staged again: the user's vi
 
 (The places are the fourth build's; the third build, with the stations outside the boundary, gave no reading: see test 2c.)
 
-**What it means for the card.** Pending (boot `wolf`). The answer will be Reach's; Halo 3, the game the card session named, is the same engine family and was not looked at.
+**Seen** (user, 2026-12-22, boot `wolf`, fourth build). Seconds until the shield broke:
+
+| Station | Enemy's `Target Leading` | Bolt's lead time | Standing still | Strafing |
+|---|---|---|---|---|
+| gold Elite, Plasma Rifle | 1 | 1.0 | 8 s | 12 s |
+| blue Elite, Plasma Rifle | 0 | 1.0 | 8 s | did not break |
+| gold Elite, Plasma Repeater | 1 | 0 | 10 s | 15 s |
+| blue Elite, Plasma Repeater | 0 | 0 | 11 s | did not break |
+
+**What it means for the card.**
+
+- **The bolt's lead time is not an enemy setting.** With the enemy's own `Target Leading` at 1 a strafing player's shield broke in 1.5 times the standing time, whether the bolt's lead time was 1.0 (12 s against 8) or 0 (15 s against 10). With `Target Leading` 0 it never broke, again whatever the bolt's value. The projectile field changed nothing that could be measured.
+- **The enemies' own `Target Leading` works, and strongly.** Between 0 and 1 lies the difference between never breaking a strafing player's shield and breaking it in half again the standing time. The per-enemy Target Leading cards act on a real lever.
+- **The player's side stays unmeasured.** The one attempt had no red reticle. The data says a player's shot cannot bend on most of the card's weapons in Reach (`Deviation Angle` 0), and the user's view is that the card may be pointless there. So the Projectile Lead Time card has no shown effect on anyone: none on enemies (measured), none shown for the player.
+
+Only Reach was measured; Halo 3, the game the card session named, is the same engine family and was not looked at.
 
 ## Test 7. Quick looks at what was changed without a boot
 
@@ -385,7 +413,7 @@ One thing the boot has to show beside the question: the ten spots are driven by 
 
 **Seen** (user, 2026-12-22). "Infection and Combat were cloaked, carrier wasn't. The Infection move away initially but then return and 'look' like they behaved normally. Of the Combat forms, some stood there and did nothing, some eventually started moving against me without attacking."
 
-**What it means for the card.** Test A is answered: in Halo 3 the model flag cloaks a biped and the Infection Form creature, and the unflagged Carrier stays visible. The creature route works; `Assassins: Infection Form` can stay in Halo 3. Reach and Halo 4 use the same route and were not looked at. The Combat Forms' passive behaviour is most likely my staging (unarmed, in a squad without zone or objective, inside a vignette written for swarms) and says nothing about the flag; this boot does not separate the two.
+**What it means for the card.** Test A is answered: in Halo 3 the model flag cloaks a biped and the Infection Form creature, and the unflagged Carrier stays visible. The creature route works; `Assassins: Infection Form` can stay in Halo 3. Reach and Halo 4 use the same route and were not looked at. One thing became a question only after Halo 2's boots, where the same flag draws nothing at all: whether "cloaked" in Halo 3 meant the usual shimmer or an enemy that cannot be seen. Asked back on 2026-12-22. The Combat Forms' passive behaviour is most likely my staging (unarmed, in a squad without zone or objective, inside a vignette written for swarms) and says nothing about the flag; this boot does not separate the two.
 
 ### Test B. Halo 2: the model flag on its own (boot `camo2`, Gravemind)
 
@@ -431,24 +459,35 @@ Read back: models with the bit `brute`, `flood_infection` (none before); no Brut
 
 What each outcome means: Elites invisible = the model flag draws nothing whatever the model, and is no route to a cloak that can be seen. Grunts shimmer = the order bit gives the usual cloak. Brutes shimmer too = a lent shader works under the order bit, so any species can be cloaked visibly that way. Jackals invisible = without a shader the order bit's cloak is total as well. The berserk Brute moves to an order without the bit and should show itself, as the user saw earlier.
 
-**Seen.** Pending (boot `camo2c`).
+**Seen** (user, 2026-12-22, boot `camo2c`). "1. The Two Elites are invisible, but I can't see their cloak. The Crosshair turns red against these. 2. The Two Honor Guard Brutes are now invisible with their cloak shimmering. The Crosshair doesn't turn red against these. 3. The berserked Brute lost it's cloak. 4. The Grunts have a functional cloak and the Brutes as well. The Jackal have a functional cloak, their shield is visible. Crosshair doesn't work against the Jackal, but against the Grunts. The Crosshair might not be a reliable tell sign though."
+
+**What it means for the card: Halo 2, settled.**
+
+- **The model flag is no cloak.** It draws nothing at all, also on a model that ships its own shader (the Elites), and the game does not treat the unit as cloaked (the crosshair turns red on it). An enemy under it is simply invisible.
+- **The order bit is the cloak.** It gave the real effect, shimmer included, on every species tried: Grunt, Brute, Jackal.
+- **The model's shader is not what the cloak needs.** The Jackal's model has none and cloaked properly. So the shader lent to the Brutes was most likely not needed either; a Brute under the order bit without it was not looked at. A Jackal's shield stays visible while it is cloaked.
+- **The order bit's cloak drops on an order change** (the berserk Brute), as seen before. Nothing found here keeps it across one.
+
+For the handler as it stands since 4dfd6459: in Halo 2 it sets the order bit and the model flag together, and for a squad without an initial order the model flag alone. By these boots the model flag makes those enemies invisible without a cloak. What the two together look like was not staged (every flagged unit seen was invisible); the Infection Forms were never found in my staging and stay unanswered.
 
 ## The answers, one line each
 
-Filled in as the boots are played.
+All boots are played. What is still open is said in the line.
 
 1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
-2. **Rate Of Fire 0 (Reach, seen):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic it fires the weapon's own rate, and a number of pulls above that rate fires faster (seen by eye with the recovery at 0). So 0 is not the top of the ladder in general. The exact rule: pending (boot `wolf`; the first stations stood outside the playable ground).
+2. **Rate Of Fire 0 (Reach, seen and counted):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic 0 fires the weapon's own rate with its ramp, and a number fires one shot a pull, capped neither by the weapon's Rounds Per Second nor by its Fire Recovery Time (5 pulls gave about 4 shots a second on weapons limited to 2). So 0 is slower than any number above the weapon's own rate, and it is not the top of the ladder.
 3. **Engineer (Reach, seen):** the detonation thresholds change nothing; eight Engineers with three settings all took the same 2 magazines and a bit. The card stays gated in Reach.
 4. **Fire Recovery Time (from the 2026-11-24 measurement):** ignored by a held automatic. User: the reversed-only card stays out.
 5. **Gravity below 0 (Halo 4, seen):** it works, the shots curve up.
-6. **Lead time:** no answer yet. The Banshee lane worked but the reticle never turned red. From data the field may be the enemies' (their own knob is the character's `Target Leading`; the bolt's lead time ships 3.0 on two rounds only AI fires; the player's Plasma Rifle and Repeater allow 0 degrees of deviation). The enemy's side is pending (boot `wolf`); the player's side stays unmeasured.
+6. **Lead time (Reach, the enemy's side measured):** the bolt's lead time is not an enemy setting; enemies lead by their own `Target Leading`, which works strongly (0: a strafing player's shield never broke; 1: it broke in 1.5 times the standing time, with the bolt's lead time at 1.0 or at 0 alike). The player's side is unmeasured, and the data says a player's shot cannot bend on most of the card's weapons. The card has no shown effect.
 7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) the Enforcer panel field acts, one panel outlasts the other, and the raised one shows no colour change when hit (seen); (c) a start of 0 switches misfiring off in Halo 4 (seen on two weapons, both run dry), so the Misfire card as built is dead and needs a start above 0; (d) a Reach Grunt Ultra shows no shield (seen).
 8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
 9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped, the time-only one fired at full rate at once). The 13 cards that write only the times need a rate row.
-A. **Assassins model flag, Halo 3 (seen):** it cloaks a biped and the Infection Form creature; the creature route works.
-B. **Assassins model flag, Halo 2, on its own (seen):** it cloaks Brutes with no order, after an order change and with an order from spawn, but totally: a Halo 2 model needs its own Active Camo Shader and only Elite, Grunt, Master Chief and Arbiter ship one. Lending one changed nothing under the model flag (seen, boot `camo2b`). Whether the flag is always total and what the order bit gives is pending (boot `camo2c`); the Infection Forms are open.
+A. **Assassins model flag, Halo 3 (seen):** it cloaks a biped and the Infection Form creature; the creature route works. Open since the Halo 2 result: whether "cloaked" there meant the usual shimmer or nothing drawn at all (asked back).
+B. **Assassins in Halo 2 (seen):** the model flag is no cloak: it draws nothing, on any model, and the crosshair still turns red. The order bit is the cloak, shimmer included, on Grunt, Brute and Jackal alike (the Jackal's model has no cloak shader, so the shader is not what it needs), and it drops on an order change. The Infection Forms were never found in my staging: open.
 
 ## Restoring
+
+**Done, 2026-12-22 19:05: no test copy is live.** All seven levels that held one carry the map that was there before, checked by hash (in the log).
 
 `sprint_toolkit\u5_ingame_test.cmd restore` puts back every map that was live before its test (saved under `E:\HaloBackups\u5_ingame_tests\live_before`); `... status` says which copies are live. The saved maps of ONI: Sword Base, The Package, Lone Wolf, Quarantine Zone, Cortana and Gravemind were identical to their baselines when they were saved (hashes in the log); Halo 4's Requiem was not (an older build of the user's), and goes back as it was.
