@@ -229,14 +229,19 @@ PORT = {
                    # `illumination` function) -- cloned and recoloured to Halo 4's firing light (C6's rule)
                    (r'effects\generic_lights\muzzle_flash.light', FX + r'\railgun_muzzle_flash.light'),
                    (PLFX + r'\plasma_launcher_fire.effect', FX + r'\railgun_fire.effect'),
-                   (PLFX + r'\bolt.material_effects', FX + r'\railgun_slug.material_effects'),
-                   (PLFX + r'\bolt_armed.effect', FX + r'\railgun_slug_armed.effect'),
                    (PLFX + r'\bolt.light', FX + r'\railgun_slug.light'),
+                   # BOOT 1 (user: 'the slug looks good, but it looks like the plasma grenade with the sticky property; the
+                   # original fires a more PHYSICAL slug and burst'): Halo 4's railgun burst is built from the FRAG grenade's
+                   # detonation parts (light, lens, embers, long sparks) + a fireball / smoke and a grenade screen effect, its
+                   # stick has no glow -> the B6 plasma look replaced: the burst = Halo 2's frag-grenade detonation, the
+                   # impacts per material = the frag's material effects, the stick = the sniper bullet's hit (a spark flash +
+                   # a smoke puff), the flight = the frag's thin smoke trail (the blue tracer and light kept)
+                   (r'effects\impact\explosion_small\frag_grenade\airborne_detonation.effect', FX + r'\railgun_burst.effect'),
+                   (MAT + r'\frag_grenade.material_effects', FX + r'\railgun_slug_burst.material_effects'),
+                   (r'effects\impact\bullet_fast\sniper_rifle\impact.effect', FX + r'\railgun_slug_hit.effect'),
+                   (r'effects\objects\weapons\grenade\frag_grenade\smoke_trail.effect', FX + r'\railgun_slug_trail.effect'),
                    (PLFX + r'\pl_projectile.sound_looping', FX + r'\rg_projectile.sound_looping'),
                    (PLFX + r'\bolt.contrail', FX + r'\railgun_slug.contrail'),
-                   (PLFX + r'\bolt_stuck.effect', FX + r'\railgun_slug_stuck.effect'),
-                   (PLFX + r'\detonation_airborne.effect', FX + r'\railgun_detonation_airborne.effect'),
-                   (PLFX + r'\detonation.effect', FX + r'\railgun_detonation.effect'),
                    (PLFX + r'\pl_charge.light', FX + r'\rg_charge.light'),
                    (PLFX + r'\pl_charge_fp.light', FX + r'\rg_charge_fp.light'),
                    (PLFX + r'\pl_charge_flare.lens_flare', FX + r'\rg_charge_flare.lens_flare'),
@@ -271,14 +276,14 @@ PORT = {
             (PJ, 'hlmt', r'objects\weapons\grenade\plasma_grenade\plasma_grenade', SLUG, "the slug's own model (Halo 4's)"),
             (SLUG + '.model', 'mode', RL + r'\projectiles\rocket\rocket', SLUG, "its render model (`--slug`)"),
             # (B6's three `bolt` references -- material effects, light, contrail -- pool ONE path: each by nth)
-            (PJ, 'foot', PLFX + r'\bolt', FX + r'\railgun_slug', 'impact material effects', {'nth': 0}),
+            (PJ, 'foot', PLFX + r'\bolt', FX + r'\railgun_slug_burst', 'impact material effects (BOOT 1: the frag grenade\'s)'),
             (PJ, 'ligh', PLFX + r'\bolt', FX + r'\railgun_slug', 'its light', {'nth': 0}),
             (PJ, 'cont', PLFX + r'\bolt', FX + r'\railgun_slug', 'its trail', {'nth': 0}),
-            (PJ, 'effe', PLFX + r'\bolt_armed', FX + r'\railgun_slug_armed', 'armed effect'),
+            (PJ, 'effe', PLFX + r'\bolt_armed', FX + r'\railgun_slug_trail', "the flight effect (BOOT 1: the frag's smoke trail)"),
             (PJ, 'lsnd', PLFX + r'\pl_projectile', FX + r'\rg_projectile', 'flight loop'),
-            (PJ, 'effe', PLFX + r'\bolt_stuck', FX + r'\railgun_slug_stuck', 'stuck effect'),
-            (PJ, 'effe', PLFX + r'\detonation_airborne', FX + r'\railgun_detonation_airborne', 'detonation (airborne)'),
-            (PJ, 'effe', PLFX + r'\detonation', FX + r'\railgun_detonation', 'detonation (ground)'),
+            (PJ, 'effe', PLFX + r'\bolt_stuck', FX + r'\railgun_slug_hit', "the stick (BOOT 1: the sniper bullet's hit)"),
+            (PJ, 'effe', PLFX + r'\detonation_airborne', FX + r'\railgun_burst', "detonation (airborne; BOOT 1: the frag's)"),
+            (PJ, 'effe', PLFX + r'\detonation', FX + r'\railgun_burst', "detonation (ground; BOOT 1: the frag's)"),
             (PJ, 'jpt!', PL + r'\damage_effects\plasma_launcher_explosion', DM + r'\railgun_slug_blast', 'the blast (180)'),
             (PJ, 'jpt!', PL + r'\damage_effects\plasma_launcher_attached_explosion', DM + r'\railgun_slug_attached',
              'the attached slot: a ZERO burst (Halo 4 has none)'),
@@ -350,8 +355,9 @@ PORT = {
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
             # THE SHOT START (C2 / C5 RULE, from the start): the barrel's first person offset at the TIP -- the posed
             # primary_trigger (h2_fp_marker_pose, model_offset 0, both species, idle) after the 1.9 cm move (step 1):
-            # view 0.375 / -0.037 / -0.020 (the RL's 0 / -0.1 / 0). Re-measure after every FP move
-            (WP, 'first person offset', 'barrels', 0, 0, [0.375, -0.037, -0.020]),
+            # view 0.375 / -0.037 / -0.020 (the RL's 0 / -0.1 / 0). Re-measure after every FP move: BOOT 1's 3 units down
+            # -> 0.375 / -0.036 / -0.049
+            (WP, 'first person offset', 'barrels', 0, 0, [0.375, -0.036, -0.049]),
             # THE SLUG (the Plasma Launcher bolt's clone): Halo 4's 100 wu/s flat, no gravity -- C6's SLOW LAUNCH from the
             # start (the trail begins at the projectile's position after its first update: 3.3 wu out at 100 wu/s, next to
             # the crosshair): 6 wu/s, full speed within 0.4 wu. Range: Halo 4's 0 = unset -> the RL's 175 (the yardstick's;
@@ -430,6 +436,11 @@ PORT = {
             # THE HUD (step 7): the rocket's zoomed meter (widget 6, sequence 2 of the rocket sheet -- the port's meter has
             # one) shows only zoomed (no zoom: never, unless a Zoom card adds one) -> sequence 0, the same one-tick meter
             ] + [(HUD, scr + ' sequence index', 'bitmap widgets', 6, 0, 0) for scr in ('fullscreen', 'halfscreen', 'quarterscreen')] + [
+            # BOOT 1 (user: 'the weapon shows the low ammo warning always -- change it for weapons with 1 ammo capacity'): the
+            # rocket HUD warns at `low clip cutoff` 1 (its 2-round magazine) -> 0 (an EMPTY magazine only: the reload);
+            # `low ammo cutoff` 2 of the rocket's 8 -> 1 of the port's 6 (2 x 6 / 8 = 1.5, rounded down)
+            (HUD, 'low clip cutoff', '', 0, 0, 0),
+            (HUD, 'low ammo cutoff', '', 0, 0, 1),
         ],
         'skipped': [
             ("barrel rate (Halo 4's 30/s)", "the RL's 0 kept: a latch fires one shot a press, the recovery is the pace"),
@@ -468,7 +479,8 @@ PORT = {
     # hold: no restart before the discharge). Not reproduced: ready_initial, melee_strike_2 / dash, sprint / jump / land /
     # fall / acceleration_screens (no Halo 2 slot)
     'fp_anims': {
-        'model_offset': (0.0, 0.0, 0.0),
+        # BOOT 1 (user: 'move first person position down 3 units') -> z -0.03; the shot start re-measured after it (C5)
+        'model_offset': (0.0, 0.0, -0.03),
         'kind': 'h4',
         'pin_base': True,                     # C2 RULE
         'retarget': {
@@ -476,6 +488,12 @@ PORT = {
             'render_model': RM,
             'nodes': dict((n, 'frame ' + n) for n in GUN),
             'drop_nodes': tuple(DROP),
+            # BOOT 1 (user: 'the weapon is cutting into the left hand; the left hand looks strangely rigid'): on the
+            # Chief's own wrist the palm sat 0.83 units up INSIDE the lower rail and the fingers through its side (966
+            # vertices inside at idle). A left-wrist sweep (h2_fp_hand_check digits / palm, gun frame, the arm re-solved):
+            # 1 cm DOWN = palm gap +0.17 under the rail, no finger inside (247: the hand's heel); 0.5 cm sideways either way
+            # was worse. The Dervish the same (2189 -> 748, gap +0.48)
+            'hand_offset': {'l': (0.0, 0.0, -0.01)},
         },
         'chief_arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
         'weapon_nodes': list(GUN),
@@ -554,8 +572,8 @@ PORT = {
     # reload mech_a @1, fly_a @30, mech_b @36, fly_b + mech_c @54 (both reloads); posing var1 idle_a @5 + idle_b @50, var2
     # idle_a @5 + idle_b @55 + idle_a @88. The ammo PICKUP weapon_sync's (C6: own); the drop homing_rifle_player's (C4-C6);
     # the burst play_wea_railgun_explosion and the whizby (the slug's flight loop) in proj_railgun. Halo 4's stick sound
-    # (needler_bolt_attached) and its flight loop (needler_proj_loop) ship in no bank: the stuck effect's sound SILENT
-    # (rg_silence, the Spartan Laser's 50 ms)
+    # (needler_bolt_attached) and its flight loop (needler_proj_loop) ship in no bank: BOOT 1's stick = the sniper bullet's
+    # hit, no sound (first build: a 50 ms silence in the bolt's stuck effect)
     'sounds': {
         'weapon': WP,
         'fire_fx': FX + r'\railgun_fire.effect',
@@ -580,8 +598,6 @@ PORT = {
             'rg_flyby': ['play_proj_railgun_whizby@proj_railgun'],
             'rg_explode': ['play_wea_railgun_explosion@proj_railgun'],
             'rg_explode_far': ['play_wea_railgun_explosion@proj_railgun']},
-        # the Spartan Laser's silence (a Halo 3 bank entry with no folder = 50 ms of silence)
-        'h3_bank': {'rg_silence': []},
         'split': {'rg_charge_loop': ('rg_charge', 0.9, 1.3)},
         'sounds': {'rg_fire': ('rg_fire', 'weapon_fire'), 'rg_fire_lod': ('rg_fire_lod', 'weapon_fire'),
                    'rg_dryfire': ('rg_dryfire', 'weapon_empty'),
@@ -593,8 +609,7 @@ PORT = {
                    'rg_drop': ('rg_drop', 'object_impacts'),
                    'rg_flyby': ('rg_flyby', 'projectile_flyby'),
                    'rg_explode': ('rg_explode', 'projectile_detonation'),
-                   'rg_explode_far': ('rg_explode_far', 'projectile_detonation'),
-                   'rg_silence': ('rg_silence', 'projectile_impact')},
+                   'rg_explode_far': ('rg_explode_far', 'projectile_detonation')},
         'repoint_fx': [(r'sound\weapons\plasma_launcher_port\pl_fire', 'rg_fire'),
                        (r'sound\weapons\plasma_launcher_port\pl_fire_lod', 'rg_fire_lod')],
         # (no zoom: the RL's sniper zoom sounds -> the ready, the Concussion Rifle's / Grenade Launcher's way)
@@ -603,11 +618,8 @@ PORT = {
                            (r'sound\weapons\battle_rifle\dryfire', 'rg_dryfire'),
                            (r'sound\weapons\rocket_launcher\rocket_ammo', 'rg_ammo')],
         'repoint_tags': [
-            (FX + r'\railgun_detonation.effect', r'sound\weapons\plasma_launcher_port\pl_expl', 'rg_explode'),
-            (FX + r'\railgun_detonation.effect', r'sound\weapons\plasma_launcher_port\pl_expl_far', 'rg_explode_far'),
-            (FX + r'\railgun_detonation_airborne.effect', r'sound\weapons\plasma_launcher_port\pl_expl', 'rg_explode'),
-            (FX + r'\railgun_detonation_airborne.effect', r'sound\weapons\plasma_launcher_port\pl_expl_far', 'rg_explode_far'),
-            (FX + r'\railgun_slug_stuck.effect', r'sound\weapons\plasma_launcher_port\pl_stick', 'rg_silence'),
+            (FX + r'\railgun_burst.effect', r'sound\weapons\frag_grenade\frag_expl', 'rg_explode'),
+            (FX + r'\railgun_burst.effect', r'sound_remastered\weapons\frag_grenade\frag_expl_lod', 'rg_explode_far'),
             (FX + r'\rg_projectile.sound_looping', r'sound\weapons\plasma_launcher_port\pl_proj', 'rg_flyby'),
             (FX + r'\rg_charging.sound_looping', r'sound\weapons\plasma_launcher_port\pl_charge', 'rg_charge'),
             (FX + r'\rg_charging.sound_looping', r'sound\weapons\plasma_launcher_port\pl_charge_loop', 'rg_charge_loop'),
@@ -812,7 +824,14 @@ PORT = {
                        'from_weapon': SW + r'\storm_rail_gun_pve',
                        'note': 'the campaign tag storm_rail_gun_pve has the entry (C7, Halo 1)',
                        'donor_weapon': RL + r'\rocket_launcher',
-                       'set': ['Minimum Firing Range=0.5'],
+                       # BOOT 1 (user: 'the Marine I traded to struggled to fire, the old charge problem'): Halo 4's timed
+                       # 2.6 s hold misfires as B6's did -> B6's answer, Halo 2's own charge-AI: the Jackal's plasma-pistol
+                       # OVERCHARGE special fire (mode 1, situation 1 = enemy visible, chance 1, delay 0) on every burst --
+                       # the trigger held until the weapon is charged; Halo 4's 2.6 s hold stays the fallback. The
+                       # player's 1.5 s hold kept (B6 also set charged time 0 -- the fallback if this is not enough)
+                       'set': ['Minimum Firing Range=0.5',
+                               'Special-Fire Mode=1', 'Special-Fire Situation=1',
+                               'Special-Fire Chance=1.0', 'Special-Fire Delay=0.0'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
 }
 
