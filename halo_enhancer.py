@@ -22064,28 +22064,57 @@ class RunEnhancer:
         return self.db.get_skull_modifier_filtered(active_neg, bl, game, mission_id=mid)
 
     def _active_negative_names(self):
-        """Names of negatives already active this run — every enemy card, every SKULL,
-        plus Exhausts still bound to the current mission. Keeps a fresh Exhaust or
-        Skull from duplicating something already in force.
+        """Names of negatives already active this run — every enemy card, every SKULL still
+        in force, plus Exhausts still bound to the current mission — and what the players
+        have SELECTED in the round being drawn. Keeps a fresh Exhaust or Skull from
+        duplicating something already in force.
 
         Skulls have to be listed explicitly. They used to ride in the enemy slot, so
         `enemy1/2` caught them for free; moving them to their own slot took them out of
-        this set and the same skull could be drafted again and again. A skull is a
-        whole-map rule that lasts the REST OF THE RUN — unlike an Exhaust, nothing ever
-        expires it — so drawing it twice is pure waste."""
+        this set and the same skull could be drafted again and again. A skull governs
+        the maps of its duration (Options -> Skulls, halo_patch.skull_active); past it
+        the skull is back in the pool. An enemy card never expires.
+
+        The round in progress counts too (review U5 part 3, SK6). Player 1's choice sits
+        in run_state.selected_pairs until player 2 has chosen, and only then is the round
+        appended to `rounds`: read from the committed rounds alone, player 2's skull draw
+        still held the skull player 1 had just taken, its Thunderstorm / Downpour twin
+        and the skulls of an enemy that skull moves away -- while the ENEMY pool of the
+        same draw already saw the selection (active_skull_names reads it). A selected
+        skull carries no duration stamp yet and always counts. Nobody's own reroll is
+        starved by this: a player's entry is empty until that player has selected, and
+        the turn moves on with the selection."""
         import halo_patch
         mid = self.run_state.mission_id
+        done = len(getattr(self.run_state, 'levels', None) or [])
         names = set()
         for rd in self.run_state.rounds:
             for k in ('enemy1', 'enemy2', 'skull1', 'skull2'):
                 m = rd.get(k)
                 # a skull past its duration is back in the pool (enemy cards never expire)
                 if isinstance(m, dict) and (not m.get('skull') or halo_patch.skull_active(
-                        m, mid, len(getattr(self.run_state, 'levels', None) or []))):
+                        m, mid, done)):
                     names.add(m.get('name'))
             for k in ('exhaust1', 'exhaust2'):
                 m = rd.get(k)
                 if isinstance(m, dict) and m.get('_exhaust_mission') == mid:
+                    names.add(m.get('name'))
+        for pk in ('player1', 'player2'):
+            sel = (getattr(self.run_state, 'selected_pairs', None) or {}).get(pk)
+            if not isinstance(sel, dict):
+                continue
+            # the keys active_skull_names reads. The enemy card and the Exhaust count by
+            # name like their committed twins above; a wildcard or boss card is no
+            # negative of this set (the rounds do not list them either), but a SKULL
+            # counts under whichever key carries it
+            for k in ('enemy_mod', 'exhaust_mod', 'skull_mod', 'wildcard_mod', 'boss_mod'):
+                m = sel.get(k)
+                if not isinstance(m, dict):
+                    continue
+                if m.get('skull'):
+                    if halo_patch.skull_active(m, mid, done):
+                        names.add(m.get('name'))
+                elif k in ('enemy_mod', 'exhaust_mod'):
                     names.add(m.get('name'))
         return names
 
