@@ -19187,6 +19187,7 @@
 					]
 				},
 				"Elite Berserk": {
+					"note": "Direction confirmed by the user, 2026-12-21: 'These are correct. Brutes and Elite are less scary when they Berserk, for Hunter and Knights it matters less.' (Asked because the Brute's and the Elite's card raise Beserk Cooldown and the Hunter's and the Knight's lower it, each marked as the harder way; the plugin describes the field as the time a berserk lasts after the target is lost.)",
 					"color": "aggressive",
 					"desc": "How easily Elites go berserk and charge you. Less berserking is worse for you, not better.",
 					"debug_desc": "Three triggers: damage taken in a short window, how low health has to be, and a grenade landing nearby. Reach and Halo 4 bring the berserk back as the shield-down berserk the Elite's style allows (with stuck-with-grenade and surprise berserks, which have no numbers): the chance and range once shields drop, the cooldown between berserks and the per-difficulty maximum count. Halo 3 ships those fields on the Elite too, but its style does not allow the shield-down berserk, so they are inert there and left out.",
@@ -20255,6 +20256,7 @@
 					]
 				},
 				"Berserk Cooldown": {
+					"note": "Direction confirmed by the user, 2026-12-21: 'These are correct. Brutes and Elite are less scary when they Berserk, for Hunter and Knights it matters less.' (Asked because the Brute's and the Elite's card raise Beserk Cooldown and the Hunter's and the Knight's lower it, each marked as the harder way; the plugin describes the field as the time a berserk lasts after the target is lost.)",
 					"color": "aggressive",
 					"desc": "Beserk Cooldown",
 					"debug_desc": "MEASURED 2026-09-16 on every map: every Hunter with a Charge Properties block ships the `Don't Use Berserk Mode` flag set -- Halo 3, ODST, Reach and Halo 4 alike (ODST's hunter_classic and hunter_shielded have no charge block at all). Only Halo 3's Hunter style allows a berserk (last_man_berserk); Reach and Halo 4 allow only the wander impulse. So Beserk Cooldown (10) and the Maximum / Minimum Berserk Count (1 / 1) are very likely inert. Perimeter Range / Close are charge distances rather than berserk mode: 8 / 15 m in Halo 3 and ODST, but 0.1 / 0.1 in Reach and Halo 4, where they are effectively off. Maximum Kamikaze Count was removed: no Hunter style in any game allows a kamikaze.",
@@ -25063,6 +25065,7 @@
 					]
 				},
 				"Berserk Cooldown": {
+					"note": "Direction confirmed by the user, 2026-12-21: 'These are correct. Brutes and Elite are less scary when they Berserk, for Hunter and Knights it matters less.' (Asked because the Brute's and the Elite's card raise Beserk Cooldown and the Hunter's and the Knight's lower it, each marked as the harder way; the plugin describes the field as the time a berserk lasts after the target is lost.)",
 					"color": "aggressive",
 					"desc": "Beserk Cooldown",
 					"game": ["Halo 3", "Halo Reach"],
@@ -26310,6 +26313,7 @@
 					}
 				},
 				"Berserk Cooldown": {
+					"note": "Direction confirmed by the user, 2026-12-21: 'These are correct. Brutes and Elite are less scary when they Berserk, for Hunter and Knights it matters less.' (Asked because the Brute's and the Elite's card raise Beserk Cooldown and the Hunter's and the Knight's lower it, each marked as the harder way; the plugin describes the field as the time a berserk lasts after the target is lost.)",
 					"color": "aggressive",
 					"desc": "Beserk Cooldown",
 					"debug_desc": "Halo 4 Charge Properties the Knight really ships: the shield-down berserk (chance and range once its shield drops), the cooldown between berserks, the per-difficulty maximum count, and the chance to play the berserk animation when it is stuck. Its style allows the shield-down and stuck-with-grenade berserks. For a Knight berserking is a charge at you, so more of it is harder.",
