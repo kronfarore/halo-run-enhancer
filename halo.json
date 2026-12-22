@@ -1586,7 +1586,8 @@
 					]
 				},
 				"Dual Weapon Error": {
-					"skip_games": ["Halo 2"],
+					"inverted_only": ["Halo 2"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 2 (`inverted_only`; user, 2026-12-21: 'Approved, only as a reversed card'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds one degree to each of the three dual-wield spread bounds per pick (the size is the one the user gave for Error Angle). Halo 3 and ODST keep the ordinary card.",
 					"dead_by_value": {"Halo 2": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
@@ -1597,9 +1598,12 @@
 						"Halo Reach": "weap objects\\weapons\\pistol\\magnum\\magnum"
 					},
 					"targets": [
-						{ "step": "*0.8", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Error Angle", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Error Angle Max", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" }
+						{ "step": "*0.8", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "skip_games": ["Halo 2"] },
+						{ "step": "*0.8", "field": "Error Angle", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "skip_games": ["Halo 2"] },
+						{ "step": "*0.8", "field": "Error Angle Max", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "skip_games": ["Halo 2"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 2"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 2"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle Max", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 2"] }
 					],
 					"dual_only": true
 				},
@@ -2020,16 +2024,16 @@
 					]
 				},
 				"Dual Weapon Error": {
-					"ignore": "yes",
-					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"inverted_only": ["Halo 2", "Halo 3", "Halo 3: ODST"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 2 and Halo 3 and Halo 3: ODST (`inverted_only`; user, 2026-12-21: 'Approved, only as a reversed card'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds one degree to each of the three dual-wield spread bounds per pick (the size is the one the user gave for Error Angle).",
 					"dead_by_value": {"Halo 2": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0", "Halo 3": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0", "Halo 3: ODST": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread while dual wielding",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST"],
 					"tag": { "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo Reach": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol" },
 					"targets": [
-						{ "step": "*0.8", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Error Angle", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Error Angle Max", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" }
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle Max", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" }
 					],
 					"dual_only": true
 				},
