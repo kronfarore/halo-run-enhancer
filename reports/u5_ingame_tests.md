@@ -8,9 +8,10 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 
 | Boot | Level | Start | Tests | State |
 |---|---|---|---|---|
-| `reach` | Halo: Reach, ONI: Sword Base | mission start | 1, 2, 6, 7d, 8 | first build played 2026-12-22: tests 1, 2 and 7d seen, test 6 not run. Second build (test 8's edit) live, one short pass owed |
-| `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | live, not played yet |
-| `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | staged |
+| `reach` | Halo: Reach, ONI: Sword Base | mission start | 1, 2, 6, 7d, 8 | played 2026-12-22 in two builds: tests 1, 2 and 7d seen, test 6 not run, test 8 without an answer (restaged in `rof`) |
+| `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | played 2026-12-22, the user's map is back |
+| `rof` | Halo: Reach, ONI: Sword Base | mission start | 2b, 8 again, 9 | live, not played yet |
+| `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | live, not played yet |
 | `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | staged |
 | `h3` | Halo 3, The Covenant | mission start | 6 | staged |
 
@@ -83,6 +84,25 @@ The firing-pattern rows are per weapon, so a card can tell the three kinds apart
 
 The same result bears on a point noted in the follow-up report: Elite / Rate of Fire and the Downpour: Hunter skull read a stored 0 as 1.0 in Reach and Halo 4. The Elite's own rows that hold 0 are the Assault Rifle and the Spartan Laser; writing 1.2 there would cut an automatic from its full rate to 1.2 pulls a second and stop the laser from charging. Those elements are better left at 0.
 
+### Test 2b. Where exactly does 0 stop being the faster setting? (added 2026-12-22)
+
+**Question** (user, after boot 1): "Can we determine at what point a RoF of 0 is slower than a different number exactly on full automatic weapons?" In boot 1 the Needler streams could not be counted.
+
+**Staged** (boot `rof`). The weapons are slowed until every shot can be counted, and a fourth rank carries the number that equals the weapon's own rate:
+
+| Rank | Pulls a second | Needler (a flat 2 rounds a second) | Plasma Rifle (1 round a second rising to 3 over 3 s held) |
+|---|---|---|---|
+| Blue Minor | 1 | first fight | Phantom wave |
+| Gold General | 2 (= the Needler's own rate) | first fight | Phantom wave |
+| Red Officer | 6 | first fight | Phantom wave |
+| White Ultra | 0 (held) | first fight | Phantom wave |
+
+Bursts last 6 s with 1.5 s between them on all four. All intervals are whole ticks (30, 15, 5 ticks). Both ramp fields of the Plasma Rifle are set (the time and its runtime rate), the Needler has none.
+
+What each outcome means, on the Needler: red fires 2 a second like white and gold = the weapon caps the pulls, so 0 is never slower than a number and equals every number from the weapon's own Rounds Per Second up. Red fires 6 a second = pulls beat the weapon, so 0 is slower than any number above the weapon's own rate. On the Plasma Rifle: whether a pulled trigger climbs the ramp like a held one, stays at its foot (1 a second) or sits at its top (3 a second) says which of a real weapon's two rates (Needler 8 and 12, Plasma Rifle 6 and 9) is the point where 0 and a number meet.
+
+**Seen.** Pending.
+
 ## Test 3. Engineer / Detonation Body Vitality in Reach
 
 **Question** (item 25). Reach ships 0, ODST ships 1.0.
@@ -99,9 +119,11 @@ The same result bears on a point noted in the follow-up report: Elite / Rate of 
 
 All three: body 400 (shipped 75 / 125) and shield 60 (shipped 300 from the model), so the difference shows as a number of Assault Rifle bullets (5.8 damage each): about 80 for an Engineer that only dies, about 28 if 300 is read as points of body, about 11 (the moment the shield breaks) if it is read as a fraction. The DMR is the x1000 cheat on this copy; the Assault Rifle is the measuring tool.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). Eight Engineers, all the same: "First Engineer I met took a little more than 2 Magazines. The first engineer I met was before the elevator ride. The next two I met were after the elevator and took the same amount of ammo. Next two that spawned were the same. The next 3 were also the same."
 
-**What it means for the card.** Pending.
+**What it means for the card.** Nothing changes in how a Reach Engineer dies. Every one took what an unchanged Engineer was computed to take (79 bullets, 2.5 magazines); an early detonation would have shown as a third of a magazine or as under one. Neither `Detonation Body Vitality` alone (B) nor together with the shield threshold (C) is acted on in Reach. The card stays gated there; an additive step would be a dead card.
+
+Two limits of the observation: the variants look alike, so that B and C were among the eight rests on the script (A and B are the two squads placed when the battle starts; four of the six squads hold C, and five Engineers came after the first three). And ODST was not looked at: its 1.0 is multiplied by the card (1.2 a pick), and if the field is a threshold of the body there as the comment says, anything above 1.0 changes nothing either. That is an inference, not a measurement.
 
 ## Test 4. Fire Recovery Time on an automatic that ships 0
 
@@ -192,22 +214,44 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 The first build, the one being played when the request came, has the shipped function: its reading is the measured reference.
 
+**Seen, first staging** (user, 2026-12-22, second build of `reach`, x0.5). "Never overheats, drains until empty." That is no answer, and the fault is in the reading I asked for: this gun does not overheat. Its own functions make it slow down instead (`heat` drives `heat_driven_rate_of_fire` from 15 rounds a second down to 3, `heat_loss` from 0.06 to 0.25 a second, and `auto_venting` near 0.97), so the shipped gun most likely never overheats either and the table above does not apply.
+
+**Restaged** (boot `rof`). A tenth of the heat a shot (0.003), and the reading that fits the gun: does it keep its full rate while the trigger is held, and how many seconds from 100 % to empty. At the full 15 rounds a second the 200 shots of a battery last about 13 s. The shipped gun slows within a few seconds; from its curves I estimate it settles near 6 to 7 rounds a second, 25 to 30 s for a battery (an estimate, not a measurement).
+
 **Seen.** Pending.
 
 **What it means for the card.** Pending.
+
+## Test 9. Ramp Up: the time or its runtime rate? (found on the way, 2026-12-22)
+
+**From data.** Test 1 showed that the engine reads a precomputed runtime field and not the time it was computed from. The fire-rate ramp has the same pair in every game from Halo 2 on: `Acceleration Time` / `Deceleration Time` and, on the same barrel, `Rate Of Fire Acceleration Rate` / `Rate Of Fire Deceleration Rate` = 1 / time (Reach: Needler 0.8 s and 1.25, Plasma Rifle 0.6 s and 1.667; 30 where the time is 0). 13 cards write the times (the Ramp Up family, the reversed-only ones of 2026-12-21 among them); none writes a rate. The same plugins list rate twins for the spread fields as well (`Error Acceleration Rate`, `Error Deceleration Rate`, and in Halo 2 the dual-wield pair).
+
+**Staged** (boot `rof`), opposite edits on two automatics, both given a ramp from 3 rounds a second:
+
+| Weapon | Ramp | Acceleration Time | Rate Of Fire Acceleration Rate |
+|---|---|---|---|
+| Assault Rifle (in the starting loadout) | 3 rising to 10 rounds a second | 0 to 3 s | untouched (30 = at once) |
+| Spike Rifle (at the start) | 3 rising to 8 rounds a second | untouched (0) | 30 to 0.3333 (= 3 s) |
+
+Hold the trigger with each. Whichever starts slow and speeds up over about 3 s names the field the engine reads; the other fires at full rate at once.
+
+**Seen.** Pending.
+
+**What it means for the cards.** Pending. If the Spike Rifle ramps and the Assault Rifle does not, the Ramp Up cards change nothing as they stand and need a rate row (1 / time), as the recharge cards do.
 
 ## The answers, one line each
 
 Filled in as the boots are played.
 
 1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
-2. **Rate Of Fire 0 (Reach, seen):** highest rate only on weapons that fire while held; no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy. The 0 step has to be decided per weapon row.
-3. **Engineer:** pending (boot `package`).
+2. **Rate Of Fire 0 (Reach, seen):** highest rate only on weapons that fire while held; no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy. The 0 step has to be decided per weapon row. Where exactly 0 and a number meet on an automatic: pending (boot `rof`).
+3. **Engineer (Reach, seen):** the detonation thresholds change nothing; eight Engineers with three settings all took the same 2 magazines and a bit. The card stays gated in Reach.
 4. **Fire Recovery Time (from the 2026-11-24 measurement):** ignored by a held automatic. User: the reversed-only card stays out.
 5. **Gravity below 0:** pending (boot `h4`).
 6. **Lead time:** pending (boot `h3`; the Reach pair was not run).
 7. **Quick looks:** (a) laser radius pending (`h4`); (b) Enforcer panels pending (`h2`); (c) misfire pending (`h4`); (d) a Reach Grunt Ultra shows no shield (seen).
-8. **Plasma Repeater heat:** pending (boot `reach`, second build).
+8. **Plasma Repeater heat:** no answer from the first staging (the gun never overheats, shipped or not); restaged with a reading that fits, pending (boot `rof`).
+9. **Ramp Up, time or runtime rate (found on the way):** pending (boot `rof`).
 
 ## Restoring
 

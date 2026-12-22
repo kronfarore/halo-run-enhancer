@@ -32,6 +32,32 @@ KIND reach -- Halo: Reach, ONI: Sword Base, from the mission start (the Armed te
   aids    god shield, run x2, Kat's Magnum harmless, a x1000 Shotgun at the start (the DMR and
           the Assault Rifle stay as shipped: they are the measuring tools)
 
+KIND rof -- Halo: Reach, ONI: Sword Base again, the follow-up to boot 1 (user, 2026-12-22: 'Can
+we determine at what point a RoF of 0 is slower than a different number exactly on full
+automatic weapons?'). The weapons are slowed until every shot can be counted:
+  TEST 2b the Needler fires a FLAT 2 rounds a second (Rounds Per Second 2 / 2, no ramp, no
+          recovery); four Elite ranks pull its trigger 1, 2, 6 and 0 times a second, in bursts of
+          6 s: blue Minor 1, gold General 2 (= the weapon's own rate), red Officer 6, white
+          Ultra 0 (held). If red fires 2 a second like white, the weapon caps the pulls and 0 is
+          never slower than a number; if red fires 6, pulls beat the weapon and 0 is slower than
+          any number above the weapon's rate.
+          The Phantom wave carries the same four on a Plasma Rifle with a RAMP: 1 round a
+          second rising to 3 over 3 s of holding (time and its runtime rate both set), no heat.
+          Does a pulled trigger climb the ramp, stay at its foot, or jump to its top?
+  TEST 8  again, with a reading that works: the Plasma Repeater's heat function x0.1 (0.003 a
+          shot). The shipped gun never overheats either (its own functions lose more heat the
+          hotter it is), it SLOWS; so: does it keep its full rate, and how many seconds from
+          100 % to empty with the trigger held?
+  TEST 9  (found on the way) the ramp fields have a runtime twin like the recharge fields:
+          Rate Of Fire Acceleration Rate = 1 / Acceleration Time (30 where the time is 0), in
+          every game from Halo 2 on; 13 cards write the time, none the rate. Opposite edits:
+            Assault Rifle  Rounds Per Second 3 rising to 10, Acceleration Time 3 s, the rate
+                           untouched (30 = at once)
+            Spike Rifle    Rounds Per Second 3 rising to 8, the rate 0.3333 (= 3 s), the time
+                           untouched (0)
+          whichever starts slow and speeds up over 3 s names the field the engine reads
+  aids    as kind reach
+
 KIND h3 -- Halo 3, The Covenant (100), from the mission start (the fight on the beach)
   TEST 6  Autoaim Leading Maximum Lead Time, in the game the card session named, with the card's
           values (1c30c2db: +0.5 a pick, ceiling 1.0, 2.0 for explosive weapons):
@@ -243,15 +269,23 @@ def _reach_modules():
     return ew, RT
 
 
-def _own_firing_rows(m, ew, char_path, weapons, rof, report):
+def _own_firing_rows(m, ew, char_path, weapons, rof, report, burst=None, keep=False):
     """Give `char_path` a PRIVATE Firing Pattern Properties block: ai\\generic's row of each of
     `weapons`, its Firing Patterns copied too, Rate Of Fire = `rof` on every element (one per
-    difficulty). The character's shipped block must be empty (it inherited the rows)."""
+    difficulty). `burst` = (duration, duration max, separation, separation max) replaces the
+    burst timing as well. The character's shipped block must be empty (it inherited the rows),
+    unless `keep`: then its own rows stay and the new ones are appended."""
     cb = tag(m, 'char', char_path)
     gen = tag(m, 'char', _p('ai', 'generic'))
     off, es, at = ew.GEN_FPP, 0x1C, 0xC
-    if max(0, m.i32(cb + off)):
+    have = max(0, m.i32(cb + off))
+    if have and not keep:
         raise SystemExit('%s already owns firing rows: not handled' % char_path)
+    own = bytes(m.data[hp._block_base(m, cb + off):hp._block_base(m, cb + off) + have * es]) if have else b''
+    for k in range(have):
+        w = (hp._tag_name_by_id(m, struct.unpack_from('<I', own, k * es + at)[0]) or '').lower()
+        if w in [x.lower() for x in weapons]:
+            raise SystemExit('%s already owns a row for %s' % (char_path, w))
     rows = {(hp._tag_name_by_id(m, m.u32(e + at)) or '').lower(): e
             for e in m.follow_all(gen, [off], [es], 'all')}
     src = []
@@ -260,23 +294,27 @@ def _own_firing_rows(m, ew, char_path, weapons, rof, report):
         if e is None:
             raise SystemExit('ai\\generic has no firing row for %s' % w)
         src.append((w, e, max(0, m.i32(e + 0x10)), hp._block_base(m, e + 0x10)))
-    sizes = [len(src) * es] + [n * 0x40 for _w, _e, n, _b in src]
+    sizes = [(have + len(src)) * es] + [n * 0x40 for _w, _e, n, _b in src]
     got = hp._h3_reserve(m, sizes)
     if not got:
         raise SystemExit('no slack for the firing rows of %s' % char_path)
+    m.data[got[0]:got[0] + have * es] = own
     for k, (w, e, n, pb) in enumerate(src):
-        row = got[0] + k * es
+        row = got[0] + (have + k) * es
         m.data[row:row + es] = m.data[e:e + es]
         pat = got[1 + k]
         m.data[pat:pat + n * 0x40] = m.data[pb:pb + n * 0x40]
         old = [round(_f32(m, pat + i * 0x40), 3) for i in range(n)]
         for i in range(n):
             struct.pack_into('<f', m.data, pat + i * 0x40, rof)
+            if burst:
+                struct.pack_into('<4f', m.data, pat + i * 0x40 + 0x20, *burst)   # Burst Duration .. Separation Max
         struct.pack_into('<iI', m.data, row + 0x10, n, m.off2data(pat))
         report.append({'tag': 'char ' + _leaf(char_path), 'field': 'Rate Of Fire, own row for ' + _leaf(w),
                        'old': old, 'new': rof,
-                       'note': "copy of ai\\generic's row, %d difficulty elements, bursts unchanged" % n})
-    struct.pack_into('<iI', m.data, cb + off, len(src), m.off2data(got[0]))
+                       'note': "copy of ai\\generic's row, %d difficulty elements, %s" % (
+                           n, 'bursts %g s, %g s apart' % (burst[0], burst[2]) if burst else 'bursts unchanged')})
+    struct.pack_into('<iI', m.data, cb + off, have + len(src), m.off2data(got[0]))
 
 
 def stage_reach(check=False):
@@ -672,6 +710,197 @@ def check_package(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo: Reach, ONI: Sword Base again: the rates made countable
+# --------------------------------------------------------------------------------------------
+R_GENERAL = _p(RC, 'elite', 'ai', 'elite_general')
+R_AR = _p(RW, 'rifle', 'assault_rifle', 'assault_rifle')
+R_SPIKE = _p(RW, 'rifle', 'spike_rifle', 'spike_rifle')
+#: trigger pulls a second by rank (0 = held)
+ROF_N = ((R_ELITE, 1.0), (R_GENERAL, 2.0), (R_OFFICER, 6.0), (R_ULTRA, 0.0))
+ROF_BURST = (6.0, 6.0, 1.5, 1.5)
+ROF_NEEDLER_RATE = 2.0                 # flat: the weapon's own rate
+ROF_RAMP = (1.0, 3.0, 3.0)             # Plasma Rifle: rounds a second at the foot, at the top, seconds to climb
+ROF_HEAT_FACTOR = 0.1
+#: first fight = the Needler four (and four Grunts on Plasma Pistols, so every needle is an
+#: Elite's); the Phantom wave, which the script sends when four enemies are left = the Plasma Rifle four
+ROF_PLAN = {
+    ('sq_court_cov_init_1', 0): (R_ELITE, R_NEEDLER),
+    ('sq_court_cov_init_4', 0): (R_GENERAL, R_NEEDLER),
+    ('sq_court_cov_init_3', 0): (R_OFFICER, R_NEEDLER),
+    ('sq_court_cov_init_1', 1): (R_ULTRA, R_NEEDLER),
+    ('sq_court_cov_init_2', 0): (R_GRUNT, R_PLASMA_PISTOL),
+    ('sq_court_cov_w1_1', 0): (R_ELITE, R_PLASMA_RIFLE),
+    ('sq_court_cov_w1_2', 0): (R_GENERAL, R_PLASMA_RIFLE),
+    ('sq_court_cov_w1_3', 0): (R_OFFICER, R_PLASMA_RIFLE),
+    ('sq_court_cov_w1_4', 0): (R_ULTRA, R_PLASMA_RIFLE),
+}
+#: cells that keep their shipped head count (every other planned cell is one Elite)
+ROF_KEEP_COUNT = (('sq_court_cov_init_2', 0),)
+
+
+def _reach_aids(m, F, RT, placed):
+    """Kat and the troopers harmless, god shield, run x2, the x1000 Shotgun, weapons at the start."""
+    aid = []
+    RT.disarm_allies(m, aid, words=R_DISARM)
+    F.put('proj', R_MAGNUM_BULLET, 'Maximum Range', value=0.3, note='aid: the allies\' Magnum reaches nothing')
+    for leaf in RT.PLAYER_MODELS:
+        for _n, t in m.find_tags('hlmt', _p(RC, leaf)):
+            for e in m.follow_all(t, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[:1]:
+                for off, v in RT.GOD:
+                    struct.pack_into('<f', m.data, e + off, v)
+                struct.pack_into('<f', m.data, t + RT.HLMT_ROOT_VITALITY, 1e6)
+                aid.append('god shield: %s body + shield 1e6' % leaf)
+    for _n, t in m.find_tags('matg', _p('globals', 'globals')):
+        for e in m.follow_all(t, [RT.MATG_PLAYER], [RT.MATG_PLAYER_ES], 'all'):
+            for off in RT.SPEED_FIELDS:
+                struct.pack_into('<f', m.data, e + off, _f32(m, e + off) * 2.0)
+            aid.append('player run / sneak x2')
+    jpt = F.reg.get('jpt!')
+    for p in [p for p, _b in m.find_tags('jpt!', '*shotgun*') if 'melee' not in p]:
+        for f in ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max'):
+            o = tag(m, 'jpt!', p) + jpt.find(f, None, 0)['offset']
+            struct.pack_into('<f', m.data, o, _f32(m, o) * 1000.0)
+        aid.append('cheat: %s damage x1000' % _leaf(p))
+    for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [placed]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    return aid
+
+
+def stage_rof(check=False):
+    ew, RT = _reach_modules()
+    src, dst, _live = paths('rof', R_GAME, R_LEVEL)
+    if check:
+        return dst, check_rof(dst)
+    print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, R_GAME)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    rep = F.rows
+    BAR = 'Barrels'
+
+    # ---- TEST 2b: the two weapons, slow enough to count ----
+    for f, v in (('Rounds Per Second', ROF_NEEDLER_RATE), ('Rounds Per Second Max', ROF_NEEDLER_RATE),
+                 ('Acceleration Time', 0.0), ('Rate Of Fire Acceleration Rate', 30.0),
+                 ('Deceleration Time', 0.0), ('Rate Of Fire Deceleration Rate', 30.0),
+                 ('Fire Recovery Time', 0.0)):
+        F.put('weap', R_NEEDLER, f, BAR, value=v, note='TEST 2b: the Needler, a flat 2 rounds a second')
+    foot, top, climb = ROF_RAMP
+    for f, v in (('Rounds Per Second', foot), ('Rounds Per Second Max', top),
+                 ('Acceleration Time', climb), ('Rate Of Fire Acceleration Rate', 1.0 / climb),
+                 ('Deceleration Time', 1.0), ('Rate Of Fire Deceleration Rate', 1.0),
+                 ('Fire Recovery Time', 0.0), ('Heat Generated Per Round', 0.0)):
+        F.put('weap', R_PLASMA_RIFLE, f, BAR, value=v,
+              note='TEST 2b: the Plasma Rifle, 1 round a second rising to 3 over 3 s held, no heat')
+    for c, n in ROF_N:
+        _own_firing_rows(m, ew, c, (R_NEEDLER, R_PLASMA_RIFLE), n, rep, burst=ROF_BURST, keep=(c == R_ELITE))
+    for c in (R_ELITE, R_OFFICER, R_GRUNT):
+        cb = tag(m, 'char', c)
+        was = hp._tag_name_by_id(m, m.u32(cb + ew.CHAR_MAJOR + 0xC))
+        struct.pack_into('<I', m.data, cb + ew.CHAR_MAJOR + 0xC, 0xFFFFFFFF)
+        rep.append({'tag': 'char ' + _leaf(c), 'field': 'Major Character', 'old': _leaf(was), 'new': 'none',
+                    'note': 'aid: no promotion, a dealt rank stays that rank'})
+
+    # ---- TEST 8 again: a tenth of the heat ----
+    hrows = hp.scale_function_output(m, R_GAME, 'weap', R_REPEATER, F.reg.get('weap'), R_HEAT_FUNCTION, 'mul',
+                                     ROF_HEAT_FACTOR)
+    if not hrows or not all(r.get('ok') for r in hrows):
+        raise SystemExit('the heat function was not written: %s' % hrows)
+    for r in hrows:
+        rep.append({'tag': r['tag'], 'field': 'function ' + R_HEAT_FUNCTION + ' (both output bounds)',
+                    'old': round(r['old'], 6), 'new': round(r['new'], 6), 'note': 'TEST 8: a tenth of the heat a shot'})
+
+    # ---- TEST 9: ramp time against its runtime rate, opposite edits on two weapons ----
+    for f, v in (('Rounds Per Second', 3.0), ('Rounds Per Second Max', 10.0), ('Acceleration Time', 3.0)):
+        F.put('weap', R_AR, f, BAR, value=v, note='TEST 9: Assault Rifle, the TIME says 3 s (rate untouched)')
+    F.put('weap', R_AR, 'Rate Of Fire Acceleration Rate', BAR, scale=1.0, note='TEST 9: untouched')
+    for f, v in (('Rounds Per Second', 3.0), ('Rounds Per Second Max', 8.0),
+                 ('Rate Of Fire Acceleration Rate', 1.0 / 3.0)):
+        F.put('weap', R_SPIKE, f, BAR, value=v, note='TEST 9: Spike Rifle, the RATE says 3 s (time untouched)')
+    F.put('weap', R_SPIKE, 'Acceleration Time', BAR, scale=1.0, note='TEST 9: untouched')
+
+    # ---- the scenario: the eight Elites and four Grunts of the first two waves ----
+    base = hp._scnr_base(m)
+    pal = m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in pal]
+    wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '')
+              for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    planned = {n for n, _c in ROF_PLAN}
+    dealt = []
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        if name not in planned:
+            continue
+        blk = sq + ew.CELL_BLOCKS[0]
+        n = max(0, m.i32(blk))
+        got = hp._h3_reserve(m, [n * ew.CELL_ES])                # a private cell block (they are shared)
+        if not got:
+            raise SystemExit('no slack for a private cell block of %s' % name)
+        old = hp._block_base(m, blk)
+        m.data[got[0]:got[0] + n * ew.CELL_ES] = m.data[old:old + n * ew.CELL_ES]
+        struct.pack_into('<I', m.data, blk + 4, m.off2data(got[0]))
+        sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
+        for ci in range(n):
+            if (name, ci) not in ROF_PLAN:
+                continue
+            cell = got[0] + ci * ew.CELL_ES
+            ch, wp = ROF_PLAN[(name, ci)]
+            RT._one(m, cell + ew.CELL_CHARS, cnames.index(ch))
+            RT._one(m, cell + ew.CELL_WEAPS, next(i for i, w in enumerate(wnames) if w.lower() == wp.lower()))
+            struct.pack_into('<i', m.data, cell + ew.CELL_WEAPS + 0xC, 0)
+            if (name, ci) not in ROF_KEEP_COUNT:
+                struct.pack_into('<h', m.data, cell + ew.CELL_COUNT, 1)
+            for sp in sps:
+                if _i16(m, sp + ew.SP_CELL) == ci:
+                    struct.pack_into('<hhh', m.data, sp + ew.SP_CHAR, -1, -1, -1)
+                    struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
+            dealt.append('%s cell %d: %d x %s + %s' % (name, ci, _i16(m, cell + ew.CELL_COUNT), _leaf(ch), _leaf(wp)))
+    if len(dealt) != len(ROF_PLAN):
+        raise SystemExit('dealt %d of %d planned cells' % (len(dealt), len(ROF_PLAN)))
+    aid = _reach_aids(m, F, RT, [R_SHOTGUN, R_REPEATER, R_SPIKE])
+    m.save(dst)
+    for r in rep:
+        print('   %-22s %-44s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    print('   cells dealt (%d):' % len(dealt))
+    for d in dealt:
+        print('      ' + d)
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_rof(dst)
+    log({'event': 'staged', 'kind': 'rof', 'game': R_GAME, 'level': 'm20 ONI: Sword Base', 'map': dst,
+         'baseline': src, 'writes': rep, 'cells': dealt, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_rof(dst):
+    ew, _RT = _reach_modules()
+    m = open_quiet(dst, R_GAME, readonly=True)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    out = {}
+    for w in (R_NEEDLER, R_PLASMA_RIFLE, R_AR, R_SPIKE):
+        out[_leaf(w)] = {f: round(F.get('weap', w, f, 'Barrels')[0], 4) for f in
+                         ('Rounds Per Second', 'Rounds Per Second Max', 'Acceleration Time',
+                          'Rate Of Fire Acceleration Rate', 'Fire Recovery Time', 'Heat Generated Per Round')}
+    for c, _n in ROF_N:
+        rows = {}
+        for e in m.follow_all(tag(m, 'char', c), [ew.GEN_FPP], [0x1C], 'all'):
+            w = _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC)))
+            if w in ('needler', 'plasma_rifle'):
+                rows[w] = [(round(_f32(m, x), 3), round(_f32(m, x + 0x20), 2), round(_f32(m, x + 0x28), 2))
+                           for x in m.follow_all(e, [0x10], [0x40], 'all')]
+        out[_leaf(c) + ' (rate, burst s, gap s)'] = rows
+    out['plasma_repeater ' + R_HEAT_FUNCTION] = [
+        {'lower': round(lo, 6), 'upper': round(hi, 6)}
+        for _l, lo, hi, _o in hp.function_outputs(m, R_GAME, 'weap', R_REPEATER, F.reg.get('weap'), R_HEAT_FUNCTION)]
+    for k, v in out.items():
+        print('   read back %-38s %s' % (k, json.dumps(v)))
+    return out
+
+
 def by_leaf(m, cls, leaf):
     """Full path of the one tag of `cls` whose basename is `leaf`."""
     hits = [pth for pth, _b in m.find_tags(cls, '*') if _leaf(pth) == leaf]
@@ -885,7 +1114,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
          'h2': (stage_h2, 'Halo 2, Quarantine Zone: tests 7b and 4'),
-         'h3': (stage_h3, 'Halo 3, The Covenant: test 6 with the card\'s values')}
+         'h3': (stage_h3, 'Halo 3, The Covenant: test 6 with the card\'s values'),
+         'rof': (stage_rof, 'Halo: Reach, ONI: Sword Base again: tests 2b (countable rates), 8 again, 9')}
 
 
 def observe(argv):

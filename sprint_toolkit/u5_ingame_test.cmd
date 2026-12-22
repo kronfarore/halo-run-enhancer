@@ -2,12 +2,14 @@
 rem U5 in-game tests (reports\u5_ingame_tests.md): swap a staged test level into MCC and back.
 rem
 rem   u5_ingame_test.cmd reach      Halo: Reach, ONI: Sword Base        tests 1, 2, 6, 7d, 8
+rem   u5_ingame_test.cmd rof        Halo: Reach, ONI: Sword Base        tests 2b (countable rates), 8 again, 9
 rem   u5_ingame_test.cmd package    Halo: Reach, The Package, Bravo     test 3 (Engineer)
 rem   u5_ingame_test.cmd h4         Halo 4, Requiem                     tests 5, 7a, 7c
 rem   u5_ingame_test.cmd h2         Halo 2, Quarantine Zone             tests 7b, 4
 rem   u5_ingame_test.cmd h3         Halo 3, The Covenant                test 6
-rem   u5_ingame_test.cmd restore    put back every map that was live before its test
-rem   u5_ingame_test.cmd status     which test copies are live right now
+rem   u5_ingame_test.cmd restore           put back every map that was live before its test
+rem   u5_ingame_test.cmd restore <kind>    put back the map of that one test
+rem   u5_ingame_test.cmd status            which test copies are live right now
 rem
 rem The copies are built by u5_ingame_stage.py into E:\HaloBackups\u5_ingame_tests\<kind>\.
 rem Installing a copy saves YOUR map to ...\live_before first (a marker in ...\installed says a
@@ -18,16 +20,12 @@ setlocal EnableDelayedExpansion
 set "MCC=C:\Program Files (x86)\Steam\steamapps\common\Halo The Master Chief Collection"
 set "ST=E:\HaloBackups\u5_ingame_tests"
 set "MODE=%~1"
-set "REL="
-if /i "%MODE%"=="reach"   set "REL=haloreach\maps\m20.map"
-if /i "%MODE%"=="package" set "REL=haloreach\maps\m60.map"
-if /i "%MODE%"=="h4"      set "REL=halo4\maps\m020.map"
-if /i "%MODE%"=="h2"      set "REL=halo2\h2_maps_win64_dx11\06b_floodzone.map"
-if /i "%MODE%"=="h3"      set "REL=halo3\maps\100_citadel.map"
+set "ARG=%~2"
 if /i "%MODE%"=="restore" goto restore
 if /i "%MODE%"=="status"  goto status
+call :rel "%MODE%"
 if "%REL%"=="" (
-    echo usage: %~nx0 reach^|package^|h4^|h2^|h3^|restore^|status
+    echo usage: %~nx0 reach^|rof^|package^|h4^|h2^|h3^|restore [kind]^|status
     exit /b 1
 )
 
@@ -50,6 +48,15 @@ exit /b 0
 
 :restore
 set FAILED=0
+if not "%ARG%"=="" (
+    call :rel "%ARG%"
+    if "!REL!"=="" (
+        echo unknown test "%ARG%"
+        exit /b 1
+    )
+    call :one "!REL!"
+    exit /b !FAILED!
+)
 for %%M in (
     "haloreach\maps\m20.map"
     "haloreach\maps\m60.map"
@@ -71,7 +78,7 @@ if not exist "%ST%\live_before\%R%" (
     set /a FAILED+=1
     exit /b 0
 )
-copy /y "%ST%\live_before\%R%" "%MCC%\%R%" >nul || (set /a FAILED+=1 & echo   FAILED %R% & exit /b 0)
+copy /y "%ST%\live_before\%R%" "%MCC%\%R%" >nul || (set /a FAILED+=1 & echo   FAILED %R% - is that level running? & exit /b 0)
 del "%ST%\installed\%R%.txt"
 echo   %R%: restored
 exit /b 0
@@ -91,6 +98,16 @@ for %%M in (
         echo   %%~M: your own map
     )
 )
+exit /b 0
+
+:rel
+set "REL="
+if /i "%~1"=="reach"   set "REL=haloreach\maps\m20.map"
+if /i "%~1"=="rof"     set "REL=haloreach\maps\m20.map"
+if /i "%~1"=="package" set "REL=haloreach\maps\m60.map"
+if /i "%~1"=="h4"      set "REL=halo4\maps\m020.map"
+if /i "%~1"=="h2"      set "REL=halo2\h2_maps_win64_dx11\06b_floodzone.map"
+if /i "%~1"=="h3"      set "REL=halo3\maps\100_citadel.map"
 exit /b 0
 
 :locked
