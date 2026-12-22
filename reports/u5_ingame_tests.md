@@ -12,13 +12,15 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | played 2026-12-22, the user's map is back |
 | `rof` | Halo: Reach, ONI: Sword Base | mission start | 2b, 8 again, 9 | played 2026-12-22: 8 and 9 seen, 2b by eye only (the place is not fit for counting) |
 | `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | played 2026-12-22: all three seen |
-| `arena` | Halo: Reach, Lone Wolf | mission start | 2c | live since 2026-12-22 13:05, not played yet (the user's Lone Wolf run of that day was before the copy was in MCC, see test 2c) |
-| `h4b` | Halo 4, Requiem | mission start | 7c again | live, not played yet: does the gun misfire at all |
-| `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | live, not played yet (rebuilt: the Sentinels and the allied Phantom are passive too) |
-| `lead` | Halo: Reach, Lone Wolf | mission start | 6 | staged: Banshees on a fixed line past the start; goes in after `arena` is played (same map file) |
+| `arena` | Halo: Reach, Lone Wolf | mission start | 2c | played 2026-12-22: the Elites stand still, but outside the playable ground; no counts (restaged as `wolf`) |
+| `h4b` | Halo 4, Requiem | mission start | 7c again | played 2026-12-22, the user's map is back |
+| `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | played 2026-12-22, the user's map is back |
+| `lead` | Halo: Reach, Lone Wolf | mission start | 6 | played 2026-12-22: the lane works, but no red reticle, so no answer |
+| `wolf` | Halo: Reach, Lone Wolf | mission start | 2c, 6 | live since 2026-12-22 17:48, not played yet: stations in reach, lead time on the enemy's side |
 | `h3` | Halo 3, The Covenant | mission start | 6 | staged, never installed; a beach fight with allies, replaced by `lead` (see test 6) |
-| `camo3` | Halo 3, Cortana | mission start | A | live since 2026-12-22 14:22, not played yet |
-| `camo2` | Halo 2, Gravemind | mission start | B | live since 2026-12-22 14:25, not played yet |
+| `camo3` | Halo 3, Cortana | mission start | A | played 2026-12-22, the user's map is back |
+| `camo2` | Halo 2, Gravemind | mission start | B | played 2026-12-22 |
+| `camo2b` | Halo 2, Gravemind | mission start | B again | live since 2026-12-22 17:48, not played yet: a cloak shader lent to three models |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db), tests A and B the same day (commit 4dfd6459).
 
@@ -137,7 +139,19 @@ Bursts last 6 s. Shots in one burst, by rule: a held trigger at 2 a second gives
 
 **Checked again from data before asking for the boot.** The copy's script dump differs from the pristine map's in exactly the two intended places (the command script's tail, the fourth spawner's wake). The level teleports the player to `ps_hill_spawn/player0`, which is the scenario's player start, so the station distances hold: 32 to 86 wu from the start (100 to 260 m), the closest two 14.6 wu apart, all 3 to 8 wu below the hilltop. That a command script leaves moving off is the designers' own usage: Reach's mission scripts turn `cs_enable_moving` on explicitly wherever an actor is meant to move by itself (ONI: Sword Base, The Package), and the placement script index 243 is the one the level's own Phantom spawn point holds. Whether the Elites stand and fire is still for the boot to show.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22, boot `arena`). "The elite are out of the area I am allowed to traverse as a player (the game kills the player after 10 sec out of bounds of where it wants you). The Elite do stand still."
+
+So the hold-in-place script works, seen for the first time: a command script of `cs_enable_looking`, `cs_enable_targeting`, `sleep_forever` on the spawn point keeps an Elite on its spot. No count was possible, and that was my staging: the stations stand on the level's infantry spawn positions, and those lie outside the ground the player may enter. From data: four `kill_soft` sector trigger volumes ring the hill (Scenario Kill Triggers, flag "Don't Kill Immediately" = the 10 s countdown); the playable ground is about x 482 to 543, y 388 to 447, and every station stood beyond it.
+
+**Restaged** (boot `wolf`). The same twelve spots and the same script (the copy's script dump is identical to the `arena` copy's), with the boundary taken out: the kill-trigger block is empty, the four volumes no longer name a kill trigger, and their stored height range lies far below the map. The player keeps the shipped shield and has a body that does not run out (see test 6). The stations, by weapon:
+
+| Weapon | Stations (colour, pulls a second) | Where from the start |
+|---|---|---|
+| Needler, a flat 2 rounds a second | blue 1, gold 2, red 5, white 0 (held) | ahead, 215 to 260 m |
+| Plasma Rifle, a flat 2 a second, 0.5 s recovery | red 5, white 0; blue and gold both pull 2 here (they are test 6's stations) | to the left, 100 to 200 m |
+| Needle Rifle, automatic, 1 rising to 3 | white 0 (held), red 5 | to the right, 160 and 205 m |
+
+**Seen.** Pending (boot `wolf`).
 
 **What it means for the card.** Pending. The three rows together give the rule for a number against 0 on a full automatic: what a held trigger fires (the weapon's rate, with or without its ramp) and what limits pulls (nothing, the weapon's rate, or the recovery). From those two the point where 0 is slower follows for every weapon from its own tag values.
 
@@ -171,7 +185,7 @@ Two limits of the observation: the variants look alike, so that B and C were amo
 
 **Staged** (boot `h2`) as a check on the named weapons, since that level is booted anyway: SMG and Needler with Fire Recovery Time 0.2 s, both at the start. If the recovery paced them the SMG would fire 5 a second instead of 15.
 
-**Seen.** Not played; no longer needed for the decision.
+**Seen** (user, 2026-12-22, boot `h2`). "I can't tell whether the SMG fires slower, that would need a direct comparison, so if anything it's not noticeable to me if something was changed." No visible slowing, which fits the earlier measurement (a paced SMG would fire 5 a second instead of 15); not a measurement by itself.
 
 **What it means for the card.** From the 2026-11-24 measurement: on these weapons the card does nothing in either direction, so a reversed-only card would be as dead as the ordinary one. A card that makes an automatic semi-automatic would have to write Shots Per Fire 1 together with the recovery. **Decided by the user on 2026-12-22: "Then the reversed-only card stays out."** The 0.2 s stays on the Halo 2 copy's SMG and Needler as a by-product; if the SMG fired visibly slower there, that would contradict the earlier measurement and be worth a line.
 
@@ -213,7 +227,36 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 What the numbers predict at 10 wu: a 12 wu/s bolt flies 0.83 s, in which the Banshee moves 4.2 wu, twice its own length. Without lead the bolts go where the crosshair points and pass behind the tail; with lead they leave the muzzle about 20 degrees ahead of the crosshair and hit. Autoaim ranges are 12 wu (Plasma Rifle) and 15 wu (Plasma Repeater, Concussion Rifle), so the Banshee has to be shot within about 35 m, with the reticle red.
 
-**What it means for the card.** Pending. If the pair behaves alike with controller and with mouse, the field does nothing a player can see and the card has no use; if the Plasma Rifle's bolts go ahead of the Banshee and the Plasma Repeater's do not, the card works, and the Concussion Rifle at 2.0 shows whether it works on a weapon that shipped 0. The answer will be Reach's; Halo 3, the game the card session named, is the same engine family and was not looked at.
+**Seen** (user, 2026-12-22, boot `lead`). "Despite the banshees getting very close, the reticle doesn't turn red. Plasma Repeater is not spawned in as well. The Banshees did spawn in and moved in a straight line, very useful. What I'm wondering is: I always read Lead Time as an enemy setting, not a player setting. Is my read wrong?" And later: "I see the Plasma Repeater now, it's under the platform I spawn on, out of reach and only visible because the platform has holes in it."
+
+- The lane works: Banshees on the dropship squads fly the route in a straight line and keep coming. Worth keeping for any test that needs a steady moving target.
+- No answer on the lead time: without a red reticle there is no autoaim and nothing can lead. Why the reticle stayed white is not found; the pilot (`null_cov_flying`, which Reach's own Banshee squads use on seven missions) differs from an Elite in no flag that would explain it.
+- The Plasma Repeater was placed; one of the three spots of the ring round the start marker lies over a hole of the start platform.
+
+**The user's question, from data.** The reading has support, and I had been too sure of the other one.
+
+- Enemies have a knob of their own: the character's firing pattern field `Target Leading` (plugin: "how much we lead moving targets. 0.0= no prediction. 1.0= predict completely."), per weapon row and difficulty (Reach Elite with the Plasma Rifle: 0.5 / 0.9 / 0.9 / 0.9). It has its own cards.
+- The projectile field ships 1.0 on the plasma bolts, 0.2 on the needle, and 3.0 on two rounds only AI ever fires (`shade_anti_air_cannon_round`, `frigate_turret_round`).
+- The weapon tag's `Deviation Angle` (plugin: "the maximum angle that a projectile is allowed to deviate from the gun barrel due to autoaim OR network lead vector reconstruction") is 0 in Reach on the Plasma Rifle, Plasma Repeater, Spike Rifle, Concussion Rifle, Rocket Launcher and Fuel Rod Gun; only the Needler (8 degrees), Plasma Pistol (4), Plasma Launcher (3), DMR (2.25) and Grenade Launcher (2) allow a bend. So on most of the card's weapons the player's shot may not be able to use a lead at all.
+
+If the field is the enemies', the card is not a player card: it would make enemies (and allies) that fire the weapon's bolt hit a moving target better.
+
+**Restaged a fourth time, on the enemy's side** (boot `wolf`), as the user proposed: "the same setup on Lone Wolf then, with none moving Elite and a non-infinite shield on me to see how quickly they kill me (though we should probably reduce their damage output or it's too quick)". Four of the stations differ in nothing but the two leading values:
+
+| Station | Enemy's `Target Leading` | Bolt's lead time | Where |
+|---|---|---|---|
+| gold Elite, Plasma Rifle | 1 (predict completely) | 1.0 (shipped) | 97 m, to the left |
+| blue Elite, Plasma Rifle | 0 (none) | 1.0 | 138 m, to the left |
+| gold Elite, Plasma Repeater | 1 | 0 | 110 m, behind to the right |
+| blue Elite, Plasma Repeater | 0 | 0 | 125 m, to the right |
+
+All four pull the trigger twice a second in bursts of 6 s; both bolts fly 12 wu/s and do 2 damage (shipped 6 to 10 and 5.8 to 7). The player has the shipped shield (70, 7 s before it recharges, 3 s to refill) and a body of 1e6, written the way the Player Health card writes it, because on Lone Wolf a death ends the mission. Reading, per station: seconds until the shield breaks, once standing still (the control: the four should be alike) and once strafing from side to side.
+
+What each outcome means: only the gold Plasma Rifle Elite breaks the shield of a strafing player = enemies lead with both values, and the bolt's lead time is an enemy setting too. Both gold Elites do = enemies lead by their own `Target Leading` alone; the bolt's field is not theirs. Both Plasma Rifle Elites do = the bolt's field alone decides. None does, or all do = leading does not show in this setup.
+
+The player's side (does a player's shot lead) is not staged again: the user's view is that it may be pointless on these weapons, and the data on `Deviation Angle` points the same way. It stays unmeasured.
+
+**What it means for the card.** Pending (boot `wolf`). The answer will be Reach's; Halo 3, the game the card session named, is the same engine family and was not looked at.
 
 ## Test 7. Quick looks at what was changed without a boot
 
@@ -231,7 +274,9 @@ What the numbers predict at 10 wu: a 12 wu/s bolt flies 0.83 s, in which the Ban
 
 **Staged.** `left_shield` Maximum Shield Vitality 50 to 500; `right_shield` left at 50 as the control on the same Enforcer. The camp's allied squads are blind and deaf on this copy so the panels are the player's.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "I think the left shield panel has less hp than the other. Notably the other also doesn't show a damage response by changing color. Also, not all weapons can damage these shields I think, so I used the Ghost at the end."
+
+**What it means for the card.** The field acts: one panel outlasts the other. The weaker one is on the viewer's left, so the tag named `right_shield` is the Enforcer's own right. Two side notes for the card: the panel with ten times the vitality shows no colour change while it is being shot (the colour follows the share of vitality lost, so a raised panel gives less feedback), and not every weapon hurts the panels.
 
 ### 7c. Plasma Pistol misfire (boot `h4`)
 
@@ -243,7 +288,11 @@ What the numbers predict at 10 wu: a 12 wu/s bolt flies 0.83 s, in which the Ban
 
 **What it means for the card.** No misfire was seen with the card as built (chance +0.25, start left at 0). Three explanations fit, and I named only two at first: the gun cannot misfire at all; a start of 0 switches the mechanism off (every weapon that does misfire in any of the games ships a start of 0.9); or the chance was simply too small where the gun was fired. Read literally, the chance grows from nothing at a full battery to 0.25 at an empty one, so above half a battery it is under one shot in eight. How far the battery was drained was not reported (asked back on 2026-12-22). "The card does nothing" was said too early.
 
-**Follow-up staged** (boot `h4b`), to tell the three apart, both weapons fired down to empty: Plasma Pistol with start 0.5 and chance 1.0 (below half a battery shots should fail, more and more towards empty, if the gun can misfire), Storm Rifle with start 0 and chance 1.0 (shots should fail from early on, about every second one at half a battery, if a start of 0 is a valid start). Storm Rifle fails = the built card works and only its chance is small near a full battery; only the Plasma Pistol fails = the card needs a start above 0; neither fails even near empty = no misfire in Halo 4. Pending.
+**Follow-up staged** (boot `h4b`), to tell the three apart, both weapons fired down to empty: Plasma Pistol with start 0.5 and chance 1.0 (below half a battery shots should fail, more and more towards empty, if the gun can misfire), Storm Rifle with start 0 and chance 1.0 (shots should fail from early on, about every second one at half a battery, if a start of 0 is a valid start). Storm Rifle fails = the built card works and only its chance is small near a full battery; only the Plasma Pistol fails = the card needs a start above 0; neither fails even near empty = no misfire in Halo 4.
+
+**Seen, follow-up** (user, 2026-12-22, boot `h4b`). "Plasma Pistol missfires and fails more often the further battery drops." "Storm Rifle does not missfire." And on the first staging: "On the last Plasma Pistol test I also ran the battery dry, just like on this one."
+
+**What it means for the card, final.** The Halo 4 Plasma Pistol can misfire, and the chance grows with the battery's age as the plugin says. A start of 0 switches the mechanism off: the same pistol, run dry, never misfired with start 0 and chance 0.25, and the Storm Rifle never misfired with start 0 and the highest chance. So the reversed-only Misfire card as built (chance +0.25, start left at 0) is dead; it needs a start above 0 (0.5 works; every shipped weapon that misfires holds 0.9). The third explanation I had added, a chance too small to show, is ruled out by the dry run.
 
 ### 7d. Does a Reach Grunt Ultra show a shield? (boot `reach`)
 
@@ -316,9 +365,9 @@ The handler's rows on this copy: `Active Camo Always On: flood_infection` and `A
 
 One thing the boot has to show beside the question: the ten spots are driven by the level's opening vignette (`vs_reserve intro_infection`, `vs_swarm_from`, `vs_swarm_to`), written for swarms. What it does with a biped in the squad is not known; I expect the bipeds to stand until the vignette releases the squad (12 s, or when the player walks in) and then attack.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "Infection and Combat were cloaked, carrier wasn't. The Infection move away initially but then return and 'look' like they behaved normally. Of the Combat forms, some stood there and did nothing, some eventually started moving against me without attacking."
 
-**What it means for the card.** Pending. By the card session's rule: Combat Forms cloaked and Infection Forms not = the creature route fails and `Assassins: Infection Form` leaves Halo 3; neither cloaked = every Halo 3 and later Assassins skull and Friend Active Camo is in question.
+**What it means for the card.** Test A is answered: in Halo 3 the model flag cloaks a biped and the Infection Form creature, and the unflagged Carrier stays visible. The creature route works; `Assassins: Infection Form` can stay in Halo 3. Reach and Halo 4 use the same route and were not looked at. The Combat Forms' passive behaviour is most likely my staging (unarmed, in a squad without zone or objective, inside a vignette written for swarms) and says nothing about the flag; this boot does not separate the two.
 
 ### Test B. Halo 2: the model flag on its own (boot `camo2`, Gravemind)
 
@@ -332,25 +381,41 @@ One thing the boot has to show beside the question: the ten spots are driven by 
 
 Read back: models with the bit `brute`, `flood_infection` (none before); no Brute squad's initial order carries the camo bit; the script dump differs in the one skipped call. God shield, double run speed, and a Covenant Carbine at the start whose shot kills (its slug damage x1000).
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "1. The two start Brutes are cloaked. 2. No Infection forms at the gallery. 3. The berserked Brute stays cloaked. 4. The Brutes from the side doors are cloaked while the Grunts are not. The H2 Brutes are also missing the cloaked effect, which makes them impossible to be seen. We should try to apply it, if possible."
 
-**What it means for the card.** Pending. Brutes cloaked at the start = the model flag works on its own in Halo 2, also without any order. Survivor still cloaked after its first order = the flag outlasts an order change, which the order bit does not. Door Brutes cloaked = it also holds for a squad that has an order from the first moment.
+**What it means for the card.** Test B is answered for the biped: the model flag alone cloaks in Halo 2, with no order at all, after the first order, and with an ordinary order from the first moment; the unflagged Grunts stay visible. It outlasts an order change, which the order bit does not. But the cloak is total: nothing is drawn, not even the shimmer. For the Infection Forms nothing can be said: with a cloak that shows nothing, "none on the gallery" cannot tell absent from invisible.
+
+**From data: why nothing is drawn.** In Halo 2 every model names its own `Active Camo Shader` (hlmt +0x94). Only four character models ship one: `elite`, `grunt`, `masterchief`, `dervish`, each its own instance of the template `active_camo_opaque`. `brute`, `jackal`, `hunter`, `bugger`, `flood_infection`, the Flood forms, the Sentinels and the Enforcer have none, so a cloaked one has nothing to be drawn with. The same would hold for the order bit's camo on those species.
+
+**Restaged** (boot `camo2b`, on the user's word: "Let's try lending a cloak shader to other entities in H2"). As `camo2`, and:
+
+| Model | Shader lent | Where it shows |
+|---|---|---|
+| `brute` | the Elite's | the two Honor Guard Brutes at the start, and the Brutes through the side doors |
+| `jackal` | the Grunt's | the squads of the left doors are Jackals now (the right doors keep Grunts, unflagged: the control) |
+| `flood_infection` | the Grunt's | four swarms at the start: two on the upper gallery, two on the floor about 30 m from the start |
+
+`Assassins: Brute`, `Assassins: Jackal` and `Assassins: Infection Form` went through the handler; the 74 order bits it set are cleared again as before. Read back: seven character models hold a shader, the three new ones with the lent paths.
+
+**Seen.** Pending (boot `camo2b`).
+
+**What it means for the card.** Pending. If a lent shader gives the usual cloak, the handler can lend one wherever a species' model has none (the player models' shaders are in every map). If the swarms show now, the Infection Form question for Halo 2 is answered with it.
 
 ## The answers, one line each
 
 Filled in as the boots are played.
 
 1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
-2. **Rate Of Fire 0 (Reach, seen):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic it fires the weapon's own rate, and a number of pulls above that rate fires faster (seen by eye with the recovery at 0). So 0 is not the top of the ladder in general. The exact rule: pending (boot `arena`).
+2. **Rate Of Fire 0 (Reach, seen):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic it fires the weapon's own rate, and a number of pulls above that rate fires faster (seen by eye with the recovery at 0). So 0 is not the top of the ladder in general. The exact rule: pending (boot `wolf`; the first stations stood outside the playable ground).
 3. **Engineer (Reach, seen):** the detonation thresholds change nothing; eight Engineers with three settings all took the same 2 magazines and a bit. The card stays gated in Reach.
 4. **Fire Recovery Time (from the 2026-11-24 measurement):** ignored by a held automatic. User: the reversed-only card stays out.
 5. **Gravity below 0 (Halo 4, seen):** it works, the shots curve up.
-6. **Lead time:** pending (boot `lead`, Lone Wolf with Banshees on a fixed line; the first Reach pair was not run and the Halo 3 copy was never installed).
-7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) Enforcer panels pending (`h2`); (c) no misfire seen on the Halo 4 Plasma Pistol with chance 0.25 and start 0; whether the card is dead or the chance was only too small near a full battery is pending (`h4b`); (d) a Reach Grunt Ultra shows no shield (seen).
+6. **Lead time:** no answer yet. The Banshee lane worked but the reticle never turned red. From data the field may be the enemies' (their own knob is the character's `Target Leading`; the bolt's lead time ships 3.0 on two rounds only AI fires; the player's Plasma Rifle and Repeater allow 0 degrees of deviation). The enemy's side is pending (boot `wolf`); the player's side stays unmeasured.
+7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) the Enforcer panel field acts, one panel outlasts the other, and the raised one shows no colour change when hit (seen); (c) a start of 0 switches misfiring off in Halo 4 (seen on two weapons, both run dry), so the Misfire card as built is dead and needs a start above 0; (d) a Reach Grunt Ultra shows no shield (seen).
 8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
 9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped, the time-only one fired at full rate at once). The 13 cards that write only the times need a rate row.
-A. **Assassins model flag, Halo 3:** pending (boot `camo3`). From data: Halo 3 itself ships the flag on four hologram models, Cortana's among them.
-B. **Assassins model flag, Halo 2, on its own:** pending (boot `camo2`). From data: no shipped Halo 2 model sets it.
+A. **Assassins model flag, Halo 3 (seen):** it cloaks a biped and the Infection Form creature; the creature route works.
+B. **Assassins model flag, Halo 2, on its own (seen):** it cloaks Brutes with no order, after an order change and with an order from spawn, but totally: a Halo 2 model needs its own Active Camo Shader and only Elite, Grunt, Master Chief and Arbiter ship one. Lending one is pending (boot `camo2b`); the Infection Forms are open.
 
 ## Restoring
 

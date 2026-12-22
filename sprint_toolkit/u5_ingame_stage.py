@@ -170,6 +170,30 @@ with the tags halo.json holds under 'Skull modifiers' (read, never written).
           script gives the survivor its first one when the other is dead. The Grunts of the first
           fight become four Infection swarms without an order, on the upper gallery.
           aids: god shield, run x2, a one-shot Covenant Carbine at the start
+  camo2b  Gravemind again (user after camo2: the cloaked Brutes cannot be seen at all, 'Let's try
+          lending a cloak shader to other entities in H2'). A Halo 2 model names its own Active Camo
+          Shader (hlmt +0x94) and only elite, grunt, masterchief and dervish ship one. As camo2, and
+          the brute model borrows the Elite's shader, the jackal and flood_infection models the
+          Grunt's; the squads of the left doors are Jackals ('Assassins: Jackal' applied too); two
+          of the four swarms stand on the floor.
+
+KIND wolf -- Halo: Reach, Lone Wolf, third build (user after arena and lead: the stations stood
+outside the playable ground; the reticle never turned red on the Banshees; 'I always read Lead Time
+as an enemy setting'; then: 'the same setup on Lone Wolf then, with none moving Elite and a
+non-infinite shield on me to see how quickly they kill me').
+  * the four kill_soft countdown volumes round the hill are off (kill triggers emptied), so the
+    arena copy's twelve stations can be walked to; no lane, no weapons laid out;
+  * the player keeps the shipped shield (70) and has a body that does not run out.
+  TEST 2c as on the arena copy: Needler (blue 1, gold 2, red 5, white 0), Plasma Rifle (red 5,
+          white 0), Needle Rifle (white 0, red 5); shots in one 6 s burst.
+  TEST 6  on the enemy's side: four stations that differ only in the enemy's Target Leading and the
+          bolt's Autoaim Leading Maximum Lead Time, all pulling twice a second, both bolts 12 wu/s
+          and 2 damage:
+            gold General + Plasma Rifle      Target Leading 1, lead time 1.0
+            blue Minor   + Plasma Rifle      Target Leading 0, lead time 1.0
+            gold General + Plasma Repeater   Target Leading 1, lead time 0
+            blue Minor   + Plasma Repeater   Target Leading 0, lead time 0
+          Seconds until the shield breaks, standing still (the control) and strafing.
 """
 import contextlib
 import datetime
@@ -386,7 +410,8 @@ def _own_firing_rows(m, ew, char_path, weapons, rof, report, burst=None, keep=Fa
             for i in range(n):
                 struct.pack_into('<f', m.data, pat + i * 0x40 + 0x8, leading[w])
             report.append({'tag': 'char ' + _leaf(char_path), 'field': 'Target Leading, own row for ' + _leaf(w),
-                           'old': was, 'new': leading[w], 'note': 'TEST 6: the enemy leads as far as it can'})
+                           'old': was, 'new': leading[w],
+                           'note': 'TEST 6: the enemy\'s own leading (0 = none, 1 = predict completely)'})
         struct.pack_into('<iI', m.data, row + 0x10, n, m.off2data(pat))
         report.append({'tag': 'char ' + _leaf(char_path), 'field': 'Rate Of Fire, own row for ' + _leaf(w),
                        'old': old, 'new': rof,
@@ -1793,8 +1818,8 @@ def check_h4b(dst):
 
 
 # --------------------------------------------------------------------------------------------
-# Halo: Reach, Lone Wolf, third build: stations that can be reached, and the lead time from both
-# sides (the enemy's shot at the player, the player's shot at a Banshee)
+# Halo: Reach, Lone Wolf, third build: stations that can be reached, and the lead time on the
+# enemy's side (how well a standing Elite hits a player who strafes)
 # --------------------------------------------------------------------------------------------
 #: The user, 2026-12-22, on the first two Lone Wolf copies:
 #:   arena  'The elite are out of the area I am allowed to traverse as a player (the game kills the
@@ -1810,21 +1835,40 @@ def check_h4b(dst):
 #: fires (shade_anti_air_cannon_round, frigate_turret_round), and the weapons whose bolts ship 1.0
 #: hold Deviation Angle 0 in Reach (Plasma Rifle, Plasma Repeater, Spike Rifle; plugin: "the maximum
 #: angle that a projectile is allowed to deviate from the gun barrel due to autoaim ..."), so the
-#: player's shot could not bend there even if the lead is the player's. Both readings are staged.
-#: squad -> its four stations esc0_01..04 as (character, weapon); the spots are the arena copy's
+#: player's shot could not bend there even if the lead is the player's.
+#: The user after that (2026-12-22): 'Target Leading: I see it now. I don't think there is a good way
+#: to distinguish them and they might be pointless on the weapons for the player. This might need
+#: the same setup on Lone Wolf then, with none moving Elite and a non-infinite shield on me to see
+#: how quickly they kill me (though we should probably reduce their damage output or it's too
+#: quick).' So this copy is the ENEMY side only: no lane, no weapons laid out (the Plasma Repeater
+#: of the lead copy had fallen under the start platform), the player's own shield, a body that
+#: cannot run out, both bolts the same weak damage, and four stations that differ in nothing but
+#: the enemy's Target Leading and the bolt's lead time.
+#: the three arcs of spots, in the order the spots are dealt (by bearing): (character, weapon) for
+#: esc0_01..04 of sq_top_01, sq_right_01, sq_bot_01. The nearest arc (32 to 64 wu) takes the Plasma
+#: Rifle, the next (36 to 68 wu) the Plasma Repeater pair and the Needle Rifle, the far one the Needler
 W_STATIONS = (
-    ('sq_top_01', ((R_ELITE, R_NEEDLER), (R_GENERAL, R_NEEDLER), (R_OFFICER, R_NEEDLER), (R_ULTRA, R_NEEDLER))),
-    ('sq_right_01', ((R_ELITE, R_PLASMA_RIFLE), (R_GENERAL, R_PLASMA_RIFLE), (R_OFFICER, R_PLASMA_RIFLE),
-                     (R_ULTRA, R_PLASMA_RIFLE))),
-    # the white Plasma Repeater Elite stands next to the white Plasma Rifle Elite (the lead pair)
-    ('sq_bot_01', ((R_ULTRA, R_REPEATER), (R_GENERAL, R_REPEATER), (R_ULTRA, R_NEEDLE_RIFLE), (R_OFFICER, R_NEEDLE_RIFLE))),
+    ('sq_top_01', ((R_GENERAL, R_REPEATER), (R_ELITE, R_REPEATER), (R_ULTRA, R_NEEDLE_RIFLE), (R_OFFICER, R_NEEDLE_RIFLE))),
+    ('sq_right_01', ((R_ELITE, R_NEEDLER), (R_GENERAL, R_NEEDLER), (R_OFFICER, R_NEEDLER), (R_ULTRA, R_NEEDLER))),
+    ('sq_bot_01', ((R_ULTRA, R_PLASMA_RIFLE), (R_OFFICER, R_PLASMA_RIFLE), (R_ELITE, R_PLASMA_RIFLE),
+                   (R_GENERAL, R_PLASMA_RIFLE))),
 )
 W_WEAPONS = (R_NEEDLER, R_PLASMA_RIFLE, R_NEEDLE_RIFLE, R_REPEATER)
+W_PAIR = (R_PLASMA_RIFLE, R_REPEATER)   # the lead pair: bolt lead time 1.0 (kept) and 0
+#: Rate Of Fire and Target Leading per rank. On the pair's weapons BOTH the blue Minor and the gold
+#: General pull twice a second, so the four lead stations fire at one rate; the Minor does not
+#: lead at all (0), the General leads fully (1).
+W_ROWS = {R_ELITE: (((R_NEEDLER, R_NEEDLE_RIFLE), 1.0, None), (W_PAIR, 2.0, 0.0)),
+          R_GENERAL: (((R_NEEDLER, R_NEEDLE_RIFLE), 2.0, None), (W_PAIR, 2.0, 1.0)),
+          R_OFFICER: ((W_WEAPONS, 5.0, None),),
+          R_ULTRA: ((W_WEAPONS, 0.0, None),)}
 W_KILL, W_TVS, W_TV_KILL, W_TV_ZBOUNDS = (0x4C8, 0x4), (0x280, 0x7C), 0x78, 0x6C
-W_DEVIATION = 25.0                      # degrees, on the player's Plasma Rifle and Plasma Repeater
-W_PILOT = 'elite'                       # the shipped Banshee squads of Tip of the Spear fly it too
-W_RING = 1.0                            # wu between the start marker and each weapon laid there
-R_SPIKE_SHARD = _p(RW, 'rifle', 'spike_rifle', 'projectiles', 'spike_rifle_shard')
+W_BOLT_DAMAGE = 2.0                     # both bolts (ship 6 to 10 and 5.8 to 7): a 70 shield lasts about 35 hits
+W_BODY_FACTOR = 22222.0                 # the player's body 45 -> 1e6 (the Player Health card's two fields)
+R_PR_DAMAGE = _p(RW, 'rifle', 'plasma_rifle', 'projectiles', 'plasma_rifle_bolt')
+R_REP_DAMAGE = _p(RW, 'rifle', 'plasma_repeater', 'projectiles', 'plasma_repeater_bolt')
+W_DAMAGE_FIELDS = ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max')
+HLMT_ROOT_SECTIONS, HLMT_SECTION_SHARE = (0xE0, 0xC0), 0x8     # root Damage Sections, Vitality Percentage
 
 
 def _wolf_bounds_off(m, report):
@@ -1884,17 +1928,15 @@ def stage_wolf(check=False):
             rep.append({'tag': 'weap needle_rifle', 'field': f, 'old': was, 'new': 0,
                         'note': 'TEST 2c: fires while held (an automatic for this test)'})
 
-    # ---- TEST 6: the bolts, the player's two rifles, the shipped control ----
-    for bolt in (R_PR_BOLT, R_REP_BOLT, R_SPIKE_SHARD):
+    # ---- TEST 6, the enemy's side: two bolts alike but for the lead time ----
+    for bolt in (R_PR_BOLT, R_REP_BOLT):
         for f in ('Initial Velocity', 'Final Velocity'):
-            F.put('proj', bolt, f, value=L_BOLT_SPEED, note='TEST 6: the same slow speed')
+            F.put('proj', bolt, f, value=L_BOLT_SPEED, note='TEST 6: both bolts the same slow speed')
     F.put('proj', R_PR_BOLT, L_LEAD, scale=1.0, note='TEST 6: Plasma Rifle bolt, kept')
     F.put('proj', R_REP_BOLT, L_LEAD, value=0.0, note='TEST 6: Plasma Repeater bolt = no lead time')
-    F.put('proj', R_SPIKE_SHARD, L_LEAD, scale=1.0, note='TEST 6: Spike Rifle shard, kept (the shipped control)')
-    for w in (R_PLASMA_RIFLE, R_REPEATER):
-        F.put('weap', w, 'Deviation Angle', value=math.radians(W_DEVIATION),
-              note='TEST 6: the player\'s shot may bend up to %g degrees for autoaim (ships 0)' % W_DEVIATION)
-    F.put('weap', R_SPIKE, 'Deviation Angle', scale=1.0, note='TEST 6: untouched (ships 0): the shipped control')
+    for dmg in (R_PR_DAMAGE, R_REP_DAMAGE):
+        for f in W_DAMAGE_FIELDS:
+            F.put('jpt!', dmg, f, value=W_BOLT_DAMAGE, note='TEST 6: both bolts the same weak damage')
     hrows = hp.scale_function_output(m, R_GAME, 'weap', R_REPEATER, wplug, R_HEAT_FUNCTION, 'mul', ROF_HEAT_FACTOR)
     if not hrows or not all(r.get('ok') for r in hrows):
         raise SystemExit('the heat function was not written: %s' % hrows)
@@ -1902,11 +1944,12 @@ def stage_wolf(check=False):
         rep.append({'tag': r['tag'], 'field': 'function ' + R_HEAT_FUNCTION + ' (both output bounds)',
                     'old': round(r['old'], 6), 'new': round(r['new'], 6), 'note': 'aid: the Plasma Repeater keeps its rate'})
 
-    # ---- the ranks: rows (with full Target Leading on the lead pair's weapons), immortal ----
+    # ---- the ranks: their rows, immortal, no promotion ----
     cplug = F.reg.get('char')
-    for c, n in A_N:
-        _own_firing_rows(m, ew, c, W_WEAPONS, n, rep, burst=A_BURST, keep=(c == R_ELITE),
-                         leading={R_PLASMA_RIFLE: 1.0, R_REPEATER: 1.0})
+    for c, _n in A_N:
+        for k, (weapons, rof, lead) in enumerate(W_ROWS[c]):
+            _own_firing_rows(m, ew, c, weapons, rof, rep, burst=A_BURST, keep=(c == R_ELITE or k > 0),
+                             leading=None if lead is None else {w: lead for w in weapons})
         for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
             F.put('char', c, f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
     for c in (R_ELITE, R_OFFICER):
@@ -1922,31 +1965,30 @@ def stage_wolf(check=False):
                 rep.append({'tag': 'char ' + _leaf(cpath), 'field': 'Maximum Firing Range, ' + _leaf(w),
                             'old': round(was, 2), 'new': A_RANGE, 'note': 'aid: a station fires only at close range'})
 
-    # ---- scripts: stand and shoot, three directions, the route without its hover ----
+    # ---- scripts and the boundary ----
     script_idx = _stand_and_shoot(m, rep)
-    route_idx = _lead_scripts(m, rep, forks_only=False)
     _wolf_bounds_off(m, rep)
 
-    # ---- the lane (Banshees flown by Elites), then the stations ----
-    squads, flown = _lead_lane(m, ew, RT, rep, route_idx, pilot=W_PILOT)
+    # ---- the scenario: stations on the arena copy's twelve spots, everything else emptied ----
     base = hp._scnr_base(m)
     cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
     wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower()
               for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
     pstart = struct.unpack_from('<fff', m.data, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0])
-    pool, emptied, script_sid = [], [], None
-    for name, sq in squads.items():
+    squads, pool, emptied, script_sid = {}, [], [], None
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        squads[name] = sq
         sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
         for sp in sps:
             if m.resolve_stringid(m.u32(sp + 0x5C)) == A_SCRIPT:
                 script_sid = m.u32(sp + 0x5C)
-        if name.startswith(A_POOL):
-            pool += [struct.unpack_from('<fff', m.data, sp + 0x14) for sp in sps]
-    for name, sq in squads.items():
-        if any(w in name for w in L_EMPTY):                      # the dropship squads stay: the lane
+        if any(w in name for w in A_EMPTY):
             for off in (0x30, ew.SP, ew.CELL_BLOCKS[0], ew.CELL_BLOCKS[1]):
                 struct.pack_into('<i', m.data, sq + off, 0)
             emptied.append(name)
+        elif name.startswith(A_POOL):
+            pool += [struct.unpack_from('<fff', m.data, sp + 0x14) for sp in sps]
     if script_sid is None:
         raise SystemExit('no spawn point names %s' % A_SCRIPT)
     need = sum(len(st) for _n, st in W_STATIONS)
@@ -1968,38 +2010,32 @@ def stage_wolf(check=False):
             struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
             struct.pack_into('<I', m.data, sp + 0x5C, script_sid)
             struct.pack_into('<h', m.data, sp + 0x60, script_idx)
-            stations.append('%s/esc0_%02d: %s + %s, %g pulls a second, at (%.0f, %.0f, %.0f), %.0f wu from the start'
-                            % (sname, j + 1, _leaf(c), _leaf(weapon), dict(A_N)[c], x, y, z, math.dist((x, y), pstart[:2])))
+            stations.append('%s/esc0_%02d: %s + %s at (%.0f, %.0f, %.0f), %.0f wu from the start'
+                            % (sname, j + 1, _leaf(c), _leaf(weapon), x, y, z, math.dist((x, y), pstart[:2])))
 
-    # ---- aids: god shield, run x2, the three rifles a step apart at the start ----
+    # ---- the player: the shipped shield, a body that does not run out ----
     aid = ['emptied (placed whole by the scripts): %d squads' % len(emptied)]
     for leaf in RT.PLAYER_MODELS:
         for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
-            for e in m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[:1]:
-                for off, v in RT.GOD:
-                    struct.pack_into('<f', m.data, e + off, v)
-                struct.pack_into('<f', m.data, tb + RT.HLMT_ROOT_VITALITY, 1e6)
-                aid.append('god shield: %s body + shield 1e6' % leaf)
-    for _n, tb in m.find_tags('matg', _p('globals', 'globals')):
-        for e in m.follow_all(tb, [RT.MATG_PLAYER], [RT.MATG_PLAYER_ES], 'all'):
-            for off in RT.SPEED_FIELDS:
-                struct.pack_into('<f', m.data, e + off, _f32(m, e + off) * 2.0)
-        aid.append('player run / sneak x2')
-    for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [[R_PLASMA_RIFLE, R_REPEATER, R_SPIKE]], 'radius': W_RING}, F.reg):
-        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
-                                                   r.get('new') or r.get('reason') or r.get('field')))
+            e = m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[0]
+            sec = m.follow_all(tb, [HLMT_ROOT_SECTIONS[0]], [HLMT_ROOT_SECTIONS[1]], 'all')[0]
+            body, share = _f32(m, e + RT.GOD[0][0]), _f32(m, sec + HLMT_SECTION_SHARE)
+            struct.pack_into('<f', m.data, e + RT.GOD[0][0], body * W_BODY_FACTOR)
+            struct.pack_into('<f', m.data, sec + HLMT_SECTION_SHARE, share * W_BODY_FACTOR)
+            aid.append('player %s: body %.0f -> %.0f and its section share %.4f -> %.1f; shield %.0f, stun %.0f s, '
+                       'recharge %.0f s as shipped' % (leaf, body, body * W_BODY_FACTOR, share, share * W_BODY_FACTOR,
+                                                        _f32(m, e + RT.GOD[1][0]), _f32(m, e + RT.GOD[2][0]),
+                                                        _f32(m, e + RT.GOD[3][0])))
     m.save(dst)
     for r in rep:
         print('   %-34s %-46s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for st in stations:
         print('   station ' + st)
-    for f in flown:
-        print('   target ' + f)
     for a in aid:
         print('   aid: ' + a)
     chk = check_wolf(dst)
     log({'event': 'staged', 'kind': 'wolf', 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
-         'writes': rep, 'stations': stations, 'targets': flown, 'emptied': emptied, 'aids': aid, 'read_back': chk})
+         'writes': rep, 'stations': stations, 'emptied': emptied, 'aids': aid, 'read_back': chk})
     return dst, chk
 
 
@@ -2014,34 +2050,30 @@ def check_wolf(dst):
     for w in (R_NEEDLER, R_PLASMA_RIFLE, R_NEEDLE_RIFLE):
         out[_leaf(w)] = {f: round(F.get('weap', w, f, 'Barrels')[0], 4) for f in
                          ('Rounds Per Second', 'Rounds Per Second Max', 'Rate Of Fire Acceleration Rate', 'Fire Recovery Time')}
-    for pth in (R_PR_BOLT, R_REP_BOLT, R_SPIKE_SHARD):
-        out[_leaf(pth)] = {f: round(F.get('proj', pth, f)[0], 4) for f in ('Initial Velocity', 'Final Velocity', L_LEAD)}
-    for w in (R_PLASMA_RIFLE, R_REPEATER, R_SPIKE):
-        out[_leaf(w) + ' aim'] = {f: round(math.degrees(v) if 'Angle' in f else v, 2) for f in
-                                  ('Deviation Angle', 'Autoaim Angle', 'Autoaim Range')
-                                  for v in F.get('weap', w, f)[:1]}
+    for pth, dmg in ((R_PR_BOLT, R_PR_DAMAGE), (R_REP_BOLT, R_REP_DAMAGE)):
+        row = {f: round(F.get('proj', pth, f)[0], 4) for f in ('Initial Velocity', 'Final Velocity', L_LEAD)}
+        row['damage'] = [round(F.get('jpt!', dmg, f)[0], 3) for f in W_DAMAGE_FIELDS]
+        out[_leaf(pth)] = row
     base = hp._scnr_base(m)
     t = ht.Tree(m, R_GAME, hp._block_base, base)
     so, se, ro, _k = ht.SCRIPTS[R_GAME]
     for e in m.follow_all(base, [so], [se], 'all'):
         nm = m.resolve_stringid(m.u32(e))
-        if nm in (A_SCRIPT, 'sc_spawn_start', L_ROUTE):
+        if nm in (A_SCRIPT, 'sc_spawn_start'):
             _fn, st = _statements(t, m.u32(e + ro))
             out['script ' + nm] = [' '.join(str(x) for x in _verb(t, g) if x is not None) for g in st]
-    kills = m.follow_all(base, [W_KILL[0]], [W_KILL[1]], 'all')
-    tvs = m.follow_all(base, [W_TVS[0]], [W_TVS[1]], 'all')
-    out['kill triggers'] = len(kills)
+    out['kill triggers'] = len(m.follow_all(base, [W_KILL[0]], [W_KILL[1]], 'all'))
     out['trigger volumes (name, kill index, z bounds)'] = [
         [m.resolve_stringid(m.u32(tv)), _i16(m, tv + W_TV_KILL)] + [round(v) for v in struct.unpack_from('<ff', m.data, tv + W_TV_ZBOUNDS)]
-        for tv in tvs]
+        for tv in m.follow_all(base, [W_TVS[0]], [W_TVS[1]], 'all')]
     cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '') for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
     wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '') for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
-    vnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 0xC)) or '') for e in m.follow_all(base, [L_VPAL[0]], [L_VPAL[1]], 'all')]
-    pstart = struct.unpack_from('<fff', m.data, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0])
-    face = _f32(m, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0] + 0xC)
-    pts = []
+    ps = m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0]
+    pstart, face = struct.unpack_from('<fff', m.data, ps), _f32(m, ps + 0xC)
+    pts, placed = [], 0
     for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
         name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        placed += bool(m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')) and any(w in name for w in A_EMPTY)
         if name in [n for n, _p2 in W_STATIONS]:
             for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all'):
                 nm = m.resolve_stringid(m.u32(sp + 0xC))
@@ -2053,13 +2085,7 @@ def check_wolf(dst):
                         cnames[_i16(m, sp + ew.SP_CHAR)], wnames[_i16(m, sp + ew.SP_WEAP)],
                         m.resolve_stringid(m.u32(sp + 0x5C)), _i16(m, sp + 0x60), math.dist(pos[:2], pstart[:2]) * 3.048,
                         abs(rel), 'left' if rel > 0 else 'right')
-        if name in L_FORKS:
-            cell = m.follow_all(sq, [ew.CELL_BLOCKS[0]], [ew.CELL_ES], 'all')[0]
-            sp = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')[0]
-            crew = [cnames[_i16(m, e + ew.CELL_IDX)] for e in m.follow_all(cell, [ew.CELL_CHARS], [ew.CELL_ARR_ES], 'all')]
-            out[name] = '%d x %s in %s, script %s (#%d), seat %d' % (
-                _i16(m, cell + ew.CELL_COUNT), '/'.join(crew), vnames[_i16(m, cell + L_CELL_VEHICLE)],
-                m.resolve_stringid(m.u32(cell + L_CELL_SCRIPT)), _i16(m, cell + L_CELL_SCRIPT_IDX), _i16(m, sp + L_SP_SEAT))
+    out['whole-placed squads that still hold spawn points'] = placed
     out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
     for c, _n in A_N:
         rows = {}
@@ -2070,8 +2096,16 @@ def check_wolf(dst):
                 rows[w] = 'pulls %s, target leading %s' % (sorted({round(_f32(m, x), 3) for x in els}),
                                                            sorted({round(_f32(m, x + 0x8), 3) for x in els}))
         out[_leaf(c)] = rows
+    for leaf in RT.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
+            e = m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[0]
+            sec = m.follow_all(tb, [HLMT_ROOT_SECTIONS[0]], [HLMT_ROOT_SECTIONS[1]], 'all')
+            out['player ' + leaf] = {'body': _f32(m, e + RT.GOD[0][0]), 'shield': _f32(m, e + RT.GOD[1][0]),
+                                     'shield stun': _f32(m, e + RT.GOD[2][0]), 'shield recharge': _f32(m, e + RT.GOD[3][0]),
+                                     'root vitality': _f32(m, tb + RT.HLMT_ROOT_VITALITY),
+                                     'section shares': [round(_f32(m, x + HLMT_SECTION_SHARE), 3) for x in sec]}
     for k2, v in out.items():
-        print('   read back %-44s %s' % (k2, json.dumps(v)))
+        print('   read back %-46s %s' % (k2, json.dumps(v)))
     return out
 
 
@@ -2232,6 +2266,20 @@ C2_SWARM_CHAR, C2_SWARM_COUNT, C2_SWARMS = 'flood_infection', 3, 4
 #: the upper gallery instead (12 to 15 wu off, 3.6 wu up; those squads come much later)
 C2_SWARM_AT = ('council_lt_upper_brute_a', 'council_lt_upper_brute_c',
                'council_rt_upper_brute_a', 'council_rt_upper_brute_c')
+#: KIND camo2b (user, 2026-12-22, after camo2: 'The H2 Brutes are also missing the cloaked effect,
+#: which makes them impossible to be seen. We should try to apply it' / 'Let's try lending a cloak
+#: shader to other entities in H2'). In Halo 2 a model names its own Active Camo Shader (hlmt
+#: +0x94); only elite, grunt, masterchief and dervish ship one, all instances of the template
+#: active_camo_opaque. A model without one has nothing to be drawn with when cloaked.
+#: model leaf -> the model that lends its shader
+C2B_LEND = (('brute', 'elite'), ('jackal', 'grunt'), ('flood_infection', 'grunt'))
+C2B_SKULLS = ('Assassins: Brute', 'Assassins: Jackal', 'Assassins: Infection Form')
+#: the wave Grunt squads of the left doors become Jackals (the right doors keep Grunts: the control)
+C2B_JACKALS = ('council_lt_grunt_a', 'council_lt_grunt_b', 'council_lt_grunt_c')
+#: two swarms on the floor (points p1 and p2 of the point set 'council', 10 wu from the start), two
+#: on the gallery as before
+C2B_FLOOR = ((-224.24, -146.8, 21.27), (-224.22, -139.59, 21.27))
+HLMT2_CAMO_SHADER = 0x94               # tagRef, 8 bytes: class, datum
 #: ai_council_orders hands the floor squads an order as soon as the player stands in a quarter of
 #: the room; never woken here, so the Brutes keep NO order until the berserk script gives the last
 #: one its first (ai_set_orders council_brute_ini council_floor_all, when one of the two is dead)
@@ -2292,8 +2340,29 @@ def _h2_wakes(m, script):
     return out
 
 
-def stage_camo2(check=False):
-    src, dst, _live = paths('camo2', C2_GAME, C2_LEVEL)
+def stage_camo2b(check=False):
+    return stage_camo2(check, kind='camo2b')
+
+
+def _hlmt2(m, leaf):
+    """(path, base) of the Halo 2 character model objects\\characters\\<leaf>\\<leaf>."""
+    path = _p('objects', 'characters', leaf, leaf)
+    return path, tag(m, 'hlmt', path)
+
+
+def _camo_shaders(m):
+    """{model leaf: its Active Camo Shader} of every character model that names one."""
+    out = {}
+    for name, tb in m.find_tags('hlmt', _p('objects', 'characters', '*')):
+        ident = m.u32(tb + HLMT2_CAMO_SHADER + 4)
+        if ident != 0xFFFFFFFF:
+            out[_leaf(name)] = (hp._tag_name_by_id(m, ident) or '?').split('characters' + B)[-1]
+    return out
+
+
+def stage_camo2(check=False, kind='camo2'):
+    lend = kind == 'camo2b'
+    src, dst, _live = paths(kind, C2_GAME, C2_LEVEL)
     if check:
         return dst, check_camo2(dst)
     print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
@@ -2338,9 +2407,12 @@ def stage_camo2(check=False):
     if len(locs) != C2_SWARMS:
         raise SystemExit('%s: %d starting locations' % (C2_SWARM, len(locs)))
     scripts, spots = [], []
-    for l, donor in zip(locs, C2_SWARM_AT):
+    for k, (l, donor) in enumerate(zip(locs, (C2_SWARM_AT[0], C2_SWARM_AT[2]) + C2_SWARM_AT[1:2] + C2_SWARM_AT[3:]
+                                       if lend else C2_SWARM_AT)):
         d = m.follow_all(squads[donor], [H2_LOCS[0]], [H2_LOCS[1]], 'all')[0]
         m.data[l + 0x4:l + 0x1C] = m.data[d + 0x4:d + 0x1C]             # position, reference frame, facing
+        if lend and k >= 2:
+            struct.pack_into('<fff', m.data, l + 0x4, *C2B_FLOOR[k - 2])   # two swarms on the floor
         spots.append('(%.0f, %.0f, %.0f)' % struct.unpack_from('<fff', m.data, l + 0x4))
         scripts.append(bytes(m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32]).split(b'\0')[0].decode('latin-1'))
         struct.pack_into('<hhh', m.data, l + LOC2_CHAR, -1, -1, -1)
@@ -2352,10 +2424,28 @@ def stage_camo2(check=False):
                 'new': '%s, %d / %d swarms of %d, none, none; at %s' % (C2_SWARM_CHAR, C2_SWARMS, C2_SWARMS,
                                                                           C2_SWARM_COUNT, ', '.join(spots)),
                 'note': 'TEST camo: Infection Forms at the start, the same way (no order), on the upper gallery '
-                        '(the starting locations of %s)' % ', '.join(C2_SWARM_AT)})
+                        '(starting locations of the upper squads)%s' % (' and, the last two, on the floor' if lend else '')})
+    if lend:
+        # ---- Jackals through the left doors, and the borrowed shaders ----
+        for name in C2B_JACKALS:
+            sq = squads[name]
+            was = cnames[_i16(m, sq + SQ2_CHAR)]
+            struct.pack_into('<h', m.data, sq + SQ2_CHAR, cnames.index('jackal'))
+            struct.pack_into('<h', m.data, sq + SQ2_GRENADE, 0)
+            rep.append({'tag': 'scnr squad ' + name, 'field': 'Character Type Index', 'old': was, 'new': 'jackal',
+                        'note': 'TEST camo: a second species without a shader of its own (left doors)'})
+        had = _camo_shaders(m)
+        for leaf, donor in C2B_LEND:
+            _tp, tb = _hlmt2(m, leaf)
+            _dp, db = _hlmt2(m, donor)
+            if m.u32(db + HLMT2_CAMO_SHADER + 4) == 0xFFFFFFFF:
+                raise SystemExit('%s has no Active Camo Shader to lend' % donor)
+            m.data[tb + HLMT2_CAMO_SHADER:tb + HLMT2_CAMO_SHADER + 8] = m.data[db + HLMT2_CAMO_SHADER:db + HLMT2_CAMO_SHADER + 8]
+            rep.append({'tag': 'hlmt ' + leaf, 'field': 'Active Camo Shader', 'old': had.get(leaf, 'none'),
+                        'new': had[donor], 'note': 'TEST camo: the %s model\'s shader, lent' % donor})
     # ---- the cards, then the order bits taken off again: the MODEL flag alone is under test ----
     flags_before = [m.u32(o + H2_ORDER_FLAGS) for o in orders]
-    _camo_skulls(m, C2_GAME, C2_SKULLS, F.reg, rep)
+    _camo_skulls(m, C2_GAME, C2B_SKULLS if lend else C2_SKULLS, F.reg, rep)
     took = [i for i, o in enumerate(orders) if m.u32(o + H2_ORDER_FLAGS) != flags_before[i]]
     for i in took:
         struct.pack_into('<I', m.data, orders[i] + H2_ORDER_FLAGS, flags_before[i])
@@ -2378,7 +2468,7 @@ def stage_camo2(check=False):
     for a in aid:
         print('   aid: ' + a)
     chk = check_camo2(dst)
-    log({'event': 'staged', 'kind': 'camo2', 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
+    log({'event': 'staged', 'kind': kind, 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
          'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
     return dst, chk
 
@@ -2386,7 +2476,8 @@ def stage_camo2(check=False):
 def check_camo2(dst):
     m = open_quiet(dst, C2_GAME, readonly=True)
     reg = registry(C2_GAME)
-    out = {'models with Active Camo Always On': _camo_models(m, reg)}
+    out = {'models with Active Camo Always On': _camo_models(m, reg),
+           'models with an Active Camo Shader': _camo_shaders(m)}
     base = hp._scnr_base(m)
     cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
     onames = _h2_names(m, base, H2_ORDERS)
@@ -2399,6 +2490,8 @@ def check_camo2(dst):
         o = _i16(m, sq + SQ2_ORDER)
         if _i16(m, sq + SQ2_CHAR) in brute_idx and o in camo_orders:
             hit.append(name)
+        if name in C2B_JACKALS:
+            out[name] = '%d x %s' % (_i16(m, sq + SQ2_COUNTS), cnames[_i16(m, sq + SQ2_CHAR)])
         if name in (C2_BRUTES, C2_SWARM):
             locs = m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all')
             out[name] = '%d / %d x %s, squad group %d, order %s, %d locations at %s (reference frames %s), swarm counts %s, placement scripts %s' % (
@@ -2423,9 +2516,10 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'arena': (stage_arena, 'Halo: Reach, Lone Wolf: test 2c, stations (no allies, enemies that stand still)'),
          'h4b': (stage_h4b, 'Halo 4, Requiem again: test 7c follow-up (does the gun misfire at all)'),
          'lead': (stage_lead, 'Halo: Reach, Lone Wolf again: test 6, lead time on Banshees that fly a fixed line'),
-         'wolf': (stage_wolf, 'Halo: Reach, Lone Wolf, third build: tests 2c and 6 (stations in reach, lead time from both sides)'),
+         'wolf': (stage_wolf, 'Halo: Reach, Lone Wolf, third build: tests 2c and 6 (stations in reach; lead time on the enemy\'s side)'),
          'camo3': (stage_camo3, 'Halo 3, Cortana: test A, does the model flag cloak a biped and the Infection Form'),
-         'camo2': (stage_camo2, 'Halo 2, Gravemind: test B, does the model flag cloak on its own')}
+         'camo2': (stage_camo2, 'Halo 2, Gravemind: test B, does the model flag cloak on its own'),
+         'camo2b': (stage_camo2b, 'Halo 2, Gravemind again: a cloak shader lent to the Brute, Jackal and Infection Form models')}
 
 
 def observe(argv):
