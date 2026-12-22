@@ -17,8 +17,10 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | live, not played yet (rebuilt: the Sentinels and the allied Phantom are passive too) |
 | `lead` | Halo: Reach, Lone Wolf | mission start | 6 | staged: Banshees on a fixed line past the start; goes in after `arena` is played (same map file) |
 | `h3` | Halo 3, The Covenant | mission start | 6 | staged, never installed; a beach fight with allies, replaced by `lead` (see test 6) |
+| `camo3` | Halo 3, Cortana | mission start | A | live since 2026-12-22 14:22, not played yet |
+| `camo2` | Halo 2, Gravemind | mission start | B | live since 2026-12-22 14:25, not played yet |
 
-Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db).
+Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db), tests A and B the same day (commit 4dfd6459).
 
 Why these levels: ONI: Sword Base is the proven Reach test level (every Elite rank and the Grunt Ultra are loaded from its first zone set). The Engineer is loaded on no Reach level at the mission start: it sits in a late designer zone on all eight missions that hold its tag, and The Package's second rally point is the one start whose zone set holds it. Requiem starts without enemies, so the laser's self-damage can show on an ordinary shield. Quarantine Zone fields two Enforcers in its first fight, so no squad had to be changed.
 
@@ -292,6 +294,48 @@ Hold the trigger with each. Whichever starts slow and speeds up over about 3 s n
 
 **What it means for the cards.** The engine reads `Rate Of Fire Acceleration Rate` and not `Acceleration Time`: the Spike Rifle, which carried the rate edit alone, ramps; the Assault Rifle, which carried the time edit alone, does not. The 13 cards that write only the times (Ramp Up and its reversed-only forms) change nothing as they stand in Reach; each needs a rate row = 1 / time (30 where the time is 0), as the recharge cards need a velocity row. Deceleration and the spread twins (`Error Acceleration Rate`, `Error Deceleration Rate`) follow the same pattern in the data and were not tested. Other games not measured.
 
+## Tests A and B. The Assassins skulls' model flag (added 2026-12-22)
+
+**Question** (card session, commit 4dfd6459). From Halo 3 on an Assassins skull cloaks an enemy through its model: hlmt Flags bit 0 `Active Camo Always On`, reached char to Unit to Model, and since that commit char to Creature to Model for the Infection Form. In Halo 2 the same flag is now set beside the squad's order bit, and for a squad without an initial order it is all there is. Neither has been seen working in game. Both tests apply the cards through the patcher's own handler, `halo_patch._apply_camo`, with the tags `halo.json` holds (read, not written).
+
+**From data: the shipped games do use the flag, but only Halo 3.** A scan of every baseline: in Halo 3 bit 0 is set on four models, all holograms: `cortana` (seven of the nine levels), `cortana_near_death` (Cortana), `gravity_throne_holo` and `truth_hologram` (Tsavo Highway, The Storm, The Ark, The Covenant). ODST, Reach and Halo 4 set it on no model, and Halo 2 sets none of its three camo bits on any of its 13 levels. So "no shipped model sets it" in the card text is not right for Halo 3, and Cortana there is a biped in the character palette: the engine does act on the flag for a biped. What it makes an enemy look like is for the boot.
+
+### Test A. Halo 3: a biped and the Infection Form (boot `camo3`, Cortana)
+
+**Staged.** Cortana has no allies, and its first encounter places ten Infection swarms (`intro_infection/01` to `10`, five forms each) at the hull breach about 20 wu ahead of the start the moment the level begins. Five of those ten spots now hold bipeds:
+
+| Spots | Who | Model flagged? |
+|---|---|---|
+| 01 to 05 | Infection Forms, five swarms of five | yes (`Assassins: Infection Form`, the creature route) |
+| 06, 07 | Combat Form, Elite | yes (`Assassins: Combat Form`) |
+| 08 | Combat Form, human | yes |
+| 09 | Combat Form, Brute | yes |
+| 10 | Carrier Form | no: the control, it must look as always |
+
+The handler's rows on this copy: `Active Camo Always On: flood_infection` and `Active Camo Always On: floodcombat_brute, floodcombat_elite, floodcombat_human`; read back, exactly those four models gained the bit (Cortana's two had it). The script dump is unchanged. God shield and double run speed; no cheat weapon.
+
+One thing the boot has to show beside the question: the ten spots are driven by the level's opening vignette (`vs_reserve intro_infection`, `vs_swarm_from`, `vs_swarm_to`), written for swarms. What it does with a biped in the squad is not known; I expect the bipeds to stand until the vignette releases the squad (12 s, or when the player walks in) and then attack.
+
+**Seen.** Pending.
+
+**What it means for the card.** Pending. By the card session's rule: Combat Forms cloaked and Infection Forms not = the creature route fails and `Assassins: Infection Form` leaves Halo 3; neither cloaked = every Halo 3 and later Assassins skull and Friend Active Camo is in question.
+
+### Test B. Halo 2: the model flag on its own (boot `camo2`, Gravemind)
+
+**Staged.** Gravemind starts with the Chief alone in the council chamber. Its encounter script places two squads at once: `council_brute_ini`, two Honor Guard Brutes on the pedestal (the `council_ped` device, about 8 wu from the start), and `council_grunt_ini`.
+
+- `council_brute_ini` loses its initial order (`council_brute_ini` to none).
+- `Assassins: Brute` and `Assassins: Infection Form` go through the handler. Its rows: "camo order flag on 54 order(s) (76 squad(s)); Active Camo Always On: brute; 2 squad(s) have no initial order (the model flag only)" and "Active Camo Always On: flood_infection; 3 squad(s) have no initial order (the model flag only)". The 54 order bits are then cleared again, so on this copy no order cloaks a Brute and whatever is cloaked is cloaked by its model. The three orders the level itself ships with the bit (its stealth Elites) keep it.
+- `(wake ai_council_orders)` is skipped (one relink): that script hands the floor squads an order as soon as the player stands in a quarter of the room. Without it the two Brutes keep no order until the level's own berserk script gives the survivor its first one (`ai_set_orders council_brute_ini council_floor_all`) when the other is dead. That makes the order change something the player triggers.
+- `council_grunt_ini` becomes four swarms of three Infection Forms without an order and without the Grunts' command scripts. The Grunts start at the room's centre, where the player stands, so the swarms were moved to four starting locations of the upper gallery (12 to 15 wu away, 3.6 wu up), and the squad was taken out of the floor's squad group so a swarm that stays up there cannot hold up the next wave.
+- When the two Brutes are dead the level sends Brutes and Grunts through the side doors. Those Brutes spawn with an ordinary order (no bit) and a flagged model; the Grunts are not flagged and are the control.
+
+Read back: models with the bit `brute`, `flood_infection` (none before); no Brute squad's initial order carries the camo bit; the script dump differs in the one skipped call. God shield, double run speed, and a Covenant Carbine at the start whose shot kills (its slug damage x1000).
+
+**Seen.** Pending.
+
+**What it means for the card.** Pending. Brutes cloaked at the start = the model flag works on its own in Halo 2, also without any order. Survivor still cloaked after its first order = the flag outlasts an order change, which the order bit does not. Door Brutes cloaked = it also holds for a squad that has an order from the first moment.
+
 ## The answers, one line each
 
 Filled in as the boots are played.
@@ -305,7 +349,9 @@ Filled in as the boots are played.
 7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) Enforcer panels pending (`h2`); (c) no misfire seen on the Halo 4 Plasma Pistol with chance 0.25 and start 0; whether the card is dead or the chance was only too small near a full battery is pending (`h4b`); (d) a Reach Grunt Ultra shows no shield (seen).
 8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
 9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped, the time-only one fired at full rate at once). The 13 cards that write only the times need a rate row.
+A. **Assassins model flag, Halo 3:** pending (boot `camo3`). From data: Halo 3 itself ships the flag on four hologram models, Cortana's among them.
+B. **Assassins model flag, Halo 2, on its own:** pending (boot `camo2`). From data: no shipped Halo 2 model sets it.
 
 ## Restoring
 
-`sprint_toolkit\u5_ingame_test.cmd restore` puts back every map that was live before its test (saved under `E:\HaloBackups\u5_ingame_tests\live_before`); `... status` says which copies are live. ONI: Sword Base's own map was identical to the baseline when it was saved.
+`sprint_toolkit\u5_ingame_test.cmd restore` puts back every map that was live before its test (saved under `E:\HaloBackups\u5_ingame_tests\live_before`); `... status` says which copies are live. The saved maps of ONI: Sword Base, The Package, Lone Wolf, Quarantine Zone, Cortana and Gravemind were identical to their baselines when they were saved (hashes in the log); Halo 4's Requiem was not (an older build of the user's), and goes back as it was.

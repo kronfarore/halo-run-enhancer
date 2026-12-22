@@ -151,6 +151,25 @@ autoaim to hold, so nothing to lead); the Banshee has four. So:
           With lead the bolts leave ahead of the crosshair and hit; without it they go where the
           crosshair points and pass behind the tail. Once with a controller, once with the mouse.
   aids    god shield, run x2, the three weapons at the start
+
+KINDS camo3 and camo2 -- the Assassins skulls' model flag (card session, commit 4dfd6459: hlmt Flags
+bit 0 'Active Camo Always On', reached char -> Unit -> Model, and for the Infection Form char ->
+Creature -> Model). The cards are applied by the patcher's own handler, halo_patch._apply_camo,
+with the tags halo.json holds under 'Skull modifiers' (read, never written).
+  camo3   Halo 3, Cortana (110_hc; no allies): TEST A, does the flag cloak (a) a biped, (b) the
+          Infection Form creature? The level places intro_infection/01..10 when it starts, ten
+          swarms at the hull breach 20 wu ahead. Locations 06..09 become Combat Forms (two Elite,
+          one human, one Brute form), 10 a Carrier Form; 'Assassins: Infection Form' and
+          'Assassins: Combat Form' are applied, the Carrier's model is NOT flagged (the control).
+          aids: god shield, run x2
+  camo2   Halo 2, Gravemind (07a; the Chief is alone): TEST B, does the model flag work on its own?
+          council_brute_ini (two Honor Guard Brutes, placed at once) loses its initial order;
+          'Assassins: Brute' and 'Assassins: Infection Form' are applied and the order bits the
+          handler set are cleared again, so nothing but a model cloaks anyone; (wake
+          ai_council_orders) is skipped, so the two Brutes keep no order until the level's berserk
+          script gives the survivor its first one when the other is dead. The Grunts of the first
+          fight become four Infection swarms without an order, on the upper gallery.
+          aids: god shield, run x2, a one-shot Covenant Carbine at the start
 """
 import contextlib
 import datetime
@@ -1749,6 +1768,345 @@ def check_h4b(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# The Assassins model flag (card session, commit 4dfd6459): test A on Halo 3, test B on Halo 2
+# --------------------------------------------------------------------------------------------
+GAME_ORDER = ('Halo 1', 'Halo 2', 'Halo 3', 'Halo 3: ODST', 'Halo Reach', 'Halo 4')
+CAMO_FLAG = 'active camo always on'
+
+
+def _skull_path(name, game):
+    """The character pattern of the skull card `name` in `game`: halo.json is READ, and the tag is
+    resolved as the enhancer resolves it (the game's own entry, else 'default', else the nearest
+    earlier game's)."""
+    with io.open(os.path.join(os.path.dirname(HERE), 'halo.json'), encoding='utf-8') as f:
+        card = json.load(f)['Skull modifiers'][name]
+    t = card.get('tag')
+    if isinstance(t, dict):
+        if game in t:
+            t = t[game]
+        elif 'default' in t:
+            t = t['default']
+        else:
+            earlier = [g for g in GAME_ORDER[:GAME_ORDER.index(game)] if g in t]
+            t = t[earlier[-1]] if earlier else None
+    cls, _sp, path = (t or '').partition(' ')
+    if cls != 'char' or not path:
+        raise SystemExit('%s: no char tag for %s (%r)' % (name, game, t))
+    return path
+
+
+def _camo_models(m, reg):
+    """Leaf names of every model whose 'Active Camo Always On' bit is set."""
+    off, bit, fmt = hp._camo_bit_field(reg.get('hlmt'), CAMO_FLAG)
+    return sorted(_leaf(n) for n, b in m.find_tags('hlmt', '*')
+                  if (struct.unpack_from(fmt, m.data, b + off)[0] >> bit) & 1)
+
+
+def _camo_skulls(m, game, names, reg, rows):
+    """The cards through the patcher's own handler, as a run applies them."""
+    for name in names:
+        path = _skull_path(name, game)
+        row = hp._apply_camo(m, game, path, reg, name)
+        if not row.get('ok') or row.get('skip'):
+            raise SystemExit('%s did not act here: %s' % (name, row))
+        rows.append({'tag': 'char ' + path, 'field': name + '  (halo_patch._apply_camo)',
+                     'old': row.get('old'), 'new': row.get('new'), 'note': 'TEST camo: the real handler'})
+
+
+# ---- test A: Halo 3, Cortana ------------------------------------------------------------------
+C3_GAME, C3_LEVEL = 'Halo 3', '110_hc'
+#: the squad the level places when it starts (ih_infection_spawn: ai_place intro_infection/01..10,
+#: ten swarms of five at the hull breach 20 wu ahead); the level has no allies
+C3_SQUAD = 'intro_infection'
+C3_SKULLS = ('Assassins: Infection Form', 'Assassins: Combat Form')
+#: five of its ten locations become bipeds; the Carrier Form's model is NOT flagged: the control
+C3_DEAL = (('06', 'floodcombat_elite'), ('07', 'floodcombat_elite'), ('08', 'flood_combat_human'),
+           ('09', 'floodcombat_brute'), ('10', 'flood_carrier'))
+C3_LOC_NAME, C3_LOC_SWARM = 0x4, 0x36
+
+
+def _c3_squad(m, ew):
+    base = hp._scnr_base(m)
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        if bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1') == C3_SQUAD:
+            fts = m.follow_all(sq, [ew.FT], [ew.FT_ES], 'all')
+            if len(fts) != 1:
+                raise SystemExit('%s: %d fire-teams' % (C3_SQUAD, len(fts)))
+            return fts[0], m.follow_all(fts[0], [ew.LOCS], [ew.LOC_ES], 'all')
+    raise SystemExit('squad %s not found' % C3_SQUAD)
+
+
+def stage_camo3(check=False):
+    import math
+    import h3_enemy_weapons as ew
+    import h3_armed_test as T
+    src, dst, _live = paths('camo3', C3_GAME, C3_LEVEL)
+    if check:
+        return dst, check_camo3(dst)
+    print('## %s %s <- %s' % (C3_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, C3_GAME)
+    ew.bind(C3_GAME, m, hp)
+    F = Fields(m, C3_GAME)
+    rep = F.rows
+    before = _camo_models(m, F.reg)
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '')
+              for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    start = struct.unpack_from('<fff', m.data, m.follow_all(base, [T.PSTART], [T.PSTART_ES], 'all')[0])
+    ft, locs = _c3_squad(m, ew)
+    by_name = {m.resolve_stringid(m.u32(l + C3_LOC_NAME)): l for l in locs}
+    for lname, ch in C3_DEAL:
+        l = by_name[lname]
+        was = cnames[_i16(m, l + ew.LOC_CHAR)] if _i16(m, l + ew.LOC_CHAR) >= 0 else \
+            'the fire-team\'s ' + cnames[_i16(m, ft + ew.FT_CHAR)]
+        swarm = _i16(m, l + C3_LOC_SWARM)
+        struct.pack_into('<hhh', m.data, l + ew.LOC_CHAR, cnames.index(ch), -1, -1)       # character, weapon, 2nd
+        struct.pack_into('<h', m.data, l + C3_LOC_SWARM, 0)
+        struct.pack_into('<I', m.data, l + ew.LOC_VARIANT, 0)
+        rep.append({'tag': 'scnr squad %s/%s' % (C3_SQUAD, lname), 'field': 'Character Type, Swarm Count',
+                    'old': '%s, %d' % (was, swarm), 'new': '%s, 0' % ch,
+                    'note': 'TEST camo: a biped at the start' + ('' if ch != 'flood_carrier' else
+                                                                 ' (its model is NOT flagged: the control)')})
+    _camo_skulls(m, C3_GAME, C3_SKULLS, F.reg, rep)
+    after = _camo_models(m, F.reg)
+    aid = ['models flagged before: %s; after: %s' % (before or 'none', ', '.join(after))]
+    T.CHEAT_WEAPON, T.CHEAT_DAMAGE = 'no profile weapon', 'no cheat on this copy'   # god shield + run x2 only
+    T.god_and_cheat(m, aid)
+    m.save(dst)
+    for r in rep:
+        print('   %-36s %-50s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_camo3(dst)
+    log({'event': 'staged', 'kind': 'camo3', 'game': C3_GAME, 'level': '110_hc Cortana', 'map': dst,
+         'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_camo3(dst):
+    import math
+    import h3_enemy_weapons as ew
+    import h3_armed_test as T
+    m = open_quiet(dst, C3_GAME, readonly=True)
+    ew.bind(C3_GAME, m, hp)
+    reg = registry(C3_GAME)
+    out = {'models with Active Camo Always On': _camo_models(m, reg)}
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '')
+              for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    start = struct.unpack_from('<fff', m.data, m.follow_all(base, [T.PSTART], [T.PSTART_ES], 'all')[0])
+    ft, locs = _c3_squad(m, ew)
+    for l in locs:
+        c = _i16(m, l + ew.LOC_CHAR)
+        pos = struct.unpack_from('<fff', m.data, l + T.LOC_POS)
+        out['%s/%s' % (C3_SQUAD, m.resolve_stringid(m.u32(l + C3_LOC_NAME)))] = '%s, swarm count %d, %.0f wu from the start' % (
+            cnames[c] if c >= 0 else cnames[_i16(m, ft + ew.FT_CHAR)] + ' (fire-team)', _i16(m, l + C3_LOC_SWARM),
+            math.dist(pos, start))
+    for _n, t in m.find_tags('hlmt', T.C + 'masterchief' + B + 'masterchief'):
+        e = m.follow_all(t, [T.HLMT_DAMAGE], [T.HLMT_DAMAGE_ES], 'all')[0]
+        out['masterchief body, shield'] = [_f32(m, e + T.GOD[0][0]), _f32(m, e + T.GOD[1][0])]
+    for k, v in out.items():
+        print('   read back %-40s %s' % (k, json.dumps(v)))
+    return out
+
+
+# ---- test B: Halo 2, Gravemind ----------------------------------------------------------------
+C2_GAME, C2_LEVEL = 'Halo 2', '07a'
+#: the level's first fight, placed at once by enc_council_chamber: two Honor Guard Brutes on the
+#: pedestal the player stands beside, and the Grunts 13 wu off. The Chief is alone there.
+C2_BRUTES, C2_SWARM = 'council_brute_ini', 'council_grunt_ini'
+C2_SKULLS = ('Assassins: Brute', 'Assassins: Infection Form')
+C2_SWARM_CHAR, C2_SWARM_COUNT, C2_SWARMS = 'flood_infection', 3, 4
+#: the Grunts stand at the room's centre, where the player starts: a swarm there is on the shield
+#: before it can be looked at. The swarms go to the first starting locations of four squads of
+#: the upper gallery instead (12 to 15 wu off, 3.6 wu up; those squads come much later)
+C2_SWARM_AT = ('council_lt_upper_brute_a', 'council_lt_upper_brute_c',
+               'council_rt_upper_brute_a', 'council_rt_upper_brute_c')
+#: ai_council_orders hands the floor squads an order as soon as the player stands in a quarter of
+#: the room; never woken here, so the Brutes keep NO order until the berserk script gives the last
+#: one its first (ai_set_orders council_brute_ini council_floor_all, when one of the two is dead)
+C2_SCRIPT, C2_UNWOKEN, C2_WAKE = 'enc_council_chamber', 'ai_council_orders', 22
+C2_CARBINE = _p('objects', 'weapons', 'rifle', 'covenant_carbine', 'covenant_carbine')
+H2_SQUADS, H2_LOCS, H2_ORDERS, H2_CPAL = (0x160, 0x74), (0x48, 0x64), (0x240, 0x7C), (0x178, 0x8)
+H2_ORDER_FLAGS, H2_CAMO_BIT = 0x24, 6
+H2_SCRIPT_BLOCK = (0x1B8, 0x28, 0x24)               # Scripts, element size, root datum
+SQ2_GROUP, SQ2_COUNTS, SQ2_CHAR, SQ2_WEAP, SQ2_GRENADE, SQ2_ORDER = 0x26, 0x2C, 0x36, 0x3C, 0x40, 0x42
+LOC2_CHAR, LOC2_SWARM, LOC2_SCRIPT, LOC2_SCRIPT_IDX = 0x20, 0x2E, 0x40, 0x60
+
+
+def _h2_names(m, base, block):
+    return [bytes(m.data[e:e + 32]).split(b'\0')[0].decode('latin-1')
+            for e in m.follow_all(base, [block[0]], [block[1]], 'all')]
+
+
+def _h2_skip_wake(m, report):
+    """Orphan (wake ai_council_orders) in enc_council_chamber: one relink of `next`. Halo 2 keeps
+    no names in the tree (function names are opcodes, a script argument is its index)."""
+    import hud_titles as ht
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, C2_GAME, hp._block_base, base)
+    if not t.ok():
+        raise SystemExit('no compiled scripts')
+    scripts = m.follow_all(base, [H2_SCRIPT_BLOCK[0]], [H2_SCRIPT_BLOCK[1]], 'all')
+    names = _h2_names(m, base, H2_SCRIPT_BLOCK)
+    target = names.index(C2_UNWOKEN)
+    _fn, st = _statements(t, m.u32(scripts[names.index(C2_SCRIPT)] + H2_SCRIPT_BLOCK[2]))
+    hits = []
+    for g in st:
+        f = t.at(t.at(g)['child'])
+        if f['opcode'] == C2_WAKE and f['next'] != ht.TERMINATOR \
+                and (t.at(f['next'] & 0xFFFF)['value'] & 0xFFFF) == target:
+            hits.append(g)
+    if len(hits) != 1:
+        raise SystemExit('expected one (wake %s) in %s, found %d' % (C2_UNWOKEN, C2_SCRIPT, len(hits)))
+    how = ht._skip(t, hits[0])
+    if not how:
+        raise SystemExit('(wake %s) could not be skipped' % C2_UNWOKEN)
+    report.append({'tag': 'scnr script ' + C2_SCRIPT, 'field': '(wake %s)' % C2_UNWOKEN, 'old': 'called',
+                   'new': 'skipped', 'note': 'aid: the floor squads get no order from where the player stands (%s)' % how})
+
+
+def _h2_wakes(m, script):
+    """Names of the scripts `script` wakes, in order (read-back)."""
+    import hud_titles as ht
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, C2_GAME, hp._block_base, base)
+    scripts = m.follow_all(base, [H2_SCRIPT_BLOCK[0]], [H2_SCRIPT_BLOCK[1]], 'all')
+    names = _h2_names(m, base, H2_SCRIPT_BLOCK)
+    _fn, st = _statements(t, m.u32(scripts[names.index(script)] + H2_SCRIPT_BLOCK[2]))
+    out = []
+    for g in st:
+        f = t.at(t.at(g)['child'])
+        if f['opcode'] == C2_WAKE and f['next'] != ht.TERMINATOR:
+            out.append(names[t.at(f['next'] & 0xFFFF)['value'] & 0xFFFF])
+    return out
+
+
+def stage_camo2(check=False):
+    src, dst, _live = paths('camo2', C2_GAME, C2_LEVEL)
+    if check:
+        return dst, check_camo2(dst)
+    print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    import h2_armed_test as T
+    m = open_quiet(dst, C2_GAME)
+    F = Fields(m, C2_GAME)
+    rep = F.rows
+    before = _camo_models(m, F.reg)
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    orders = m.follow_all(base, [H2_ORDERS[0]], [H2_ORDERS[1]], 'all')
+    squads = dict(zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')))
+
+    def oname(i):
+        return onames[i] if 0 <= i < len(onames) else 'none'
+    # ---- the two Brutes: no initial order ----
+    sq = squads[C2_BRUTES]
+    was = _i16(m, sq + SQ2_ORDER)
+    struct.pack_into('<h', m.data, sq + SQ2_ORDER, -1)
+    rep.append({'tag': 'scnr squad ' + C2_BRUTES, 'field': 'Initial Order Index', 'old': oname(was), 'new': 'none',
+                'note': 'TEST camo: %d x %s with no order -- only the model flag can cloak them'
+                        % (_i16(m, sq + SQ2_COUNTS), cnames[_i16(m, sq + SQ2_CHAR)])})
+    # ---- the Grunts of the first fight: Infection Forms, no order, no command scripts ----
+    sq = squads[C2_SWARM]
+    was = (cnames[_i16(m, sq + SQ2_CHAR)], _i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2), oname(_i16(m, sq + SQ2_ORDER)))
+    struct.pack_into('<hh', m.data, sq + SQ2_COUNTS, C2_SWARMS, C2_SWARMS)
+    struct.pack_into('<h', m.data, sq + SQ2_CHAR, cnames.index(C2_SWARM_CHAR))
+    struct.pack_into('<hh', m.data, sq + SQ2_WEAP, -1, -1)
+    struct.pack_into('<hh', m.data, sq + SQ2_GRENADE, 0, -1)                    # no grenades, no order
+    # out of the floor's squad group: the encounter sends its next wave when that group is dead,
+    # and a swarm that stays on the gallery (or cannot be seen) must not hold it up
+    gnames = _h2_names(m, base, (0x158, 0x24))
+    grp = _i16(m, sq + SQ2_GROUP)
+    struct.pack_into('<h', m.data, sq + SQ2_GROUP, -1)
+    rep.append({'tag': 'scnr squad ' + C2_SWARM, 'field': 'Parent Squad Group Index',
+                'old': gnames[grp] if 0 <= grp < len(gnames) else grp, 'new': 'none',
+                'note': 'aid: the next wave waits for the two Brutes only'})
+    locs = m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all')
+    if len(locs) != C2_SWARMS:
+        raise SystemExit('%s: %d starting locations' % (C2_SWARM, len(locs)))
+    scripts, spots = [], []
+    for l, donor in zip(locs, C2_SWARM_AT):
+        d = m.follow_all(squads[donor], [H2_LOCS[0]], [H2_LOCS[1]], 'all')[0]
+        m.data[l + 0x4:l + 0x1C] = m.data[d + 0x4:d + 0x1C]             # position, reference frame, facing
+        spots.append('(%.0f, %.0f, %.0f)' % struct.unpack_from('<fff', m.data, l + 0x4))
+        scripts.append(bytes(m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32]).split(b'\0')[0].decode('latin-1'))
+        struct.pack_into('<hhh', m.data, l + LOC2_CHAR, -1, -1, -1)
+        struct.pack_into('<h', m.data, l + LOC2_SWARM, C2_SWARM_COUNT)
+        m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32] = bytes(32)
+        struct.pack_into('<h', m.data, l + LOC2_SCRIPT_IDX, -1)
+    rep.append({'tag': 'scnr squad ' + C2_SWARM, 'field': 'Character, counts, Initial Order, placement scripts',
+                'old': '%s, %d / %d, %s, %s' % (was[0], was[1], was[2], was[3], ', '.join(scripts)),
+                'new': '%s, %d / %d swarms of %d, none, none; at %s' % (C2_SWARM_CHAR, C2_SWARMS, C2_SWARMS,
+                                                                          C2_SWARM_COUNT, ', '.join(spots)),
+                'note': 'TEST camo: Infection Forms at the start, the same way (no order), on the upper gallery '
+                        '(the starting locations of %s)' % ', '.join(C2_SWARM_AT)})
+    # ---- the cards, then the order bits taken off again: the MODEL flag alone is under test ----
+    flags_before = [m.u32(o + H2_ORDER_FLAGS) for o in orders]
+    _camo_skulls(m, C2_GAME, C2_SKULLS, F.reg, rep)
+    took = [i for i, o in enumerate(orders) if m.u32(o + H2_ORDER_FLAGS) != flags_before[i]]
+    for i in took:
+        struct.pack_into('<I', m.data, orders[i] + H2_ORDER_FLAGS, flags_before[i])
+    rep.append({'tag': 'scnr Orders', 'field': 'Flags bit %d Active Camo' % H2_CAMO_BIT,
+                'old': 'set by the handler on %d order(s)' % len(took), 'new': 'cleared again on all of them',
+                'note': 'TEST camo: no order of this copy cloaks a Brute, so what is cloaked is cloaked by its model; '
+                        'the %d order(s) the level ships with the bit keep it'
+                        % sum(1 for v in flags_before if v >> H2_CAMO_BIT & 1)})
+    _h2_skip_wake(m, rep)
+    after = _camo_models(m, F.reg)
+    aid = ['models flagged before: %s; after: %s' % (before or 'none', ', '.join(after)),
+           'god shield: ' + (', '.join(T.god_shield(m)) or 'NO player model')]
+    aid += ['cheat: ' + a for a in T.cheat_map(m)]
+    for r in hp._apply_spawn_weapons(m, C2_GAME, {'groups': [[C2_CARBINE]]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in rep:
+        print('   %-30s %-52s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_camo2(dst)
+    log({'event': 'staged', 'kind': 'camo2', 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
+         'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_camo2(dst):
+    m = open_quiet(dst, C2_GAME, readonly=True)
+    reg = registry(C2_GAME)
+    out = {'models with Active Camo Always On': _camo_models(m, reg)}
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    orders = m.follow_all(base, [H2_ORDERS[0]], [H2_ORDERS[1]], 'all')
+    camo_orders = {i for i, o in enumerate(orders) if m.u32(o + H2_ORDER_FLAGS) >> H2_CAMO_BIT & 1}
+    out['orders with the Active Camo bit'] = sorted(onames[i] for i in camo_orders)
+    brute_idx = {i for i, n in enumerate(cnames) if n.startswith('brute')}
+    hit = []
+    for name, sq in zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')):
+        o = _i16(m, sq + SQ2_ORDER)
+        if _i16(m, sq + SQ2_CHAR) in brute_idx and o in camo_orders:
+            hit.append(name)
+        if name in (C2_BRUTES, C2_SWARM):
+            locs = m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all')
+            out[name] = '%d / %d x %s, squad group %d, order %s, %d locations at %s (reference frames %s), swarm counts %s, placement scripts %s' % (
+                _i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2), cnames[_i16(m, sq + SQ2_CHAR)], _i16(m, sq + SQ2_GROUP),
+                onames[o] if o >= 0 else 'none', len(locs),
+                ['(%.0f, %.0f, %.0f)' % struct.unpack_from('<fff', m.data, l + 0x4) for l in locs],
+                [_i16(m, l + 0x10) for l in locs], [_i16(m, l + LOC2_SWARM) for l in locs],
+                [bytes(m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32]).split(b'\0')[0].decode('latin-1') for l in locs])
+    out['Brute squads whose initial order cloaks'] = hit
+    out['scripts %s wakes' % C2_SCRIPT] = _h2_wakes(m, C2_SCRIPT)
+    for k, v in out.items():
+        print('   read back %-44s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -1757,7 +2115,9 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'rof': (stage_rof, 'Halo: Reach, ONI: Sword Base again: tests 2b (countable rates), 8 again, 9'),
          'arena': (stage_arena, 'Halo: Reach, Lone Wolf: test 2c, stations (no allies, enemies that stand still)'),
          'h4b': (stage_h4b, 'Halo 4, Requiem again: test 7c follow-up (does the gun misfire at all)'),
-         'lead': (stage_lead, 'Halo: Reach, Lone Wolf again: test 6, lead time on Banshees that fly a fixed line')}
+         'lead': (stage_lead, 'Halo: Reach, Lone Wolf again: test 6, lead time on Banshees that fly a fixed line'),
+         'camo3': (stage_camo3, 'Halo 3, Cortana: test A, does the model flag cloak a biped and the Infection Form'),
+         'camo2': (stage_camo2, 'Halo 2, Gravemind: test B, does the model flag cloak on its own')}
 
 
 def observe(argv):
