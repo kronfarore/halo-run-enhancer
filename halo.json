@@ -148,7 +148,7 @@
 			"07b": {
 				"name": "High Charity",
 				"humans": false,
-				"enemies": ["Brute", "Bugger", "Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Jackal"],
+				"enemies": ["Brute", "Bugger", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Jackal"],
 				"weapons": ["Energy Blade", "Magnum", "Needler", "Plasma Pistol", "Battle Rifle", "Beam Rifle", "Brute Plasma Rifle", "Covenant Carbine", "Plasma Rifle", "Shotgun", "SMG", "Sniper Rifle", "Flak Cannon", "Rocket Launcher", "Brute Shot"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
