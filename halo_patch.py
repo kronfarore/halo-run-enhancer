@@ -3551,9 +3551,21 @@ def _apply_ladder(m, game, registry, up, down):
         # draws its new variant by these weights (the species' real mix), and a variant
         # that never spawns is no target -- the empty Armed slots are in the palette
         # until the Armed pass, which runs after the skulls, fills them.
+        # Squads the scripts seat in a vehicle or turret (vehicle_load_magic; enemy_count's
+        # 'bound') are CREWS: not moved, and no weight for the target draw. Halo 1 squads
+        # carry no vehicle index, so the script reference is the only crew marker, and
+        # this branch never read it: on Assault on the Control Room 'Thunderstorm: Elite'
+        # rewrote 17 entries in 14 of the 23 seated squads, all 11 pilots among them, into
+        # Hunters, whose animation graph has no driver seat (review U5 part 3, SK2). The
+        # PLAIN rule -- a seated squad never moves -- is what the card promises ("vehicle
+        # crews stay"); the later games' finer rule (held only when the target species
+        # cannot take the seat) would need a seat table for Halo 1.
+        seated = {s['off'] for s in ec.h1_squads(m) if s['bound']}
         used = {}
         for e in m.follow_all(scnr_base, [ec.H1_ENCOUNTERS], [ec.H1_ENC_SZ], 'all'):
             for sq in m.follow_all(e, [ec.H1_SQUADS], [ec.H1_SQ_SZ], 'all'):
+                if sq in seated:
+                    continue
                 a = i16(sq + ec.H1_ACTOR)
                 locs = m.follow_all(sq, [ec.H1_LOCS], [ec.H1_LOC_SZ], 'all')
                 for loc in locs or [None]:
@@ -3590,6 +3602,8 @@ def _apply_ladder(m, game, registry, up, down):
                 note(units[a], units[t])
         for e in m.follow_all(scnr_base, [ec.H1_ENCOUNTERS], [ec.H1_ENC_SZ], 'all'):
             for sq in m.follow_all(e, [ec.H1_SQUADS], [ec.H1_SQ_SZ], 'all'):
+                if sq in seated:
+                    continue            # a crew the scripts seat: left as it is (SK2)
                 h1(sq + ec.H1_ACTOR)
                 for loc in m.follow_all(sq, [ec.H1_LOCS], [ec.H1_LOC_SZ], 'all'):
                     h1(loc + ec.H1_LOC_ACTOR)
