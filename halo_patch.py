@@ -3224,7 +3224,10 @@ def _apply_fog(m, game, registry):
                 struct.pack_into('<H', m.data, sd + misc, _FOG_H3_DISABLED)
             hidden.append(_short_name(name))
         if not hidden:
-            return [{**ref, 'ok': False, 'reason': 'no motion sensor widget in this map'}]
+            # `out +`, as the Halo 2 branch does: Halo 3's Sensor Origin write above is
+            # already in the map, and its row was dropped with the failure (review U5
+            # part 3, the skulls reader's note)
+            return out + [{**ref, 'ok': False, 'reason': 'no motion sensor widget in this map'}]
         out.append({**ref, 'tag': 'chdt *', 'field': 'Motion sensor Unit Misc State',
                     'ok': True, 'old': 'as the map defines',
                     'new': 'only while disabled: ' + ', '.join(sorted(set(hidden)))

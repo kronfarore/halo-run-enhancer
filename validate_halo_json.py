@@ -215,6 +215,40 @@ def check_structure():
                     report(f'{label}: affected_by_skull names unknown skull {nm!r} '
                            f'(known: {", ".join(sorted(skulls)) or "none"})')
 
+        # 2b. ...and a card the Eyepatch skull neutralises SAYS so. Eyepatch zeroes the aim
+        #     assist of every weapon (halo_patch._apply_eyepatch: _AIM_ASSIST_FIELDS at the
+        #     weap root, the same and Autoaim Stick Angle in Halo 4's Aim Assist Modes) and
+        #     runs before the card ops, so a card that multiplies one of those fields does
+        #     nothing while the skull is in force; `affected_by_skull` is what puts the
+        #     warning on the card. 68 Magnetism / Autoaim cards carried it and the 20 of
+        #     the ten weapons added later did not (review U5 part 3, the skulls reader's
+        #     first note). Halo 2 names its melee lunge pair 'Magnetism Angle / Range' too:
+        #     the skull zeroes the pair _AIM_ASSIST_NTH names, and only that one counts.
+        eyes = {n for n, e in (DB.get('Skull modifiers') or {}).items()
+                if isinstance(e, dict) and str(e.get('skull') or '').lower() == 'eyepatch'}
+        named = set([abs_] if isinstance(abs_, str) else list(abs_ or ()))
+        if eyes and not (named & eyes) and not card_ignored(eff):
+            hit = set()
+            for g in declared_games(eff):
+                for t in resolve_gamed(eff.get('targets'), g) or ():
+                    if not isinstance(t, dict) or not row_applies(t, g):
+                        continue
+                    f = resolve_gamed(t.get('field'), g)
+                    blk = resolve_gamed(t.get('block'), g)
+                    if blk == hp._AIM_ASSIST_BLOCK[0]:
+                        zeroed = f in hp._AIM_ASSIST_BLOCK[1]
+                    else:
+                        zeroed = (not blk and f in hp._AIM_ASSIST_FIELDS
+                                  and int(resolve_gamed(t.get('nth'), g) or 0)
+                                  == hp._AIM_ASSIST_NTH.get(g, {}).get(f, 0))
+                    if zeroed:
+                        hit.add(f)
+            if hit:
+                report(f'{label}: writes {", ".join(sorted(hit))} -- the Eyepatch skull zeroes '
+                       f'that, so the card does nothing while the skull is in force -- but '
+                       f'carries no "affected_by_skull": {json.dumps(sorted(eyes)[0])} '
+                       f'(no warning on the card)')
+
         # 3. A skull entry needs its "skull" key (that's what the patcher dispatches on).
         if label.startswith('Skull/') and not eff.get('skull'):
             report(f'{label}: skull entry is missing its "skull" key')

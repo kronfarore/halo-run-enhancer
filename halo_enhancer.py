@@ -2387,7 +2387,11 @@ def _is_absent_flood_mod(mod, game):
            and t['damage_row'].get('armour') == 'flood'
            for t in (mod.get('targets') or [])):
         return True
-    who = mod.get('enemy') or mod.get('boss') or ''
+    # A per-enemy SKULL carries its enemy as `skull_enemy` (`enemy` is the slot key of an
+    # enemy card): without it a Flood skull drawn on Halo 3's last levels was still
+    # patched in ODST -- 'Downpour: Carrier Form' would double ai\generic's Body Vitality
+    # there (review U5 part 3, the skulls reader's note; measured harmless on sc100).
+    who = mod.get('enemy') or mod.get('skull_enemy') or mod.get('boss') or ''
     return isinstance(who, str) and who in FLOOD_ENEMIES
 
 
@@ -20921,10 +20925,11 @@ class HaloGUI(QMainWindow):
             'compare between the same tool version. Stays here until the next patch.')
 
     @staticmethod
-    def _debug_mod_round(label, mod):
+    def _debug_mod_round(label, mod, levels_done=0):
         """One mod turned into its own single-effect round, categorized the same
-        way the real draw would slot it (weapon -> player1, enemy/skull -> enemy1,
-        everything else -> wildcard)."""
+        way the real draw would slot it (weapon -> player1, enemy -> enemy1, skull ->
+        skull1 with the duration stamp a drawn skull gets, everything else -> wildcard).
+        `levels_done`: len(run_state.levels), the level the skull's duration counts from."""
         mod = copy.deepcopy(mod)
         round_data = {'player1': {'weapon': None, 'mod': None, 'gained_weapon': None},
                       'player2': {'weapon': None, 'mod': None, 'gained_weapon': None},
@@ -20932,7 +20937,14 @@ class HaloGUI(QMainWindow):
                       'boss1': None, 'boss2': None, 'debug_added': True}
         if mod.get('weapon') or label.startswith('[Player+'):
             round_data['player1'] = {'weapon': mod.get('weapon'), 'mod': mod, 'gained_weapon': None}
-        elif mod.get('enemy') or mod.get('skull') or label.startswith(('[Enemy', '[Skull')):
+        elif mod.get('skull') or label.startswith('[Skull'):
+            # Its own slot and the stamp on_pair_selected gives a drawn skull. Filed under
+            # enemy1 without one, an added skull never expired: collect_effects passes
+            # only skull1 / skull2 through skull_active, and an unstamped skull counts
+            # as active for good (review U5 part 3, the skulls reader's note).
+            round_data['skull1'] = {**mod, '_skull_duration': skull_duration(mod),
+                                    '_skull_level': int(levels_done or 0)}
+        elif mod.get('enemy') or label.startswith('[Enemy'):
             round_data['enemy1'] = mod
         else:
             round_data['wildcard'] = mod
@@ -21055,7 +21067,8 @@ class HaloGUI(QMainWindow):
                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
                 return
             for label, mod in entries:
-                self.run_state.rounds.append(self._debug_mod_round(label, mod))
+                self.run_state.rounds.append(self._debug_mod_round(
+                    label, mod, len(getattr(self.run_state, 'levels', None) or [])))
             self.update_history()
             self.update_status(f"(debug) Added all {len(entries)} effects to the run.")
             return
@@ -21069,7 +21082,8 @@ class HaloGUI(QMainWindow):
             return
         for r in rows:
             label, mod = entries[r]
-            self.run_state.rounds.append(self._debug_mod_round(label, mod))
+            self.run_state.rounds.append(self._debug_mod_round(
+                label, mod, len(getattr(self.run_state, 'levels', None) or [])))
         self.update_history()
         self.update_status("(debug) Added to run: %s" % (
             entries[rows[0]][0] if len(rows) == 1 else '%d effects' % len(rows)))

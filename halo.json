@@ -13145,7 +13145,8 @@
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -13161,7 +13162,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Angle", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -13469,7 +13471,8 @@
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "games": ["Halo Reach"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Falloff Range", "group": "Magnetism", "min": 0, "nth": 0, "games": ["Halo Reach"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "group": "Magnetism", "min": 0, "nth": 0, "games": ["Halo Reach"], "easier_when": "increased" }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -13493,7 +13496,8 @@
 						{ "step": "*1.2", "field": "Autoaim Angle", "group": "Autoaim", "min": 0, "games": ["Halo Reach"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "games": ["Halo Reach"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "group": "Autoaim", "min": 0, "games": ["Halo Reach"], "easier_when": "increased" }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -13950,7 +13954,8 @@
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -13966,7 +13971,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Angle", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -14309,7 +14315,8 @@
 						{ "step": "*1.2", "field": "Magnetism Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -14325,7 +14332,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Angle", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -14594,7 +14602,8 @@
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -14610,7 +14619,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Angle", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -14965,7 +14975,8 @@
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -14981,7 +14992,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Angle", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -15309,7 +15321,8 @@
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -15324,7 +15337,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 4"] },
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -15623,7 +15637,8 @@
 						{ "step": "*1.2","field": "Magnetism Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased"},
 						{ "step": "*1.2","field": "Magnetism Near Falloff Range", "group": "Magnetism", "min": 0, "easier_when": "increased"},
 						{ "step": "*1.2","field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased"}
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -15637,7 +15652,8 @@
 						{ "step": "*1.2","field": "Autoaim Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased"},
 						{ "step": "*1.2","field": "Autoaim Falloff Range", "group": "Autoaim", "min": 0, "easier_when": "increased"},
 						{ "step": "*1.2","field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased"}
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -15894,7 +15910,8 @@
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -15910,7 +15927,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Angle", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -16183,7 +16201,8 @@
 						{ "step": "*1.2", "field": "Magnetism Near Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Magnetism", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Magnetism Angle", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Magnetism Range", "group": "Magnetism", "min": 0, "nth": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Autoaim": {
 					"desc": "How hard the game steers your shots onto a target.",
@@ -16198,7 +16217,8 @@
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 4"] },
 						{ "step": "*1.2", "field": "Autoaim Falloff Range", "block": "Aim Assist Modes", "index": "all", "group": "Autoaim", "min": 0, "games": ["Halo 4"], "easier_when": "increased" },
 						{ "step": "*1.2", "field": "Autoaim Range", "group": "Autoaim", "min": 0, "easier_when": "increased", "games": ["Halo 1"] }
-					]
+					],
+					"affected_by_skull": "Eyepatch"
 				},
 				"Weapon Swap Speed": {
 					"desc": "How fast you bring this weapon up and put it away. *0.5 is twice as fast.",
@@ -29424,32 +29444,32 @@
 			"targets": []
 		},
 		"The Flood": {
-			"desc": "The Flood takes every level: every enemy -- and every ally -- becomes Flood.",
-			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes the Flood (team Flood), on every level for the rest of the run, and your allied encounters do too -- they stay on your side (team Human). A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders; infection forms come in x5 (rank 1) or x10. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
+			"desc": "The Flood takes the level: every enemy -- and every ally -- becomes Flood.",
+			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes the Flood (team Flood), on every level the skull lasts (1 map unless Options -> Skulls says otherwise), and your allied encounters do too -- they stay on your side (team Human). A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders; infection forms come in x5 (rank 1) or x10. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
 			"skull": "faction_flood", "score_points": 4, "duration": 1,
 			"game": ["Halo 1"],
 			"tag": "scnr",
 			"targets": []
 		},
 		"Guardians of the Galaxy": {
-			"desc": "The Sentinels guard every level: every enemy -- and every ally -- becomes a Sentinel. On 343 Guilty Spark and The Library they stay on your side unless Schism is active.",
-			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes Sentinels (team Sentinel), on every level for the rest of the run, and your allied encounters do too -- they stay on your side (team Human). ON c10 (343 GUILTY SPARK) AND c20 (THE LIBRARY) THE LEVEL SCRIPT ALLIES TEAM SENTINEL WITH THE PLAYER, so the converted enemies stay on your side there unless Schism is active (which turns them): The Library then has almost no hostile encounter left. The user's design (2026-10-06, reaffirmed 2026-11-06, review U3 C1); enemy_count counts them as allies there. A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
+			"desc": "The Sentinels guard the level: every enemy -- and every ally -- becomes a Sentinel. On 343 Guilty Spark and The Library they stay on your side unless Schism is active.",
+			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes Sentinels (team Sentinel), on every level the skull lasts (1 map unless Options -> Skulls says otherwise), and your allied encounters do too -- they stay on your side (team Human). ON c10 (343 GUILTY SPARK) AND c20 (THE LIBRARY) THE LEVEL SCRIPT ALLIES TEAM SENTINEL WITH THE PLAYER, so the converted enemies stay on your side there unless Schism is active (which turns them): The Library then has almost no hostile encounter left. The user's design (2026-10-06, reaffirmed 2026-11-06, review U3 C1); enemy_count counts them as allies there. A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
 			"skull": "faction_sentinel", "score_points": 4, "duration": 1,
 			"game": ["Halo 1"],
 			"tag": "scnr",
 			"targets": []
 		},
 		"The Great Journey": {
-			"desc": "The Covenant holds every level: every enemy -- and every ally -- becomes Covenant.",
-			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes Covenant (team Covenant), on every level for the rest of the run, and your allied encounters do too -- they stay on your side (team Human). A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
+			"desc": "The Covenant holds the level: every enemy -- and every ally -- becomes Covenant.",
+			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes Covenant (team Covenant), on every level the skull lasts (1 map unless Options -> Skulls says otherwise), and your allied encounters do too -- they stay on your side (team Human). A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
 			"skull": "faction_covenant", "score_points": 4, "duration": 1,
 			"game": ["Halo 1"],
 			"tag": "scnr",
 			"targets": []
 		},
 		"Insurrection": {
-			"desc": "Rebel humans hold every level: every enemy becomes a Marine fighting you.",
-			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes hostile humans (Betrayal's Flood team, or the first faction team no other active skull uses), on every level for the rest of the run, and your allied encounters do too -- they stay on your side (team Human). A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
+			"desc": "Rebel humans hold the level: every enemy becomes a Marine fighting you.",
+			"debug_desc": "Halo 1 only (h1_species_swap.apply_factions). Every enemy encounter becomes hostile humans (Betrayal's Flood team, or the first faction team no other active skull uses), on every level the skull lasts (1 map unless Options -> Skulls says otherwise), and your allied encounters do too -- they stay on your side (team Human). A replaced species takes the same place in the faction's ladder (Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection 1, carrier 2, combat Human 3, combat Elite 4; Sentinels and humans by rank) and keeps its rank inside it, on the Incursion cards' ladders. Several faction skulls SPLIT the encounters between them (seeded, balanced by actors), so the factions fight each other. Left alone: scripted set pieces, squads the scripts seat in a dropship or vehicle, encounters mixing sides or holding a story character. Runs first of the 'who is what' passes: then Thunderstorm / Downpour, the Incursion cards (which still bring their species back), Betrayal / Schism (Schism turns the non-human allies this skull makes), the Armed cards. While it is active, the other factions' cards leave the pool and this faction's are offered on every level.",
 			"skull": "faction_human", "score_points": 4, "duration": 1,
 			"game": ["Halo 1"],
 			"tag": "scnr",
@@ -29500,7 +29520,8 @@
 		},
 		"Assassins: Jackal": {
 			"desc": "Jackals spawn cloaked.",
-			"debug_desc": "Assassins for one enemy type: its characters spawn cloaked. Halo 1: actor variant Flags bit 4 'Active Camouflage' (how the stealth Elites ship). Halo 2: no character field -- bit 6 'Active Camo' on the INITIAL order of every squad fielding this enemy (scnr Orders); orders are shared, so another species on the same order cloaks too, and a script order change or order ending drops it. Halo 3 on: the character's model (char -> Unit -> Model), hlmt Flags 'Active Camo Always On' -- per model, so every rank and anyone wearing that model; no shipped model sets it, UNTESTED in game. Any value switches it on.",
+			"desc_overrides": {"Halo Reach": "Jackals and Skirmishers spawn cloaked: in Reach they wear one model.", "Halo 4": "Jackals spawn cloaked."},
+			"debug_desc": "Assassins for one enemy type: its characters spawn cloaked. Halo 1: actor variant Flags bit 4 'Active Camouflage' (how the stealth Elites ship). Halo 2: no character field -- bit 6 'Active Camo' on the INITIAL order of every squad fielding this enemy (scnr Orders); orders are shared, so another species on the same order cloaks too, and a script order change or order ending drops it. Halo 3 on: the character's model (char -> Unit -> Model), hlmt Flags 'Active Camo Always On' -- per model, so every rank and anyone wearing that model; no shipped model sets it, UNTESTED in game. Any value switches it on. REACH: every Jackal and Skirmisher character wears ONE biped and model (objects\\characters\\jackal\\jackal), so the flag cloaks both and no tag pattern can part them; that is why there is no Skirmisher skull of this kind.",
 			"skull": "assassins", "score_points": 4, "duration": 2,
 			"enemy": "Jackal",
 			"game": ["Halo 1", "Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
