@@ -5554,6 +5554,7 @@ class ModifierDatabase:
         self.__dict__.pop('_port_memo', None)
         self.__dict__.pop('_port_missing', None)
         self.__dict__.pop('_port_pending_done', None)
+        self.forget_ladder_levels()             # the same maps may have been rebuilt
 
     def port_card_ok(self, card, mission_id):
         """False for a port card whose tag (any part) the level's map lacks.
@@ -5971,11 +5972,20 @@ class ModifierDatabase:
         A per-enemy skull (Assassins / Thunderstorm / Downpour: <enemy>) is offered only
         on a level that fields that enemy, never once the enemy has vanished from the
         run (vanished_enemies), and Thunderstorm and Downpour exclude each other for the
-        same enemy (user, 2026-10-05)."""
+        same enemy (user, 2026-10-05).
+
+        A Thunderstorm / Downpour is dealt only where the ladder can move its enemy on
+        THIS level (ladder_can_move; review U5 part 3, SK4). "The level lists the enemy"
+        did not ask whether there is a tier to move it to: 'Thunderstorm: Elite' was
+        dealt on The Pillar of Autumn, where no Hunter spawns -- the patch logged a skip
+        row, the skull's points were paid and every Elite card left the pool. Where the
+        level's map has not been read the lists decide, as before; the skull may still
+        be in force on the next level, where the same question is asked again."""
         active = set(active_names or ())
         here = set((self.mission_enemies.get(mission_id) or {}).get('enemies') or ()) \
             if mission_id else None
-        gone = self.vanished_enemies(active)
+        gone = self.vanished_enemies(active, game, mission_id)
+        can = self.ladder_can_move(mission_id) if mission_id else None
         taken = {(self.skull_kind(n), self.skull_enemy(n)) for n in active}
 
         disabled = {str(x).lower() for x in (CONFIG.get('skull_disabled') or ())}
@@ -5991,6 +6001,9 @@ class ModifierDatabase:
             if (here is not None and enemy not in here) or enemy in gone:
                 return False
             kind = str(m.get('skull') or '').lower()
+            way = self.LADDER_WAY.get(kind)
+            if way and can is not None and enemy not in can[way]:
+                return False
             other = {'thunderstorm': 'downpour', 'downpour': 'thunderstorm'}.get(kind)
             return not (other and (other, enemy) in taken)
         available = [m for m in self.filter_blacklisted(self.skull_pool, blacklist, game)
@@ -6027,15 +6040,119 @@ class ModifierDatabase:
             out.update(self.FACTION_TYPES.get(self.skull_kind(n), ()))
         return out
 
-    def vanished_enemies(self, active_names):
+    #: skull kind -> the key of ladder_can_move / halo_patch.ladder_view it is asked under
+    LADDER_WAY = {'thunderstorm': 'up', 'downpour': 'down'}
+
+    def _skull_card(self, name):
+        """The built skull card of this name (its games parsed), or None."""
+        by = self.__dict__.get('_skull_by_name')
+        if by is None:
+            by = self._skull_by_name = {m.get('name'): m for m in self.skull_pool}
+        return by.get(name)
+
+    def ladder_can_move(self, mission_id, scan=False):
+        """{'up': set, 'down': set} -- the enemy families a Thunderstorm / a Downpour moves
+        on this level -- or None while that is not known.
+
+        The patcher's own answer, read from the level's patch baseline (halo_patch.
+        ladder_view: the palette, team, spawn, seat and residency gates _apply_ladder
+        uses). Neither the skulls' names nor the Missions lists can give it: The Pillar
+        of Autumn lists Elites and its palette holds a Hunter that never spawns, so
+        'Thunderstorm: Elite' moves nobody there, and the all-enemies baselines hold
+        species no list names (review U5 part 3, SK4).
+
+        Opening a map takes seconds, so -- like ports_on_level -- the answer is kept on
+        DISK against the map's stamp and is only ever read from the map with `scan`
+        (prewarm_ladder_level, behind a progress dialog). Without it an unread level
+        answers None rather than block the GUI, and so does a map that cannot be read:
+        the callers then decide by the lists, as they did before."""
+        memo = self.__dict__.setdefault('_ladder_memo', {})
+        if mission_id in memo and (memo[mission_id] is not None or not scan):
+            return memo[mission_id]
+        game = self.mission_games.get(mission_id)
+        out = None
+        try:
+            src = self._pool_src(game, mission_id) if game else None
+            if src is not None and os.path.isfile(str(src)):
+                import halo_patch
+                # the answer depends on the map AND on the ladder's tables: the version
+                # in the key retires every remembered answer when those change
+                ck = '%s|%s|ladder|v%d' % (game, mission_id, halo_patch.LADDER_VIEW_VERSION)
+                ent = _pool_disk().get(ck)
+                stamp = _pool_stamp(src) if scan else pool_stamp_known(src)
+                val = ent.get('value') if (isinstance(ent, dict) and stamp is not None
+                                           and ent.get('stamp') == stamp) else None
+                if not isinstance(val, dict) and scan:
+                    val = halo_patch.ladder_view(
+                        halo_patch.open_map(src, game, readonly=True), game)
+                    if isinstance(val, dict):       # only a SUCCESSFUL read is remembered
+                        stamped_put(ck, src, val)
+                if isinstance(val, dict) and isinstance(val.get('up'), list) \
+                        and isinstance(val.get('down'), list):
+                    out = {'up': set(val['up']), 'down': set(val['down'])}
+        except (Exception, SystemExit) as e:        # reach_pools exits on a map with no zone tag
+            print("species-ladder check of %s failed, not cached: %s" % (mission_id, e))
+            out = None
+        if out is None and scan:
+            self.__dict__.setdefault('_ladder_failed', set()).add(mission_id)
+        memo[mission_id] = out
+        return out
+
+    def ladder_level_pending(self, mission_id, active_names=()):
+        """Would a draw on this level have to READ its map to know what the ladder can
+        move? Only when a Thunderstorm / Downpour is in force or could be dealt, the
+        answer is not remembered, and a read has not already failed this session."""
+        game = self.mission_games.get(mission_id)
+        if not game or mission_id in self.__dict__.get('_ladder_failed', ()):
+            return False
+        disabled = {str(x).lower() for x in (CONFIG.get('skull_disabled') or ())}
+        live = any(self.skull_kind(n) in self.LADDER_WAY for n in active_names or ())
+        dealt = any(str(m.get('skull') or '').lower() in self.LADDER_WAY
+                    and str(m.get('skull') or '').lower() not in disabled
+                    and self._game_ok(m, game) for m in self.skull_pool)
+        if not (live or dealt):
+            return False
+        return self.ladder_can_move(mission_id) is None
+
+    def prewarm_ladder_level(self, mission_id):
+        """Read the level's map for ladder_can_move (no Qt: run it through run_busy)."""
+        self.ladder_can_move(mission_id, scan=True)
+
+    def forget_ladder_levels(self):
+        """Drop the per-session memo (Options changed: the maps may have been rebuilt)."""
+        self.__dict__.pop('_ladder_memo', None)
+        self.__dict__.pop('_ladder_failed', None)
+
+    def vanished_enemies(self, active_names, game=None, mission_id=None):
         """Enemy types no longer in the run's levels: moved away by an active Thunderstorm
         or Downpour with nothing moved INTO them -- no Thunderstorm on the tier below and
         no Downpour on the tier above (user, 2026-10-05: their cards leave the pool;
-        cards already drawn stay). Ladder by halo_patch._TS_FAMILIES."""
+        cards already drawn stay). Ladder by halo_patch._TS_FAMILIES.
+
+        WHERE the skull is asked matters (review U5 part 3, SK4). From the names alone an
+        enemy vanished on levels and in games where its skull does nothing:
+          `game`        a skull whose card is not offered in this game is excluded from
+                        the patch there and counts for nothing. A Halo 1 faction skull
+                        kept in force past Halo 1 (Options -> Skulls, "rest of the
+                        run") emptied the later games' enemy pools: Cairo Station 147
+                        cards -> 34.
+          `mission_id`  a Thunderstorm / Downpour counts only where the ladder can move
+                        its enemy on THIS level (ladder_can_move). 'Thunderstorm: Elite'
+                        on The Pillar of Autumn moves nobody, and took all 33 Elite cards
+                        out of the pool there. While the level's map has not been read
+                        the skull counts, as it did before."""
         import halo_patch
         fams = {f: (fac, tier) for f, fac, tier, _w in halo_patch._TS_FAMILIES}
-        up = {self.skull_enemy(n) for n in active_names or () if self.skull_kind(n) == 'thunderstorm'}
-        down = {self.skull_enemy(n) for n in active_names or () if self.skull_kind(n) == 'downpour'}
+        names = [n for n in active_names or ()
+                 if game is None or self._skull_card(n) is None
+                 or self._game_ok(self._skull_card(n), game)]
+        can = self.ladder_can_move(mission_id) if mission_id else None
+
+        def moved(kind):
+            way = self.LADDER_WAY[kind]
+            return {self.skull_enemy(n) for n in names if self.skull_kind(n) == kind
+                    and (can is None or self.skull_enemy(n) in can[way])}
+        up, down = moved('thunderstorm'), moved('downpour')
         gone = set()
         for e in (up | down) - set(halo_patch._TS_NEVER_MOVED):
             if e not in fams:
@@ -6046,7 +6163,7 @@ class ModifierDatabase:
             if not refill:
                 gone.add(e)
         # Halo 1 faction skulls: every other faction's types are gone from the run
-        facs = {self.skull_kind(n) for n in active_names or ()} & set(self.FACTION_TYPES)
+        facs = {self.skull_kind(n) for n in names} & set(self.FACTION_TYPES)
         if facs:
             keep = {t for f in facs for t in self.FACTION_TYPES[f]}
             gone |= {t for ts in self.FACTION_TYPES.values() for t in ts} - keep
@@ -18435,8 +18552,10 @@ class HaloGUI(QMainWindow):
         return 'Betrayal' in active_skull_names(self.run_state)
 
     def _vanished(self):
-        """Enemy types an active Thunderstorm / Downpour took out of the run."""
-        return self.db.vanished_enemies(active_skull_names(self.run_state))
+        """Enemy types an active Thunderstorm / Downpour took out of THIS level."""
+        mid = self.run_state.mission_id
+        return self.db.vanished_enemies(active_skull_names(self.run_state),
+                                        self.db.get_game_for_mission(mid), mid)
 
     # The Armed-card offer counter (_armed_offered / _note_armed_offered) lives on
     # RunEnhancer, which owns _run_weapons; a copy here called a _run_weapons this
@@ -19846,6 +19965,23 @@ class HaloGUI(QMainWindow):
         except Exception as e:
             print(f"game pool warm-up failed: {e}")
 
+    def _ensure_ladder_level(self):
+        """Before a draw: which enemies a Thunderstorm / Downpour can move on this level is
+        read from its map (db.ladder_can_move; review U5 part 3, SK4). Once per map,
+        behind a progress bar, and only when such a skull is in force or could be dealt;
+        silent once the answer is remembered and never fatal -- unread, the skull pool
+        and the enemy pool decide by the level's list, as before."""
+        try:
+            mid = self.run_state.mission_id
+            if not self.db.ladder_level_pending(mid, active_skull_names(self.run_state)):
+                return
+            name = self.db.mission_enemies.get(mid, {}).get('name', mid)
+            run_busy(self, lambda: self.db.prewarm_ladder_level(mid),
+                     "Reading the map",
+                     "Reading which enemies the species skulls can move on %s" % name)
+        except Exception as e:
+            print(f"species-ladder warm-up failed: {e}")
+
     def _ensure_map_pools(self, mission_id):
         """Read what this level can grant, behind a progress dialog when it is slow.
 
@@ -20208,6 +20344,7 @@ class HaloGUI(QMainWindow):
             return
         self._ensure_port_levels()
         self._ensure_game_pools()
+        self._ensure_ladder_level()
 
         if self.run_state.phase == 'player1_turn':
             player = 'player1'
@@ -21997,8 +22134,10 @@ class RunEnhancer:
         return 'Betrayal' in active_skull_names(self.run_state)
 
     def _vanished(self):
-        """Enemy types an active Thunderstorm / Downpour took out of the run."""
-        return self.db.vanished_enemies(active_skull_names(self.run_state))
+        """Enemy types an active Thunderstorm / Downpour took out of THIS level."""
+        mid = self.run_state.mission_id
+        return self.db.vanished_enemies(active_skull_names(self.run_state),
+                                        self.db.get_game_for_mission(mid), mid)
 
     def _armed_offered(self):
         rs = getattr(self, 'run_state', None)

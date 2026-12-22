@@ -3436,6 +3436,10 @@ _TS_NEVER_MOVED = ('Bugger',)
 # reports it (ladder_view 'unfiled').
 _TS_OUTSIDE = ('sentinel', 'engineer', 'knight', 'pawn', 'bishop', 'juggernaut',
                'ambient_life')
+# The enhancer keeps ladder_view's answer on DISK per map (ModifierDatabase.
+# ladder_can_move): bump this whenever the answer can change for an unchanged map -- a row
+# or word of _TS_FAMILIES, _TS_NEVER_MOVED, _TS_PREFER, the seat rules, a gate.
+LADDER_VIEW_VERSION = 1
 _TS_PREFER = {'Halo 3': 'Brute', 'Halo 3: ODST': 'Brute'}
 _TS_RANKS = ('minor', 'major', 'ultra', 'captain', 'general', 'zealot', 'ranger', 'spec_ops',
              'stealth', 'commander', 'chieftain', 'heavy', 'sniper', 'officer')
