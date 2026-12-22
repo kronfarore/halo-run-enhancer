@@ -277,7 +277,8 @@ GAMED_CONSTRAINT_KEYS = ('field', 'of', 'block', 'index')
 # (animation lengths, placement shares, the Brute equipment drop, ability tuning ...).
 PSEUDO_ROWS = ('reload_anim', 'swap_anim', 'berserk_anim', 'sword_drain', 'morph_anim',
                'infect_anim', 'move_speed', 'squad_count', 'species_swap', 'camo',
-               'damage_row', 'map_swap', 'map_equip', 'equip_drop', 'sprint')
+               'damage_row', 'map_swap', 'map_equip', 'equip_drop', 'sprint',
+               'function_output')
 
 
 def card_ignored(eff):
@@ -1808,6 +1809,55 @@ def check_slow():
                    f'(halo_enhancer.SLOW_SPEED_STEP)')
 
 
+def check_functions():
+    """18. A `function_output` row scales the output of one of the tag's own object
+    functions (halo_patch.function_outputs), which no plugin field names. Reported: a
+    game the row applies in and the patcher has no function layout for; a tag that is
+    on a baseline without that function; and a function whose two output bounds are
+    both 0 under a multiplier -- the same dead pick rule 12 finds on a field."""
+    for label, eff, _w in iter_effects():
+        if not isinstance(eff, dict) or card_ignored(eff):
+            continue
+        for _where, t in _rows(eff):
+            name = t.get('function_output') if isinstance(t, dict) else None
+            if not name:
+                continue
+            for g in declared_games(eff):
+                if not row_applies(t, g) or g not in MAPS:
+                    continue
+                if g not in hp.FUNCTION_GAMES:
+                    report(f'{label} [{g}]: a "function_output" row applies here, and the '
+                           f'patcher maps object functions for '
+                           f'{", ".join(hp.FUNCTION_GAMES)} only')
+                    continue
+                tag = resolve_gamed(t.get('tag'), g) or resolve_gamed(eff.get('tag'), g)
+                if not isinstance(tag, str):
+                    continue
+                cls, tpath = hm.split_tag(tag)
+                tp = plugin(g, cls)
+                seen_tag, rows = False, []
+                for _mn, fn in map_paths(g):
+                    try:
+                        m = hp.open_map(fn, g, readonly=True)
+                    except Exception:
+                        continue
+                    if any(m.find_tags(cls, part.strip()) for part in tpath.split(' & ')):
+                        seen_tag = True
+                        rows = hp.function_outputs(m, g, cls, tpath, tp, name)
+                    del m
+                    if seen_tag:
+                        break
+                if not seen_tag:
+                    continue                # the tag is on no baseline: rule "0 maps"
+                if not rows:
+                    report(f'{label} [{g}]: no object function {name!r} on {tag}')
+                    continue
+                st = hm.parse_operator(t.get('step')) if isinstance(t.get('step'), str) else None
+                if st and st[0] == 'mul' and all(lo == 0 and hi == 0 for _l, lo, hi, _o in rows):
+                    report(f'{label} [{g}]: DEAD BY VALUE -- function {name!r} puts out '
+                           f'0 .. 0 and the row multiplies it')
+
+
 def check_scores():
     """SCORES -- the metagame score rescale (scoredb_patch): every offered enemy-effect name
     of the four enemy groups must fall in a score category (weight > 0), and every Boss /
@@ -1851,6 +1901,7 @@ if __name__ == '__main__':
         print(f'inherited layout checks: {len(problems) - n_before} problem(s)')
         check_resolution()
         check_slow()
+        check_functions()
     else:
         print(f'  (skipping resolution checks — plugins not found at {PLUGINS})')
     print(f'\n===== {len(problems)} problem(s) =====')

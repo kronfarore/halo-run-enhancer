@@ -12684,14 +12684,13 @@
 					]
 				},
 				"Heat Per Round": {
-					"skip_games": ["Halo Reach"],
-					"dead_by_value": {"Halo Reach": "[Heat Generated Per Round] *0.8 on 0.0"},
+					"note": "Reach: the Plasma Repeater ships Heat Generated Per Round 0 and takes its heat per shot from an object function on its own tag, heat_generated_per_round (input: the weapon's heat; a constant, output 0.03 .. 0.03). The field row multiplied the 0 and the card was gated out of Reach; the Reach row scales the function's output instead (`function_output`, halo_patch.scale_function_output; user, 2026-12-22: 'worth building. Heat is an integral system of the weapon'). No other weapon in Reach and none in Halo 4 uses such a function. Not seen in game yet.",
 					"desc": "Heat Generated Per Round",
 					"game": ["Halo Reach", "Halo 1", "Halo 2"],
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater", "Halo 1": "weap weapons\\plasma repeater\\plasma repeater", "Halo 2": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater" },
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Generated Per Round", "block": "Barrels", "index": 0, "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0.8", "field": "Heat Per Round (function)", "function_output": "heat_generated_per_round", "min": 0, "easier_when": "decreased", "games": ["Halo Reach"] },
 						{ "step": "*0.8", "field": "Heat Generated Per Round", "block": "Triggers", "easier_when": "decreased", "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Heat Generated Per Round", "block": "Barrels", "easier_when": "decreased", "games": ["Halo 2"] }
 					]

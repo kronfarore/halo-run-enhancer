@@ -1031,6 +1031,84 @@ def sync_h1_trigger_rates(m):
     return rows
 
 
+# ---- object functions (a `function_output` row) ------------------------------------
+# A weapon's object functions (tag block `Functions`, 0x40 bytes an element in Reach)
+# turn one of its own values -- heat, age, a firing state -- into another the engine
+# reads by name. The Reach Plasma Repeater ships `Heat Generated Per Round` 0 and names
+# the function `heat_generated_per_round` in the stringid beside it (plugin: "function
+# value sets the amount of heat to add to the weapon each tick the barrel is firing"),
+# so its heat per shot is that function's output and no field row can reach it (review
+# U5 follow-up, item 35; user, 2026-12-22: 'worth building. Heat is an integral system
+# of the weapon'). No other weapon in Reach and none in Halo 4 uses it.
+#
+# The function data: byte 0 the type, byte 1 flags, two unused bytes, then two floats,
+# the LOWER and UPPER bound the function's shape is mapped into -- read off all 80
+# weapon functions of Winter Contingency: 0 / 1 on every plain one, 0.5 / 1 on the two
+# barrel-spin functions, 0.06 / 0.25 on the repeater's heat_loss, and 0.03 / 0.03 on
+# heat_generated_per_round, a constant (type 1). Scaling both bounds scales the output
+# whatever the shape is.
+FUNCTION_GAMES = ('Halo Reach',)
+_FN_EXPORT, _FN_DATA, _FN_DATA_PTR = 0x8, 0x18, 0xC
+
+
+def function_outputs(m, game, cls, path, plugin, name):
+    """[(tag leaf, lower bound, upper bound, offset of the function data)] for every
+    tag matching (cls, path) that exports the object function `name`. [] where the game
+    is not mapped, the map cannot resolve stringids, or no tag has the function."""
+    if (str(game).strip() not in FUNCTION_GAMES or plugin is None
+            or not hasattr(m, 'resolve_stringid')):
+        return []
+    probe = plugin.find('Minimum Value', 'Functions', 0)
+    if not probe:
+        return []
+    out = []
+    for part in str(path).split(' & '):
+        for tpath, tbase in m.find_tags(cls, part.strip()):
+            for el in m.follow_all(tbase, probe['block_offsets'], probe.get('block_sizes'), 'all'):
+                if m.resolve_stringid(m.u32(el + _FN_EXPORT)) != name:
+                    continue
+                size = m.i32(el + _FN_DATA)
+                off = m.data2off(m.u32(el + _FN_DATA + _FN_DATA_PTR))
+                if off is None or size < 12:
+                    continue
+                lo, hi = struct.unpack_from('<2f', m.data, off + 4)
+                out.append((tpath.rsplit('\\', 1)[-1], lo, hi, off))
+    return out
+
+
+def scale_function_output(m, game, cls, path, plugin, name, oper, val, cmin=None, cmax=None):
+    """Apply an operator to both output bounds of the object function `name` on every
+    tag matching (cls, path). Result rows like apply_field's: old / new are the lower
+    bound (the two are equal on the one function that uses this today)."""
+    ref = f"{cls} {path}"
+    if str(game).strip() not in FUNCTION_GAMES:
+        return [{'tag': ref, 'ok': False,
+                 'reason': 'function rows are mapped for %s only' % ', '.join(FUNCTION_GAMES)}]
+    rows = function_outputs(m, game, cls, path, plugin, name)
+    if not rows:
+        return [{'tag': ref, 'ok': False,
+                 'reason': f"no object function '{name}' on this tag in this map"}]
+    out, done = [], set()
+    for leaf, lo, hi, off in rows:
+        if off in done:
+            continue                    # two tags sharing one function block
+        done.add(off)
+        new = []
+        for v in (lo, hi):
+            n = hm.OP_FUNCS[oper](v, val)
+            if cmin is not None:
+                n = max(n, float(cmin))
+            if cmax is not None:
+                n = min(n, float(cmax))
+            new.append(float(n))
+        struct.pack_into('<2f', m.data, off + 4, *new)
+        r = {'tag': f"{cls} {leaf}", 'ok': True, 'old': lo, 'new': new[0]}
+        if (new[0], new[1]) == (lo, hi):
+            r.update(skip=True, reason='already at this value')
+        out.append(r)
+    return out
+
+
 def _apply_derived(m, cls, path, effect_name, op, plugin):
     """Write a derived field (the sum of its source fields' CURRENT values) into every
     tag matching (cls, path), through the parser's own per-tag read and write: every
@@ -11884,6 +11962,17 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 else:
                     r.update(ok=False, reason=rep.get('reason', 'enemy count failed'))
                 results.append(r)
+                continue
+            if op.get('function_output'):
+                # The output of one of the tag's own object functions (the Reach Plasma
+                # Repeater's heat per shot): not a plugin field, see function_outputs.
+                parsed = hm.parse_operator(op.get('op_str'))
+                if not parsed:
+                    results.append({**base, 'ok': False, 'reason': 'blank/invalid operator'})
+                    continue
+                for r in scale_function_output(m, game, cls, path, plugin, op['function_output'],
+                                               parsed[0], parsed[1], op.get('min'), op.get('max')):
+                    results.append({**base, **r})
                 continue
             if (op.get('reload_anim') or op.get('swap_anim') or op.get('berserk_anim')
                     or op.get('morph_anim') or op.get('infect_anim')):

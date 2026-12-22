@@ -8187,6 +8187,18 @@ class MagnitudeEditorDialog(QDialog):
                 return f'{n} equipment placements on this level  (+0.1 = 10% of them per pick)'
             except Exception:
                 return "percentage of the level's equipment placements"
+        if target.get('function_output'):
+            # Not a plugin field: the output of one of the tag's own object functions
+            # (halo_patch.function_outputs) -- the Reach Plasma Repeater's heat per shot.
+            try:
+                rows = self._hp.function_outputs(m, self.game, cls, path, self.registry.get(cls),
+                                                 target['function_output'])
+                if not rows:
+                    return "— no function '%s' on this map" % target['function_output']
+                return '  '.join(('%g' % lo if lo == hi else '%g .. %g' % (lo, hi)) + ' (%s)' % leaf
+                                 for leaf, lo, hi, _off in rows)
+            except Exception:
+                return "output of the function '%s'" % target['function_output']
         if target.get('enemy_weapon'):
             return ('share of the level\'s %s moved onto the %s  (+0.1 = 10%% per pick)'
                     % (target.get('enemy_type') or 'enemies', target['enemy_weapon']))
@@ -12283,6 +12295,7 @@ class MagnitudeEditorDialog(QDialog):
                 'include_boss': t.get('include_boss'),
                 'sword_drain': t.get('sword_drain'),
                 'equip_drop': t.get('equip_drop'),
+                'function_output': t.get('function_output'),
                 # optional bounds on the RESULT (e.g. a probability is 0..1 whatever
                 # was typed)
                 'min': t.get('min'), 'max': t.get('max'),
