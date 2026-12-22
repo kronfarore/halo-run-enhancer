@@ -3848,6 +3848,12 @@ class ModifierDatabase:
             'exclusive': mod_data.get('exclusive'),
             # Weapon Identity: false = never the inverted half of an identity pair
             'invertible': mod_data.get('invertible'),
+            # Weapon Identity: in the listed games the card is offered ONLY as the inverted
+            # half of an identity pair (user, 2026-12-21: 'only as a reversed card'). Its
+            # own step is dead there -- the game ships 0 and the card lowers it -- while
+            # the inverted one is not, because its rows carry an additive `inverse_step`.
+            # ModifierDatabase.inverted_only; every other offer path drops the card.
+            'inverted_only': mod_data.get('inverted_only'),
             # the card family this card was split from (a pre-split run names it)
             'split_from': mod_data.get('split_from'),
             # Offered only for a weapon that can zoom: innately in this game, or because
@@ -3887,9 +3893,22 @@ class ModifierDatabase:
         'affected_by_skull', 'swap_enemy', 'duration', 'special', 'dual_only',
         'harder_when', 'easier_when', 'init_defaults', 'constraints', 'requires_mcc',
         'invert_step',
-        'inverse_floor', 'color', 'exclusive', 'invertible', 'split_from', 'requires_zoom',
-        'requires_pick', 'requires_config', 'requires_config_in', 'targets',
+        'inverse_floor', 'color', 'exclusive', 'invertible', 'inverted_only', 'split_from',
+        'requires_zoom', 'requires_pick', 'requires_config', 'requires_config_in', 'targets',
         'variant_family')
+
+    @staticmethod
+    def inverted_only(mod, game):
+        """Is this card, in `game`, one that may only be the INVERTED half of a Weapon
+        Identity pair (`"inverted_only": [games]`; user, 2026-12-21)? Such a card lowers a
+        value the game ships at 0 -- spread, spin-up time -- so as an ordinary pick it
+        changes nothing; pointed the other way it adds its `inverse_step` and is a real
+        drawback. filter_blacklisted keeps it out of every other offer, the identity
+        draw asks for it with `inverted=True`."""
+        io = mod.get('inverted_only')
+        if not io or game is None:
+            return False
+        return game in io if isinstance(io, (list, tuple)) else io is True
 
     def identity_invertible(self, mod, game=None):
         """Can this weapon card be the INVERTED half of a Weapon Identity pair?
@@ -5221,7 +5240,9 @@ class ModifierDatabase:
         held = (getattr(self, 'card_picks_fn', None) or (lambda _n: ()))(need)
         return m['weapon'] in held or self.resolve_weapon(m['weapon']) in held
 
-    def filter_blacklisted(self, mods, blacklist, game=None):
+    def filter_blacklisted(self, mods, blacklist, game=None, inverted=False):
+        """`inverted`: the caller is drawing the INVERTED half of a Weapon Identity pair,
+        the one place an `inverted_only` card may appear (ModifierDatabase.inverted_only)."""
         drop = (() if CONFIG.get('starting_vitality_cards')
                 else set(self.SUPERSEDED_VITALITY_CARDS))
         fielded = (self._fielded_weapons(game)
@@ -5229,6 +5250,7 @@ class ModifierDatabase:
         out = [m for m in mods
                 if self.get_mod_label(m) not in blacklist and self._game_ok(m, game)
                 and self._cross_game_ok(m) and not mod_ignored(m)
+                and (inverted or not self.inverted_only(m, game))
                 and self._config_ok(m, game)
                 # a ported weapon's derived card whose tag this level lacks
                 and self.port_card_ok(m, (getattr(self, 'current_mission_fn', None) or (lambda: None))())
@@ -5760,16 +5782,18 @@ class ModifierDatabase:
                          'step': MAP_PRESENCE_STEP}],
         }
 
-    def get_weapon_modifiers_filtered(self, weapon_name, blacklist, game=None):
+    def get_weapon_modifiers_filtered(self, weapon_name, blacklist, game=None, inverted=False):
         mods = list(self.get_weapon_modifiers(weapon_name))
         swap = self.map_swap_mod(weapon_name, game)
         if swap:
             mods.append(swap)
-        return self.filter_blacklisted(mods, blacklist, game)
+        return self.filter_blacklisted(mods, blacklist, game, inverted=inverted)
 
-    def get_player_modifiers_filtered(self, weapons, blacklist, game=None):
+    def get_player_modifiers_filtered(self, weapons, blacklist, game=None, inverted=False):
         """Player pool = the union of each owned weapon's mods (a player may own
-        several) plus the general positive pool. `weapons` may be a str or list."""
+        several) plus the general positive pool. `weapons` may be a str or list.
+        `inverted`: the Weapon Identity pool -- the weapons' `inverted_only` cards are
+        in it too (filter_blacklisted)."""
         if isinstance(weapons, str):
             weapons = [weapons]
         weapon_mods = []
@@ -5790,7 +5814,8 @@ class ModifierDatabase:
                     w = base
                 elif base:
                     continue
-                weapon_mods.extend(self.get_weapon_modifiers_filtered(w, blacklist, game))
+                weapon_mods.extend(self.get_weapon_modifiers_filtered(w, blacklist, game,
+                                                                      inverted=inverted))
         # Halo 4 sprint. Nobody can DRAFT Sprint here -- it is innate, and even under
         # "restore" the patcher grants it rather than offering it as a pick -- so the
         # normal "you carry it, you get its cards" route only fires for a player who
@@ -20423,8 +20448,10 @@ class HaloGUI(QMainWindow):
             cands = self.enhancer.identity_candidates(self.run_state.current_turn,
                                                       ident.get('weapon'))
             keep = (ident.get(other) or {}).get('name')
+            # an `inverted_only` card can take the inverted half and no other place
             cands = [m for m in cands if m.get('name') not in (keep, (ident.get(part) or {}).get('name'))
-                     and (part == 'up' or self.db.identity_invertible(m, game))]
+                     and (part == 'up' or self.db.identity_invertible(m, game))
+                     and (part == 'down' or not self.db.inverted_only(m, game))]
             if not cands:
                 self.update_status("No other card of the %s can take that place" % ident.get('weapon'))
                 return
@@ -22003,12 +22030,15 @@ class RunEnhancer:
 
     def _identity_pool(self, player):
         """{weapon: [cards]} a new identity pair can be drawn from: the player's own
-        weapon cards (no General, no equipment), not blacklisted, not locked."""
+        weapon cards (no General, no equipment), not blacklisted, not locked. The
+        weapons' `inverted_only` cards are in the lists too: they can take the inverted
+        half and nothing else (ModifierDatabase.inverted_only), which the callers ask."""
         mid = self.run_state.mission_id
         game = self.db.get_game_for_mission(mid)
         locked = set(self.identity_locked_labels())
         pool = self.db.get_player_modifiers_filtered(
-            self.run_state.weapons_for(player), list(self.run_state.blacklist or []), game)
+            self.run_state.weapons_for(player), list(self.run_state.blacklist or []), game,
+            inverted=True)
         out = {}
         for m in pool:
             # no special (escalating-odds) cards in an identity pair (user, 2026-10-03)
@@ -22045,12 +22075,27 @@ class RunEnhancer:
         by_weapon = self._identity_pool(for_player)
         mine = self.identity_pairs(for_player)
         # an identity is offered only where its cards still apply (this game, not blacklisted)
-        offer_locked = [(w, u, d) for w, (u, d) in mine.items()
-                        if len(self.db.filter_blacklisted([u, d], bl, game)) == 2]
+        def still_applies(u, d):
+            if self.db.inverted_only(d, game):
+                # the inverted half is a card no ordinary draw may hold: ask for each
+                # half the way it is drawn
+                return (len(self.db.filter_blacklisted([u], bl, game)) == 1
+                        and len(self.db.filter_blacklisted([d], bl, game, inverted=True)) == 1)
+            return len(self.db.filter_blacklisted([u, d], bl, game)) == 2
+
+        offer_locked = [(w, u, d) for w, (u, d) in mine.items() if still_applies(u, d)]
         random.shuffle(offer_locked)
-        # a weapon can take a new identity with one invertible card and one other
-        free = [w for w, ms in by_weapon.items() if w not in mine and len(ms) >= 2
-                and any(self.db.identity_invertible(m, game) for m in ms)]
+
+        # a weapon can take a new identity with one invertible card and one other; an
+        # `inverted_only` card (ModifierDatabase.inverted_only) is never the other one
+        def halves(w):
+            ms = by_weapon[w]
+            ups = [m for m in ms if not self.db.inverted_only(m, game)]
+            downs = [m for m in ms if self.db.identity_invertible(m, game)
+                     and any(u is not m for u in ups)]
+            return ups, downs
+
+        free = [w for w in by_weapon if w not in mine and halves(w)[1]]
         random.shuffle(free)
 
         slots = [(w, u, d, True) for w, u, d in offer_locked[:3]]
@@ -22059,8 +22104,9 @@ class RunEnhancer:
         while len(slots) < 3 and free and tries < 60:
             w = free[tries % len(free)]
             tries += 1
-            down = random.choice([m for m in by_weapon[w] if self.db.identity_invertible(m, game)])
-            up = random.choice([m for m in by_weapon[w] if m is not down])
+            ups, downs = halves(w)
+            down = random.choice(downs)
+            up = random.choice([m for m in ups if m is not down])
             key = (w, up.get('name'), down.get('name'))
             if key in seen and tries < 50:
                 continue

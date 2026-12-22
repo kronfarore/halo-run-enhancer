@@ -350,6 +350,21 @@ def check_games():
             continue
         names(label, '"game"', eff.get('game'))
         names(label, '"skip_games"', eff.get('skip_games'))
+        # `inverted_only` (ModifierDatabase.inverted_only tests `game in value`): a list
+        # of games the card is offered in, on a WEAPON card -- only a Weapon Identity
+        # pair ever inverts a card by itself, and those pairs are weapon cards
+        io = eff.get('inverted_only')
+        if io is not None:
+            names(label, '"inverted_only"', io, need_list=True)
+            if not _weapon:
+                report(f'{label}: "inverted_only" on a card that is not a weapon card -- '
+                       f'only a Weapon Identity pair draws an inverted card, so this one '
+                       f'is never offered in {io!r}')
+            elif isinstance(io, list):
+                gone = [g for g in io if g in known and g not in declared_games(eff)]
+                if gone:
+                    report(f'{label}: "inverted_only" names {", ".join(gone)}, where the '
+                           f'card is not offered at all ("game" / "skip_games")')
         for k, v in eff.items():
             if k != 'desc_overrides':           # rule 4 reports that one
                 gamed(label, f'"{k}"', v, k in GAMED_CARD_KEYS)
@@ -1266,6 +1281,26 @@ def value_op(t, fld, init_fields=()):
     return hm.parse_operator(st) if isinstance(st, str) else None
 
 
+def inverted_op(t, zop, game):
+    """Rule 12 for an `inverted_only` card: (operator, value, text) of what the row applies
+    in the one way the card is ever used there -- INVERTED, as the down half of a Weapon
+    Identity pair. The same order MagnitudeEditorDialog._stacked_op takes for one pick:
+    the row's own `inverse_step`, else the first entry of its `inverse_steps` ladder,
+    else the default step mirrored (halo_patch.invert_step)."""
+    inv = t.get('inverse_step')
+    if isinstance(inv, str) and hm.parse_operator(inv):
+        return hm.parse_operator(inv) + (inv,)
+    lad = resolve_gamed(t.get('inverse_steps'), game)
+    if isinstance(lad, list) and lad and isinstance(lad[0], str) and hm.parse_operator(lad[0]):
+        return hm.parse_operator(lad[0]) + (lad[0],)
+    oper, val = zop
+    if oper in ('mul', 'add', 'sub'):
+        txt = hp.invert_step({'mul': '*', 'add': '+', 'sub': '-'}[oper] + ('%.6f' % val).rstrip('0').rstrip('.'))
+        if hm.parse_operator(txt):
+            return hm.parse_operator(txt) + (txt,)
+    return zop + ('',)
+
+
 def port_values(label, game, ucls, upath, field, block, nth, idx):
     """What a ported weapon's field holds when its cards run, or None when the catalog
     does not write it. The port's balance rows are written first on every patch
@@ -1369,15 +1404,18 @@ def check_resolution():
             init_fields = (set(str(k).lower() for k in (init.get('set') or {}))
                            | set(str(k).lower() for k in (init.get('copy') or []))
                            if isinstance(init, dict) else set())
+            # `inverted_only` here: the card is only ever applied INVERTED in this game
+            # (the down half of a Weapon Identity pair), so rule 12 judges that step
+            inv_only = bool(he.ModifierDatabase.inverted_only(eff, game))
             work.setdefault(game, []).append(
                 (label, tag, cls, tpath, _targets_of(eff, game, cls, tpath), seeds,
-                 init_fields))
+                 init_fields, inv_only))
 
     for game, items in work.items():
         # The plugin half needs no map at all, so it is settled first and the field is
         # dropped from the map walk once it is known to be missing.
         live = []
-        for label, tag, cls, tpath, targets, seeds, init_fields in items:
+        for label, tag, cls, tpath, targets, seeds, init_fields, inv_only in items:
             p = plugin(game, cls)
             quiet = is_inert(label, game)
             if p is None:
@@ -1436,6 +1474,10 @@ def check_resolution():
                 tg = dict(t, field=field, **{k: resolve_gamed(t.get(k), game)
                                              for k in ('negate', 'offset', 'zero_is')})
                 zop = value_op(tg, fld, init_fields)
+                if inv_only and zop is not None:
+                    io = inverted_op(tg, zop, game)
+                    zop = io[:2]
+                    tg['_inverted'] = io[2] or 'the step'
                 pv = (port_values(label, game, ucls, upath, field, block, nth, idx)
                       if zop is not None else None)
                 keep.append((field, block, nth, idx, ucls, upath, fld,
@@ -1591,7 +1633,8 @@ def check_resolution():
 
             def said(row, names):
                 t = row[8]
-                op = ('set %r' % (t['set'],) if t.get('set') is not None
+                op = ('inverted %s' % t['_inverted'] if t.get('_inverted')
+                      else 'set %r' % (t['set'],) if t.get('set') is not None
                       else str(t.get('step') or (t.get('steps') or ['?'])[0]))
                 key = (label, row[0], row[1], row[2], repr(row[3]), row[4], row[5])
                 vals = sorted({round(v, 4) if isinstance(v, float) else v
