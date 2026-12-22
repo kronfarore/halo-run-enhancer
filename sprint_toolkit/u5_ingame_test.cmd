@@ -3,8 +3,10 @@ rem U5 in-game tests (reports\u5_ingame_tests.md): swap a staged test level into
 rem
 rem   u5_ingame_test.cmd reach      Halo: Reach, ONI: Sword Base        tests 1, 2, 6, 7d, 8
 rem   u5_ingame_test.cmd rof        Halo: Reach, ONI: Sword Base        tests 2b (countable rates), 8 again, 9
+rem   u5_ingame_test.cmd arena      Halo: Reach, Lone Wolf              test 2c (stations: no allies, enemies stand still)
 rem   u5_ingame_test.cmd package    Halo: Reach, The Package, Bravo     test 3 (Engineer)
 rem   u5_ingame_test.cmd h4         Halo 4, Requiem                     tests 5, 7a, 7c
+rem   u5_ingame_test.cmd h4b        Halo 4, Requiem                     test 7c again (does the gun misfire at all)
 rem   u5_ingame_test.cmd h2         Halo 2, Quarantine Zone             tests 7b, 4
 rem   u5_ingame_test.cmd h3         Halo 3, The Covenant                test 6
 rem   u5_ingame_test.cmd restore           put back every map that was live before its test
@@ -25,7 +27,7 @@ if /i "%MODE%"=="restore" goto restore
 if /i "%MODE%"=="status"  goto status
 call :rel "%MODE%"
 if "%REL%"=="" (
-    echo usage: %~nx0 reach^|rof^|package^|h4^|h2^|h3^|restore [kind]^|status
+    echo usage: %~nx0 reach^|rof^|arena^|package^|h4^|h4b^|h2^|h3^|restore [kind]^|status
     exit /b 1
 )
 
@@ -60,6 +62,7 @@ if not "%ARG%"=="" (
 for %%M in (
     "haloreach\maps\m20.map"
     "haloreach\maps\m60.map"
+    "haloreach\maps\m70_bonus.map"
     "halo4\maps\m020.map"
     "halo2\h2_maps_win64_dx11\06b_floodzone.map"
     "halo3\maps\100_citadel.map"
@@ -87,6 +90,7 @@ exit /b 0
 for %%M in (
     "haloreach\maps\m20.map"
     "haloreach\maps\m60.map"
+    "haloreach\maps\m70_bonus.map"
     "halo4\maps\m020.map"
     "halo2\h2_maps_win64_dx11\06b_floodzone.map"
     "halo3\maps\100_citadel.map"
@@ -105,6 +109,8 @@ set "REL="
 if /i "%~1"=="reach"   set "REL=haloreach\maps\m20.map"
 if /i "%~1"=="rof"     set "REL=haloreach\maps\m20.map"
 if /i "%~1"=="package" set "REL=haloreach\maps\m60.map"
+if /i "%~1"=="arena"   set "REL=haloreach\maps\m70_bonus.map"
+if /i "%~1"=="h4b"     set "REL=halo4\maps\m020.map"
 if /i "%~1"=="h4"      set "REL=halo4\maps\m020.map"
 if /i "%~1"=="h2"      set "REL=halo2\h2_maps_win64_dx11\06b_floodzone.map"
 if /i "%~1"=="h3"      set "REL=halo3\maps\100_citadel.map"

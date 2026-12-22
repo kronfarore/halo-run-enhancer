@@ -10,10 +10,12 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 |---|---|---|---|---|
 | `reach` | Halo: Reach, ONI: Sword Base | mission start | 1, 2, 6, 7d, 8 | played 2026-12-22 in two builds: tests 1, 2 and 7d seen, test 6 not run, test 8 without an answer (restaged in `rof`) |
 | `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | played 2026-12-22, the user's map is back |
-| `rof` | Halo: Reach, ONI: Sword Base | mission start | 2b, 8 again, 9 | live, not played yet |
-| `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | live, not played yet |
-| `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | staged |
-| `h3` | Halo 3, The Covenant | mission start | 6 | staged |
+| `rof` | Halo: Reach, ONI: Sword Base | mission start | 2b, 8 again, 9 | played 2026-12-22: 8 and 9 seen, 2b by eye only (the place is not fit for counting) |
+| `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | played 2026-12-22: all three seen |
+| `arena` | Halo: Reach, Lone Wolf | mission start | 2c | staged: the clean ground for the rate question |
+| `h4b` | Halo 4, Requiem | mission start | 7c again | staged: does the gun misfire at all |
+| `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | staged (rebuilt: the Sentinels and the allied Phantom are passive too) |
+| `h3` | Halo 3, The Covenant | mission start | 6 | staged; a beach fight with allies, see test 6 |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db).
 
@@ -101,7 +103,36 @@ Bursts last 6 s with 1.5 s between them on all four. All intervals are whole tic
 
 What each outcome means, on the Needler: red fires 2 a second like white and gold = the weapon caps the pulls, so 0 is never slower than a number and equals every number from the weapon's own Rounds Per Second up. Red fires 6 a second = pulls beat the weapon, so 0 is slower than any number above the weapon's own rate. On the Plasma Rifle: whether a pulled trigger climbs the ramp like a held one, stays at its foot (1 a second) or sits at its top (3 a second) says which of a real weapon's two rates (Needler 8 and 12, Plasma Rifle 6 and 9) is the point where 0 and a number meet.
 
+**Seen** (user, 2026-12-22), by eye and not counted: "I can't count needles per second, when there are so many enemies. It's impossible to isolate them here." And: "Allies are not harmless" (I had disarmed Kat and the troopers only).
+
+| Weapon | Blue (1) | Gold (2) | Red (6) | White (0, held) |
+|---|---|---|---|---|
+| Needler, 2 rounds a second | "one at a time, but slower then Gold" | "1 Needle at a time" | "fires continuously" | "fires slowly" |
+| Plasma Rifle, 1 rising to 3 | "fires slowly" | "a bit faster than White and Blue" | "fires continuously" | "fires slowly" |
+
+**What it means, as far as the eye goes.** Trigger pulls are not capped by the weapon's Rounds Per Second: on both weapons the red Elite, pulling 6 times a second, fired a stream while the held trigger fired slowly at the weapon's own rate. So Rounds Per Second governs a held trigger only, and 0 is slower than any number above the weapon's own rate, at least where nothing else limits the pulls. Both test weapons had their Fire Recovery Time set to 0, which is the likely limit on real weapons (every Reach automatic ships one), so the exact point is still open. The held trigger was not seen to climb the Plasma Rifle's ramp.
+
+### Test 2c. The same question on clean ground (added 2026-12-22)
+
+**Asked for** by the user: "We would need a testing setup completely without allies and enemies that don't move."
+
+**Staged** (boot `arena`, Lone Wolf). The level has no allies. Its spawner places named spawn points at the start and nothing more while four of each squad live; twelve of them are now stations:
+
+- one Elite each, unkillable (body 1e6), so nothing else ever spawns; every squad the scripts place whole (Phantoms, Wraiths, dropships and their passengers) is emptied, and the fourth direction's spawner is never woken;
+- standing still: each spawn point runs a command script, the level's own `f_cs_hill_phantom_init` cut down to `cs_enable_looking`, `cs_enable_targeting`, `sleep_forever` (a command script leaves autonomous moving off);
+- about 15 wu apart on the level's own infantry spawn positions and firing only within 8 wu (`Maximum Firing Range` of the three weapons), so one station is in play at a time.
+
+| Weapon | Its own rate | Fire Recovery Time | Blue Minor | Gold General | Red Officer | White Ultra |
+|---|---|---|---|---|---|---|
+| Needler | a flat 2 rounds a second | 0 | 1 pull | 2 | 5 | 0 (held) |
+| Plasma Rifle | a flat 2 rounds a second | 0.5 s | 1 | 2 | 5 | 0 |
+| Needle Rifle, made automatic | 1 round a second rising to 3 over 3 s held | 0 | 1 | 2 | 5 | 0 |
+
+Bursts last 6 s. Shots in one burst, by rule: a held trigger at 2 a second gives 12; pulls honoured give 6, 12 and 30; pulls capped by the weapon's rate give 6, 12, 12; pulls capped by a 0.5 s recovery give 6, 12, 12 on the Plasma Rifle only. On the Needle Rifle a held trigger that climbs the ramp gives about 15 and speeds up; one that does not gives 6.
+
 **Seen.** Pending.
+
+**What it means for the card.** Pending. The three rows together give the rule for a number against 0 on a full automatic: what a held trigger fires (the weapon's rate, with or without its ramp) and what limits pulls (nothing, the weapon's rate, or the recovery). From those two the point where 0 is slower follows for every weapon from its own tag values.
 
 ## Test 3. Engineer / Detonation Body Vitality in Reach
 
@@ -143,9 +174,9 @@ Two limits of the observation: the variants look alike, so that B and C were amo
 
 **Staged** (boot `h4`). `Air Gravity Scale` 0 to -1.0 on the Plasma Pistol bolt (20 to 30 wu/s), the Scattershot shard (75 falling to 10 wu/s) and the Boltshot bolt (2700 wu/s, probably too fast to show anything). All three weapons lie at the start.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "Both the Plasma Pistol and the Scattershot bolts curve up." The Boltshot was not reported.
 
-**What it means for the card.** Pending.
+**What it means for the card.** The engine takes a gravity scale below 0 and the shot rises. A lowering card that steps past 0 therefore has an effect in Halo 4; whether a rising shot is wanted is a design question, not a technical one.
 
 ## Test 6. Projectile Lead Time
 
@@ -164,6 +195,8 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 **Seen.** Reach pair: not run. The user: "Not sure what I am supposed to test here with the Plasma Rifle and Repeater." My instruction said what was staged and not what to do; the Halo 3 boot carries the question with a step-by-step procedure (stand 8 to 10 m from an enemy walking sideways, hold the reticle on it, fire single shots with each rifle in turn, and say whether the slow bolts hit it or pass behind it).
 
+**Open point after the Reach boots.** The Halo 3 copy is the beach of The Covenant, with Marines; by the user's standard ("a testing setup completely without allies") it is a poor place to judge something this subtle, and no Halo 3 level starts without allies and with enemies that strafe. The clean alternative is Reach's Lone Wolf with a few unkillable Elites left free to move, and the same pair of rifles. Not built yet: it trades the game the card session named for a setup that can be read.
+
 **What it means for the card.** Pending. If the pair behaves alike with controller and with mouse, the field does nothing a player can see and the card has no use in that game; if the bolts with 1.0 go ahead of a strafing target and the others do not, the card works and the rocket at 2.0 shows whether it works on a weapon that shipped 0.
 
 ## Test 7. Quick looks at what was changed without a boot
@@ -174,7 +207,9 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 **From data.** Halo 4 has two laser damage tags. `storm_spartan_laser_beam` already ships Radius Max 0.6 (damage 0 to 40); the card writes the other one, `..._beam_impact` (damage 100, radius 0 / 0).
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "The Spartan laser does hurt myself when fired at the ground."
+
+**What it means for the card.** With two picks the hit is a blast, and it reaches the shooter at point-blank range. How much it takes off was not reported; one pick (0.3) was not looked at.
 
 ### 7b. Enforcer shield panels (boot `h2`)
 
@@ -188,7 +223,11 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 **From data.** Plugin: start = "the age threshold when the weapon begins to misfire", chance = "at age 1.0, the misfire chance per shot". Read literally, a start of 0 means the chance climbs from nothing at a full battery to 0.25 at an empty one.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "Not a single Missfire on the Plasma Pistol."
+
+**What it means for the card.** The reversed-only Misfire card as built (chance +0.25, start left at 0) does nothing on the Halo 4 Plasma Pistol. Two explanations fit: the gun cannot misfire at all, or a start of 0 switches the mechanism off (every weapon that does misfire in any of the games ships a start of 0.9).
+
+**Follow-up staged** (boot `h4b`), to tell the two apart: Plasma Pistol with start 0.5 and chance 1.0 (every shot below half a battery should fail if the gun can misfire), Storm Rifle with start 0 and chance 1.0 (every shot should fail if a start of 0 is a valid start). Pending.
 
 ### 7d. Does a Reach Grunt Ultra show a shield? (boot `reach`)
 
@@ -218,9 +257,9 @@ The first build, the one being played when the request came, has the shipped fun
 
 **Restaged** (boot `rof`). A tenth of the heat a shot (0.003), and the reading that fits the gun: does it keep its full rate while the trigger is held, and how many seconds from 100 % to empty. At the full 15 rounds a second the 200 shots of a battery last about 13 s. The shipped gun slows within a few seconds; from its curves I estimate it settles near 6 to 7 rounds a second, 25 to 30 s for a battery (an estimate, not a measurement).
 
-**Seen.** Pending.
+**Seen, second staging** (user, 2026-12-22, x0.1). "Plasma Repeater empties in about 10 sec, doesn't slow down."
 
-**What it means for the card.** Pending.
+**What it means for the card.** The edit works. With a tenth of the heat the gun keeps its full rate through a whole battery (200 shots at 15 a second is 13 s; "about 10" was counted by feel), where the shipped gun slows within seconds. The card scales the same function output, 0.8 a pick, so each pick delays the slowing. A shipped-gun time was not taken in this session; the comparison rests on how the gun is known to behave.
 
 ## Test 9. Ramp Up: the time or its runtime rate? (found on the way, 2026-12-22)
 
@@ -235,23 +274,23 @@ The first build, the one being played when the request came, has the shipped fun
 
 Hold the trigger with each. Whichever starts slow and speeds up over about 3 s names the field the engine reads; the other fires at full rate at once.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "Spiker starts slow and speeds up." The Assault Rifle was not mentioned; the answer was given to "which one starts slow and speeds up", so I read it as firing at full rate at once (asked back to confirm).
 
-**What it means for the cards.** Pending. If the Spike Rifle ramps and the Assault Rifle does not, the Ramp Up cards change nothing as they stand and need a rate row (1 / time), as the recharge cards do.
+**What it means for the cards.** The engine reads `Rate Of Fire Acceleration Rate`: the Spike Rifle, which carried the rate edit alone, ramps. If the Assault Rifle is confirmed as unchanged, `Acceleration Time` is not read, and the 13 cards that write only the times (Ramp Up and its reversed-only forms) change nothing as they stand in Reach; each needs a rate row = 1 / time (30 where the time is 0), as the recharge cards need a velocity row. Deceleration and the spread twins (`Error Acceleration Rate`, `Error Deceleration Rate`) follow the same pattern in the data and were not tested. Other games not measured.
 
 ## The answers, one line each
 
 Filled in as the boots are played.
 
 1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
-2. **Rate Of Fire 0 (Reach, seen):** highest rate only on weapons that fire while held; no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy. The 0 step has to be decided per weapon row. Where exactly 0 and a number meet on an automatic: pending (boot `rof`).
+2. **Rate Of Fire 0 (Reach, seen):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic it fires the weapon's own rate, and a number of pulls above that rate fires faster (seen by eye with the recovery at 0). So 0 is not the top of the ladder in general. The exact rule: pending (boot `arena`).
 3. **Engineer (Reach, seen):** the detonation thresholds change nothing; eight Engineers with three settings all took the same 2 magazines and a bit. The card stays gated in Reach.
 4. **Fire Recovery Time (from the 2026-11-24 measurement):** ignored by a held automatic. User: the reversed-only card stays out.
-5. **Gravity below 0:** pending (boot `h4`).
+5. **Gravity below 0 (Halo 4, seen):** it works, the shots curve up.
 6. **Lead time:** pending (boot `h3`; the Reach pair was not run).
-7. **Quick looks:** (a) laser radius pending (`h4`); (b) Enforcer panels pending (`h2`); (c) misfire pending (`h4`); (d) a Reach Grunt Ultra shows no shield (seen).
-8. **Plasma Repeater heat:** no answer from the first staging (the gun never overheats, shipped or not); restaged with a reading that fits, pending (boot `rof`).
-9. **Ramp Up, time or runtime rate (found on the way):** pending (boot `rof`).
+7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) Enforcer panels pending (`h2`); (c) no misfire at all on the Halo 4 Plasma Pistol with chance 0.25 and start 0 (seen): the card does nothing as built, why is pending (`h4b`); (d) a Reach Grunt Ultra shows no shield (seen).
+8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
+9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped; the time-only one to be confirmed). The 13 cards that write only the times need a rate row.
 
 ## Restoring
 

@@ -58,6 +58,27 @@ automatic weapons?'). The weapons are slowed until every shot can be counted:
           whichever starts slow and speeds up over 3 s names the field the engine reads
   aids    as kind reach
 
+KIND arena -- Halo: Reach, Lone Wolf (m70_bonus), the clean ground the user asked for after kind
+rof ('Allies are not harmless ... impossible to isolate them here. We would need a testing setup
+completely without allies and enemies that don't move'). Lone Wolf has no allies at all. Its
+spawner places sixteen named spawn points when the mission starts (esc0_01..04 of sq_top_01,
+sq_right_01, sq_bot_01, sq_left_01) and nothing more while four of each squad are alive:
+  * twelve of them become STATIONS (the fourth direction's spawner is never woken): one Elite
+    each, body 1e6 (so the spawner never fires again), on spawn positions of the level's own
+    infantry squads about 15 wu apart, held in place by a command script (the level's own
+    f_cs_hill_phantom_init cut down to cs_enable_looking / cs_enable_targeting / sleep_forever:
+    no autonomous moving), and firing only within 8 wu (the three weapons' Maximum Firing
+    Range), so one station at a time is in play;
+  * every other squad the scripts place whole (Phantoms, Wraiths, dropships, their passengers)
+    is emptied.
+  TEST 2c rank colour = trigger pulls a second: blue Minor 1, gold General 2, red Officer 5,
+          white Ultra 0 (held); bursts of 6 s, 1.5 s apart. Three weapons, each a full automatic:
+            Needler        a flat 2 rounds a second, no fire recovery
+            Plasma Rifle   a flat 2 rounds a second, fire recovery 0.5 s
+            Needle Rifle   made automatic, 1 round a second rising to 3 over 3 s held
+          Shots in one 6 s burst say how the pulls and the weapon's own rate combine.
+  aids    god shield, run x2 (nothing to kill, so no cheat weapon)
+
 KIND h3 -- Halo 3, The Covenant (100), from the mission start (the fight on the beach)
   TEST 6  Autoaim Leading Maximum Lead Time, in the game the card session named, with the card's
           values (1c30c2db: +0.5 a pick, ceiling 1.0, 2.0 for explosive weapons):
@@ -98,7 +119,15 @@ KIND h2 -- Halo 2, Quarantine Zone (06b), from the mission start: two Enforcers 
   TEST 4  Fire Recovery Time on an automatic that ships 0: SMG and Needler (Shots Per Fire 0) get
           0.2 s; both lie at the start. Measured 2026-11-24 on the Plasma Rifle in all five games:
           a held automatic ignores the recovery -- this is the check on the named weapons
-  aids    god shield; the allied squads of the camp are blind and deaf, so the panels are yours
+  aids    god shield; the allied squads of the camp and the Sentinels that come with the
+          Enforcers are blind and deaf, so the panels are yours
+
+KIND h4b -- Halo 4, Requiem again, the follow-up to 7c (no misfire at all with chance 0.25 and
+start 0): does the mechanism exist on these weapons, and is a start of 0 what switches it off?
+            Plasma Pistol  Age Misfire Start 0.5, Age Misfire Chance 1.0 -- every shot below half
+                           a battery should fail if the gun can misfire at all
+            Storm Rifle    Age Misfire Start 0 (kept), Age Misfire Chance 1.0 -- every shot
+                           should fail if a start of 0 is a valid start
 """
 import contextlib
 import datetime
@@ -901,6 +930,261 @@ def check_rof(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo: Reach, Lone Wolf: stations
+# --------------------------------------------------------------------------------------------
+A_LEVEL = 'm70_bonus'
+A_N = ((R_ELITE, 1.0), (R_GENERAL, 2.0), (R_OFFICER, 5.0), (R_ULTRA, 0.0))
+A_BURST = (6.0, 6.0, 1.5, 1.5)
+A_RANGE = 8.0                           # Maximum Firing Range of the three test weapons
+A_START_CLEAR = 14.0                    # nobody within this of the player start
+#: station positions come from these squads' own spawn points (infantry ground, walked by the level)
+A_POOL = ('sq_top_0', 'sq_bot_0', 'sq_left_0', 'sq_right_0')
+#: the spawner of the fourth direction is never woken
+A_UNWOKEN = 'sc_spawn_left'
+A_SCRIPT = 'f_cs_hill_phantom_init'     # the command script cut down to "stand and shoot"
+#: squad -> weapon of its four stations (esc0_01..04 = the four ranks in A_N's order)
+A_SQUADS = (('sq_top_01', R_NEEDLER), ('sq_right_01', R_PLASMA_RIFLE), ('sq_bot_01', R_NEEDLE_RIFLE))
+#: squads the level places WHOLE (never by spawn point name): emptied
+A_EMPTY = ('sq_hill_phantom', 'sq_tuningfork', 'wraith', 'sq_hill_cov_w')
+
+
+def _stand_and_shoot(m, report):
+    """Cut the level's f_cs_hill_phantom_init down to
+        (cs_enable_looking 1) (cs_enable_targeting 1) (sleep_forever)
+    by pointing its second statement's `next` at a compiled (sleep_forever) call that already
+    exists in the map (the way reach_scripts.skip_space reuses a node). A command script leaves
+    autonomous MOVING off unless it turns it on, so the actor stands, looks, targets and fires."""
+    import hud_titles as ht
+    import reach_scripts as rs
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, R_GAME, hp._block_base, base)
+    if not t.ok():
+        raise SystemExit('no compiled scripts')
+    so, se, ro, _kind = ht.SCRIPTS[R_GAME]
+    idx = root = None
+    for k, e in enumerate(m.follow_all(base, [so], [se], 'all')):
+        if m.resolve_stringid(m.u32(e)) == A_SCRIPT:
+            idx, root = k, m.u32(e + ro)
+    if idx is None:
+        raise SystemExit('script %s not found' % A_SCRIPT)
+    begin = t.at(root & 0xFFFF)
+    s1 = t.at(begin['child'])['next'] & 0xFFFF            # first statement of the begin block
+    s2 = t.at(s1)['next'] & 0xFFFF
+
+    def verb(g):
+        return t.at(t.at(g)['child'])['string']
+    if (verb(s1), verb(s2)) != ('cs_enable_looking', 'cs_enable_targeting'):
+        raise SystemExit('%s does not open as expected: %s, %s' % (A_SCRIPT, verb(s1), verb(s2)))
+    parent, _pred = rs._index(t)
+    bare = [g for g, args in rs._calls(t, 'sleep_forever', parent) if not args]
+    if not bare:
+        raise SystemExit('no bare (sleep_forever) call to reuse')
+    g = bare[0]
+    was = t.at(s2)['next']
+    t.set_next(s2, (t.at(g)['salt'] << 16) | g)
+    report.append({'tag': 'scnr script ' + A_SCRIPT, 'field': 'statement after (cs_enable_targeting 1)',
+                   'old': '(%s ...)' % verb(was & 0xFFFF), 'new': '(sleep_forever)',
+                   'note': 'aid: a stand-and-shoot command script, moving never enabled'})
+    wakes = [g2 for g2, args in rs._calls(t, 'wake', parent) if args and args[0]['string'] == A_UNWOKEN]
+    if len(wakes) != 1:
+        raise SystemExit('expected one (wake %s), found %d' % (A_UNWOKEN, len(wakes)))
+    how = ht._skip(t, wakes[0])
+    if not how:
+        raise SystemExit('(wake %s) could not be skipped' % A_UNWOKEN)
+    report.append({'tag': 'scnr script sc_spawn_start', 'field': '(wake %s)' % A_UNWOKEN, 'old': 'called',
+                   'new': 'skipped', 'note': 'aid: three directions = twelve stations (%s)' % how})
+    return idx
+
+
+def stage_arena(check=False):
+    import math
+    ew, RT = _reach_modules()
+    src, dst, _live = paths('arena', R_GAME, A_LEVEL)
+    if check:
+        return dst, check_arena(dst)
+    print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, R_GAME)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    rep = F.rows
+    BAR = 'Barrels'
+
+    # ---- the three weapons ----
+    flat = (('Rounds Per Second', 2.0), ('Rounds Per Second Max', 2.0), ('Acceleration Time', 0.0),
+            ('Rate Of Fire Acceleration Rate', 30.0), ('Deceleration Time', 0.0),
+            ('Rate Of Fire Deceleration Rate', 30.0))
+    for f, v in flat + (('Fire Recovery Time', 0.0),):
+        F.put('weap', R_NEEDLER, f, BAR, value=v, note='Needler: a flat 2 rounds a second, no recovery')
+    for f, v in flat + (('Fire Recovery Time', 0.5), ('Heat Generated Per Round', 0.0)):
+        F.put('weap', R_PLASMA_RIFLE, f, BAR, value=v, note='Plasma Rifle: a flat 2 rounds a second, recovery 0.5 s, no heat')
+    for f, v in (('Rounds Per Second', 1.0), ('Rounds Per Second Max', 3.0), ('Acceleration Time', 3.0),
+                 ('Rate Of Fire Acceleration Rate', 1.0 / 3.0), ('Deceleration Time', 1.0),
+                 ('Rate Of Fire Deceleration Rate', 1.0), ('Fire Recovery Time', 0.0)):
+        F.put('weap', R_NEEDLE_RIFLE, f, BAR, value=v, note='Needle Rifle: 1 round a second rising to 3 over 3 s held')
+    wplug = F.reg.get('weap')
+    nb = tag(m, 'weap', R_NEEDLE_RIFLE)
+    for f in ('Shots Per Fire', 'Shots Per Fire Max'):
+        fld = wplug.find(f, BAR, 0)
+        for e in m.follow_all(nb, fld['block_offsets'], fld['block_sizes'], 'all'):
+            was = _i16(m, e + fld['offset'])
+            struct.pack_into('<h', m.data, e + fld['offset'], 0)
+            rep.append({'tag': 'weap needle_rifle', 'field': f, 'old': was, 'new': 0,
+                        'note': 'Needle Rifle: fires while held (an automatic for this test)'})
+
+    # ---- the ranks: rows, immortal, no promotion ----
+    cplug = F.reg.get('char')
+    for c, n in A_N:
+        _own_firing_rows(m, ew, c, (R_NEEDLER, R_PLASMA_RIFLE, R_NEEDLE_RIFLE), n, rep, burst=A_BURST,
+                         keep=(c == R_ELITE))
+        for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+            F.put('char', c, f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
+    for c in (R_ELITE, R_OFFICER):
+        cb = tag(m, 'char', c)
+        struct.pack_into('<I', m.data, cb + ew.CHAR_MAJOR + 0xC, 0xFFFFFFFF)
+    # the weapons' reach in enemy hands: every Weapons Properties row that names one of the three
+    fr = cplug.find('Maximum Firing Range', 'Weapons Properties', 0)
+    want = {R_NEEDLER.lower(), R_PLASMA_RIFLE.lower(), R_NEEDLE_RIFLE.lower()}
+    for cpath, cb in m.find_tags('char', '*'):
+        for e in m.follow_all(cb, fr['block_offsets'], fr['block_sizes'], 'all'):
+            w = (hp._tag_name_by_id(m, m.u32(e + 0x10)) or '').lower()
+            if w in want:
+                was = _f32(m, e + fr['offset'])
+                struct.pack_into('<f', m.data, e + fr['offset'], A_RANGE)
+                rep.append({'tag': 'char ' + _leaf(cpath), 'field': 'Maximum Firing Range, ' + _leaf(w),
+                            'old': round(was, 2), 'new': A_RANGE, 'note': 'aid: a station fires only at close range'})
+
+    # ---- the stand-and-shoot command script ----
+    script_idx = _stand_and_shoot(m, rep)
+
+    # ---- the scenario ----
+    base = hp._scnr_base(m)
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower()
+              for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    pstart = struct.unpack_from('<fff', m.data, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0])
+    squads, pool, emptied = {}, [], []
+    script_sid = None
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        squads[name] = sq
+        sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
+        for sp in sps:
+            if m.resolve_stringid(m.u32(sp + 0x5C)) == A_SCRIPT:
+                script_sid = m.u32(sp + 0x5C)
+        if any(w in name for w in A_EMPTY):
+            for off in (0x30, ew.SP, ew.CELL_BLOCKS[0], ew.CELL_BLOCKS[1]):
+                struct.pack_into('<i', m.data, sq + off, 0)
+            emptied.append(name)
+        elif name.startswith(A_POOL):
+            pool += [struct.unpack_from('<fff', m.data, sp + 0x14) for sp in sps]      # infantry ground
+    if script_sid is None:
+        raise SystemExit('no spawn point names %s' % A_SCRIPT)
+    # twelve of those positions, as far from each other as they go (farthest-point sampling), in
+    # the order of a walk round the start
+    need = len(A_SQUADS) * len(A_N)
+    cand = [q for q in sorted(set(pool)) if math.dist(q[:2], pstart[:2]) >= A_START_CLEAR]
+    spots = [max(cand, key=lambda q: math.dist(q[:2], pstart[:2]))]
+    while len(spots) < need:
+        spots.append(max(cand, key=lambda q: min(math.dist(q[:2], s2[:2]) for s2 in spots)))
+    spots.sort(key=lambda q: math.atan2(q[1] - pstart[1], q[0] - pstart[0]))
+    stations = []
+    k = 0
+    for sname, weapon in A_SQUADS:
+        sq = squads[sname]
+        wi = wnames.index(weapon.lower())
+        by_name = {m.resolve_stringid(m.u32(sp + 0xC)): sp for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')}
+        for j, (c, n) in enumerate(A_N):
+            sp = by_name['esc0_%02d' % (j + 1)]
+            x, y, z = spots[k]
+            k += 1
+            struct.pack_into('<fff', m.data, sp + 0x14, x, y, z)
+            struct.pack_into('<hhhh', m.data, sp + ew.SP_CHAR, cnames.index(c), wi, -1, -1)   # char, weapon, 2nd, equipment
+            struct.pack_into('<h', m.data, sp + 0x3E, 0)                                     # no grenades
+            struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
+            struct.pack_into('<I', m.data, sp + 0x5C, script_sid)
+            struct.pack_into('<h', m.data, sp + 0x60, script_idx)
+            stations.append('%s/esc0_%02d: %s + %s, %g pulls a second, at (%.0f, %.0f, %.0f), %.0f wu from the start'
+                            % (sname, j + 1, _leaf(c), _leaf(weapon), n, x, y, z, math.dist((x, y), pstart[:2])))
+    # ---- aids: god shield, run x2 ----
+    aid = ['emptied (placed whole by the scripts): %d squads' % len(emptied)]
+    for leaf in RT.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
+            for e in m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[:1]:
+                for off, v in RT.GOD:
+                    struct.pack_into('<f', m.data, e + off, v)
+                struct.pack_into('<f', m.data, tb + RT.HLMT_ROOT_VITALITY, 1e6)
+                aid.append('god shield: %s body + shield 1e6' % leaf)
+    for _n, tb in m.find_tags('matg', _p('globals', 'globals')):
+        for e in m.follow_all(tb, [RT.MATG_PLAYER], [RT.MATG_PLAYER_ES], 'all'):
+            for off in RT.SPEED_FIELDS:
+                struct.pack_into('<f', m.data, e + off, _f32(m, e + off) * 2.0)
+        aid.append('player run / sneak x2')
+    m.save(dst)
+    for r in rep:
+        print('   %-26s %-44s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for st in stations:
+        print('   station ' + st)
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_arena(dst)
+    log({'event': 'staged', 'kind': 'arena', 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst,
+         'baseline': src, 'writes': rep, 'stations': stations, 'emptied': emptied, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_arena(dst):
+    import math
+    import hud_titles as ht
+    ew, RT = _reach_modules()
+    m = open_quiet(dst, R_GAME, readonly=True)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    out = {}
+    for w in (R_NEEDLER, R_PLASMA_RIFLE, R_NEEDLE_RIFLE):
+        out[_leaf(w)] = {f: round(F.get('weap', w, f, 'Barrels')[0], 4) for f in
+                         ('Rounds Per Second', 'Rounds Per Second Max', 'Acceleration Time',
+                          'Rate Of Fire Acceleration Rate', 'Fire Recovery Time')}
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, R_GAME, hp._block_base, base)
+    so, se, ro, _k = ht.SCRIPTS[R_GAME]
+    for e in m.follow_all(base, [so], [se], 'all'):
+        if m.resolve_stringid(m.u32(e)) == A_SCRIPT:
+            verbs, g = [], t.at(t.at(m.u32(e + ro) & 0xFFFF)['child'])['next']
+            while g != ht.TERMINATOR and len(verbs) < 6:
+                r = t.at(g & 0xFFFF)
+                verbs.append(t.at(r['child'])['string'])
+                g = r['next']
+            out['script ' + A_SCRIPT] = verbs
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wnames = [hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    pts = []
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        if name in [n for n, _w in A_SQUADS]:
+            for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all'):
+                nm = m.resolve_stringid(m.u32(sp + 0xC))
+                if nm.startswith('esc0'):
+                    pos = struct.unpack_from('<fff', m.data, sp + 0x14)
+                    pts.append(pos)
+                    out['%s/%s' % (name, nm)] = '%s + %s, script %s (#%d)' % (
+                        _leaf(cnames[_i16(m, sp + ew.SP_CHAR)]), _leaf(wnames[_i16(m, sp + ew.SP_WEAP)]),
+                        m.resolve_stringid(m.u32(sp + 0x5C)), _i16(m, sp + 0x60))
+    out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
+    for c, _n in A_N:
+        rows = {}
+        for e in m.follow_all(tag(m, 'char', c), [ew.GEN_FPP], [0x1C], 'all'):
+            w = _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC)))
+            if w in ('needler', 'plasma_rifle', 'needle_rifle'):
+                rows[w] = sorted({round(_f32(m, x), 3) for x in m.follow_all(e, [0x10], [0x40], 'all')})
+        out[_leaf(c) + ' pulls a second'] = rows
+    for k2, v in out.items():
+        print('   read back %-34s %s' % (k2, json.dumps(v)))
+    return out
+
+
 def by_leaf(m, cls, leaf):
     """Full path of the one tag of `cls` whose basename is `leaf`."""
     hits = [pth for pth, _b in m.find_tags(cls, '*') if _leaf(pth) == leaf]
@@ -983,9 +1267,12 @@ H2_PANEL_FACTOR = 10.0
 H2_SMG = _p('objects', 'weapons', 'rifle', 'smg', 'smg')
 H2_NEEDLER = _p('objects', 'weapons', 'pistol', 'needler', 'needler')
 H2_RECOVERY = 0.2
-#: the camp's allied squads (they would strip the panels before the player can): blind + deaf,
-#: the two squad flags the level's own constructor squads carry
-H2_QUIET = ('qz_cov_def_spec_ops', 'qz_cov_def_spectre', 'qz_cov_def_ghosts')
+#: the camp's allied squads (they would strip the panels before the player can) and the Sentinels
+#: that attack with the Enforcers: blind + deaf, the two squad flags the level's own constructor
+#: squads carry. After the Reach boots (user, 2026-12-22: 'Allies are not harmless') the allied
+#: Phantom and the Sentinel squad joined the list: only the two Enforcers act
+H2_QUIET = ('qz_cov_def_spec_ops', 'qz_cov_def_spectre', 'qz_cov_def_ghosts', 'qz_cov_def_phantom',
+            'qz_cov_def_sen_elim')
 H2_BLIND_DEAF = (1 << 8) | (1 << 9)
 
 
@@ -1110,12 +1397,59 @@ def check_h3(dst):
     return out
 
 
+H4B_MISFIRE = (('storm_plasma_pistol', 0.5, 1.0), ('storm_plasma_pistol_pve', 0.5, 1.0),
+               ('storm_assault_carbine', 0.0, 1.0))
+H4B_PLACED = ('storm_plasma_pistol_pve', 'storm_assault_carbine')
+
+
+def stage_h4b(check=False):
+    src, dst, _live = paths('h4b', H4_GAME, H4_LEVEL)
+    if check:
+        return dst, check_h4b(dst)
+    print('## %s %s <- %s' % (H4_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, H4_GAME)
+    F = Fields(m, H4_GAME)
+    for leaf, start, chance in H4B_MISFIRE:
+        pth = by_leaf(m, 'weap', leaf)
+        F.put('weap', pth, 'Age Misfire Start', value=start, note='TEST 7c again')
+        F.put('weap', pth, 'Age Misfire Chance', value=chance, note='TEST 7c again')
+    aid = []
+    for r in hp._apply_spawn_weapons(m, H4_GAME, {'groups': [[by_leaf(m, 'weap', w) for w in H4B_PLACED]]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in F.rows:
+        print('   %-30s %-20s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_h4b(dst)
+    log({'event': 'staged', 'kind': 'h4b', 'game': H4_GAME, 'level': 'm020 Requiem', 'map': dst,
+         'baseline': src, 'writes': F.rows, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_h4b(dst):
+    m = open_quiet(dst, H4_GAME, readonly=True)
+    F = Fields(m, H4_GAME)
+    out = {}
+    for leaf, _s, _c in H4B_MISFIRE:
+        pth = by_leaf(m, 'weap', leaf)
+        out[leaf] = {f: F.get('weap', pth, f)[0] for f in ('Age Misfire Start', 'Age Misfire Chance')}
+    for k, v in out.items():
+        print('   read back %-26s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
          'h2': (stage_h2, 'Halo 2, Quarantine Zone: tests 7b and 4'),
          'h3': (stage_h3, 'Halo 3, The Covenant: test 6 with the card\'s values'),
-         'rof': (stage_rof, 'Halo: Reach, ONI: Sword Base again: tests 2b (countable rates), 8 again, 9')}
+         'rof': (stage_rof, 'Halo: Reach, ONI: Sword Base again: tests 2b (countable rates), 8 again, 9'),
+         'arena': (stage_arena, 'Halo: Reach, Lone Wolf: test 2c, stations (no allies, enemies that stand still)'),
+         'h4b': (stage_h4b, 'Halo 4, Requiem again: test 7c follow-up (does the gun misfire at all)')}
 
 
 def observe(argv):
