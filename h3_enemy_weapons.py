@@ -189,8 +189,10 @@ NEVER_WORDS = {'Halo 3: ODST': ('odst', 'dare', 'vergil', 'buck', 'dutch', 'mick
                # Composer's scripted sticky-detonator Marine keep their own weapons
                'Halo 4': ('cortana', 'scientist', 'civilian', 'tillson', 'lasky', 'palmer', 'del_rio',
                           'didact', 'librarian', 'spartan', 'masterchief', 'sticky', 'cinematic')}
-#: Reach's Skirmishers are Jackals by folder and graph but their own enemy type in halo.json
-NAME_TYPES = {'Halo Reach': (('skirmisher', 'Skirmisher'),)}
+#: Reach's Skirmishers are Jackals by folder and graph but their own enemy type in halo.json.
+#: The table lives in enemy_count now, shared with the species ladder (review U5 part 3, SK1).
+import enemy_count as _enemy_count
+NAME_TYPES = _enemy_count.NAME_TYPES
 #: graph folders per species where they differ from ENEMY_CHARS (Reach's AI Elites animate
 #: through objects/characters/elite_ai, the 'elite' graph is the players')
 GRAPH_FOLDERS = {'Halo Reach': {'Elite': ('elite_ai',), 'Skirmisher': ('jackal',)},

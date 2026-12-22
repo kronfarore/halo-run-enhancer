@@ -170,6 +170,25 @@ def species(name):
     return sp[6:] if sp.startswith('storm_') else sp
 
 
+# An enemy type a game keeps under ANOTHER species' folder, told by the tag's own NAME.
+# Reach's Skirmishers are objects\characters\jackal\ai\skirmisher*: Jackals by folder and
+# animation graph, their own enemy type in halo.json. ONE table for every pass that files
+# a character by species -- the Armed pass (h3_enemy_weapons.enemy_of) knew the trap, the
+# species ladder (halo_patch._ts_family) did not and filed every Skirmisher as a Jackal
+# (review U5 part 3, SK1).
+NAME_TYPES = {'Halo Reach': (('skirmisher', 'Skirmisher'),)}
+
+
+def named_type(game, name):
+    """The enemy type a character tag belongs to by its LEAF NAME, where `game` keeps that
+    type under another species' folder (NAME_TYPES); None everywhere else."""
+    leaf = (name or '').lower().rsplit('\\', 1)[-1]
+    for word, kind in NAME_TYPES.get(str(game).strip(), ()):
+        if leaf.startswith(word):
+            return kind
+    return None
+
+
 def _is_boss(name):
     low = (name or '').lower().rsplit('\\', 1)[-1]
     return any(w in low for w in BOSS_WORDS) or species(name) in BOSS_SPECIES

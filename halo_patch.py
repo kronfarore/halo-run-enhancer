@@ -3444,10 +3444,23 @@ _TS_LAYOUT = {
 }
 
 
-def _ts_family(species):
+def _ts_family(species, name=None, game=None):
     """(family, faction, tier) of a character species, or (None, None, None). The Flood
     families only for Flood species, and only them: `floodcombat elite` is no Elite, and
-    Halo 3's `brute_stalker` is no Flood stalker."""
+    Halo 3's `brute_stalker` is no Flood stalker.
+
+    `name` / `game`: the character's own tag name decides FIRST where the game keeps an
+    enemy type under another species' folder (enemy_count.named_type). Reach's
+    Skirmishers are objects\\characters\\jackal\\ai\\skirmisher*: by the folder alone the
+    'Jackal' row took every one of them and the 'Skirmisher' row could never match, so
+    Thunderstorm / Downpour: Skirmisher moved nobody and the two Jackal skulls moved the
+    Skirmishers along (review U5 part 3, SK1)."""
+    if name and game:
+        import enemy_count as ec
+        kind = ec.named_type(game, name)
+        row = next((r for r in _TS_FAMILIES if r[0] == kind), None) if kind else None
+        if row:
+            return row[0], row[1], row[2]
     sp = (species or '').lower()
     flood = 'flood' in sp
     for fam, faction, tier, words in _TS_FAMILIES:
@@ -3465,7 +3478,7 @@ def _ts_moves(game, entries, up, down, allowed=None, pools=None):
     """{palette index: palette index} from [(name, species, eligible)] -- `up` / `down`
     are the family names whose Thunderstorm / Downpour is active. `allowed(src, dst)`
     may veto a target (residency); the next tier in that direction is tried then."""
-    fam_of = [_ts_family(sp) for _n, sp, _ok in entries]
+    fam_of = [_ts_family(sp, _n, game) for _n, sp, _ok in entries]
     targets = {}
     for i, ((name, sp, ok), (fam, fac, tier)) in enumerate(zip(entries, fam_of)):
         if fam and ok:
@@ -3516,8 +3529,13 @@ def _apply_ladder(m, game, registry, up, down):
 
     moved, done = {}, set()
 
+    def label(name):
+        # the enemy type by NAME where the game keeps it in another species' folder: a
+        # moved Reach Skirmisher is reported as one, not as a 'jackal' (SK1)
+        return (ec.named_type(game, name) or ec.species(name)).lower()
+
     def note(old, new):
-        k = '%s->%s' % (ec.species(old), ec.species(new))
+        k = '%s->%s' % (label(old), label(new))
         moved[k] = moved.get(k, 0) + 1
 
     if game == 'Halo 1':
