@@ -23895,16 +23895,14 @@
 					}
 				},
 				"Weapon Damage Modifier": {
-					"ignore": "yes",
-					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 1": "[Weapon Damage Modifier] *1.2 on 0.0"},
+					"note": "Halo 1 Sentinels hold 0, which the plugin calls no modifier (full damage): the row reads it as 1.0 (zero_is, as General Weapon Damage Modifier does; user, 2026-12-21).",
 					"color": "aggressive",
 					"desc": "Fraction of damage of the weapon used",
 					"tag": {
 						"Halo 1": "actv characters\\sentinel\\*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": "Weapon Damage Modifier", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Weapon Damage Modifier", "zero_is": 1.0, "harder_when": "increased" }
 					],
 					"game": "Halo 1"
 				},
