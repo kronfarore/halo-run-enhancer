@@ -802,10 +802,18 @@ PORT = {
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
     'residency': {'levels': 'all', 'placements': False},
+    # step 11 -- THE AI: Halo 4's own ai\generic entry for storm_rail_gun_pve (m020 #37; Halo 1's C7: the MP tag has none):
+    # max firing distance 20, desired range 10-15, error 0.0393, tracking 0.95 / leading 0.7, first burst delay 1-1.25, a
+    # BURST of 2.6 s every 4-6 s -- Halo 4's AI HOLDS the trigger past the charge (0.2 + 0.75) and the hold (1.5): the
+    # DISCHARGE fires the slug at 2.45 s. B6 rule 1 (an AI release of a full charge fires nothing; timed holds misfire while
+    # the AI turns) -- the AI's way (Halo 4's timed hold, or Halo 2's overcharge special fire) is the user's call (C3)
+    # after boot 1. B6 rule 2 from the start: minimum firing range 0.5 (the slug's danger radius 0 in step 4)
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
                        'from_weapon': SW + r'\storm_rail_gun_pve',
                        'note': 'the campaign tag storm_rail_gun_pve has the entry (C7, Halo 1)',
-                       'donor_weapon': RL + r'\rocket_launcher'},
+                       'donor_weapon': RL + r'\rocket_launcher',
+                       'set': ['Minimum Firing Range=0.5'],
+                       'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
 }
 
 
