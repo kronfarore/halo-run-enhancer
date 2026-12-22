@@ -1320,6 +1320,62 @@ muzzle). COMMON DONE: as "Step 13", "C6: what the Binary Rifle taught" last.
 > START_SQUADS on the level you test; Elites hold it as a rifle.
 > Then the COMMON DONE of "Step 14", "C6: what the Binary Rifle taught" last.
 
+### Step 15: C7 Railgun ALONE (prepared 2026-12-22)
+
+User, 2026-12-22: "Binary Rifle port is done, continue with the next." ONE session, with no other port session on the H2
+kit. Done before it: 20 ports (wave A, S1, the SAW rework, wave B, C1-C6). The 13-level rebuild has still NOT run (the
+user's go; no all-13 Halo 2 rebuild until every Halo 2 port is done). Three ports are left: C7 Railgun, C8 Sticky
+Detonator, C9 Incineration Cannon. The Railgun is the Halo 4 route's first CHARGED single shot: a 1-round magazine, a
+0.75 s charge held and fired on release (Halo 4's charge-with-magazine), a fast slug with a blast. Halo 2 has NO
+charge-with-magazine trigger: a Charge / Latch-Autofire trigger on a magazine weapon is UNTESTED here.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C7 Railgun | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 14", plus "C6: what the Binary Rifle taught" (its new RULES: the Arbiter hand start, `cut` on a
+still-moving end, pip_w from the decoded sprite, count the seed graph's sound slots, the FP flash CALIBRATED not lifted,
+the slow launch for a fast trail, the plate box over the donor's symbol, the cloned MUZZLE LIGHT read by hand), the shared
+notes' `c6_binary_rifle_progress.md`, "A2: what the Spartan Laser taught" (Halo 2's Charge trigger on a player weapon,
+the charge cue, the `missile` class teach), "B6: what the Plasma Launcher taught" (rule 1: an AI cannot fire a charge
+trigger on a timed burst), "C3: what the Boltshot taught" (the AI and a charge: the user's 'enemies fire normally'),
+H1_PORT_PLAN "C7: what the Railgun taught" and PORTING "Halo 1: the Railgun, wave C7". COMMON DONE: as "Step 14", "C7:
+what the Railgun taught" last.
+
+### The Railgun (C7), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the RAILGUN into Halo 2 (H2_PORT_PLAN.md wave C, #C7, "Step 15"). Source: Halo 4,
+> `objects\weapons\rifle\storm_rail_gun\storm_rail_gun` (H4EK; the campaign twin `storm_rail_gun_pve` carries the AI
+> entry -- read step 11 under BOTH names, and diff the two before 4a), on the Halo 4 route (`c1_halo4_route.md`, the
+> RULES of C2 / C4 / C5 / C6; copy `ports_h2/binary_rifle.py` / `boltshot.py` section by section).
+> Your config: ports_h2/railgun.py (a stub). Reserved: prefix `rg2`, glyph U+E150 (DECIMAL 57680),
+> `objects\weapons\support_high\railgun`, effects `effects\objects\weapons\support_high\railgun`, FP graph
+> `weapons\support_high\fp_railgun\fp_railgun`, HUD `ui\hud\railgun` + `railgun_*`, sounds `sound\weapons\railgun_port`,
+> catalog name `Railgun`, port_volume 0.21.
+> STEP 4a WITH ME first: candidates in the config (provisional the ROCKET LAUNCHER, Halo 1's pick; alternatives the Flak
+> Cannon (Fuel Rod), the Sniper Rifle, the Beam Rifle; peers RL, Sniper, Fuel Rod, Spartan Laser). Show the slug and its
+> blast as separate rows (C3's per-mode way if the two need two yardsticks), heads beside bodies (C6's 4a tool).
+> NEW for this port: (1) THE CHARGE ON A MAGAZINE: read the trigger (h2_trigger_barrels.py `--h4`) and Halo 2's
+> Charge / Latch-Autofire triggers on the stock weapons and the Spartan Laser port BEFORE choosing the donor (the
+> Rocket Launcher: magazine, two-handed, 2 barrels; or the Spartan Laser port's charge shape). Then MEASURE on boot 1
+> with a live probe: does a release while charged fire? does the charge hold? does a press during the reload charge?
+> (Halo 1 lost the release and needed a halo1.dll charge latch -- if Halo 2 needs a dll patch, stop and ask me; the
+> enhancer owns dll options); (2) THE CHARGE CUES: the charge cue reads FULL ~0.25 s before the shot (the user's
+> reaction-time rule from Halo 1); Halo 4's on-gun display may be a METER (texture R = shape, A = fill: the Storm
+> Rifle's `meters` / C1 rule 2 functions); the charge seen on ENEMIES needs a third-person cue (Halo 1's
+> `charge_light` attachment; A2's `primary_charged` attachments); (3) THE SLUG: a fast projectile -> C6's slow launch
+> for its trail, the barrel `first person offset` at the tip, its blast (area, its own HIT FLASH: Halo 1's rocket
+> template had none, the user wanted it strong); the cloned MUZZLE LIGHT recoloured from Halo 4's firing light from
+> the start (C6); (4) THE LOOK and SOUND: the glow RULES, the impact CHAIN on SAND and GLASS (test a stock twin first:
+> Outskirts' glass stops the stock Sniper), h4_bank with fire at gain -9 to start, the seed graph's sound slots
+> counted; (5) THE AI: Halo 4's _pve entry (rate 0, the WDM rule in Halo 1) beside Halo 2's Rocket Launcher users; a
+> charge weapon -- whether enemies charge or fire at once is my call (C3: 'enemies fire normally'), B6 rule 1 holds;
+> the `missile` class teach (A2's CLASS_DONORS: Jackal copies the rifle, Brute the Brute Shot's support); the Armed
+> rules for a TWO-handed port, every species at `--share 1`, START_SQUADS.
+> Then the COMMON DONE of "Step 15", "C7: what the Railgun taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
