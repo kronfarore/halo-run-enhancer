@@ -1844,15 +1844,25 @@ def check_h4b(dst):
 #: of the lead copy had fallen under the start platform), the player's own shield, a body that
 #: cannot run out, both bolts the same weak damage, and four stations that differ in nothing but
 #: the enemy's Target Leading and the bolt's lead time.
-#: the three arcs of spots, in the order the spots are dealt (by bearing): (character, weapon) for
-#: esc0_01..04 of sq_top_01, sq_right_01, sq_bot_01. The nearest arc (32 to 64 wu) takes the Plasma
-#: Rifle, the next (36 to 68 wu) the Plasma Repeater pair and the Needle Rifle, the far one the Needler
+#: FOURTH BUILD (user on the third, 2026-12-22: 'The boundary still kills me. It's also tinting the
+#: screen red as the countdown goes lower which makes seeing the enemy bolts hard.'). Emptying the
+#: Scenario Kill Triggers block, clearing the volumes' kill index and moving their stored height
+#: range did NOT remove the countdown: the engine takes the zones from somewhere else. So the
+#: boundary is left as shipped and the stations stand INSIDE it: on twelve of the level's own AI
+#: firing positions (zone zn_hill, flags Open + Ground Point) within x 496..537, y 395..441, the
+#: playable ground less a margin, as far from each other as they go (13 wu) and 8 wu or more from
+#: the start. They fire only within 5 wu.
+#: (character, weapon) of the twelve stations in the order the spots are dealt (by bearing round the
+#: start, from behind on the right to the left); four each go to esc0_01..04 of the three squads
 W_STATIONS = (
-    ('sq_top_01', ((R_GENERAL, R_REPEATER), (R_ELITE, R_REPEATER), (R_ULTRA, R_NEEDLE_RIFLE), (R_OFFICER, R_NEEDLE_RIFLE))),
-    ('sq_right_01', ((R_ELITE, R_NEEDLER), (R_GENERAL, R_NEEDLER), (R_OFFICER, R_NEEDLER), (R_ULTRA, R_NEEDLER))),
-    ('sq_bot_01', ((R_ULTRA, R_PLASMA_RIFLE), (R_OFFICER, R_PLASMA_RIFLE), (R_ELITE, R_PLASMA_RIFLE),
-                   (R_GENERAL, R_PLASMA_RIFLE))),
+    ('sq_top_01', ((R_GENERAL, R_REPEATER), (R_ELITE, R_REPEATER), (R_OFFICER, R_NEEDLE_RIFLE), (R_ULTRA, R_NEEDLE_RIFLE))),
+    ('sq_right_01', ((R_ELITE, R_NEEDLER), (R_ELITE, R_PLASMA_RIFLE), (R_OFFICER, R_NEEDLER), (R_GENERAL, R_NEEDLER))),
+    ('sq_bot_01', ((R_ULTRA, R_NEEDLER), (R_ULTRA, R_PLASMA_RIFLE), (R_OFFICER, R_PLASMA_RIFLE), (R_GENERAL, R_PLASMA_RIFLE))),
 )
+W_ZONE, W_ZONES, W_FPOS = 'zn_hill', (0x3A4, 0x40), (0x24, 0x28, 0x10)     # zone name; Zones; Firing Positions, size, Flags
+W_FP_OPEN_GROUND = 0x41                 # Open (bit 0) and Ground Point (bit 6)
+W_INSIDE = (496.0, 537.0, 395.0, 441.0)  # x min, x max, y min, y max
+W_START_CLEAR, W_RANGE = 8.0, 5.0
 W_WEAPONS = (R_NEEDLER, R_PLASMA_RIFLE, R_NEEDLE_RIFLE, R_REPEATER)
 W_PAIR = (R_PLASMA_RIFLE, R_REPEATER)   # the lead pair: bolt lead time 1.0 (kept) and 0
 #: Rate Of Fire and Target Leading per rank. On the pair's weapons BOTH the blue Minor and the gold
@@ -1862,33 +1872,12 @@ W_ROWS = {R_ELITE: (((R_NEEDLER, R_NEEDLE_RIFLE), 1.0, None), (W_PAIR, 2.0, 0.0)
           R_GENERAL: (((R_NEEDLER, R_NEEDLE_RIFLE), 2.0, None), (W_PAIR, 2.0, 1.0)),
           R_OFFICER: ((W_WEAPONS, 5.0, None),),
           R_ULTRA: ((W_WEAPONS, 0.0, None),)}
-W_KILL, W_TVS, W_TV_KILL, W_TV_ZBOUNDS = (0x4C8, 0x4), (0x280, 0x7C), 0x78, 0x6C
 W_BOLT_DAMAGE = 2.0                     # both bolts (ship 6 to 10 and 5.8 to 7): a 70 shield lasts about 35 hits
 W_BODY_FACTOR = 22222.0                 # the player's body 45 -> 1e6 (the Player Health card's two fields)
 R_PR_DAMAGE = _p(RW, 'rifle', 'plasma_rifle', 'projectiles', 'plasma_rifle_bolt')
 R_REP_DAMAGE = _p(RW, 'rifle', 'plasma_repeater', 'projectiles', 'plasma_repeater_bolt')
 W_DAMAGE_FIELDS = ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max')
 HLMT_ROOT_SECTIONS, HLMT_SECTION_SHARE = (0xE0, 0xC0), 0x8     # root Damage Sections, Vitality Percentage
-
-
-def _wolf_bounds_off(m, report):
-    """The countdown zones round the hill: the kill-trigger block is emptied, the four volumes no
-    longer name a kill trigger, and their stored height range is put far below the map."""
-    base = hp._scnr_base(m)
-    kills = m.follow_all(base, [W_KILL[0]], [W_KILL[1]], 'all')
-    tvs = m.follow_all(base, [W_TVS[0]], [W_TVS[1]], 'all')
-    hit = sorted({_i16(m, k) for k in kills})
-    names = []
-    for i in hit:
-        tv = tvs[i]
-        names.append(m.resolve_stringid(m.u32(tv)))
-        struct.pack_into('<h', m.data, tv + W_TV_KILL, -1)
-        struct.pack_into('<ff', m.data, tv + W_TV_ZBOUNDS, -10000.0, -9999.0)
-    struct.pack_into('<i', m.data, base + W_KILL[0], 0)
-    report.append({'tag': 'scnr Scenario Kill Triggers', 'field': 'count; the volumes\' Kill Trigger Volume Index and z bounds',
-                   'old': '%d kill triggers on trigger volumes %s (%s)' % (len(kills), hit, ', '.join(sorted(set(names)))),
-                   'new': '0; -1; far below the map',
-                   'note': 'aid: no out-of-bounds countdown, the player may walk to the stations'})
 
 
 def stage_wolf(check=False):
@@ -1961,42 +1950,53 @@ def stage_wolf(check=False):
             w = (hp._tag_name_by_id(m, m.u32(e + 0x10)) or '').lower()
             if w in want:
                 was = _f32(m, e + fr['offset'])
-                struct.pack_into('<f', m.data, e + fr['offset'], A_RANGE)
+                struct.pack_into('<f', m.data, e + fr['offset'], W_RANGE)
                 rep.append({'tag': 'char ' + _leaf(cpath), 'field': 'Maximum Firing Range, ' + _leaf(w),
-                            'old': round(was, 2), 'new': A_RANGE, 'note': 'aid: a station fires only at close range'})
+                            'old': round(was, 2), 'new': W_RANGE, 'note': 'aid: a station fires only at close range'})
 
-    # ---- scripts and the boundary ----
+    # ---- the script (the boundary stays as shipped) ----
     script_idx = _stand_and_shoot(m, rep)
-    _wolf_bounds_off(m, rep)
 
-    # ---- the scenario: stations on the arena copy's twelve spots, everything else emptied ----
+    # ---- the scenario: stations on open ground inside the boundary, everything else emptied ----
     base = hp._scnr_base(m)
     cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
     wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower()
               for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
     pstart = struct.unpack_from('<fff', m.data, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0])
-    squads, pool, emptied, script_sid = {}, [], [], None
+    squads, emptied, script_sid = {}, [], None
     for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
         name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
         squads[name] = sq
-        sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
-        for sp in sps:
+        for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all'):
             if m.resolve_stringid(m.u32(sp + 0x5C)) == A_SCRIPT:
                 script_sid = m.u32(sp + 0x5C)
         if any(w in name for w in A_EMPTY):
             for off in (0x30, ew.SP, ew.CELL_BLOCKS[0], ew.CELL_BLOCKS[1]):
                 struct.pack_into('<i', m.data, sq + off, 0)
             emptied.append(name)
-        elif name.startswith(A_POOL):
-            pool += [struct.unpack_from('<fff', m.data, sp + 0x14) for sp in sps]
     if script_sid is None:
         raise SystemExit('no spawn point names %s' % A_SCRIPT)
+    x0, x1, y0, y1 = W_INSIDE
+    cand = set()
+    for z in m.follow_all(base, [W_ZONES[0]], [W_ZONES[1]], 'all'):
+        if bytes(m.data[z:z + 32]).split(b'\0')[0].decode('latin-1') != W_ZONE:
+            continue
+        for f in m.follow_all(z, [W_FPOS[0]], [W_FPOS[1]], 'all'):
+            q = struct.unpack_from('<fff', m.data, f)
+            flags = struct.unpack_from('<H', m.data, f + W_FPOS[2])[0]
+            if flags & W_FP_OPEN_GROUND == W_FP_OPEN_GROUND and x0 <= q[0] <= x1 and y0 <= q[1] <= y1 \
+                    and math.dist(q[:2], pstart[:2]) >= W_START_CLEAR:
+                cand.add(q)
+    cand = sorted(cand)
     need = sum(len(st) for _n, st in W_STATIONS)
-    cand = [q for q in sorted(set(pool)) if math.dist(q[:2], pstart[:2]) >= A_START_CLEAR]
+    if len(cand) < need:
+        raise SystemExit('only %d open ground positions inside the boundary' % len(cand))
     spots = [max(cand, key=lambda q: math.dist(q[:2], pstart[:2]))]
     while len(spots) < need:
         spots.append(max(cand, key=lambda q: min(math.dist(q[:2], s2[:2]) for s2 in spots)))
-    spots.sort(key=lambda q: math.atan2(q[1] - pstart[1], q[0] - pstart[0]))
+    face = _f32(m, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0] + 0xC)
+    # by bearing from where the player faces: from behind on the right, round the front, to the left
+    spots.sort(key=lambda q: (math.atan2(q[1] - pstart[1], q[0] - pstart[0]) - face + math.pi) % (2 * math.pi))
     stations, k = [], 0
     for sname, plan in W_STATIONS:
         by_name = {m.resolve_stringid(m.u32(sp + 0xC)): sp for sp in m.follow_all(squads[sname], [ew.SP], [ew.SP_ES], 'all')}
@@ -2005,6 +2005,7 @@ def stage_wolf(check=False):
             x, y, z = spots[k]
             k += 1
             struct.pack_into('<fff', m.data, sp + 0x14, x, y, z)
+            struct.pack_into('<fff', m.data, sp + 0x24, math.atan2(pstart[1] - y, pstart[0] - x), 0.0, 0.0)   # faces the start
             struct.pack_into('<hhhh', m.data, sp + ew.SP_CHAR, cnames.index(c), wnames.index(weapon.lower()), -1, -1)
             struct.pack_into('<h', m.data, sp + 0x3E, 0)
             struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
@@ -2062,10 +2063,7 @@ def check_wolf(dst):
         if nm in (A_SCRIPT, 'sc_spawn_start'):
             _fn, st = _statements(t, m.u32(e + ro))
             out['script ' + nm] = [' '.join(str(x) for x in _verb(t, g) if x is not None) for g in st]
-    out['kill triggers'] = len(m.follow_all(base, [W_KILL[0]], [W_KILL[1]], 'all'))
-    out['trigger volumes (name, kill index, z bounds)'] = [
-        [m.resolve_stringid(m.u32(tv)), _i16(m, tv + W_TV_KILL)] + [round(v) for v in struct.unpack_from('<ff', m.data, tv + W_TV_ZBOUNDS)]
-        for tv in m.follow_all(base, [W_TVS[0]], [W_TVS[1]], 'all')]
+    out['kill triggers (as shipped)'] = len(m.follow_all(base, [0x4C8], [0x4], 'all'))
     cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '') for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
     wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '') for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
     ps = m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0]
@@ -2087,6 +2085,9 @@ def check_wolf(dst):
                         abs(rel), 'left' if rel > 0 else 'right')
     out['whole-placed squads that still hold spawn points'] = placed
     out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
+    x0, x1, y0, y1 = W_INSIDE
+    out['stations outside x %g..%g, y %g..%g' % W_INSIDE] = sum(1 for q in pts if not (x0 <= q[0] <= x1 and y0 <= q[1] <= y1))
+    out['nearest station to the start (wu, 3D)'] = round(min(math.dist(q, pstart) for q in pts), 1)
     for c, _n in A_N:
         rows = {}
         for e in m.follow_all(tag(m, 'char', c), [ew.GEN_FPP], [0x1C], 'all'):
@@ -2507,6 +2508,130 @@ def check_camo2(dst):
     return out
 
 
+# ---- test B, third copy: which route gives a cloak that can be seen? -----------------------------
+#: The user on camo2b (2026-12-22): 'Brutes don't shimmer, completely invisible ... Grunts look
+#: normal, Jackal and Brutes are completely invisible ... No cloak to be judged.' A lent shader
+#: changes nothing under the model flag. Two things were never separated: does the model flag draw
+#: nothing on ANY model, also one with its own shader (the Elite)? And what does the ORDER bit's
+#: camo look like on a model with its own shader, with a lent one, with none?
+#:   start   2 Elites, no order, MODEL FLAG only            -- the Elite has its own shader
+#:           2 Honor Guard Brutes, ORDER BIT only           -- the brute model carries the Elite's
+#:   doors   Grunts (own shader), Brutes (lent shader), Jackals (no shader): ORDER BIT only
+C2C_SKULLS = ('Assassins: Elite', 'Assassins: Brute', 'Assassins: Jackal', 'Assassins: Grunt')
+C2C_FLAG_KEPT = ('elite',)              # model flags the handler set that stay; all others are cleared again
+C2C_ELITE, C2C_ELITE_WEAPON, C2C_ELITES = 'elite', 'plasma_rifle', 2
+C2C_LEND = (('brute', 'elite'),)
+H2_WPAL = (0x98, 0x28)
+
+
+def stage_camo2c(check=False):
+    src, dst, _live = paths('camo2c', C2_GAME, C2_LEVEL)
+    if check:
+        return dst, check_camo2c(dst)
+    print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    import h2_armed_test as T
+    m = open_quiet(dst, C2_GAME)
+    F = Fields(m, C2_GAME)
+    rep = F.rows
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_WPAL[0]], [H2_WPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    orders = m.follow_all(base, [H2_ORDERS[0]], [H2_ORDERS[1]], 'all')
+    squads = dict(zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')))
+    gnames = _h2_names(m, base, (0x158, 0x24))
+    # ---- the Grunts of the first fight: two Elites, no order, no command scripts, out of the floor group ----
+    sq = squads[C2_SWARM]
+    o, grp = _i16(m, sq + SQ2_ORDER), _i16(m, sq + SQ2_GROUP)
+    was = '%d / %d x %s, order %s, group %s' % (_i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2), cnames[_i16(m, sq + SQ2_CHAR)],
+                                                onames[o] if o >= 0 else 'none', gnames[grp] if grp >= 0 else 'none')
+    struct.pack_into('<h', m.data, sq + SQ2_GROUP, -1)
+    struct.pack_into('<hh', m.data, sq + SQ2_COUNTS, C2C_ELITES, C2C_ELITES)
+    struct.pack_into('<h', m.data, sq + SQ2_CHAR, cnames.index(C2C_ELITE))
+    struct.pack_into('<hh', m.data, sq + SQ2_WEAP, wnames.index(C2C_ELITE_WEAPON), -1)
+    struct.pack_into('<hh', m.data, sq + SQ2_GRENADE, 0, -1)
+    for l in m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all'):
+        struct.pack_into('<hhh', m.data, l + LOC2_CHAR, -1, -1, -1)
+        m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32] = bytes(32)
+        struct.pack_into('<h', m.data, l + LOC2_SCRIPT_IDX, -1)
+    rep.append({'tag': 'scnr squad ' + C2_SWARM, 'field': 'the squad', 'old': was,
+                'new': '%d / %d x %s + %s, order none, group none, no command scripts' % (C2C_ELITES, C2C_ELITES, C2C_ELITE, C2C_ELITE_WEAPON),
+                'note': 'TEST camo: Elites at the start (team 7 as the Grunts were): the MODEL FLAG alone on a model that has its own shader'})
+    # ---- Jackals through the left doors, the Elite's shader lent to the Brute model ----
+    for name in C2B_JACKALS:
+        s2 = squads[name]
+        was = cnames[_i16(m, s2 + SQ2_CHAR)]
+        struct.pack_into('<h', m.data, s2 + SQ2_CHAR, cnames.index('jackal'))
+        struct.pack_into('<h', m.data, s2 + SQ2_GRENADE, 0)
+        rep.append({'tag': 'scnr squad ' + name, 'field': 'Character Type Index', 'old': was, 'new': 'jackal',
+                    'note': 'TEST camo: a species whose model has NO shader, under the order bit (left doors)'})
+    had = _camo_shaders(m)
+    for leaf, donor in C2C_LEND:
+        _tp, tb = _hlmt2(m, leaf)
+        _dp, db = _hlmt2(m, donor)
+        m.data[tb + HLMT2_CAMO_SHADER:tb + HLMT2_CAMO_SHADER + 8] = m.data[db + HLMT2_CAMO_SHADER:db + HLMT2_CAMO_SHADER + 8]
+        rep.append({'tag': 'hlmt ' + leaf, 'field': 'Active Camo Shader', 'old': had.get(leaf, 'none'), 'new': had[donor],
+                    'note': 'TEST camo: the %s model\'s shader, lent' % donor})
+    # ---- the cards through the handler; then the model flags come off again except the Elite's ----
+    before = set(_camo_models(m, F.reg))
+    flags_before = [m.u32(o2 + H2_ORDER_FLAGS) for o2 in orders]
+    _camo_skulls(m, C2_GAME, C2C_SKULLS, F.reg, rep)
+    off, bit, fmt = hp._camo_bit_field(F.reg.get('hlmt'), CAMO_FLAG)
+    cleared = []
+    for name, tb in m.find_tags('hlmt', '*'):
+        v = struct.unpack_from(fmt, m.data, tb + off)[0]
+        if (v >> bit) & 1 and _leaf(name) not in before and _leaf(name) not in C2C_FLAG_KEPT:
+            struct.pack_into(fmt, m.data, tb + off, v & ~(1 << bit))
+            cleared.append(_leaf(name))
+    took = sum(1 for i, o2 in enumerate(orders) if m.u32(o2 + H2_ORDER_FLAGS) != flags_before[i])
+    rep.append({'tag': 'hlmt', 'field': 'Flags bit 0 Active Camo Always On', 'old': 'set by the handler on ' + ', '.join(sorted(cleared)),
+                'new': 'cleared again on those; kept on ' + ', '.join(C2C_FLAG_KEPT),
+                'note': 'TEST camo: Brutes, Jackals and Grunts are cloaked by the ORDER bit alone (the handler set it on %d orders, '
+                        'all kept); the Elites by the model flag alone' % took})
+    _h2_skip_wake(m, rep)
+    aid = ['models flagged: ' + ', '.join(_camo_models(m, F.reg)), 'god shield: ' + (', '.join(T.god_shield(m)) or 'NO player model')]
+    aid += ['cheat: ' + a for a in T.cheat_map(m)]
+    for r in hp._apply_spawn_weapons(m, C2_GAME, {'groups': [[C2_CARBINE]]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in rep:
+        print('   %-30s %-40s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_camo2c(dst)
+    log({'event': 'staged', 'kind': 'camo2c', 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
+         'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_camo2c(dst):
+    m = open_quiet(dst, C2_GAME, readonly=True)
+    reg = registry(C2_GAME)
+    out = {'models with Active Camo Always On': _camo_models(m, reg), 'models with an Active Camo Shader': _camo_shaders(m)}
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_WPAL[0]], [H2_WPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    orders = m.follow_all(base, [H2_ORDERS[0]], [H2_ORDERS[1]], 'all')
+    camo = {i for i, o in enumerate(orders) if m.u32(o + H2_ORDER_FLAGS) >> H2_CAMO_BIT & 1}
+    out['orders with the Active Camo bit'] = len(camo)
+    show = (C2_BRUTES, C2_SWARM, 'council_lt_brute_a', 'council_rt_brute_a', 'council_lt_grunt_a', 'council_rt_grunt_a')
+    for name, sq in zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')):
+        if name in show:
+            o, w = _i16(m, sq + SQ2_ORDER), _i16(m, sq + SQ2_WEAP)
+            out[name] = '%d / %d x %s + %s, team %d, group %d, order %s (%s)' % (
+                _i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2), cnames[_i16(m, sq + SQ2_CHAR)],
+                wnames[w] if w >= 0 else 'none', _i16(m, sq + 0x24), _i16(m, sq + SQ2_GROUP), onames[o] if o >= 0 else 'none',
+                'camo bit' if o in camo else 'no camo bit')
+    out['scripts %s wakes' % C2_SCRIPT] = _h2_wakes(m, C2_SCRIPT)
+    for k, v in out.items():
+        print('   read back %-44s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -2519,7 +2644,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'wolf': (stage_wolf, 'Halo: Reach, Lone Wolf, third build: tests 2c and 6 (stations in reach; lead time on the enemy\'s side)'),
          'camo3': (stage_camo3, 'Halo 3, Cortana: test A, does the model flag cloak a biped and the Infection Form'),
          'camo2': (stage_camo2, 'Halo 2, Gravemind: test B, does the model flag cloak on its own'),
-         'camo2b': (stage_camo2b, 'Halo 2, Gravemind again: a cloak shader lent to the Brute, Jackal and Infection Form models')}
+         'camo2b': (stage_camo2b, 'Halo 2, Gravemind again: a cloak shader lent to the Brute, Jackal and Infection Form models'),
+         'camo2c': (stage_camo2c, 'Halo 2, Gravemind, third copy: model flag on an Elite, order bit on Grunts, Brutes and Jackals')}
 
 
 def observe(argv):

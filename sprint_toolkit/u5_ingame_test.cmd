@@ -14,6 +14,7 @@ rem   u5_ingame_test.cmd h3         Halo 3, The Covenant                test 6
 rem   u5_ingame_test.cmd camo3      Halo 3, Cortana                     test A (the Assassins model flag: a biped, the Infection Form)
 rem   u5_ingame_test.cmd camo2      Halo 2, Gravemind                   test B (the model flag on its own, squads without an order)
 rem   u5_ingame_test.cmd camo2b     Halo 2, Gravemind                   test B again (a cloak shader lent to Brute, Jackal, Infection Form)
+rem   u5_ingame_test.cmd camo2c     Halo 2, Gravemind                   test B, third copy (model flag on Elites; order bit on Grunts, Brutes, Jackals)
 rem   u5_ingame_test.cmd restore           put back every map that was live before its test
 rem   u5_ingame_test.cmd restore <kind>    put back the map of that one test
 rem   u5_ingame_test.cmd status            which test copies are live right now
@@ -32,7 +33,7 @@ if /i "%MODE%"=="restore" goto restore
 if /i "%MODE%"=="status"  goto status
 call :rel "%MODE%"
 if "%REL%"=="" (
-    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|package^|h4^|h4b^|h2^|h3^|camo3^|camo2^|camo2b^|restore [kind]^|status
+    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|package^|h4^|h4b^|h2^|h3^|camo3^|camo2^|camo2b^|camo2c^|restore [kind]^|status
     exit /b 1
 )
 
@@ -128,6 +129,7 @@ if /i "%~1"=="h3"      set "REL=halo3\maps\100_citadel.map"
 if /i "%~1"=="camo3"   set "REL=halo3\maps\110_hc.map"
 if /i "%~1"=="camo2"   set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 if /i "%~1"=="camo2b"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
+if /i "%~1"=="camo2c"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 exit /b 0
 
 :locked

@@ -16,11 +16,12 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `h4b` | Halo 4, Requiem | mission start | 7c again | played 2026-12-22, the user's map is back |
 | `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | played 2026-12-22, the user's map is back |
 | `lead` | Halo: Reach, Lone Wolf | mission start | 6 | played 2026-12-22: the lane works, but no red reticle, so no answer |
-| `wolf` | Halo: Reach, Lone Wolf | mission start | 2c, 6 | live since 2026-12-22 17:48, not played yet: stations in reach, lead time on the enemy's side |
+| `wolf` | Halo: Reach, Lone Wolf | mission start | 2c, 6 | third build played 2026-12-22: the boundary still kills, no reading. Fourth build live since 18:15, not played yet: the stations stand inside the boundary |
 | `h3` | Halo 3, The Covenant | mission start | 6 | staged, never installed; a beach fight with allies, replaced by `lead` (see test 6) |
 | `camo3` | Halo 3, Cortana | mission start | A | played 2026-12-22, the user's map is back |
 | `camo2` | Halo 2, Gravemind | mission start | B | played 2026-12-22 |
-| `camo2b` | Halo 2, Gravemind | mission start | B again | live since 2026-12-22 17:48, not played yet: a cloak shader lent to three models |
+| `camo2b` | Halo 2, Gravemind | mission start | B again | played 2026-12-22: a lent shader changes nothing, still totally invisible |
+| `camo2c` | Halo 2, Gravemind | mission start | B, third copy | live since 2026-12-22 18:15, not played yet: model flag on Elites, order bit on Grunts, Brutes, Jackals |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db), tests A and B the same day (commit 4dfd6459).
 
@@ -143,13 +144,28 @@ Bursts last 6 s. Shots in one burst, by rule: a held trigger at 2 a second gives
 
 So the hold-in-place script works, seen for the first time: a command script of `cs_enable_looking`, `cs_enable_targeting`, `sleep_forever` on the spawn point keeps an Elite on its spot. No count was possible, and that was my staging: the stations stand on the level's infantry spawn positions, and those lie outside the ground the player may enter. From data: four `kill_soft` sector trigger volumes ring the hill (Scenario Kill Triggers, flag "Don't Kill Immediately" = the 10 s countdown); the playable ground is about x 482 to 543, y 388 to 447, and every station stood beyond it.
 
-**Restaged** (boot `wolf`). The same twelve spots and the same script (the copy's script dump is identical to the `arena` copy's), with the boundary taken out: the kill-trigger block is empty, the four volumes no longer name a kill trigger, and their stored height range lies far below the map. The player keeps the shipped shield and has a body that does not run out (see test 6). The stations, by weapon:
+**Restaged** (boot `wolf`, third build), with the boundary taken out as I thought: the kill-trigger block emptied, the four volumes no longer naming a kill trigger, their stored height range far below the map.
 
-| Weapon | Stations (colour, pulls a second) | Where from the start |
+**Seen** (user, 2026-12-22). "The boundary still kills me. It's also tinting the screen red as the countdown goes lower which makes seeing the enemy bolts hard." The edit did nothing in game (the copy was live, hash-checked): the engine takes the countdown zones from somewhere else. My error twice on one level; no counts and no lead reading from this boot.
+
+**Restaged again** (boot `wolf`, fourth build). The boundary is left as shipped and the stations stand inside it: on twelve of the level's own AI firing positions (zone `zn_hill`, flagged Open and Ground Point) within x 496 to 537, y 395 to 441, the playable ground less a margin of 6 wu. They are 13 wu or more apart, 27 to 155 m from the start, and fire only within 5 wu (15 m). Same script (the dump is identical to the `arena` copy's), same weapons and ranks. Where each stands, from where the player faces at the start:
+
+| Station | Distance | Direction |
 |---|---|---|
-| Needler, a flat 2 rounds a second | blue 1, gold 2, red 5, white 0 (held) | ahead, 215 to 260 m |
-| Plasma Rifle, a flat 2 a second, 0.5 s recovery | red 5, white 0; blue and gold both pull 2 here (they are test 6's stations) | to the left, 100 to 200 m |
-| Needle Rifle, automatic, 1 rising to 3 | white 0 (held), red 5 | to the right, 160 and 205 m |
+| gold + Plasma Repeater | 27 m | behind, to the right |
+| blue + Plasma Repeater | 54 m | right |
+| white + Needle Rifle | 84 m | ahead right |
+| red + Needle Rifle | 113 m | right |
+| blue + Plasma Rifle | 65 m | ahead |
+| gold + Needler | 103 m | ahead |
+| blue + Needler | 120 m | ahead right |
+| red + Needler | 155 m | ahead |
+| white + Needler | 118 m | ahead left |
+| white + Plasma Rifle | 79 m | ahead left |
+| red + Plasma Rifle | 98 m | left |
+| gold + Plasma Rifle | 39 m | left |
+
+Counts for test 2c: Needler blue 1, gold 2, red 5, white 0 (held); Plasma Rifle red 5, white 0; Needle Rifle white 0, red 5. The gold and blue Elites with the Plasma Rifle and the Plasma Repeater are test 6's stations.
 
 **Seen.** Pending (boot `wolf`).
 
@@ -245,16 +261,18 @@ If the field is the enemies', the card is not a player card: it would make enemi
 
 | Station | Enemy's `Target Leading` | Bolt's lead time | Where |
 |---|---|---|---|
-| gold Elite, Plasma Rifle | 1 (predict completely) | 1.0 (shipped) | 97 m, to the left |
-| blue Elite, Plasma Rifle | 0 (none) | 1.0 | 138 m, to the left |
-| gold Elite, Plasma Repeater | 1 | 0 | 110 m, behind to the right |
-| blue Elite, Plasma Repeater | 0 | 0 | 125 m, to the right |
+| gold Elite, Plasma Rifle | 1 (predict completely) | 1.0 (shipped) | 39 m, to the left |
+| blue Elite, Plasma Rifle | 0 (none) | 1.0 | 65 m, ahead |
+| gold Elite, Plasma Repeater | 1 | 0 | 27 m, behind to the right |
+| blue Elite, Plasma Repeater | 0 | 0 | 54 m, to the right |
 
 All four pull the trigger twice a second in bursts of 6 s; both bolts fly 12 wu/s and do 2 damage (shipped 6 to 10 and 5.8 to 7). The player has the shipped shield (70, 7 s before it recharges, 3 s to refill) and a body of 1e6, written the way the Player Health card writes it, because on Lone Wolf a death ends the mission. Reading, per station: seconds until the shield breaks, once standing still (the control: the four should be alike) and once strafing from side to side.
 
 What each outcome means: only the gold Plasma Rifle Elite breaks the shield of a strafing player = enemies lead with both values, and the bolt's lead time is an enemy setting too. Both gold Elites do = enemies lead by their own `Target Leading` alone; the bolt's field is not theirs. Both Plasma Rifle Elites do = the bolt's field alone decides. None does, or all do = leading does not show in this setup.
 
 The player's side (does a player's shot lead) is not staged again: the user's view is that it may be pointless on these weapons, and the data on `Deviation Angle` points the same way. It stays unmeasured.
+
+(The places are the fourth build's; the third build, with the stations outside the boundary, gave no reading: see test 2c.)
 
 **What it means for the card.** Pending (boot `wolf`). The answer will be Reach's; Halo 3, the game the card session named, is the same engine family and was not looked at.
 
@@ -397,9 +415,23 @@ Read back: models with the bit `brute`, `flood_infection` (none before); no Brut
 
 `Assassins: Brute`, `Assassins: Jackal` and `Assassins: Infection Form` went through the handler; the 74 order bits it set are cleared again as before. Read back: seven character models hold a shader, the three new ones with the lent paths.
 
-**Seen.** Pending (boot `camo2b`).
+**Seen** (user, 2026-12-22, boot `camo2b`). "1. Brutes don't shimmer, completely invisible. 2. No Infection forms found. 3. Berserked Brutes look the same. 4. Grunts look normal, Jackal and Brutes are completely invisible. 5. No cloak to be judged."
 
-**What it means for the card.** Pending. If a lent shader gives the usual cloak, the handler can lend one wherever a species' model has none (the player models' shaders are in every map). If the swarms show now, the Infection Form question for Halo 2 is answered with it.
+**What it means.** Lending a shader changes nothing under the model flag. So the missing shader is not what makes a flag-cloaked unit invisible, or not alone. Two things were never separated, and the next copy does that: whether the model flag draws nothing on any model, also one that ships its own shader; and what the order bit's camo, the route the user had seen working, looks like on a model with its own shader, with a lent one, with none. The Infection Forms were not found in two boots; whether my staging spawns them at all is unknown, and they are left out now.
+
+**Restaged** (boot `camo2c`). Four Assassins cards through the handler (Elite, Brute, Jackal, Grunt); then the model flags it set are cleared again except the Elite's, and this time its order bits stay (125 orders).
+
+| Who | Where | Cloaked by | Model's shader |
+|---|---|---|---|
+| two Elites | at the start, next to the player | the model flag alone (no order) | its own |
+| two Honor Guard Brutes | at the start, on the platform | the order bit alone | the Elite's, lent |
+| Grunts | through one side's doors | the order bit alone | its own |
+| Brutes | through the doors | the order bit alone | the Elite's, lent |
+| Jackals | through the other side's doors | the order bit alone | none |
+
+What each outcome means: Elites invisible = the model flag draws nothing whatever the model, and is no route to a cloak that can be seen. Grunts shimmer = the order bit gives the usual cloak. Brutes shimmer too = a lent shader works under the order bit, so any species can be cloaked visibly that way. Jackals invisible = without a shader the order bit's cloak is total as well. The berserk Brute moves to an order without the bit and should show itself, as the user saw earlier.
+
+**Seen.** Pending (boot `camo2c`).
 
 ## The answers, one line each
 
@@ -415,7 +447,7 @@ Filled in as the boots are played.
 8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
 9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped, the time-only one fired at full rate at once). The 13 cards that write only the times need a rate row.
 A. **Assassins model flag, Halo 3 (seen):** it cloaks a biped and the Infection Form creature; the creature route works.
-B. **Assassins model flag, Halo 2, on its own (seen):** it cloaks Brutes with no order, after an order change and with an order from spawn, but totally: a Halo 2 model needs its own Active Camo Shader and only Elite, Grunt, Master Chief and Arbiter ship one. Lending one is pending (boot `camo2b`); the Infection Forms are open.
+B. **Assassins model flag, Halo 2, on its own (seen):** it cloaks Brutes with no order, after an order change and with an order from spawn, but totally: a Halo 2 model needs its own Active Camo Shader and only Elite, Grunt, Master Chief and Arbiter ship one. Lending one changed nothing under the model flag (seen, boot `camo2b`). Whether the flag is always total and what the order bit gives is pending (boot `camo2c`); the Infection Forms are open.
 
 ## Restoring
 
