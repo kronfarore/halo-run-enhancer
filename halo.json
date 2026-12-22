@@ -8609,14 +8609,14 @@
 					]
 				},
 				"Impact Radius": {
-					"skip_games": ["Halo Reach", "Halo 4"],
-					"dead_by_value": {"Halo Reach": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0", "Halo 4": "[Radius] *1.2 on 0.0; [Radius Max] *1.2 on 0.0"},
+					"note": "Reach and Halo 4 ship the laser's hit without any radius (Radius 0, Radius Max 0), where a multiplier could never move it: there the card adds 0.3 to Radius Max per pick (user, 2026-12-21), so two picks reach the 0.6 the other games ship. The other games keep the multiplier.",
 					"desc": "Impact Radius of the Laser",
 					"game": ["Halo 3", "Halo Reach", "Halo 4", "Halo 1", "Halo 2"],
 					"tag": { "Halo 2": "jpt! objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_beam & objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_splash", "Halo 3": "jpt! objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_beam", "Halo Reach": "jpt! objects\\weapons\\support_high\\spartan_laser\\projectiles\\damage_effects\\spartan_laser_beam_impact", "Halo 4": "jpt! objects\\weapons\\support_high\\storm_spartan_laser\\projectiles\\damage_effects\\storm_spartan_laser_beam_impact", "Halo 1": "jpt! weapons\\spartan laser\\beam & weapons\\spartan laser\\splash" },
 					"targets": [
-						{ "step": "*1.2", "field": "Radius", "group": "Radius", "easier_when": "increased", "games": ["Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*1.2", "field": "Radius Max", "group": "Radius", "easier_when": "increased", "games": ["Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*1.2", "field": "Radius", "group": "Radius", "easier_when": "increased", "games": ["Halo 3", "Halo 3: ODST"] },
+						{ "step": "*1.2", "field": "Radius Max", "group": "Radius", "easier_when": "increased", "games": ["Halo 3", "Halo 3: ODST"] },
+						{ "step": "+0.3", "field": "Radius Max", "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
 						{ "step": "*1.2", "field": "Radius", "group": "Radius", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Radius Max", "group": "Radius", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Radius", "group": "Radius", "easier_when": "increased", "games": ["Halo 2"] },
