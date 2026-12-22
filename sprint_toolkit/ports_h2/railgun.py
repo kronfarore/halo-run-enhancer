@@ -293,6 +293,98 @@ PORT = {
                    (r'effects\impact\explosion_small\plasma_grenade\bounce', "the bolt's bounce effects (B6's)")],
     },
 
+    # step 4 -- h2_port_numbers.py: Halo 4's OWN numbers (the ORIGINAL; Balanced = the 4a ratios in the catalog).
+    # Halo 4 read from out\h4_export (the _pve weapon's trigger / barrels, the _pve bolt and its two damage effects).
+    'numbers': {
+        'numbers': [
+            # THE TRIGGER (point 1): the RL's latch-rocketlauncher -> the BOLTSHOT's latch-autofire charge (C3, on a
+            # magazine), measured from `behavior` (A2's layout: primary barrel +2, secondary +4, prediction +6, autofire
+            # time +10, throw +14, secondary action +18, primary action +20, charging time +22, charged time +26,
+            # overcharged action +30 -- `behavior` stays non-zero while the barrels change). Primary barrel -1 (a tap
+            # fires nothing: Halo 4's barrel 0 has no projectile; Halo 2's AI charge weapons' shape), secondary barrel 0
+            # (the slug); prediction charge; Halo 4's autofire 0.2 / throw 0.8; secondary action charge; charging 0.75 s,
+            # HELD charged 1.5 s (_pve), then DISCHARGE; charged illumination 0 (Halo 4's); trigger flags 0 (the RL's
+            # 'autofire single action only' off: the plasma pistol's / Boltshot's)
+            (WP, 'behavior', 'new triggers', 0, 0, 2),                                        # 5 -> latch-autofire
+            (WP, 'primary barrel', 'new triggers', 0, 0, -1, {'anchor': ('behavior', 2)}),     # 0 -> none
+            (WP, 'secondary barrel', 'new triggers', 0, 0, 0),                                 # 1 -> 0
+            (WP, 'prediction', 'new triggers', 0, 0, 2, {'anchor': ('behavior', 6)}),          # none -> charge
+            (WP, 'autofire throw', 'new triggers', 0, 0, 0.8),
+            (WP, 'secondary action', 'new triggers', 0, 0, 1),                                 # track -> charge
+            (WP, 'charging time', 'new triggers', 0, 0, 0.75, {'anchor': ('behavior', 22)}),
+            (WP, 'charged time', 'new triggers', 0, 0, 1.5, {'anchor': ('behavior', 26)}),
+            (WP, 'overcharged action', 'new triggers', 0, 0, 2, {'anchor': ('behavior', 30)}),  # none -> discharge
+            (WP, 'flags', 'new triggers', 0, 0, 0),
+            # no lock-on (the RL's human tracking): Halo 4's railgun tracks nothing
+            (WP, 'tracking type', '', 0, 0, 0),
+            # THE MAGAZINE: Halo 4's 1 (4 / 6); reload time 0 = the FP animation drives it (82 fr; the DMR's rule)
+            (WP, 'rounds loaded maximum', 'magazines', 0, 0, 1),
+            (WP, 'rounds reloaded', 'magazines', 0, 0, 1),
+            (WP, 'rounds total initial', 'magazines', 0, 0, 4),
+            (WP, 'rounds total maximum', 'magazines', 0, 0, 6),
+            (WP, 'reload time', 'magazines', 0, 0, 0.0),
+            # THE SLUG'S BARREL (0): recovery 0.6; firing noise loud (the RL's shout); the cone Halo 4's 0.15 -> 0.8 on the
+            # single-wield copy (nth 1; a zero run: first person offset -8, h2_field_anchor on the Boltshot) with its bloom
+            # decay 0.5 (nth 1; rounds per shot +18, the Boltshot's anchor)
+            (WP, 'fire recovery time', 'barrels', 0, 0, 0.6),
+            (WP, 'firing noise', 'barrels', 0, 0, 2),
+            (WP, 'error angle', 'barrels', 0, 1, [0.15, 0.8], {'anchor': ('first person offset', -8)}),
+            (WP, 'deceleration time', 'barrels', 0, 1, 0.5, {'anchor': ('rounds per shot', 18)}),
+            # NO ZOOM (Halo 4's railgun has none; the RL's 1.8 range kept inert for a Zoom card); AIM Halo 4's mode block
+            # 0 (unzoomed): autoaim 2.5 / 25, magnetism 7.5 / 25 (nth 1: the RL's live pair)
+            (WP, 'magnification levels', '', 0, 0, 0),
+            (WP, 'autoaim angle', '', 0, 0, 2.5),
+            (WP, 'autoaim range', '', 0, 0, 25.0),
+            (WP, 'magnetism angle', '', 0, 1, 7.5),
+            (WP, 'magnetism range', '', 0, 1, 25.0),
+            # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
+            (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # THE SLUG (the Plasma Launcher bolt's clone): Halo 4's 100 wu/s flat, no gravity -- C6's SLOW LAUNCH from the
+            # start (the trail begins at the projectile's position after its first update: 3.3 wu out at 100 wu/s, next to
+            # the crosshair): 6 wu/s, full speed within 0.4 wu. Range: Halo 4's 0 = unset -> the RL's 175 (the yardstick's;
+            # the bolt's 180). Fuse 'when at rest' (B6's, kept: stuck = at rest) at Halo 4's 0.2 s; arming 0 (B6's 1.0 would
+            # hold the burst); danger radius 0 (B6 rule 2, kept from the clone: the wielding AI must not freeze)
+            (PJ, 'initial velocity', '', 0, 0, 6.0),
+            (PJ, 'final velocity', '', 0, 0, 100.0),
+            (PJ, 'acceleration range', '', 0, 0, [0.0, 0.4]),
+            (PJ, 'air gravity scale', '', 0, 0, 0.0),
+            (PJ, 'water gravity scale', '', 0, 0, 0.0),
+            (PJ, 'maximum range', '', 0, 0, 175.0),
+            (PJ, 'air damage range', '', 0, 0, [0.0, 175.0]),
+            (PJ, 'timer', '', 0, 0, [0.2, 0.2]),
+            (PJ, 'arming time', '', 0, 0, 0.0),
+            # THE HIT (the rocket impact's clone, explosion_large): 120, Halo 4's instantaneous acceleration 0.05 and camo
+            # damage 0.2
+            (DM + r'\railgun_slug.damage_effect', 'damage lower bound', '', 0, 0, 120.0),
+            (DM + r'\railgun_slug.damage_effect', 'damage upper bound', '', 0, 0, [120.0, 120.0]),
+            (DM + r'\railgun_slug.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.05),
+            (DM + r'\railgun_slug.damage_effect', 'active camouflage damage', '', 0, 0, 0.2),
+            # THE BLAST (the rocket explosion's clone, explosion_large): 0..180 over 0.55 -> 1.0, AOE core 0.54, Halo 4's
+            # acceleration 2.5, camo damage 1, AI stun radius 2
+            (DM + r'\railgun_slug_blast.damage_effect', 'damage lower bound', '', 0, 0, 0.0),
+            (DM + r'\railgun_slug_blast.damage_effect', 'damage upper bound', '', 0, 0, [180.0, 180.0]),
+            (DM + r'\railgun_slug_blast.damage_effect', 'radius', '', 0, 0, [0.55, 1.0]),
+            (DM + r'\railgun_slug_blast.damage_effect', 'AOE core radius', '', 0, 0, 0.54),
+            (DM + r'\railgun_slug_blast.damage_effect', 'instantaneous acceleration', '', 0, 0, 2.5),
+            (DM + r'\railgun_slug_blast.damage_effect', 'active camouflage damage', '', 0, 0, 1.0),
+            (DM + r'\railgun_slug_blast.damage_effect', 'AI stun radius', '', 0, 0, 2.0),
+            # THE ATTACHED SLOT: a zero burst (Halo 4's slot is empty)
+            (DM + r'\railgun_slug_attached.damage_effect', 'damage lower bound', '', 0, 0, 0.0),
+            (DM + r'\railgun_slug_attached.damage_effect', 'damage upper bound', '', 0, 0, [0.0, 0.0]),
+            (DM + r'\railgun_slug_attached.damage_effect', 'radius', '', 0, 0, [0.0, 0.0]),
+            (DM + r'\railgun_slug_attached.damage_effect', 'AOE core radius', '', 0, 0, 0.0),
+            (DM + r'\railgun_slug_attached.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.0),
+        ],
+        'skipped': [
+            ("barrel rate (Halo 4's 30/s)", "the RL's 0 kept: a latch fires one shot a press, the recovery is the pace"),
+            ('reload time', 'the FP animation drives it: the tag field 0'),
+            ("Halo 4's early-release barrel 0 (no projectile, heat 0.36)", "primary barrel -1: a tap fires nothing, no heat"),
+            ("Halo 4's illumination recovery 0", "the RL's 0.2 kept: Halo 2's muzzle light rides `illumination`"),
+            ("the RL ammo pickup's rounds (its magazine objects block: 2)", "kept: h2_tagfield cannot pin the nested field (4 "
+             "candidates, none moved it alone) -- a pickup gives 2 slugs"),
+        ],
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
