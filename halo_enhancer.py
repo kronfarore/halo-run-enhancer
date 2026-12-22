@@ -3124,6 +3124,9 @@ EFFECT_RENAMES = {
     'Encounter Grenade Timeout': 'Grenade Throw Delay',
     # the Marines-on-your-side Incursion card, one day under its first name (2026-10-06/07)
     'Friend Marines': 'Human Incursion',
+    # one day under its own name (2026-12-21/22): the card that LOWERS the retreat chances
+    # is Retreat Chance itself since the user judged retreating as bad for the enemy
+    'Less Retreat': 'Retreat Chance',
 }
 
 

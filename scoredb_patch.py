@@ -215,9 +215,6 @@ CATEGORIES = {
         'Melee Reach', 'Melee Timing', 'Panic Chance', 'Player Preference', 'Retreat Chance',
         'Shield-Down Berserk Chance', 'Shield-Down Berserk Range', 'Suppress',
         'Surprise Behavior', 'Vengeful Berserk', 'Wildfire',
-        # the mirror of Retreat Chance (user, 2026-12-20: the Retreat cards occur in either
-        # direction and block each other): scored like its twin
-        'Less Retreat',
     ],
     'positioning': [
         'Cover Properties', 'Cover Chance', 'Firing Positions',
