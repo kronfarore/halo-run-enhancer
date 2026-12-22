@@ -47,6 +47,7 @@ SBM = SW + r'\bitmaps\storm_rail_gun_default' + '\\'
 H2EK = r'F:\SteamLibrary\steamapps\common\H2EK'
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
 HUD = r'ui\hud\railgun.new_hud_definition'
+RGUI = r'ui\hud\weapons\human\railgun\bitmap' + '\\'   # Halo 4's Railgun HUD art (CUI railgun)
 RG_JMS = H2EK + r'\data' + '\\' + RG + r'\render\railgun.jms'     # the mesh the HUD art is drawn from
 SRC = H2EK + r'\data' + '\\' + RG + r'\source' + '\\'              # prepared PNGs
 WP = RG + r'\railgun.weapon'
@@ -570,6 +571,84 @@ PORT = {
         'boost': {},
         'backup': r'E:\HaloBackups\H2EK_railgun_before_sounds',
         'graph_backup': r'E:\HaloBackups\H2EK_railgun_graphs_before_sounds',
+    },
+
+    # step 7 -- the HUD: a clone of the ROCKET LAUNCHER's (the yardstick's: its plate, its round meter, its crosshair; widgets
+    # 0 scope_mask, 1 weapon_background_single, 2 ammo_meter_single, 3 crosshair (hud_reticles seq 9), 4 backpack, 5 2x,
+    # 6 ammo_meter_zoomed, 7-9 the lock-on reticles (never shown: tracking off), 10 crosshair_friend, 11 background_out).
+    # THE METER: Halo 4's `ammo_railgun` (the CUI's bitmap_ammo_ticks: a silhouette of the gun, one a round; decodes 49 x 20)
+    # as the ONE tick on the rocket strip's 205 x 24 canvas, at the strip's row height (Halo 1's C7: 'the original ammo
+    # meter', native look)
+    'meter': {
+        'donor_meter': NEW_HUD + r'\meters\rocket_meter',
+        'rel': NEW_HUD + r'\meters',
+        'name': 'railgun_meter',
+        'donor_hud': r'ui\hud\rocket_launcher',
+        'port_hud': r'ui\hud\railgun',
+        'weapon': WP,
+        'rounds': 1, 'rows': 1,
+        'canvas': (205, 24), 'tick_w': 59,
+        'tick_art': {'h3': (H4 + RGUI + 'ammo_railgun', 0), 'h': 24, 'pip_w': 49},
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\railgun_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': RG_JMS,
+        'preview': 'railgun_meter_preview.png',
+    },
+    # THE PLATE: the rocket's; its symbol spans x 97..189, y 5..32 (h2_plate_box, C6 RULE: the box must cover it)
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\rocket_launcher_bkd',
+        'other': NEW_HUD + r'\backgrounds\sniper_rifle_bkd',
+        'name': 'railgun_bkd',
+        'hud': r'ui\hud\railgun',
+        'model_3p': RG_JMS,
+        'fallback_box': (95, 191, 5, 34),
+        'stretch': 1.4,
+    },
+    # THE CROSSHAIR: Halo 4's railgun.cui_screen at rest (Halo 1's C7 reading): `u_shape` = rail_halfcircle 64 x 32 at
+    # (-32, -8), `inner_ring` = rail_circle 32 x 32 at (-16, -16) x1.1 at opacity 0.3, `reticule_tick_bottom` = white_pix
+    # 2 x 9 at (-1.1, 18) (h2_port_reticle: a path name, new opt-in -- proof rg1). The `charge_l` / `charge_r` arcs are a
+    # CHARGE meter: Halo 2's HUD inputs carry no charge (B6 rule 6) -- not reproduced. SIZE: C1's px_per_unit 1.343
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 9,                  # the rocket HUD's crosshair
+        'name': 'railgun_reticle',
+        'hud': r'ui\hud\railgun',
+        'px_per_unit': 1.343,
+        'canvas': 96,
+        'h4_art': r'ui\hud\weapons\human\railgun\bitmap',
+        'layout': [('rail_halfcircle', -32, -8, 64, 32, False, False, 1.0),
+                   ('rail_circle', -17.6, -17.6, 35.2, 35.2, False, False, 0.3),
+                   (r'ui\cui\common\white_pix', -1.1, 18, 2, 9, False, False, 1.0)],
+        'preview': 'railgun_reticle_preview.png',
+    },
+    # NO ZOOM (Halo 4's railgun has none): the rocket's 2x scope widgets blank
+    'scope': {
+        'rel': NEW_HUD + r'\scope_masks',
+        'donor': NEW_HUD + r'\scope_masks\battle_rifle_scope_mask',
+        'name': 'railgun_scope_blank',
+        'hud': HUD,
+        'widgets': ('scope_mask', '2x'),
+        'size': (8, 8),
+    },
+
+    # step 8 -- the pickup icon at the reserved U+E150 by the H2 ICON RULE (untinted, Bungie's 160 x 62), and the messages
+    # (the rocket launcher's rl_* -> rg2_*; its lines name it in lower case, its singular ammo line says 'rocket')
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': RG_JMS,
+        'tif': 'railgun_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's / LightRifle's / Binary's
+    },
+    'messages': {
+        'donor_prefix': 'rl', 'donor_icon': '&rocket_launcher',
+        'donor_name': 'Rocket Launcher', 'port_name': 'Railgun',
+        'names': [('a rocket launcher', 'a Railgun'), ('rocket for rocket launcher', 'round for Railgun'),
+                  ('rounds for rocket launcher', 'rounds for Railgun')],
+        'weapon': WP,
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
