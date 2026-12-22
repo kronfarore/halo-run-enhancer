@@ -83,6 +83,11 @@ first_only = []
 # Rule 13's second list: rows of a Halo 3 card that its ODST version does not write at
 # all (the card does less there). Counted, shown with --all, not a problem.
 unmirrored = []
+# Rule 19's second list: a Thunderstorm / Downpour skull on a level that lists its enemy,
+# where every palette entry of that enemy fights FOR the player, is a boss or (Halo 1)
+# never spawns. The ladder is right to leave those, and the offer rule does not deal the
+# skull there (ModifierDatabase.ladder_can_move). Counted, shown with --all, not a problem.
+ladder_idle = []
 
 
 def report(msg, quiet=False):
@@ -1159,6 +1164,70 @@ def check_humans(game, mid, m):
                   ' -- under Betrayal the family is NOT dealt there'))
 
 
+_ladder_cards = {}
+
+
+def ladder_skulls(game):
+    """[(card name, its `enemy`)]: the per-enemy Thunderstorm / Downpour skulls offered in `game`."""
+    if game not in _ladder_cards:
+        _ladder_cards[game] = [
+            (n, e['enemy']) for n, e in (DB.get('Skull modifiers') or {}).items()
+            if isinstance(e, dict) and not card_ignored(e) and e.get('enemy')
+            and str(e.get('skull') or '').lower() in ('thunderstorm', 'downpour')
+            and game in declared_games(e)]
+    return _ladder_cards[game]
+
+
+def check_ladder(game, mid, m):
+    """19. A Thunderstorm / Downpour skull moves the squad entries the species ladder files
+    under the card's `enemy` (halo_patch._ts_family: by the folder after characters\\, or
+    by the tag's own name where a game keeps an enemy type in another species' folder).
+    The skull is dealt on every level that LISTS that enemy, so the two must agree: for
+    every such skull, offered game and mission that lists its enemy, the baseline's
+    character palette holds an entry the ladder files under that enemy. Where it holds
+    none, the skull moves nobody there while its points are paid and the enemy's cards
+    leave the pool: Reach's Skirmishers sat in the Jackals' folder (review U5 part 3,
+    SK1). And the other way round: an ENEMY entry of the palette that the ladder files
+    under no family at all, of a species it does not leave out on purpose (halo_patch.
+    _TS_OUTSIDE), can never be moved or moved into -- Halo 2's Heretic Elites, in a
+    folder no row named. Asked of halo_patch.ladder_view -- the patch's own palette
+    reader and gates -- on the map this pass has open. A level whose entries of a listed
+    enemy are all allies, bosses or (Halo 1) never spawn goes to the quiet list: there
+    the ladder is right and the skull is not dealt."""
+    mission = (DB['Missions'].get(game) or {}).get(mid)
+    cards = ladder_skulls(game)
+    if not isinstance(mission, dict) or not cards:
+        return
+    listed = set(mission.get('enemies') or ())
+    want = sorted({e for _n, e in cards if e in listed})
+    try:
+        view = hp.ladder_view(m, game, moves=False)
+    except (Exception, SystemExit) as ex:
+        report(f'{game} {mid}: the species ladder could not read its palette '
+               f'({type(ex).__name__}: {ex}) -- the ladder skulls are not checked')
+        return
+    if view is None:
+        report(f'{game} {mid}: the species ladder has no layout for this game, but '
+               f'{", ".join(n for n, _e in cards[:3])} ... are offered in it')
+        return
+    where = f'{game} {mid} ({mission.get("name")})'
+    for sp in view['unfiled']:
+        if not any(w in sp for w in hp._TS_OUTSIDE):
+            report(f'{where}: the species ladder files the enemy species {sp!r} of its character '
+                   f'palette under NO family (halo_patch._TS_FAMILIES) and does not leave it out on '
+                   f'purpose (_TS_OUTSIDE) -- no skull moves it, nothing is moved into it')
+    for enemy in want:
+        names = ', '.join(repr(n) for n, e in cards if e == enemy)
+        if enemy not in view['filed']:
+            report(f'{where}: lists {enemy!r} and deals {names}, but the species ladder files '
+                   f'NO entry of its character palette under {enemy!r} (halo_patch._ts_family) '
+                   f'-- the skull moves nobody there')
+        elif enemy not in view['present']:
+            ladder_idle.append(
+                f'{where}: lists {enemy!r}, but every palette entry of it is an ally, a boss '
+                f'or never spawns -- {names} move(s) nobody and is not dealt there')
+
+
 def _check_placed(label, game, field, t, quiet):
     """A `placed` target (the inverted Stable Grenades, Halo 1 / 2) is a bit on the
     pickup's scnr Equipment PLACEMENTS, written by halo_patch._apply_placed_flag from
@@ -1518,6 +1587,7 @@ def check_resolution():
                 continue
             n_read += 1
             check_humans(game, mn, m)       # rule 15
+            check_ladder(game, mn, m)       # rule 19
             hits = {}
 
             def tags_for(cls, path):
@@ -1957,6 +2027,16 @@ if __name__ == '__main__':
         else:
             print(f'({len(unmirrored)} row(s) of a Halo 3 card are not written by its ODST '
                   f'version -- the card does less there; --all lists them)')
+    if ladder_idle:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(ladder_idle)} ladder skull(s) on a level whose listed enemy '
+                  f'the ladder does not move -----')
+            for pr in ladder_idle:
+                print(' ', pr)
+        else:
+            print(f'({len(ladder_idle)} Thunderstorm / Downpour skull(s) are not dealt on a '
+                  f'level that lists their enemy -- allies, bosses, never spawns; --all '
+                  f'lists them)')
     if inert:
         if '--all' in sys.argv:
             print(f'\n----- {len(inert)} inert card(s): the game does not field this '

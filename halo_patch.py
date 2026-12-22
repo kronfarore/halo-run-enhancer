@@ -3428,6 +3428,14 @@ _TS_FAMILIES = (
     ('Flood Pure Form', 'flood', 4, ('pure', 'ranged', 'tank', 'stalker')),
 )
 _TS_NEVER_MOVED = ('Bugger',)
+# Species the ladder leaves out ON PURPOSE, by a word of the folder: Sentinels, Engineers
+# and Prometheans (their movement types do not survive a swap), the Flood Juggernaut
+# (cut; High Charity's palette still names it, no squad does) and Reach's wildlife. An
+# ENEMY palette entry that is in no family and matches none of these is a hole in
+# _TS_FAMILIES -- Halo 2's `heretic` folder was one -- and the validator's rule 19
+# reports it (ladder_view 'unfiled').
+_TS_OUTSIDE = ('sentinel', 'engineer', 'knight', 'pawn', 'bishop', 'juggernaut',
+               'ambient_life')
 _TS_PREFER = {'Halo 3': 'Brute', 'Halo 3: ODST': 'Brute'}
 _TS_RANKS = ('minor', 'major', 'ultra', 'captain', 'general', 'zealot', 'ranger', 'spec_ops',
              'stealth', 'commander', 'chieftain', 'heavy', 'sniper', 'officer')
@@ -3518,6 +3526,150 @@ def _ts_moves(game, entries, up, down, allowed=None, pools=None):
     return out
 
 
+def _ts_h1_palette(m, scnr_base):
+    """Halo 1, what the ladder reads before any write: (names, units, used, ok, seated) --
+    per palette entry its actor variant, the biped that variant wears and whether it may
+    move; `used` {palette index: squads / locations that spawn it}; `seated` the squads
+    the scripts seat. ONE reader for the patch (_apply_ladder) and for the question "can
+    a skull move anyone here" (ladder_view), so the two cannot drift apart."""
+    import enemy_count as ec
+
+    def i16(o):
+        return struct.unpack_from('<h', m.data, o)[0]
+    names, units = [], []
+    for el in m.follow_all(scnr_base, [ec.H1_PALETTE], [ec.H1_PAL_SZ], 'all'):
+        ident = m.u32(el + ec.H1_PAL_ID)
+        name = _tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None
+        found = m.find_tags('actv', name) if name else []
+        u = m.u32(found[0][1] + ec.H1_ACTV_UNIT + 0xC) if found else 0xFFFFFFFF
+        units.append((_tag_name_by_id(m, u) if u != 0xFFFFFFFF else None) or name)
+        names.append(name)
+    # How often each variant spawns on this level BEFORE any move: a promoted unit
+    # draws its new variant by these weights (the species' real mix), and a variant
+    # that never spawns is no target -- the empty Armed slots are in the palette
+    # until the Armed pass, which runs after the skulls, fills them.
+    # Squads the scripts seat in a vehicle or turret (vehicle_load_magic; enemy_count's
+    # 'bound') are CREWS: not moved, and no weight for the target draw. Halo 1 squads
+    # carry no vehicle index, so the script reference is the only crew marker, and
+    # this branch never read it: on Assault on the Control Room 'Thunderstorm: Elite'
+    # rewrote 17 entries in 14 of the 23 seated squads, all 11 pilots among them, into
+    # Hunters, whose animation graph has no driver seat (review U5 part 3, SK2). The
+    # PLAIN rule -- a seated squad never moves -- is what the card promises ("vehicle
+    # crews stay"); the later games' finer rule (held only when the target species
+    # cannot take the seat) would need a seat table for Halo 1.
+    seated = {s['off'] for s in ec.h1_squads(m) if s['bound']}
+    used = {}
+    for e in m.follow_all(scnr_base, [ec.H1_ENCOUNTERS], [ec.H1_ENC_SZ], 'all'):
+        for sq in m.follow_all(e, [ec.H1_SQUADS], [ec.H1_SQ_SZ], 'all'):
+            if sq in seated:
+                continue
+            a = i16(sq + ec.H1_ACTOR)
+            locs = m.follow_all(sq, [ec.H1_LOCS], [ec.H1_LOC_SZ], 'all')
+            for loc in locs or [None]:
+                o = i16(loc + ec.H1_LOC_ACTOR) if loc is not None else -1
+                c = o if o >= 0 else a
+                used[c] = used.get(c, 0) + 1
+    ok = [bool(n) and not ec._is_human(u) and not ec._is_boss(n) and not ec._is_boss(u)
+          and bool(used.get(k)) for k, (n, u) in enumerate(zip(names, units))]
+    return names, units, used, ok, seated
+
+
+def _ts_palette(m, game, scnr_base, lay):
+    """Halo 2 on, what the ladder reads before any write: (names, ok) -- the character
+    palette and, per entry, whether it may move or be moved INTO: an ENEMY on this map
+    (its biped's team is not one the player is allied with), no human, boss or story
+    character. The one reader of _apply_ladder and ladder_view."""
+    import enemy_count as ec
+    poff, pel = lay['palette']
+    pal_els = m.follow_all(scnr_base, [poff], [pel], 'all')
+    ids = [struct.unpack_from('<I', m.data, el + lay['pal_id_at'])[0] for el in pal_els]
+    names = [_tag_name_by_id(m, i) if i != 0xFFFFFFFF else None for i in ids]
+    friends, char_team = _player_friends(m, game, names, ids)
+    ok = [bool(n) and not ec._is_human(n) and not _is_human_tag(n) and not ec._is_boss(n)
+          and not _is_loyal_tag(n) and (char_team[k] not in friends)
+          for k, n in enumerate(names)]
+    return names, ok
+
+
+def ladder_view(m, game, moves=True):
+    """READ-ONLY: what Thunderstorm / Downpour can do on this map as it is, answered with
+    the readers, gates and tables _apply_ladder itself uses. {'filed', 'present', 'up',
+    'down', 'unfiled'}, sorted lists -- of family names (the cards' `enemy`), `unfiled`
+    of species -- or None where the game has no ladder or the scenario cannot be read.
+      filed     families any palette entry is filed under (_ts_family), movable or not
+      unfiled   the species (enemy_count.species) of entries that MAY move but belong to
+                no family: out of the system on purpose (Sentinels, Prometheans ...) or
+                a folder no row names -- the validator's rule 19 tells the two apart
+      present   families with a palette entry the ladder may move: an enemy on this map,
+                no human, boss, story character or ally (Halo 1: a variant that spawns)
+      up, down  families whose Thunderstorm / Downpour moves at least one squad entry
+                HERE: a tier to go to in this palette (Halo 1: one that spawns; Reach:
+                past the residency gate) and an entry that is not held in its seat
+    A skull that names a family outside `up` / `down` writes nothing on this level (the
+    patch then logs the skip row). The offer rules ask this, so that such a skull is
+    neither dealt here nor counted as having taken the enemy out of the level (review U5
+    part 3, SK4), and the validator's rule 19 asks `filed` / `present` (moves=False:
+    the palette alone is read, `up` / `down` are None). Nothing is written: a Reach map
+    whose zone sets cannot be read raises, as it does for the patch."""
+    import enemy_count as ec
+    game = str(game).strip()
+    scnr_base = _scnr_base(m)
+    if scnr_base is None:
+        return None
+    every = {f for f, *_ in _TS_FAMILIES}
+    out = {'filed': set(), 'present': set(), 'up': set(), 'down': set(), 'unfiled': set()}
+
+    def done():
+        return {k: (sorted(v) if moves or k not in ('up', 'down') else None)
+                for k, v in out.items()}
+    if game == 'Halo 1':
+        names, units, used, ok, _seated = _ts_h1_palette(m, scnr_base)
+        entries = [(n, ec.species(u), o) for n, u, o in zip(names, units, ok)]
+        fam_of = [_ts_family(sp, n, game)[0] for n, sp, _o in entries]
+        out['filed'] = {f for f in fam_of if f}
+        out['present'] = {f for f, e in zip(fam_of, entries) if f and e[2]}
+        out['unfiled'] = {e[1] for f, e in zip(fam_of, entries) if not f and e[2]}
+        for key, up, down in (('up', every, ()), ('down', (), every)) if moves else ():
+            # an entry that may move spawns in a squad the scripts do not seat (`ok`
+            # asks `used`), so every move of the table is written at least once
+            out[key] = {fam_of[a] for a in _ts_moves(game, entries, set(up), set(down))}
+    else:
+        lay, ts = _BETRAYAL.get(game), _TS_LAYOUT.get(game)
+        if not lay or not ts:
+            return None
+        names, ok = _ts_palette(m, game, scnr_base, lay)
+        entries = [(n, ec.species(n), o) for n, o in zip(names, ok)]
+        fam_of = [_ts_family(sp, n, game)[0] for n, sp, _o in entries]
+        out['filed'] = {f for f in fam_of if f}
+        out['present'] = {f for f, e in zip(fam_of, entries) if f and e[2]}
+        out['unfiled'] = {e[1] for f, e in zip(fam_of, entries) if not f and e[2]}
+        if not moves:
+            return done()
+        allowed = _ts_resident_gate(m, game, names)
+        for key, up, down in (('up', every, ()), ('down', (), every)):
+            # every family at once: an entry's target depends on the palette alone, and
+            # a unit's seat hold on its own move
+            mv = _ts_moves(game, entries, set(up), set(down), allowed=allowed)
+            if not mv:
+                continue
+            units = _ts_units(m, game, scnr_base, lay, ts, mv, names)
+            # A cell entry that shares its array with a held cell is `protected` in this
+            # first read; the patch gives every moving cell private arrays next
+            # (_ts_unshare_cells) and reads again, so only a cell that holds an entry
+            # of its OWN (vehicle, held seat) stays. Not unshared here: nothing is
+            # written. (A map with no room for the copies keeps such a cell as shipped.)
+            own = {}
+            for u in units:
+                if u['kind'] == 'cell':
+                    own[u['cell']] = own.get(u['cell'], False) or bool(u.get('own'))
+            for u in units:
+                c = u['char']
+                if c in mv and not (own[u['cell']] if u['kind'] == 'cell'
+                                    else u['protected']):
+                    out[key].add(fam_of[c])
+    return done()
+
+
 def _apply_ladder(m, game, registry, up, down):
     """Thunderstorm (`up`) and Downpour (`down`) for the named enemy families, in one pass."""
     import enemy_count as ec
@@ -3544,41 +3696,7 @@ def _apply_ladder(m, game, registry, up, down):
         moved[k] = moved.get(k, 0) + 1
 
     if game == 'Halo 1':
-        names, units = [], []
-        for el in m.follow_all(scnr_base, [ec.H1_PALETTE], [ec.H1_PAL_SZ], 'all'):
-            ident = m.u32(el + ec.H1_PAL_ID)
-            name = _tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None
-            found = m.find_tags('actv', name) if name else []
-            u = m.u32(found[0][1] + ec.H1_ACTV_UNIT + 0xC) if found else 0xFFFFFFFF
-            units.append((_tag_name_by_id(m, u) if u != 0xFFFFFFFF else None) or name)
-            names.append(name)
-        # How often each variant spawns on this level BEFORE any move: a promoted unit
-        # draws its new variant by these weights (the species' real mix), and a variant
-        # that never spawns is no target -- the empty Armed slots are in the palette
-        # until the Armed pass, which runs after the skulls, fills them.
-        # Squads the scripts seat in a vehicle or turret (vehicle_load_magic; enemy_count's
-        # 'bound') are CREWS: not moved, and no weight for the target draw. Halo 1 squads
-        # carry no vehicle index, so the script reference is the only crew marker, and
-        # this branch never read it: on Assault on the Control Room 'Thunderstorm: Elite'
-        # rewrote 17 entries in 14 of the 23 seated squads, all 11 pilots among them, into
-        # Hunters, whose animation graph has no driver seat (review U5 part 3, SK2). The
-        # PLAIN rule -- a seated squad never moves -- is what the card promises ("vehicle
-        # crews stay"); the later games' finer rule (held only when the target species
-        # cannot take the seat) would need a seat table for Halo 1.
-        seated = {s['off'] for s in ec.h1_squads(m) if s['bound']}
-        used = {}
-        for e in m.follow_all(scnr_base, [ec.H1_ENCOUNTERS], [ec.H1_ENC_SZ], 'all'):
-            for sq in m.follow_all(e, [ec.H1_SQUADS], [ec.H1_SQ_SZ], 'all'):
-                if sq in seated:
-                    continue
-                a = i16(sq + ec.H1_ACTOR)
-                locs = m.follow_all(sq, [ec.H1_LOCS], [ec.H1_LOC_SZ], 'all')
-                for loc in locs or [None]:
-                    o = i16(loc + ec.H1_LOC_ACTOR) if loc is not None else -1
-                    c = o if o >= 0 else a
-                    used[c] = used.get(c, 0) + 1
-        ok = [bool(n) and not ec._is_human(u) and not ec._is_boss(n) and not ec._is_boss(u)
-              and bool(used.get(k)) for k, (n, u) in enumerate(zip(names, units))]
+        names, units, used, ok, seated = _ts_h1_palette(m, scnr_base)
         pools = {}
         moves = _ts_moves(game, [(n, ec.species(u), o) for n, u, o in zip(names, units, ok)],
                           up, down, pools=pools)
@@ -3617,14 +3735,7 @@ def _apply_ladder(m, game, registry, up, down):
         ts = _TS_LAYOUT.get(game)
         if not lay or not ts:
             return [{**ref, 'ok': False, 'reason': f'not supported in {game}'}]
-        poff, pel = lay['palette']
-        pal_els = m.follow_all(scnr_base, [poff], [pel], 'all')
-        ids = [struct.unpack_from('<I', m.data, el + lay['pal_id_at'])[0] for el in pal_els]
-        names = [_tag_name_by_id(m, i) if i != 0xFFFFFFFF else None for i in ids]
-        friends, char_team = _player_friends(m, game, names, ids)
-        ok = [bool(n) and not ec._is_human(n) and not _is_human_tag(n) and not ec._is_boss(n)
-              and not _is_loyal_tag(n) and (char_team[k] not in friends)
-              for k, n in enumerate(names)]
+        names, ok = _ts_palette(m, game, scnr_base, lay)
         try:
             allowed = _ts_resident_gate(m, game, names)
         except (Exception, SystemExit) as e:    # reach_pools exits on a map with no zone tag
