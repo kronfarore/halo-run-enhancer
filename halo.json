@@ -22721,20 +22721,20 @@
 					]
 				},
 				"Melee Timing": {
-					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: LONGER in Halo 1, where the card edits the Infection Form's own tag and it has nothing but its leap; shorter from Halo 2 on, where the row sits on the shared ai\\generic.",
+					"note": "The timeout row (Melee Attack Timeout, Halo 1: Melee Charge Time) is switched off for this enemy (`ignore` on the row; user, 2026-12-22: 'Melee Attack Timeout: Set it to ignore for the Flood Carrier Form and Infection Form'). The card steps the attack delay only. Before that the row followed the rule of 2026-12-21 for the other Melee Timing cards.",
 					"color": "aggressive",
-					"desc": "Melee Attack Delay, Melee Charge Time",
+					"desc": "Melee Attack Delay",
 					"debug_desc": "In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
 					"tag": {"Halo 1": "actr characters\\flood_infection\\*", "Halo 2": "char ai\\generic", "Halo 3": "char ai\\generic"},
 					"split_from": "Melee Behavior",
 					"targets": {
 						"Halo 1": [
 							{ "step": "*0.8", "field": "Melee Attack Delay", "harder_when": "decreased" },
-							{ "step": "*1.2", "field": "Melee Charge Time", "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Melee Charge Time", "harder_when": "increased", "ignore": true }
 						],
 						"Halo 2": [
 							{ "step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased" }
+							{ "step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased", "ignore": true }
 						]
 					}
 				},
@@ -22999,15 +22999,17 @@
 					]
 				},
 				"Melee Timing": {
-					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: LONGER -- the Carrier Form has no ranged attack, reaching you is all it does.",
+					"ignore": "yes",
+					"note": "Held out. The timeout row (Melee Attack Timeout, Halo 1: Melee Charge Time) is switched off for this enemy (`ignore` on the row; user, 2026-12-22: 'Melee Attack Timeout: Set it to ignore for the Flood Carrier Form and Infection Form'), and the card's other row, the attack delay, ships 0 on the Carrier Form in every game (see dead_by_value) -- so nothing is left for the card to change.",
+					"dead_by_value": {"Halo 1": "[Melee Attack Delay] *0.8 on 0.0", "Halo 2": "[Melee Attack Delay Timer] *0.8 on 0.0", "Halo 3": "[Melee Attack Delay Timer] *0.8 on 0.0", "Halo 3: ODST": "[Melee Attack Delay Timer] *0.8 on 0.0"},
 					"color": "aggressive",
 					"skip_games": ["Halo Reach"],
-					"desc": "Melee Attack Delay, Melee Charge Time",
+					"desc": "Melee Attack Delay",
 					"tag": {"Halo 1": "actr characters\\floodcarrier\\*", "Halo 2": "char objects\\characters\\floodcarrier\\ai\\flood_carrier*", "Halo 3": "char objects\\characters\\floodcarrier\\ai\\flood_carrier"},
 					"split_from": "Melee Behavior",
 					"targets": [
 						{ "step": "*0.8", "field": { "Halo 1": "Melee Attack Delay", "Halo 2": "Melee Attack Delay Timer" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "decreased" },
-						{ "step": "*1.2", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "increased" }
+						{ "step": "*1.2", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "increased", "ignore": true }
 					]
 				},
 				"Melee Chance": {
