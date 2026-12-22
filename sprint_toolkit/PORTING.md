@@ -4600,6 +4600,8 @@ confirmed by the user.
   prints FAILED for an unanchored zero field and GOES ON (soft recovery and both contrail durations, first write) -- grep.
 * SOUNDS: forerunner_sniper_player, the fire's 6 actions as layers, both fidgets folded (`~`), the ammo pickup from
   weapon_sync (own: no keep left); fire -6 dB (user); port_volume 'Binary Rifle' 0.20, headroom 3.2 dB.
+* CLOSE-OUT RE-CHECK (2026-12-22): 4b's 61 distinct rows decided line by line (30 decisions); the sniper's warm muzzle light
+  KEPT (not recoloured); `h2_plate_box.py <donor plate>` (new, read-only) prints the box a port's `fallback_box` must cover.
 * ARMED: Halo 4 m020 #26 over the sniper (fires to 100 wu, fights 15-25, one shot every 2-2.8 s). Two-handed; Grunt / Brute
   type teach sr, Drone / Jackal rifle. Elite, Grunt, Sentinel, Jackal, Brute, Drone, Flood carry / fire; Marine and Elite
   trades. Glass in Outskirts stops the stock Sniper too (Halo 2's): nothing to change.

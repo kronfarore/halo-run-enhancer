@@ -160,3 +160,36 @@ if 'Spartan Laser' in cat:
         w.pop('fire rule', None)
         show('Spartan Laser (port, %s)' % ('Balanced' if bal else 'Original'), w, 'charge %s s, vel %s range %s' % (
             w.get('charge'), ex['vel'], ex['range']))
+
+
+# ---- the one-hit kill per Elite rank (reports/h2_binary_rifle_4a.md's table; promoted from the 4a scratch work at the
+# close-out re-check, 2026-12-22): body / head hits for Original 129, the Sniper ratio 72.5625 and the stock Sniper 45, and
+# the damage one BODY shot needs (shield x the sniper groups' shield multiplier, the body's overflow carried)
+print('\n=========== the one-hit kill per Elite rank (Legendary, bullet_fast / sniper) ===========')
+_G = ('bullet_fast', 'sniper')
+_MSH = g.multiplier(_G, 'energy_shield_thin_cov_elite')[0]
+_MB = g.multiplier(_G, 'hard_metal_thin_cov_elite')[0]
+for _c in ('elite', 'elite_major', 'elite_ultra', 'elite_specops', 'elite_stealth', 'elite_zealot', 'elite_honor_guard'):
+    _ch = t2.char_chain('objects\\characters\\elite\\ai\\' + _c, {})
+    _vt, _vp = t2.char_vitality(_ch)
+    _sh = _vt.f(_vp + 'legendary shield vitality') * g.dial['enemy shield']
+    _bo = _vt.f(_vp + 'legendary body vitality') * g.dial['enemy vitality']
+    _cells = []
+    for _d in (129.0, 72.5625, 45.0):
+        _n, _ = tc.shots_to_kill(_sh, _bo, _d * _MSH, _d * _MB)
+        _ns = int(math.ceil(_sh / (_d * _MSH) - 1e-9))
+        _cells.append('%g: body %s head %s' % (_d, _n, _ns if _ns * _d * _MSH - _sh > 1e-6 else _ns + 1))
+    print('%-18s shield %6.1f body %5.1f | %s | one body shot needs >= %.1f'
+          % (_c, _sh, _bo, ' | '.join(_cells), (_sh + _bo * _MSH / _MB) / _MSH))
+
+# the head sections the HEAD counts assume (each enemy model's `new damage info` damage sections)
+print('\n=========== head damage sections (`headshottable`) ===========')
+for _label, _cpath, _bm in rc.ENEMIES:
+    _chain = t2.char_chain(_cpath, {})
+    _model = t2.Tag(_chain[0].s('unit') + '.biped', {}).s('model') + '.model'
+    _mt = t2.Tag(_model, {})
+    _secs = []
+    for _i in range(_mt.count('new damage info/[0]/damage sections')):
+        _b = 'new damage info/[0]/damage sections/[%d]/' % _i
+        _secs.append('%s (%s)' % (_mt.s(_b + 'name', False), _mt.s(_b + 'flags', False)))
+    print('%-12s %s' % (_label, '; '.join(_secs)))

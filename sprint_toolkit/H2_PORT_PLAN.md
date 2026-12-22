@@ -2406,3 +2406,13 @@ U+E14F captured, resident), 4b re-run (list 2 = 0 in all three tags; 61 written 
 lists 3 / 4 / 5 decided row by row, 22 decisions; not carried: Halo 4's scoped glare -- user), 5b reports/h2_binary_rifle_5b.txt,
 fire rule k 1 by hand (2.2 %), catalog 15 rows, AI entry (m020 #26 over the sniper), port_backup
 F:\HaloPortBackups\2026-12-21_binary-rifle-h2-final, enhancer hand-off in the shared notes (`c6_binary_rifle_progress.md`).
+
+**Close-out re-check (user, 2026-12-22: 'check if every ported step is done, especially 4b; tools left uncommitted?'):**
+every pipeline section present (the LightRifle's set + `reticle_zoomed`); 4b: the 61 distinct list-3 / 4 / 5 rows of the
+final audit matched line by line -- 8 more decisions (30 now: Halo 4's older response table, the projectile's AI-velocity /
+flyby-response fields, the weapon's object functions and attachment flags, the FP offset block, the firing damage, the
+beam's per-material impact sounds = C3's chain, and the muzzle light: the sniper's warm light was KEPT, not recoloured as an
+early step-3 comment claimed -- corrected; Forerunner orange offered, unbooted). Promoted from scratch: the 4a report's
+per-Elite-rank and head-section tables into h2_bi_ttk_4a.py (the report regenerated, identical), and NEW read-only
+h2_plate_box.py (a plate's symbol box: run it on the donor before `fallback_box` -- reproduces (68, 197, 5, 34) for the
+sniper). Nothing of the port's left uncommitted; backup refreshed.

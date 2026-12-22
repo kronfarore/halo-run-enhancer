@@ -78,3 +78,18 @@ Spartan Laser (port, Balanced): 453.40 explosion_large/all; a shot every 4.767 s
      Brute minor  body    1 shots     2.5 s   head 1
      Grunt minor  body    1 shots     2.5 s   head 1
      Jackal minor body    1 shots     2.5 s   head 1
+
+=========== the one-hit kill per Elite rank (Legendary, bullet_fast / sniper) ===========
+elite              shield  105.0 body  45.0 | 129: body 1 head 1 | 72.5625: body 2 head 1 | 45: body 3 head 2 | one body shot needs >= 97.5
+elite_major        shield  150.0 body  60.0 | 129: body 2 head 1 | 72.5625: body 2 head 2 | 45: body 3 head 2 | one body shot needs >= 135.0
+elite_ultra        shield  300.0 body 120.0 | 129: body 3 head 2 | 72.5625: body 4 head 3 | 45: body 6 head 4 | one body shot needs >= 270.0
+elite_specops      shield  150.0 body  60.0 | 129: body 2 head 1 | 72.5625: body 2 head 2 | 45: body 3 head 2 | one body shot needs >= 135.0
+elite_stealth      shield   45.0 body  90.0 | 129: body 1 head 1 | 72.5625: body 2 head 1 | 45: body 3 head 1 | one body shot needs >= 112.5
+elite_zealot       shield  150.0 body  60.0 | 129: body 2 head 1 | 72.5625: body 2 head 2 | 45: body 3 head 2 | one body shot needs >= 135.0
+elite_honor_guard  shield  150.0 body  60.0 | 129: body 2 head 1 | 72.5625: body 2 head 2 | 45: body 3 head 2 | one body shot needs >= 135.0
+
+=========== head damage sections (`headshottable`) ===========
+Elite minor  body (0); head (128 heatshottable)
+Brute minor  body (0); head (128 heatshottable); helmet (0)
+Grunt minor  body (0); head (128 heatshottable); helmet (0)
+Jackal minor body (256 ignores shields); head (384 heatshottable ignores shields); shield (1 absorbs body damage)

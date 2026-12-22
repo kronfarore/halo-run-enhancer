@@ -211,7 +211,7 @@ PORT = {
     # BEAM RIFLE's projectile (two additive contrails: the inner core and the outer glow, A2's Spartan Laser route),
     # recoloured in step 4; its impact damage the SNIPER BULLET's clone (bullet_fast / sniper, can cause headshots); its
     # impact look C3's orange hardlight chain; the firing effect C5's Forerunner flash (local, one tick); the muzzle light
-    # the sniper's own, recoloured
+    # the sniper's own (its warm colour kept: 4b decisions)
     'weapon': {
         'weapon': WP,
         'clones': ([(SR + r'\sniper_rifle.weapon', WP),
@@ -533,6 +533,26 @@ PORT = {
             'damage flags 268435462 (Halo 4) / 0': "the sniper bullet's Halo 2 flags kept (can cause headshots, forces hard "
                 "ping, ignore seat scale); the bits differ",
             'damage instantaneous acceleration 0.5 (list 4)': "Halo 4's own, written",
+            # THE CLOSE-OUT RE-CHECK (user 2026-12-22: 'check if every ported step is done, especially 4b'): the 61
+            # distinct list-3 / 4 / 5 rows of out\bi2_4b_final.txt matched against the lines above; these had none
+            "projectile 'old material responses' (16 rows: Halo 4's OLDER table -- thin metal / thin shields fizzle-or-"
+            "bounce at 0.8 chance, liquids overpenetrate, ...; list 3, no Halo 2 field)": "Halo 4 reads its NEWER table "
+                "(C5); Halo 2 has one `material responses` block: the Beam Rifle beam's rows + glass (the line above)",
+            "projectile 'ai velocity scale (normal)' 0.5 / 'flyby damage response max distance' 1 (list 3)": "no Halo 2 "
+                "fields: not carried",
+            "weapon object functions 2 (Halo 4: energy_core / ground) and their flags / min value / interpolation; "
+            "attachment flags 3 (list 3)": "no Halo 2 counterparts: Halo 4's energy-core / ground attachments are not "
+                "ported (the attachments line above); the sniper clone's own functions kept",
+            "barrel 'first person offset' block count 1 (Halo 4 per species) (list 3)": "Halo 2 has one point per barrel: "
+                "written at the barrel's face (the line above)",
+            'zoom effect ticks 1 (list 3)': "with the zoom effect: not carried (user)",
+            'the firing damage (binary_rifle_trigger: the sniper\'s rumble / shake; in no audit)': "the sniper's clone "
+                "kept; Halo 4's own firing feedback (camera_shake / rumble / damage_response tags) has no Halo 2 twin",
+            'the muzzle light (binary_rifle_muzzle_flash: the sniper\'s light, in no audit)': "the sniper's warm light "
+                "(0.98, 0.80, 0.47) kept on `illumination` -- NOT recoloured (an earlier comment here said so: corrected "
+                "2026-12-22); not remarked on in 6 boots. Halo 4's own firing light is Forerunner orange: offered, unbooted",
+            "the beam's per-material impact sounds (Bungie's bullet_impact_* set inside C3's chain, beside bi_impact)":
+                "the same as the Boltshot / LightRifle / Scattershot chains (C3's, confirmed in game): kept",
         },
     },
 
