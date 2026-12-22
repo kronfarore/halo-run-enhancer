@@ -432,8 +432,8 @@ PORT = {
                 ('first_person:posing:var2', 'first_person:posing:var2', {'loop': True}),
                 ('first_person:ready', 'first_person:ready'),
                 ('first_person:put_away', 'first_person:put_away'),
-                ('first_person:fire_2', 'first_person:fire_2'),
                 ('first_person:overcharged', 'first_person:overcharged', {'retime': (0, 16), 'cut': (15, 75)}),
+                ('first_person:fire_2', 'first_person:fire_2'),
                 ('first_person:reload_empty', 'first_person:reload_empty'),
                 ('first_person:reload_full', 'first_person:reload_full'),
                 # C6 RULE (C5's `cut`): Halo 4's melee return still moves at its last frame (3.2 deg off idle, first write;
@@ -448,6 +448,9 @@ PORT = {
         # reload_full 3.35 deg (its left fingers 70-79 deg), melee 3.23 deg -> eased onto idle f0 (reload_empty 0.27, fire_2
         # 0.07: no seam). `overcharged` ends in the SHOT (fire_2) or, on an early release, cuts to idle from wherever the
         # charge stands -- Halo 2 has no blend for a cancelled charge (left)
+        # the SHOT: the held charge (overcharged f75) sits 2.95 deg off fire_2's first frame (Halo 4 blends) -> C5's
+        # `start_from`: fire_2's first 4 frames start ON the charged pose (the kick hides the rest)
+        'start_from': {'first_person:fire_2': ('first_person:overcharged', 75, 4)},
         'end_into': dict({a: ('first_person:idle', 0, 8) for a in ('first_person:ready', 'first_person:reload_full')},
                          **{'first_person:melee_strike_1': ('first_person:idle', 0, 14)}),
         # Halo 4's FRAME events (its .frame_event_list, read 2026-12-22) and one sound per Halo 4 cue (the SAW's rule); a
@@ -479,8 +482,12 @@ PORT = {
                 'repose': 'direction',
                 'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
                                  'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
-                # C6 RULE: the Chief's wrist (no offset), the Elite's l_pinky (a second thumb) along the index
-                'finger_from': {'l_pinky': 'l_index'}},
+                # C6 RULE: the Chief's wrist (no offset) -- palm gap -0.52 at idle (the Chief's -0.83: on the gun), the
+                # Elite's l_pinky (a second thumb) along the index; then the THUMB (h2_fp_hand_check digits, first write:
+                # 2516 vertices inside, the Chief's thumb none): `swing` at idle f0 -- about the gun's UP axis 15 deg 97 -> 4,
+                # 20 deg 0 -> 15 (C5 / C6's angle: the thumb stays visible where the Chief's is)
+                'finger_from': {'l_pinky': 'l_index'},
+                'finger_turn': {'l_thumb': ((-0.1402, -0.9798, 0.1425), 15.0)}},
         },
         'weapon_dir': RG + r'\fp_railgun',
     },
