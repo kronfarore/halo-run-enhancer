@@ -2146,16 +2146,16 @@
 					"split_from": "Heat Recovery",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+							{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 						],
 						"Halo 4": [
-							{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+							{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 						],
 						"Halo Reach": [
-							{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+							{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+							{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 						]
 					}
 				},
@@ -2533,13 +2533,13 @@
 					"split_from": "Heat Recovery",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+							{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 						],
 						"Halo Reach": [
-							{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+							{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+							{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 						]
 					}
 				},
@@ -4529,7 +4529,7 @@
 					"tag": {"Halo 2": "weap objects\\weapons\\rifle\\brute_plasma_rifle\\brute_plasma_rifle", "Halo 3: ODST": "weap objects\\weapons\\rifle\\plasma_rifle_red\\plasma_rifle_red"},
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 					]
 				},
 				"Heat Loss": {
@@ -5512,8 +5512,8 @@
 					"game": ["Halo 2", "Halo 3", "Halo 4", "Halo 1"],
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
 				"Heat Loss": {
@@ -6458,8 +6458,8 @@
 					"game": ["Halo 2", "Halo 3", "Halo 4", "Halo 1"],
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
 				"Heat Loss": {
@@ -6723,7 +6723,7 @@
 					"tag": {"Halo 2": "weap objects\\characters\\sentinel_aggressor\\weapons\\beam_elim\\sent_agg_beam_elim"},
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 					]
 				},
 				"Heat Loss": {
@@ -7738,13 +7738,16 @@
 			},
 			"Spike Rifle": {
 				"Heat Threshold": {
+					"ignore": "yes",
+					"note": "Held out (dead by value since the direction changed -- user, 2026-12-21: a higher threshold is better): the Reach Spike Rifle already ships 1.0, the ceiling, and leaves the overheated state at once.",
+					"dead_by_value": {"Halo Reach": "[Heat Recovery Threshold] +0.25 on 1.0"},
 					"desc": "Heat Recovery Threshold",
 					"debug_desc": "`Heat Recovery Threshold` is how far heat must fall after an overheat before the weapon works again; `Heat Loss Per Second` and `Overheated Heat Loss Per Second` are the cooling rates. Reach-only for this weapon -- Halo 3 and ODST leave the group at 0.",
 					"game": ["Halo Reach"],
 					"tag": "weap objects\\weapons\\rifle\\spike_rifle\\spike_rifle",
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": 0, "max": 1, "easier_when": "decreased" }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": 0, "max": 1, "easier_when": "increased" }
 					]
 				},
 				"Heat Loss": {
@@ -8479,9 +8482,9 @@
 					"tag": { "Halo 3": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser", "Halo Reach": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser", "Halo 4": "weap objects\\weapons\\support_high\\storm_spartan_laser\\storm_spartan_laser", "Halo 1": "weap weapons\\spartan laser\\spartan laser", "Halo 2": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Heat Loss": {
@@ -8975,9 +8978,9 @@
 					"game": ["Halo 1", "Halo 2", "Halo 3"],
 					"tag": { "Halo 1": "weap weapons\\flamethrower\\flamethrower", "Halo 2": "weap objects\\weapons\\support_low\\flamethrower\\flamethrower", "Halo 3": "weap objects\\weapons\\turret\\flamethrower\\flamethrower" },
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 3", "Halo 3: ODST"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 2"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 3", "Halo 3: ODST"] }
 					]
 				},
 				"Heat Loss": {
@@ -10987,10 +10990,10 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle", "Halo 4": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle", "Halo 1": "weap weapons\\focus rifle\\focus rifle", "Halo 2": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 4"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 4"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Heat Loss": {
@@ -12259,9 +12262,9 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher", "Halo 1": "weap weapons\\plasma launcher\\plasma launcher", "Halo 2": "weap objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Heat Loss": {
@@ -12659,16 +12662,14 @@
 					]
 				},
 				"Heat Threshold": {
-					"skip_games": ["Halo Reach"],
-					"dead_by_value": {"Halo Reach": "[Heat Recovery Threshold] *0.8 on 0.0"},
 					"desc": "Heat Recovery Threshold",
 					"game": ["Halo Reach", "Halo 1", "Halo 2"],
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater", "Halo 1": "weap weapons\\plasma repeater\\plasma repeater", "Halo 2": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Heat Loss": {
@@ -13310,8 +13311,8 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine", "Halo 1": "weap weapons\\storm rifle\\storm rifle" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 4"] },
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 4"] },
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
 				"Heat Loss": {
@@ -15267,7 +15268,7 @@
 					"game": ["Halo 1"],
 					"tag": { "Halo 1": "weap weapons\\boltshot\\boltshot" },
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased", "games": ["Halo 1"] }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
 				"Heat Loss": {
@@ -15400,7 +15401,7 @@
 					"tag": "weap objects\\weapons\\rifle\\storm_rail_gun\\storm_rail_gun_pve",
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "decreased" }
+						{ "step": "+0.25", "field": "Heat Recovery Threshold", "min": "0", "max": "1", "easier_when": "increased" }
 					]
 				},
 				"Heat Loss": {
