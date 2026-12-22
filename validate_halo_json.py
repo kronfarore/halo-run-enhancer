@@ -88,6 +88,11 @@ unmirrored = []
 # never spawns. The ladder is right to leave those, and the offer rule does not deal the
 # skull there (ModifierDatabase.ladder_can_move). Counted, shown with --all, not a problem.
 ladder_idle = []
+# Rule 20's second list: an Assassins skull on a Halo 2 level that lists its enemy while no
+# squad of the map fields it (the character is in the palette, nobody spawns it): the
+# level's list is wider than the level, the skull has nobody to reach. Counted, shown
+# with --all, not a problem.
+camo_idle = []
 
 
 def report(msg, quiet=False):
@@ -1255,7 +1260,10 @@ def check_camo(game, mid, m):
     nothing written -- on the map this pass has open; a skip row is a skull that does
     nothing on that level. 'Assassins: Infection Form' was one on Halo 3's four Flood
     levels: its character names a creature, the handler only followed the unit (review U5
-    part 3, SK5)."""
+    part 3, SK5); in Halo 2 the same skull on Gravemind and High Charity and 'Assassins:
+    Brute' on Sacred Icon, whose squads carry no initial order for the camo flag. One skip
+    is the level LIST's matter and goes to the quiet list: a Halo 2 level that lists an
+    enemy no squad fields (Uprising's Hunters)."""
     mission = (DB['Missions'].get(game) or {}).get(mid)
     if not isinstance(mission, dict):
         return
@@ -1274,9 +1282,13 @@ def check_camo(game, mid, m):
                    f'({type(ex).__name__}: {ex})')
             continue
         if row.get('skip') or not row.get('ok'):
-            report(f'{game} {mid} ({mission.get("name")}): lists {enemy!r} and deals {name!r}, '
-                   f'but the skull cloaks nobody there -- {row.get("reason") or "no row"} '
-                   f'(tag {tag!r})')
+            line = (f'{game} {mid} ({mission.get("name")}): lists {enemy!r} and deals {name!r}, '
+                    f'but the skull cloaks nobody there -- {row.get("reason") or "no row"} '
+                    f'(tag {tag!r})')
+            if row.get('reason') == 'no squad of this map fields it':
+                camo_idle.append(line)
+            else:
+                report(line)
 
 
 def _check_placed(label, game, field, t, quiet):
@@ -2089,6 +2101,15 @@ if __name__ == '__main__':
             print(f'({len(ladder_idle)} Thunderstorm / Downpour skull(s) are not dealt on a '
                   f'level that lists their enemy -- allies, bosses, never spawns; --all '
                   f'lists them)')
+    if camo_idle:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(camo_idle)} Assassins skull(s) on a level that lists an '
+                  f'enemy no squad fields -----')
+            for pr in camo_idle:
+                print(' ', pr)
+        else:
+            print(f'({len(camo_idle)} Assassins skull(s) are dealt on a level that lists an '
+                  f'enemy no squad fields; --all lists them)')
     if inert:
         if '--all' in sys.argv:
             print(f'\n----- {len(inert)} inert card(s): the game does not field this '

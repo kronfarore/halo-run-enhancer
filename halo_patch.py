@@ -4131,11 +4131,21 @@ def _apply_famine(m, game, registry):
 #   Halo 3 on  the character's MODEL: hlmt Flags "Active Camo Always On" (bit 0), reached
 #           char -> Unit (bipd) -> Model. Per model, so every rank of the species and
 #           anyone else wearing that model cloaks; no shipped model sets it -- untested.
+#   A SWARM character names a CREATURE in place of a unit (the Infection Form, Halo 2 to
+#   ODST: char Creature, "for swarm characters ONLY"; its Unit is null, and so is
+#   ai\generic's). The crea tag is an object like the biped and carries its Model at the
+#   same offset, so the route is char -> Creature (crea) -> Model. 'Assassins: Infection
+#   Form' found no model at all without it and skipped on every Halo 3 Flood level
+#   (review U5 part 3, SK5). Whether the engine cloaks a creature by the model bit is
+#   NOT confirmed in game (the user's choice, 2026-12-22: try this route first).
 _CAMO_H1_FLAGS, _CAMO_H1_BIT = 0x0, 4
 _CAMO_H2 = {'orders': (0x240, 0x7C), 'flags': 0x24, 'bit': 6, 'squads': (0x160, 0x74),
             'char': 0x36, 'locs': (0x48, 0x64), 'loc_char': 0x20, 'order': 0x42,
             'palette': (0x178, 0x8), 'pal_id': 0x4}
 _CAMO_CHAR_UNIT, _CAMO_CHAR_PARENT = 0x14, 0x4          # H3+ char tagRefs (ident +0xC)
+# char Creature tagRef, where the game has swarm characters (Halo 2: 8-byte tagRefs, the
+# Unit at 0xC; Reach and Halo 4 field no creature enemies)
+_CAMO_CHAR_CREATURE = {'Halo 2': 0x14, 'Halo 3': 0x24, 'Halo 3: ODST': 0x24}
 # bipd (object) Model tagRef; the plugin loader keeps no tagRef fields, so by game (MCC
 # plugins: Halo4MCC says 0x64 where the plain Halo4 plugin says 0x88).
 _CAMO_BIPD_MODEL = {'Halo 2': 0x34, 'Halo 3': 0x34, 'Halo 3: ODST': 0x34, 'Halo Reach': 0x64, 'Halo 4': 0x64}
@@ -4172,14 +4182,17 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
             names.append(_tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None)
         hit = {i for i, n in enumerate(names) if n in want}
         orders = m.follow_all(s, [L['orders'][0]], [L['orders'][1]], 'all')
-        done, squads = set(), 0
+        done, squads, fielding = set(), 0, 0
         for sq in m.follow_all(s, [L['squads'][0]], [L['squads'][1]], 'all'):
             chars = {struct.unpack_from('<h', m.data, sq + L['char'])[0]}
             chars |= {struct.unpack_from('<h', m.data, loc + L['loc_char'])[0]
                       for loc in m.follow_all(sq, [L['locs'][0]], [L['locs'][1]], 'all')}
             o = struct.unpack_from('<h', m.data, sq + L['order'])[0]
-            if not (chars & hit) or not 0 <= o < len(orders):
+            if not (chars & hit):
                 continue
+            fielding += 1
+            if not 0 <= o < len(orders):
+                continue                # no initial order to carry the flag: the model's
             squads += 1
             if o in done:
                 continue
@@ -4187,14 +4200,24 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
             a = orders[o] + L['flags']
             if not dry:
                 struct.pack_into('<I', m.data, a, m.u32(a) | (1 << L['bit']))
-        if not squads:
-            return {**ref, 'ok': True, 'skip': True, 'reason': 'not in this map'}
+        if not fielding:
+            # the three ways a level has nobody to cloak read differently (rule 20 of the
+            # validator tells a level list that names an enemy no squad fields from a
+            # skull that cannot reach the enemy it meets)
+            return {**ref, 'ok': True, 'skip': True,
+                    'reason': 'no squad of this map fields it' if want else 'not in this map'}
         # ...and the model flag too, as from Halo 3 on: the order bit drops whenever a
         # squad moves to another order (user's H2 test), the model bit would not. No
         # shipped H2 model sets it, so untested -- the order bit stays as the fallback.
-        h2_orders = 'camo order flag on %d order(s) (%d squad(s))' % (len(done), squads)
+        # A squad WITHOUT an initial order has no order bit to take: Gravemind's and High
+        # Charity's Infection swarms and Sacred Icon's two Brute squads carry none, and
+        # the skull used to skip there as 'not in this map' (SK5's rule). For them the
+        # model flag is all there is.
+        h2_orders = ('camo order flag on %d order(s) (%d squad(s))' % (len(done), squads)
+                     if squads else None)
+        h2_bare = fielding - squads
     else:
-        h2_orders = None
+        h2_orders, h2_bare = None, 0
     hp_ = registry.get('hlmt')
     model_at = _CAMO_BIPD_MODEL.get(game)
     flag = _camo_bit_field(hp_, 'active camo always on') if hp_ else None
@@ -4216,10 +4239,30 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
         p = m.u32(found[0][1] + parent_id)
         return unit_of(_tag_name_by_id(m, p), depth + 1) if p != 0xFFFFFFFF else None
 
-    models = set()
+    crea_at = _CAMO_CHAR_CREATURE.get(game)
+    crea_id = None if crea_at is None else crea_at + (4 if game == 'Halo 2' else 0xC)
+
+    def creature_of(name, depth=0):
+        """The crea tag a swarm character (or its parent) names, or None."""
+        found = m.find_tags('char', name) if name and crea_id is not None else []
+        if not found or depth > 6:
+            return None
+        c = m.u32(found[0][1] + crea_id)
+        if c != 0xFFFFFFFF:
+            return _tag_name_by_id(m, c)
+        p = m.u32(found[0][1] + parent_id)
+        return creature_of(_tag_name_by_id(m, p), depth + 1) if p != 0xFFFFFFFF else None
+
+    models, matched = set(), 0
     for name, _b in m.find_tags('char', pattern):
+        matched += 1
         u = unit_of(name)
         fb = m.find_tags('bipd', u) if u else []
+        if not fb:
+            # no unit anywhere up the parent chain: a swarm character's creature, whose
+            # Model tagRef sits at the biped's offset (both are objects)
+            c = creature_of(name)
+            fb = m.find_tags('crea', c) if c else []
         if not fb:
             continue
         mid = m.u32(fb[0][1] + model_id)
@@ -4232,11 +4275,19 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
         struct.pack_into(fmt, m.data, base + off, v | (1 << bit))
     hl = ('Active Camo Always On: ' + ', '.join(sorted(_short_name(n) for n, _b in models))
           if models else None)
-    if h2_orders:
+    if game == 'Halo 2':
+        if not h2_orders and not hl:
+            return {**ref, 'ok': True, 'skip': True,
+                    'reason': 'fielded by %d squad(s), none has an initial order and no '
+                              'model to flag' % h2_bare}
+        bare = ('; %d squad(s) have no initial order (the model flag only)' % h2_bare
+                if h2_bare else '')
         return {**ref, 'ok': True, 'old': 'off',
-                'new': h2_orders + ('; ' + hl if hl else '')}
+                'new': '; '.join(x for x in (h2_orders, hl) if x) + bare}
     if not models:
-        return {**ref, 'ok': True, 'skip': True, 'reason': 'not in this map'}
+        return {**ref, 'ok': True, 'skip': True,
+                'reason': 'on this map, but no unit or creature model to flag' if matched
+                else 'not in this map'}
     return {**ref, 'ok': True, 'old': 'off', 'tag': 'hlmt', 'new': hl}
 
 
