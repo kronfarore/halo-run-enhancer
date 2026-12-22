@@ -53,6 +53,9 @@ WP = RG + r'\railgun.weapon'
 PJ = RG + r'\projectiles\railgun_slug.projectile'
 DM = RG + r'\damage_effects'
 MAT = r'effects\materials\objects\weapons'
+PL = r'objects\weapons\support_high\plasma_launcher'      # B6: the sticky bolt + the blue charge cue
+PLFX = r'effects\objects\weapons\support_high\plasma_launcher'
+SLUG = RG + r'\projectiles\railgun_slug\railgun_slug'    # the slug's own model (Halo 4's bolt render model)
 # Halo 4's railgun blue (Halo 1's C7: grad_bluelight_1 near its top + the user's fully-charged screenshot)
 BLUE = (0.45, 0.75, 1.0)
 # Halo 4's display yellow (the bars material's albedo tint)
@@ -191,6 +194,105 @@ PORT = {
                         (r'objects\weapons\rifle\smg\bitmaps\smg_bump', 'Bungie SMG')],
     },
 
+    # step 3 -- h2_port_weapon.py: the ROCKET LAUNCHER's weapon (magazine, two barrels, two-handed, its HUD, 3P missile) and
+    # .model (its 3P graph stays Bungie's: it animates the RL's own nodes, none of the port's -- C5 / C6). THE SLUG = the
+    # PLASMA LAUNCHER bolt's clone (B6: Halo 2's attach responses with 'only against units' cleared, the impact slot filled,
+    # fuse 'when at rest') with the slug's OWN model (Halo 4's storm_rail_gun_bolt render model, `--slug`); its impact the
+    # rocket IMPACT's clone, its blast the rocket EXPLOSION's (explosion_large: the 4a groups), its attached slot an own
+    # ZERO burst (Halo 4's slot is empty: the stuck victim takes the free blast; Bungie's plasma grenade data says Halo 2
+    # adds the attached burst to the free one -- B6 -- so a zero keeps Halo 4's 120 + 180); the bolt's B6 look (blue light,
+    # contrail, armed / stuck / detonation effects) cloned as the port's own. THE CHARGE CUE = the Plasma Launcher's (A2's
+    # plasma-pistol recipe in B6's blue): its charge lights (3P + FP), their flares, the charging loop and the charging glow,
+    # appended on `primary_charged` at primary_trigger (Halo 4: fx\charging + the charge loop, primary_charged, at
+    # primary_trigger); the muzzle light + flare the Plasma Launcher's blue; the firing effect its fire flash (check 10)
+    'weapon': {
+        'weapon': WP,
+        'clones': [(RL + r'\rocket_launcher.weapon', WP),
+                   (RL + r'\rocket_launcher.model', RG + r'\railgun.model'),
+                   (PL + r'\projectiles\plasma_launcher_bolt.projectile', PJ),
+                   (RL + r'\projectiles\rocket\rocket.model', SLUG + '.model'),
+                   (RL + r'\damage_effects\rocket_launcher_impact.damage_effect', DM + r'\railgun_slug.damage_effect'),
+                   (RL + r'\damage_effects\rocket_launcher_explosion.damage_effect', DM + r'\railgun_slug_blast.damage_effect'),
+                   (PL + r'\damage_effects\plasma_launcher_attached_explosion.damage_effect', DM + r'\railgun_slug_attached.damage_effect'),
+                   (RL + r'\damage_effects\rocket_launcher_trigger.damage_effect', DM + r'\railgun_trigger.damage_effect'),
+                   (MAT + r'\rocket_launcher.material_effects', FX + r'\railgun.material_effects'),
+                   # the RL's muzzle light (its attachment has NO scale: the generic light carries its own
+                   # `illumination` function) -- cloned and recoloured to Halo 4's firing light (C6's rule)
+                   (r'effects\generic_lights\muzzle_flash.light', FX + r'\railgun_muzzle_flash.light'),
+                   (PLFX + r'\plasma_launcher_fire.effect', FX + r'\railgun_fire.effect'),
+                   (PLFX + r'\bolt.material_effects', FX + r'\railgun_slug.material_effects'),
+                   (PLFX + r'\bolt_armed.effect', FX + r'\railgun_slug_armed.effect'),
+                   (PLFX + r'\bolt.light', FX + r'\railgun_slug.light'),
+                   (PLFX + r'\pl_projectile.sound_looping', FX + r'\rg_projectile.sound_looping'),
+                   (PLFX + r'\bolt.contrail', FX + r'\railgun_slug.contrail'),
+                   (PLFX + r'\bolt_stuck.effect', FX + r'\railgun_slug_stuck.effect'),
+                   (PLFX + r'\detonation_airborne.effect', FX + r'\railgun_detonation_airborne.effect'),
+                   (PLFX + r'\detonation.effect', FX + r'\railgun_detonation.effect'),
+                   (PLFX + r'\pl_charge.light', FX + r'\rg_charge.light'),
+                   (PLFX + r'\pl_charge_fp.light', FX + r'\rg_charge_fp.light'),
+                   (PLFX + r'\pl_charge_flare.lens_flare', FX + r'\rg_charge_flare.lens_flare'),
+                   (PLFX + r'\pl_charge_flare_fp.lens_flare', FX + r'\rg_charge_flare_fp.lens_flare'),
+                   (PLFX + r'\pl_charging.sound_looping', FX + r'\rg_charging.sound_looping'),
+                   (PLFX + r'\pl_charging_glow.effect', FX + r'\rg_charging_glow.effect')],
+        'wiring': [
+            (WP, 'hlmt', RL + r'\rocket_launcher', RG + r'\railgun', 'world model'),
+            (RG + r'\railgun.model', 'mode', RL + r'\rocket_launcher', RG + r'\railgun', 'the world render model', {'nth': 0}),
+            (RG + r'\railgun.model', 'coll', RL + r'\rocket_launcher', RG + r'\railgun', 'the hull (step 5)', {'nth': 0}),
+            (WP, 'mode', RL + r'\fp_rocket_launcher\fp_rocket_launcher', RG + r'\fp_railgun\fp_railgun',
+             'first person model, Master Chief', {'nth': 0}),
+            (WP, 'mode', RL + r'\fp_rocket_launcher\fp_rocket_launcher', RG + r'\fp_railgun\fp_railgun',
+             'first person model, Dervish (one model)', {'nth': 0}),
+            (WP, 'jmad', r'objects\characters\masterchief\fp\weapons\support_high\fp_rocket_launcher\fp_rocket_launcher',
+             r'objects\characters\masterchief\fp\weapons\support_high\fp_railgun\fp_railgun', "Master Chief FP graph: Halo 4's own"),
+            (WP, 'jmad', r'objects\characters\dervish\fp\weapons\support_high\fp_rocket_launcher\fp_rocket_launcher',
+             r'objects\characters\dervish\fp\weapons\support_high\fp_railgun\fp_railgun', "Dervish FP graph: Halo 4's, re-posed"),
+            (WP, 'foot', MAT + r'\rocket_launcher', FX + r'\railgun', 'material effects (the weapon)'),
+            (WP, 'nhdt', r'ui\hud\rocket_launcher', r'ui\hud\railgun', 'its own HUD (step 7)'),
+            (WP, 'ligh', r'effects\generic_lights\muzzle_flash', FX + r'\railgun_muzzle_flash', 'the muzzle light'),
+            (WP, 'proj', RL + r'\projectiles\rocket', PJ[:-len('.projectile')], 'the slug (both barrels)', {'every': True}),
+            (WP, 'effe', RLFX + r'\rocket_fire', FX + r'\railgun_fire', 'firing effect (both barrels)', {'every': True}),
+            (WP, 'jpt!', RL + r'\damage_effects\rocket_launcher_trigger', DM + r'\railgun_trigger', 'firing damage (both barrels)',
+             {'every': True}),
+            # Halo 4's railgun swings strike_melee (the rocket smash_melee): the source's
+            (WP, 'jpt!', r'objects\weapons\damage_effects\smash_melee', r'objects\weapons\damage_effects\strike_melee',
+             "melee: Halo 4's strike"),
+            (WP, 'jpt!', r'objects\weapons\damage_effects\smash_melee_response',
+             r'objects\weapons\damage_effects\strike_melee_response', "melee response: Halo 4's strike"),
+            # the slug (the Plasma Launcher bolt's clone)
+            (PJ, 'hlmt', r'objects\weapons\grenade\plasma_grenade\plasma_grenade', SLUG, "the slug's own model (Halo 4's)"),
+            (SLUG + '.model', 'mode', RL + r'\projectiles\rocket\rocket', SLUG, "its render model (`--slug`)"),
+            # (B6's three `bolt` references -- material effects, light, contrail -- pool ONE path: each by nth)
+            (PJ, 'foot', PLFX + r'\bolt', FX + r'\railgun_slug', 'impact material effects', {'nth': 0}),
+            (PJ, 'ligh', PLFX + r'\bolt', FX + r'\railgun_slug', 'its light', {'nth': 0}),
+            (PJ, 'cont', PLFX + r'\bolt', FX + r'\railgun_slug', 'its trail', {'nth': 0}),
+            (PJ, 'effe', PLFX + r'\bolt_armed', FX + r'\railgun_slug_armed', 'armed effect'),
+            (PJ, 'lsnd', PLFX + r'\pl_projectile', FX + r'\rg_projectile', 'flight loop'),
+            (PJ, 'effe', PLFX + r'\bolt_stuck', FX + r'\railgun_slug_stuck', 'stuck effect'),
+            (PJ, 'effe', PLFX + r'\detonation_airborne', FX + r'\railgun_detonation_airborne', 'detonation (airborne)'),
+            (PJ, 'effe', PLFX + r'\detonation', FX + r'\railgun_detonation', 'detonation (ground)'),
+            (PJ, 'jpt!', PL + r'\damage_effects\plasma_launcher_explosion', DM + r'\railgun_slug_blast', 'the blast (180)'),
+            (PJ, 'jpt!', PL + r'\damage_effects\plasma_launcher_attached_explosion', DM + r'\railgun_slug_attached',
+             'the attached slot: a ZERO burst (Halo 4 has none)'),
+            (PJ, 'jpt!', PL + r'\damage_effects\plasma_launcher_impact', DM + r'\railgun_slug', 'the impact (120)'),
+            # the charge cue (the Plasma Launcher's, cloned)
+            (FX + r'\rg_charge.light', 'lens', PLFX + r'\pl_charge_flare', FX + r'\rg_charge_flare', "the light's own flare"),
+            (FX + r'\rg_charge_fp.light', 'lens', PLFX + r'\pl_charge_flare_fp', FX + r'\rg_charge_flare_fp', "the FP light's own flare"),
+            (FX + r'\rg_charging.sound_looping', 'lsnd', PLFX + r'\pl_charging', FX + r'\rg_charging', 'its remastered twin: itself'),
+        ],
+        # (tag, class, path, marker, like class, scale function): the charge cue on `primary_charged` (A2 / B6)
+        'append_attachments': [
+            (WP, 'ligh', FX + r'\rg_charge', 'primary_trigger', 'ligh', 'primary_charged'),
+            (WP, 'ligh', FX + r'\rg_charge_fp', 'primary_trigger', 'ligh', 'primary_charged'),
+            (WP, 'lsnd', FX + r'\rg_charging', 'primary_trigger', 'ligh', 'primary_charged'),
+            (WP, 'effe', FX + r'\rg_charging_glow', 'primary_trigger', 'ligh', 'primary_charged'),
+        ],
+        'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "every rifle's melee (Halo 4: strike_melee)"),
+                   (r'objects\powerups\rocket_launcher_ammo\rocket_launcher_ammo', "the RL's ammo pickup (its rounds)"),
+                   (RL + r'\rocket_launcher.model_animation_graph', "the .model's 3P weapon graph (the RL's nodes: animates none of the port's)"),
+                   (r'objects\weapons\grenade\plasma_grenade\damage_effects\plasma_grenade_boarding_explosion', "the bolt's boarding burst (B6's)"),
+                   (r'effects\impact\explosion_small\plasma_grenade\bounce', "the bolt's bounce effects (B6's)")],
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
@@ -227,7 +329,39 @@ def make_bars():
         inside.size, inside.min() / 255.0, inside.max() / 255.0))
 
 
+
+# ------------------------------------------------------------------------------------------------- the slug's model
+# Halo 4's storm_rail_gun_bolt.render_model (one mesh on `implied_root_node`, the railgun body material, a `contrail`
+# marker) through h2_port_geometry's kind 'h3' reader (h3_convert, read-only use) as the slug's Halo 2 JMS on the body
+# shader, then `tool render` (the shaders are found up the tree: railgun\shaders)
+#     python ports_h2\railgun.py --slug
+SLUG_GEO = {'kind': 'h3', 'world_rm': H4 + SW + r'\projectiles\storm_rail_gun_bolt.render_model',
+            'materials': {'storm_rail_gun_default': 'railgun_body'},
+            'node_names': {'implied_root_node': 'frame slug'},
+            'markers': {'contrail': 'contrail'}, 'min_tris': 4}
+
+
+def make_slug():
+    import subprocess
+    import sys
+    sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+    import h2_jms
+    import h2_port_geometry as G
+    jm = G.h3_convert(SLUG_GEO, SLUG_GEO['world_rm'], True)
+    out = _os.path.join(H2EK, 'data', _os.path.dirname(SLUG), 'render', _os.path.basename(SLUG) + '.jms')
+    _os.makedirs(_os.path.dirname(out), exist_ok=True)
+    h2_jms.write(out, jm)
+    xs = [v.pos[0] for v in jm.verts]
+    print('   %s: %d verts, %d tris, x %.2f..%.2f, nodes %s, markers %s' % (
+        out, len(jm.verts), len(jm.tris), min(xs), max(xs), [n.name for n in jm.nodes], [m.name for m in jm.markers]))
+    p = subprocess.run([_os.path.join(H2EK, 'tool.exe'), 'render', _os.path.dirname(SLUG)], cwd=H2EK,
+                       capture_output=True, text=True, errors='replace')
+    print('   tool render: %s' % ((p.stdout or '') + (p.stderr or '')).replace('\r', '\n').strip().split('\n')[-1])
+
+
 if __name__ == '__main__':
     import sys as _sys
     if '--bars' in _sys.argv:
         make_bars()
+    if '--slug' in _sys.argv:
+        make_slug()
