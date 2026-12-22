@@ -8,8 +8,8 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 
 | Boot | Level | Start | Tests | State |
 |---|---|---|---|---|
-| `reach` | Halo: Reach, ONI: Sword Base | mission start | 1, 2, 6, 7d, 8 | first build live since 2026-12-22 09:15 and being played at 09:51 (the map was locked); rebuilt at 09:50 with test 8's edit, to be installed when the level is left |
-| `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | staged |
+| `reach` | Halo: Reach, ONI: Sword Base | mission start | 1, 2, 6, 7d, 8 | first build played 2026-12-22: tests 1, 2 and 7d seen, test 6 not run. Second build (test 8's edit) live, one short pass owed |
+| `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | live, not played yet |
 | `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | staged |
 | `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | staged |
 | `h3` | Halo 3, The Covenant | mission start | 6 | staged |
@@ -34,9 +34,20 @@ Procedure: break the shield with the DMR and count the shots, wait 15 s, break i
 
 **Found on the way, from data.** Reach has a third candidate. The Elite's model (`elite_ai` hlmt, Damage Sections, section `shield`) carries its own stun time 3 s, recharge time 3.5 s and recharge velocity 0.2857, against the character tag's delay 8 s, time 3 s, velocity 0.3333. If both colours recharge as usual, neither character field governs the refill and the model's section does.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22, DMR shots to break the shield, then again after the wait):
 
-**What it means for the cards.** Pending. Blue stays down: the time is read and the 13 cards work. Red stays down: the velocity is read and the cards need a velocity row (1 / time) beside each time row. Both recharge: the cards are dead in Reach and a velocity row would not help either.
+| Rank | First break | After the wait |
+|---|---|---|
+| White Ultra (control) | 14 | 13: recharged ("within margin off error") |
+| Blue Minor (time x100) | 6 | 6: recharged |
+| Red Officer (velocity / 100) | 9 | 1: "Recharges, 1 to break" |
+
+The counts fit Legendary shields (Officer 155 and Ultra 225 at 17.5 a round are 9 and 13 shots); the difficulty was not stated, so that is my inference.
+
+**What it means for the cards.** The refill follows `Runtime Shield Recharge Velocity`. `Shield Recharge Time` is not read for it: a hundred times the time changed nothing, a hundredth of the velocity left the shield all but empty. The character tag does govern (not the model's own section, or the red Elite would have recharged too). So, in Reach:
+
+- The Shield Recharge Time cards change nothing a player can see as they stand. To work, each time row needs a second row on `Runtime Shield Recharge Velocity` that keeps velocity = 1 / time (the card's x0.8 on the time is x1.25 on the velocity).
+- Not measured and worth saying so: the body pair (`Body Recharge Time` / `Runtime Body Recharge Velocity`, same block, same rule in the data), whether the recharge delay is read from the character tag, and the other four games. The engine family makes the same answer likely from Halo 3 on; Halo 2 is the older engine.
 
 ## Test 2. Enemy Rate Of Fire 0: is "trigger held down" the highest rate?
 
@@ -54,9 +65,23 @@ The three weapons are the three trigger kinds: the Needler fires while held (8 t
 
 **From data: what Bungie's own rows say.** Reach's `ai\generic` uses 0 only where holding is the way the weapon works: Assault Rifle, Focus Rifle, Plasma Launcher (burst 2.5 to 3.5 s = its charge), Spartan Laser (burst 2.6 s = its charge), the Hunter's cannon, turrets, the melee weapons. Every other automatic has a finite rate below its own ceiling: Plasma Repeater 12, Plasma Rifle 8.5, Spike Rifle 8, Needler 4. The semi-automatics hold 1 to 5 and the Plasma Pistol 8 to 11. So in the shipped data 0 is "hold the trigger", not "fastest", and for a charging weapon it means "charge".
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22; the bursts on Legendary last 1 to 1.5 s for the Needler, 1.2 to 1.8 s for the Needle Rifle):
 
-**What it means for the card.** Pending.
+| Weapon | Blue (stock) | Red (10) | White (0) |
+|---|---|---|---|
+| Needler | "About 4 -5 Shots per burst" | "About 10 Shots, the projectiles are too fast to count" | "Not countable, probably more than the Red Elite" |
+| Needle Rifle | "about the same as the White Elite", could not be isolated | "Looks like this one shoots more compared to the other Needle Rifles" | 3 to 5 shots a burst, until another action (side step, grenade) interrupts |
+| Plasma Pistol (Grunts) | not reported | not reported | "try to only fire charged shots and fail to charge because as long as they have a target they try to charge and won't let the weapon cool down so every shot fails after the first one or two" |
+
+**What it means for the card.** "0 = trigger held" is the highest rate only for a weapon that fires while held:
+
+- **Fires while held** (Needler; by the same rule Assault Rifle, Plasma Rifle, Plasma Repeater, Spike Rifle, SMG): 0 fires the weapon's own full rate, more than 10 and far more than the shipped 4. For these rows a last step "becomes 0" is the top of the ladder, as proposed.
+- **One shot a pull** (Needle Rifle; by the same rule Carbine, DMR, Magnum, Plasma Pistol taps): a held trigger does repeat for an enemy, but no faster than the shipped rate, which already sits at the weapon's own limit of 4 a second. 0 gains nothing there. The impression that 10 fired more than both is weak (the three could not be watched one at a time) and I would not build on it.
+- **Charges while held** (Plasma Pistol; by the same rule anything with a charging trigger): 0 must never be written. The Grunt charges, fires one or two charged shots and then holds an overheated pistol for the rest of the fight: the enemy is silenced.
+
+The firing-pattern rows are per weapon, so a card can tell the three kinds apart from the weapon tag each row names (Shots Per Fire 0 and no charging time = fires while held). A card that writes one value to every row of a species (`index: all`) cannot take the 0 step as it is.
+
+The same result bears on a point noted in the follow-up report: Elite / Rate of Fire and the Downpour: Hunter skull read a stored 0 as 1.0 in Reach and Halo 4. The Elite's own rows that hold 0 are the Assault Rifle and the Spartan Laser; writing 1.2 there would cut an automatic from its full rate to 1.2 pulls a second and stop the laser from charging. Those elements are better left at 0.
 
 ## Test 3. Engineer / Detonation Body Vitality in Reach
 
@@ -86,9 +111,9 @@ All three: body 400 (shipped 75 / 125) and shield 60 (shipped 300 from the model
 
 **Staged** (boot `h2`) as a check on the named weapons, since that level is booted anyway: SMG and Needler with Fire Recovery Time 0.2 s, both at the start. If the recovery paced them the SMG would fire 5 a second instead of 15.
 
-**Seen.** Pending.
+**Seen.** Not played; no longer needed for the decision.
 
-**What it means for the card.** From the 2026-11-24 measurement: on these weapons the card does nothing in either direction, so a reversed-only card would be as dead as the ordinary one. A card that makes an automatic semi-automatic would have to write Shots Per Fire 1 together with the recovery.
+**What it means for the card.** From the 2026-11-24 measurement: on these weapons the card does nothing in either direction, so a reversed-only card would be as dead as the ordinary one. A card that makes an automatic semi-automatic would have to write Shots Per Fire 1 together with the recovery. **Decided by the user on 2026-12-22: "Then the reversed-only card stays out."** The 0.2 s stays on the Halo 2 copy's SMG and Needler as a by-product; if the SMG fired visibly slower there, that would contradict the earlier measurement and be worth a line.
 
 ## Test 5. Projectile gravity below 0
 
@@ -115,7 +140,7 @@ The card behind it since 1c30c2db: +0.5 a pick, ceiling 1.0, 2.0 for the ten exp
 
 Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle 12 wu, Brute Shot 15, Rocket Launcher 25 (Halo 3); Plasma Rifle 12, Plasma Repeater 15, Concussion Rifle 15 (Reach).
 
-**Seen.** Pending.
+**Seen.** Reach pair: not run. The user: "Not sure what I am supposed to test here with the Plasma Rifle and Repeater." My instruction said what was staged and not what to do; the Halo 3 boot carries the question with a step-by-step procedure (stand 8 to 10 m from an enemy walking sideways, hold the reticle on it, fire single shots with each rifle in turn, and say whether the slow bolts hit it or pass behind it).
 
 **What it means for the card.** Pending. If the pair behaves alike with controller and with mouse, the field does nothing a player can see and the card has no use in that game; if the bolts with 1.0 go ahead of a strafing target and the others do not, the card works and the rocket at 2.0 shows whether it works on a weapon that shipped 0.
 
@@ -149,7 +174,9 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 **Staged.** White Grunts (Ultras) stand in the first fight.
 
-**Seen.** Pending.
+**Seen** (user, 2026-12-22). "No shield flare on a white Grunt."
+
+**What it means for the card.** As the data said: no shield. Grunt Ultra / Shield Vitality stays held out in Reach as well.
 
 ## Test 8. Plasma Repeater / Heat Per Round in Reach (added 2026-12-22)
 
@@ -172,6 +199,15 @@ The first build, the one being played when the request came, has the shipped fun
 ## The answers, one line each
 
 Filled in as the boots are played.
+
+1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
+2. **Rate Of Fire 0 (Reach, seen):** highest rate only on weapons that fire while held; no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy. The 0 step has to be decided per weapon row.
+3. **Engineer:** pending (boot `package`).
+4. **Fire Recovery Time (from the 2026-11-24 measurement):** ignored by a held automatic. User: the reversed-only card stays out.
+5. **Gravity below 0:** pending (boot `h4`).
+6. **Lead time:** pending (boot `h3`; the Reach pair was not run).
+7. **Quick looks:** (a) laser radius pending (`h4`); (b) Enforcer panels pending (`h2`); (c) misfire pending (`h4`); (d) a Reach Grunt Ultra shows no shield (seen).
+8. **Plasma Repeater heat:** pending (boot `reach`, second build).
 
 ## Restoring
 
