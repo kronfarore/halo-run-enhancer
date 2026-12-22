@@ -385,6 +385,21 @@ PORT = {
         ],
     },
 
+    # step 5 -- the ROCKET LAUNCHER's authored hull (tool extract-collision-data), FITTED to the port's render mesh (the
+    # Gravity Hammer's `fit`: the RL spans x -28..16 behind its grip, the railgun -10..26 ahead of it, y 7 vs 2.4 units --
+    # each axis the raw ratio, re-centred), on the port's own skeleton (nodes_from_render)
+    'collision': {
+        'donor': RL + r'\rocket_launcher',
+        'port': RG + r'\railgun',
+        'src': r'rocket_launcher\collision\rocket_launcher_collision.jms',
+        'out': RG + r'\collision\railgun.jms',
+        'port_render_jms': RG + r'\render\railgun.jms',
+        'donor_render_jms': r'rocket_launcher\render\L5_rocket_launcher.jms',
+        'max_growth': 1.25,
+        'fit': True,
+        'nodes_from_render': True,
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
     'residency': {'levels': 'all', 'placements': False},
     'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
