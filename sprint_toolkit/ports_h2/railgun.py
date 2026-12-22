@@ -376,6 +376,21 @@ PORT = {
             (DM + r'\railgun_slug_attached.damage_effect', 'radius', '', 0, 0, [0.0, 0.0]),
             (DM + r'\railgun_slug_attached.damage_effect', 'AOE core radius', '', 0, 0, 0.0),
             (DM + r'\railgun_slug_attached.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.0),
+            # THE LIGHTS (C6 RULE: a cloned light is in no audit -- read Halo 4's own from the start). Halo 4's fx\parts
+            # cheap_lights, `color` function BGRA: firing_1p / _3p 9e 27 00 = (0, 0.153, 0.62), charging 9e 23 00 = (0,
+            # 0.137, 0.62) -- a deep blue, written at full value (Halo 2's light brightness is its own field): the MUZZLE
+            # light (the RL's generic light cast a green-yellow 0.08 / 1 / 0.06), the two CHARGE lights (B6's Reach blue)
+            (FX + r'\railgun_muzzle_flash.light', 'diffuse upper bound', '', 0, 0, [0.0, 0.247, 1.0]),
+            (FX + r'\railgun_muzzle_flash.light', 'specular upper bound', '', 0, 0, [0.0, 0.247, 1.0]),
+            (FX + r'\rg_charge.light', 'diffuse upper bound', '', 0, 0, [0.0, 0.221, 1.0]),
+            (FX + r'\rg_charge.light', 'specular upper bound', '', 0, 0, [0.0, 0.221, 1.0]),
+            (FX + r'\rg_charge_fp.light', 'diffuse upper bound', '', 0, 0, [0.0, 0.221, 1.0]),
+            (FX + r'\rg_charge_fp.light', 'specular upper bound', '', 0, 0, [0.0, 0.221, 1.0]),
+            # the SLUG's light and trail (B6's cyan) -> Halo 4's tracer blue (grad_bluelight_1 near its top, Halo 1's C7)
+            (FX + r'\railgun_slug.light', 'diffuse upper bound', '', 0, 0, list(BLUE)),
+            (FX + r'\railgun_slug.light', 'specular upper bound', '', 0, 0, list(BLUE)),
+            (FX + r'\railgun_slug.contrail', 'color lower bound', 'point states', 0, 0, [1.0] + list(BLUE)),
+            (FX + r'\railgun_slug.contrail', 'color upper bound', 'point states', 0, 0, [1.0] + list(BLUE)),
         ],
         'skipped': [
             ("barrel rate (Halo 4's 30/s)", "the RL's 0 kept: a latch fires one shot a press, the recovery is the pace"),
