@@ -1,0 +1,219 @@
+=========== targets (Legendary, matg dials) ===========
+Elite minor      shield  105.0 (energy_shield_thin_cov_elite)  body   45.0 (hard_metal_thin_cov_elite)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x1
+      plasma_fast/sniper       shield x2      body x1
+      explosion_largw          shield x1      body x1
+Elite major      shield  150.0 (energy_shield_thin_cov_elite)  body   60.0 (hard_metal_thin_cov_elite)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x1
+      plasma_fast/sniper       shield x2      body x1
+      explosion_largw          shield x1      body x1
+Elite ultra      shield  300.0 (energy_shield_thin_cov_elite)  body  120.0 (hard_metal_thin_cov_elite)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x1
+      plasma_fast/sniper       shield x2      body x1
+      explosion_largw          shield x1      body x1
+Elite zealot     shield  150.0 (energy_shield_thin_cov_elite)  body   60.0 (hard_metal_thin_cov_elite)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x1
+      plasma_fast/sniper       shield x2      body x1
+      explosion_largw          shield x1      body x1
+Elite spec-ops   shield  150.0 (energy_shield_thin_cov_elite)  body   60.0 (hard_metal_thin_cov_elite)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x1
+      plasma_fast/sniper       shield x2      body x1
+      explosion_largw          shield x1      body x1
+Brute minor      shield    0.0 ()  body  250.0 (tough_organic_flesh_brute)
+      explosion_large          shield x0      body x1
+      bullet_fast/sniper       shield x0      body x1
+      plasma_fast/sniper       shield x0      body x1
+      explosion_largw          shield x0      body x1
+Brute captain    shield    0.0 ()  body  250.0 (tough_organic_flesh_brute)
+      explosion_large          shield x0      body x1
+      bullet_fast/sniper       shield x0      body x1
+      plasma_fast/sniper       shield x0      body x1
+      explosion_largw          shield x0      body x1
+Grunt minor      shield    0.0 ()  body   40.0 (soft_organic_flesh_grunt)
+      explosion_large          shield x0      body x1
+      bullet_fast/sniper       shield x0      body x1
+      plasma_fast/sniper       shield x0      body x1
+      explosion_largw          shield x0      body x1
+Jackal minor     shield    0.0 (energy_shield_thick_cov_jackal)  body   60.0 (soft_organic_flesh_jackal)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x0      body x1
+      plasma_fast/sniper       shield x0.5    body x1
+      explosion_largw          shield x1      body x1
+Hunter (armour)  shield    0.0 (energy_shield_thin_cov)  body  400.0 (hard_metal_solid_cov_hunter)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x0
+      plasma_fast/sniper       shield x2      body x0
+      explosion_largw          shield x1      body x1
+Hunter (skin)    shield    0.0 (energy_shield_thin_cov)  body  400.0 (soft_organic_flesh_hunter)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x8
+      plasma_fast/sniper       shield x2      body x8
+      explosion_largw          shield x1      body x1
+Flood Elite      shield    0.0 (energy_shield_thin_cov_elite)  body  200.0 (tough_floodflesh_combatform)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x0.5
+      plasma_fast/sniper       shield x2      body x0.5
+      explosion_largw          shield x1      body x1
+Drone            shield    0.0 ()  body   45.0 (soft_organic_flesh_bugger)
+      explosion_large          shield x0      body x1
+      bullet_fast/sniper       shield x0      body x1
+      plasma_fast/sniper       shield x0      body x1
+      explosion_largw          shield x0      body x1
+Sentinel         shield    0.0 (energy_shield_thin_for)  body   60.0 (hard_metal_thin_for_sentinel_aggressor)
+      explosion_large          shield x0.5    body x1
+      bullet_fast/sniper       shield x2      body x1
+      plasma_fast/sniper       shield x2      body x2
+      explosion_largw          shield x1      body x1
+
+=========== CANDIDATES (direct hits) ===========
+
+Halo 4 own (Original): slug 120.00 explosion_large + blast 180.00 explosion_large = 300.00 a direct hit; charge 0.75 s, reload 2.73 s
+   120 + 180 in the rocket's group; charge 0.75 s, hold 1.5 s; mag 1 (4 / 6); reload 2.73 s; 100 wu/s; radius 0.55-1.0; aim 2.5/25 7.5/25; error 0.15-0.8
+     Elite minor      body    1  head    1     0.75 s   (a hit: shield 150, body 300)
+     Elite major      body    2  head    2     4.23 s   (a hit: shield 150, body 300)
+     Elite ultra      body    3  head    3     7.72 s   (a hit: shield 150, body 300)
+     Elite zealot     body    2  head    2     4.23 s   (a hit: shield 150, body 300)
+     Elite spec-ops   body    2  head    2     4.23 s   (a hit: shield 150, body 300)
+     Brute minor      body    1  head    1     0.75 s   (a hit: shield 0, body 300)
+     Brute captain    body    1  head    1     0.75 s   (a hit: shield 0, body 300)
+     Grunt minor      body    1  head    1     0.75 s   (a hit: shield 0, body 300)
+     Jackal minor     body    1  head    1     0.75 s   (a hit: shield 0, body 300)
+     Hunter (armour)  body    2  head    2     4.23 s   (a hit: shield 0, body 300)
+     Hunter (skin)    body    2  head    2     4.23 s   (a hit: shield 0, body 300)
+     Flood Elite      body    1  head    1     0.75 s   (a hit: shield 0, body 300)
+     Drone            body    1  head    1     0.75 s   (a hit: shield 0, body 300)
+     Sentinel         body    1  head    1     0.75 s   (a hit: shield 0, body 300)
+
+ROCKET ratio (prov.): slug 90.00 explosion_large + blast 150.00 explosion_large = 240.00 a direct hit; charge 0.75 s, reload 3.53 s
+   slug x0.750 (150/200), blast x0.8333 (200/240); total 240.0 (vs x350/440 on the sum: 238.6); recovery x1 (0.8/0.8); mag 1 x1; ammo 4 x4/4 = 4, 6 x8/6 = 8; reload x1.293 (5.0 s / 116 fr) = 3.53 s; vel x1 (final 20/20); radius 0.55-1.0 x(1/0.9, 2/2.5) = 0.61-0.80 (inverted) -> x0.8 outer = 0.44-0.80; autoaim range 25 x45/60 = 18.8; magnetism H2 rocket 0 (no ratio)
+     Elite minor      body    2  head    2     5.03 s   (a hit: shield 120, body 240)
+     Elite major      body    2  head    2     5.03 s   (a hit: shield 120, body 240)
+     Elite ultra      body    3  head    3     9.32 s   (a hit: shield 120, body 240)
+     Elite zealot     body    2  head    2     5.03 s   (a hit: shield 120, body 240)
+     Elite spec-ops   body    2  head    2     5.03 s   (a hit: shield 120, body 240)
+     Brute minor      body    2  head    2     5.03 s   (a hit: shield 0, body 240)
+     Brute captain    body    2  head    2     5.03 s   (a hit: shield 0, body 240)
+     Grunt minor      body    1  head    1     0.75 s   (a hit: shield 0, body 240)
+     Jackal minor     body    1  head    1     0.75 s   (a hit: shield 0, body 240)
+     Hunter (armour)  body    2  head    2     5.03 s   (a hit: shield 0, body 240)
+     Hunter (skin)    body    2  head    2     5.03 s   (a hit: shield 0, body 240)
+     Flood Elite      body    1  head    1     0.75 s   (a hit: shield 0, body 240)
+     Drone            body    1  head    1     0.75 s   (a hit: shield 0, body 240)
+     Sentinel         body    1  head    1     0.75 s   (a hit: shield 0, body 240)
+
+FUEL ROD ratio (alt.): slug 120.00 explosion_large + blast 270.00 explosion_large = 390.00 a direct hit; charge 0.75 s, reload 4.56 s
+   slug x1.00 (100/100), blast x1.50 (90/60); recovery x1 (0.4/0.4); reload x1.667 (5.0 s / 90 fr) = 4.56 s; ammo 4 x20/15 = 5.3, 6 x30/20 = 9; radius x(1, 0.667) = 0.55-0.67. (H2 flak blast group is Bungie's typo explosion_largw: shown in the true group)
+     Elite minor      body    1  head    1     0.75 s   (a hit: shield 195, body 390)
+     Elite major      body    1  head    1     0.75 s   (a hit: shield 195, body 390)
+     Elite ultra      body    2  head    2     6.06 s   (a hit: shield 195, body 390)
+     Elite zealot     body    1  head    1     0.75 s   (a hit: shield 195, body 390)
+     Elite spec-ops   body    1  head    1     0.75 s   (a hit: shield 195, body 390)
+     Brute minor      body    1  head    1     0.75 s   (a hit: shield 0, body 390)
+     Brute captain    body    1  head    1     0.75 s   (a hit: shield 0, body 390)
+     Grunt minor      body    1  head    1     0.75 s   (a hit: shield 0, body 390)
+     Jackal minor     body    1  head    1     0.75 s   (a hit: shield 0, body 390)
+     Hunter (armour)  body    2  head    2     6.06 s   (a hit: shield 0, body 390)
+     Hunter (skin)    body    2  head    2     6.06 s   (a hit: shield 0, body 390)
+     Flood Elite      body    1  head    1     0.75 s   (a hit: shield 0, body 390)
+     Drone            body    1  head    1     0.75 s   (a hit: shield 0, body 390)
+     Sentinel         body    1  head    1     0.75 s   (a hit: shield 0, body 390)
+
+SNIPER slug + ROCKET blast: slug 67.50 bullet_fast/sniper + blast 150.00 explosion_large = 217.50 a direct hit; charge 0.75 s, reload 3.53 s
+   slug x0.5625 (45/80) as a sniper bullet (headshots); blast x0.8333 the rocket's; reload the rocket's
+     Elite minor      body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Elite major      body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Elite ultra      body    2  head    2     5.03 s   (a hit: shield 210, body 218)
+     Elite zealot     body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Elite spec-ops   body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Brute minor      body    2  head    2     5.03 s   (a hit: shield 0, body 218)
+     Brute captain    body    2  head    2     5.03 s   (a hit: shield 0, body 218)
+     Grunt minor      body    1  head    1     0.75 s   (a hit: shield 0, body 218)
+     Jackal minor     body    1  head    1     0.75 s   (a hit: shield 0, body 218)
+     Hunter (armour)  body    3  head    3     9.32 s   (a hit: shield 0, body 150)
+     Hunter (skin)    body    1  head    1     0.75 s   (a hit: shield 0, body 690)
+     Flood Elite      body    2  head    2     5.03 s   (a hit: shield 0, body 184)
+     Drone            body    1  head    1     0.75 s   (a hit: shield 0, body 218)
+     Sentinel         body    1  head    1     0.75 s   (a hit: shield 0, body 218)
+
+BEAM RIFLE slug + ROCKET blast: slug 67.50 plasma_fast/sniper + blast 150.00 explosion_large = 217.50 a direct hit; charge 0.75 s, reload 3.53 s
+   slug x0.5625 (45/80) in plasma_fast / sniper; blast the rocket's
+     Elite minor      body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Elite major      body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Elite ultra      body    2  head    2     5.03 s   (a hit: shield 210, body 218)
+     Elite zealot     body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Elite spec-ops   body    1  head    1     0.75 s   (a hit: shield 210, body 218)
+     Brute minor      body    2  head    2     5.03 s   (a hit: shield 0, body 218)
+     Brute captain    body    2  head    2     5.03 s   (a hit: shield 0, body 218)
+     Grunt minor      body    1  head    1     0.75 s   (a hit: shield 0, body 218)
+     Jackal minor     body    1  head    1     0.75 s   (a hit: shield 0, body 218)
+     Hunter (armour)  body    3  head    3     9.32 s   (a hit: shield 0, body 150)
+     Hunter (skin)    body    1  head    1     0.75 s   (a hit: shield 0, body 690)
+     Flood Elite      body    2  head    2     5.03 s   (a hit: shield 0, body 184)
+     Drone            body    1  head    1     0.75 s   (a hit: shield 0, body 218)
+     Sentinel         body    1  head    1     0.75 s   (a hit: shield 0, body 285)
+
+SNIPER ratio on both (alt.): slug 67.50 bullet_fast/sniper + blast 101.25 explosion_large = 168.75 a direct hit; charge 0.75 s, reload 2.73 s
+   slug AND blast x0.5625 (45/80); reload x1 (H2 sniper reload by anim)
+     Elite minor      body    1  head    1     0.75 s   (a hit: shield 186, body 169)
+     Elite major      body    2  head    1     4.23 s   (a hit: shield 186, body 169)
+     Elite ultra      body    3  head    2     7.72 s   (a hit: shield 186, body 169)
+     Elite zealot     body    2  head    1     4.23 s   (a hit: shield 186, body 169)
+     Elite spec-ops   body    2  head    1     4.23 s   (a hit: shield 186, body 169)
+     Brute minor      body    2  head    2     4.23 s   (a hit: shield 0, body 169)
+     Brute captain    body    2  head    2     4.23 s   (a hit: shield 0, body 169)
+     Grunt minor      body    1  head    1     0.75 s   (a hit: shield 0, body 169)
+     Jackal minor     body    1  head    1     0.75 s   (a hit: shield 0, body 169)
+     Hunter (armour)  body    4  head    4    11.20 s   (a hit: shield 0, body 101)
+     Hunter (skin)    body    1  head    1     0.75 s   (a hit: shield 0, body 641)
+     Flood Elite      body    2  head    2     4.23 s   (a hit: shield 0, body 135)
+     Drone            body    1  head    1     0.75 s   (a hit: shield 0, body 169)
+     Sentinel         body    1  head    1     0.75 s   (a hit: shield 0, body 169)
+
+=========== BLAST ONLY (a near miss inside the core: the blast row alone) ===========
+Halo 4 own (Original)           Elite minor 2  Elite major 2  Elite ultra 4  Elite zealot 2  Elite spec-o 2  Brute minor 2  Brute captai 2  Grunt minor 1  Jackal minor 1  Hunter 3  Hunter 3  Flood Elite 2  Drone 1  Sentinel 1
+ROCKET ratio (prov.)            Elite minor 2  Elite major 3  Elite ultra 5  Elite zealot 3  Elite spec-o 3  Brute minor 2  Brute captai 2  Grunt minor 1  Jackal minor 1  Hunter 3  Hunter 3  Flood Elite 2  Drone 1  Sentinel 1
+FUEL ROD ratio (alt.)           Elite minor 1  Elite major 2  Elite ultra 3  Elite zealot 2  Elite spec-o 2  Brute minor 1  Brute captai 1  Grunt minor 1  Jackal minor 1  Hunter 2  Hunter 2  Flood Elite 1  Drone 1  Sentinel 1
+SNIPER slug + ROCKET blast      Elite minor 2  Elite major 3  Elite ultra 5  Elite zealot 3  Elite spec-o 3  Brute minor 2  Brute captai 2  Grunt minor 1  Jackal minor 1  Hunter 3  Hunter 3  Flood Elite 2  Drone 1  Sentinel 1
+BEAM RIFLE slug + ROCKET blast  Elite minor 2  Elite major 3  Elite ultra 5  Elite zealot 3  Elite spec-o 3  Brute minor 2  Brute captai 2  Grunt minor 1  Jackal minor 1  Hunter 3  Hunter 3  Flood Elite 2  Drone 1  Sentinel 1
+SNIPER ratio on both (alt.)     Elite minor 3  Elite major 4  Elite ultra 8  Elite zealot 4  Elite spec-o 4  Brute minor 3  Brute captai 3  Grunt minor 1  Jackal minor 1  Hunter 4  Hunter 4  Flood Elite 2  Drone 1  Sentinel 1
+
+=========== stock Halo 2 peers (direct hits) ===========
+
+H2 Rocket Launcher: 150.0 + 200.0 -- 2 rockets 0.8 s apart, then reload 5.0 s; ammo 4 / 8; 8 -> 20 wu/s; radius 1-2
+     Elite minor 1/1  Elite major 2/2  Elite ultra 3/3  Elite zealot 2/2  Elite spec-ops 2/2  Brute minor 1/1  Brute captain 1/1  Grunt minor 1/1  Jackal minor 1/1  Hunter (armour 2/2  Hunter (skin) 2/2  Flood Elite 1/1  Drone 1/1  Sentinel 1/1
+
+H2 Flak Cannon (Fuel Rod): 100.0 + 90.0 -- 5 bolts 0.4 s apart; blast in Bungie's typo group explosion_largw (no table row = x1)
+     Elite minor 1/1  Elite major 2/2  Elite ultra 3/3  Elite zealot 2/2  Elite spec-ops 2/2  Brute minor 2/2  Brute captain 2/2  Grunt minor 1/1  Jackal minor 1/1  Hunter (armour 3/3  Hunter (skin) 3/3  Flood Elite 2/2  Drone 1/1  Sentinel 1/1
+
+H2 Sniper Rifle: 45.0 + 0.0 -- 4 rounds 0.5 s apart
+     Elite minor 3/2  Elite major 3/2  Elite ultra 6/4  Elite zealot 3/2  Elite spec-ops 3/2  Brute minor 6/6  Brute captain 6/6  Grunt minor 1/1  Jackal minor 2/2  Hunter (armour None/None  Hunter (skin) 2/2  Flood Elite 9/9  Drone 1/1  Sentinel 2/2
+
+H2 Beam Rifle: 45.0 + 0.0 -- heat 0.65 a shot
+     Elite minor 3/2  Elite major 3/2  Elite ultra 6/4  Elite zealot 3/2  Elite spec-ops 3/2  Brute minor 6/6  Brute captain 6/6  Grunt minor 1/1  Jackal minor 2/2  Hunter (armour None/None  Hunter (skin) 2/2  Flood Elite 9/9  Drone 1/1  Sentinel 1/1
+
+Spartan Laser port, Original: 570.0 + 0.0 -- Halo 3's 570 a beam, charge 2.5 s + vent 2.25 s
+     Elite minor 1/1  Elite major 1/1  Elite ultra 2/2  Elite zealot 1/1  Elite spec-ops 1/1  Brute minor 1/1  Brute captain 1/1  Grunt minor 1/1  Jackal minor 1/1  Hunter (armour 1/1  Hunter (skin) 1/1  Flood Elite 1/1  Drone 1/1  Sentinel 1/1
+
+Spartan Laser port, Balanced: 453.4 + 0.0 -- the Rocket ratio 453.4, charge 2.5 s + vent 2.25 s
+     Elite minor 1/1  Elite major 1/1  Elite ultra 2/2  Elite zealot 1/1  Elite spec-ops 1/1  Brute minor 1/1  Brute captain 1/1  Grunt minor 1/1  Jackal minor 1/1  Hunter (armour 1/1  Hunter (skin) 1/1  Flood Elite 1/1  Drone 1/1  Sentinel 1/1
+
+=========== a one-hit kill needs (direct hit, explosion_large, Legendary) ===========
+Elite minor      >= 255.0 a direct hit
+Elite major      >= 360.0 a direct hit
+Elite ultra      >= 720.0 a direct hit
+Elite zealot     >= 360.0 a direct hit
+Elite spec-ops   >= 360.0 a direct hit
+Brute minor      >= 250.0 a direct hit
+Brute captain    >= 250.0 a direct hit
+Grunt minor      >= 40.0 a direct hit
+Jackal minor     >= 60.0 a direct hit
+Hunter (armour)  >= 400.0 a direct hit
+Hunter (skin)    >= 400.0 a direct hit
+Flood Elite      >= 200.0 a direct hit
+Drone            >= 45.0 a direct hit
+Sentinel         >= 60.0 a direct hit
