@@ -56,6 +56,7 @@ DM = RG + r'\damage_effects'
 MAT = r'effects\materials\objects\weapons'
 PL = r'objects\weapons\support_high\plasma_launcher'      # B6: the sticky bolt + the blue charge cue
 PLFX = r'effects\objects\weapons\support_high\plasma_launcher'
+H4RL = r'objects\weapons\support_high\storm_rocket_launcher'   # the yardstick's Halo 4 twin (4b)
 SLUG = RG + r'\projectiles\railgun_slug\railgun_slug'    # the slug's own model (Halo 4's bolt render model)
 # Halo 4's railgun blue (Halo 1's C7: grad_bluelight_1 near its top + the user's fully-charged screenshot)
 BLUE = (0.45, 0.75, 1.0)
@@ -362,7 +363,6 @@ PORT = {
             (PJ, 'air gravity scale', '', 0, 0, 0.0),
             (PJ, 'water gravity scale', '', 0, 0, 0.0),
             (PJ, 'maximum range', '', 0, 0, 175.0),
-            (PJ, 'air damage range', '', 0, 0, [0.0, 175.0]),
             (PJ, 'timer', '', 0, 0, [0.2, 0.2]),
             (PJ, 'arming time', '', 0, 0, 0.0),
             # THE HIT (the rocket impact's clone, explosion_large): 120, Halo 4's instantaneous acceleration 0.05 and camo
@@ -370,15 +370,11 @@ PORT = {
             (DM + r'\railgun_slug.damage_effect', 'damage lower bound', '', 0, 0, 120.0),
             (DM + r'\railgun_slug.damage_effect', 'damage upper bound', '', 0, 0, [120.0, 120.0]),
             (DM + r'\railgun_slug.damage_effect', 'instantaneous acceleration', '', 0, 0, 0.05),
-            (DM + r'\railgun_slug.damage_effect', 'active camouflage damage', '', 0, 0, 0.2),
             # THE BLAST (the rocket explosion's clone, explosion_large): 0..180 over 0.55 -> 1.0, AOE core 0.54, Halo 4's
             # acceleration 2.5, camo damage 1, AI stun radius 2
             (DM + r'\railgun_slug_blast.damage_effect', 'damage lower bound', '', 0, 0, 0.0),
             (DM + r'\railgun_slug_blast.damage_effect', 'damage upper bound', '', 0, 0, [180.0, 180.0]),
             (DM + r'\railgun_slug_blast.damage_effect', 'radius', '', 0, 0, [0.55, 1.0]),
-            (DM + r'\railgun_slug_blast.damage_effect', 'AOE core radius', '', 0, 0, 0.54),
-            (DM + r'\railgun_slug_blast.damage_effect', 'instantaneous acceleration', '', 0, 0, 2.5),
-            (DM + r'\railgun_slug_blast.damage_effect', 'active camouflage damage', '', 0, 0, 1.0),
             (DM + r'\railgun_slug_blast.damage_effect', 'AI stun radius', '', 0, 0, 2.0),
             # THE ATTACHED SLOT: a zero burst (Halo 4's slot is empty)
             (DM + r'\railgun_slug_attached.damage_effect', 'damage lower bound', '', 0, 0, 0.0),
@@ -401,12 +397,44 @@ PORT = {
             (FX + r'\railgun_slug.light', 'specular upper bound', '', 0, 0, list(BLUE)),
             (FX + r'\railgun_slug.contrail', 'color lower bound', 'point states', 0, 0, [1.0] + list(BLUE)),
             (FX + r'\railgun_slug.contrail', 'color upper bound', 'point states', 0, 0, [1.0] + list(BLUE)),
+            # step 4b (port_field_audit --port h2:railgun [--section field_audit_blast], 2026-12-22; out\rg2_4b.txt /
+            # rg2_4b_blast.txt). List 2, the ratio Halo 4 railgun / Halo 4 rocket x the H2 rocket (fields no card covers):
+            # weapon ai scariness 3 x 12/5 = 7.2, active camo ding 0.75 x1, illumination recovery 0.05 x1; slug air damage
+            # range 0..60 (x150/150: Halo 4's own); hit camo damage 0.2 x 0.9/1 = 0.18; blast camo 1 x 0.1/0.9 = 0.111,
+            # acceleration 2.5 x 2.75/3 = 2.292, rider minimum transfer 0, AI stun bounds 1 / 0.5, shake radius 3 x 12/7.5 =
+            # 4.8, AOE core 0.54 x 1.0/0.75 = 0.72 (no card or row: the ratio outright -- Halo 1's C7 close-out rule), the
+            # breaking effect forward 30 / radius 2 / exponent 0, outward 15 / exponent 0 (x1: the H2 rocket's = Halo 4's).
+            # List 3, a zero on one side -> the source: the hit's breaking effect (Halo 4's rocket impact has none) radius
+            # 0.12, exponent 0.2, outward 3 / 0.5 / 0.2 (Halo 1's C7 close-out)
+            (WP, 'AI scariness', '', 0, 0, 7.2),
+            (WP, 'active camo ding', '', 0, 0, 0.75),
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.05),
+            (PJ, 'air damage range', '', 0, 0, [0.0, 60.0]),
+            (DM + r'\railgun_slug.damage_effect', 'active camouflage damage', '', 0, 0, 0.18),
+            (DM + r'\railgun_slug.damage_effect', 'forward radius', '', 0, 0, 0.12),
+            (DM + r'\railgun_slug.damage_effect', 'forward exponent', '', 0, 0, 0.2),
+            (DM + r'\railgun_slug.damage_effect', 'outward velocity', '', 0, 0, 3.0),
+            (DM + r'\railgun_slug.damage_effect', 'outward radius', '', 0, 0, 0.5),
+            (DM + r'\railgun_slug.damage_effect', 'outward exponent', '', 0, 0, 0.2),
+            (DM + r'\railgun_slug_blast.damage_effect', 'active camouflage damage', '', 0, 0, 0.111111),
+            (DM + r'\railgun_slug_blast.damage_effect', 'instantaneous acceleration', '', 0, 0, 2.291667),
+            (DM + r'\railgun_slug_blast.damage_effect', 'rider minimum transfer damage scale', '', 0, 0, 0.0),
+            (DM + r'\railgun_slug_blast.damage_effect', 'AI stun bounds', '', 0, 0, [1.0, 0.5]),
+            (DM + r'\railgun_slug_blast.damage_effect', 'shake radius', '', 0, 0, 4.8),
+            (DM + r'\railgun_slug_blast.damage_effect', 'AOE core radius', '', 0, 0, 0.72),
+            (DM + r'\railgun_slug_blast.damage_effect', 'forward velocity', '', 0, 0, 30.0),
+            (DM + r'\railgun_slug_blast.damage_effect', 'forward radius', '', 0, 0, 2.0),
+            (DM + r'\railgun_slug_blast.damage_effect', 'forward exponent', '', 0, 0, 0.0),
+            (DM + r'\railgun_slug_blast.damage_effect', 'outward velocity', '', 0, 0, 15.0),
+            (DM + r'\railgun_slug_blast.damage_effect', 'outward exponent', '', 0, 0, 0.0),
+            # THE HUD (step 7): the rocket's zoomed meter (widget 6, sequence 2 of the rocket sheet -- the port's meter has
+            # one) shows only zoomed (no zoom: never, unless a Zoom card adds one) -> sequence 0, the same one-tick meter
+            ] + [(HUD, scr + ' sequence index', 'bitmap widgets', 6, 0, 0) for scr in ('fullscreen', 'halfscreen', 'quarterscreen')] + [
         ],
         'skipped': [
             ("barrel rate (Halo 4's 30/s)", "the RL's 0 kept: a latch fires one shot a press, the recovery is the pace"),
             ('reload time', 'the FP animation drives it: the tag field 0'),
             ("Halo 4's early-release barrel 0 (no projectile, heat 0.36)", "primary barrel -1: a tap fires nothing, no heat"),
-            ("Halo 4's illumination recovery 0", "the RL's 0.2 kept: Halo 2's muzzle light rides `illumination`"),
             ("the RL ammo pickup's rounds (its magazine objects block: 2)", "kept: h2_tagfield cannot pin the nested field (4 "
              "candidates, none moved it alone) -- a pickup gives 2 slugs"),
         ],
@@ -674,6 +702,64 @@ PORT = {
         'names': [('a rocket launcher', 'a Railgun'), ('rocket for rocket launcher', 'round for Railgun'),
                   ('rounds for rocket launcher', 'rounds for Railgun')],
         'weapon': WP,
+    },
+
+    # step 4b -- port_field_audit.py --port h2:railgun: Halo 4's railgun (_pve) against Halo 4's ROCKET LAUNCHER (the yardstick's
+    # twin), the port's tags against Halo 2's rocket ones (the slug: its clone is the Plasma Launcher bolt, its yardstick the
+    # rocket) -- the slug's HIT here, its BLAST in `field_audit_blast`
+    'field_audit': {
+        'source_kit': 'H4EK',
+        'source': {'weapon': (SW + r'\storm_rail_gun_pve.weapon', H4RL + r'\storm_rocket_launcher.weapon'),
+                   'projectile': (SW + r'\projectiles\storm_rail_gun_bolt_pve.projectile',
+                                  H4RL + r'\projectiles\storm_rocket_launcher_rocket.projectile'),
+                   'damage_effect': (SW + r'\projectiles\damage_effects\storm_rail_gun_bolt_impact_pve.damage_effect',
+                                     H4RL + r'\projectiles\damage_effects\storm_rocket_launcher_rocket_impact.damage_effect')},
+        'target': {'weapon': (WP, RL + r'\rocket_launcher.weapon'),
+                   'projectile': (PJ, RL + r'\projectiles\rocket.projectile'),
+                   'damage_effect': (DM + r'\railgun_slug.damage_effect', RL + r'\damage_effects\rocket_launcher_impact.damage_effect')},
+        # the first run (2026-12-22, out\rg2_4b.txt): the audit pairs Halo 4's barrel 0 (the EARLY-RELEASE barrel) with the
+        # port's barrel 0 (the slug) -- Halo 4's slug barrel is its 1; its values read off the export by hand (step 4)
+        'decisions': {
+            'ai scariness 7.2 / active camo ding 0.75 / illumination recovery 0.05 (list 2)': "the ratio's, written",
+            "old message index 4 'by name' (list 2)": "the port's own rg2_* lines (step 8): not carried",
+            'magnification range 1 / 1 (list 2; Halo 4 no zoom)': "levels 0 written; the RL's 1.8 range kept inert for a "
+                "Zoom card (a 1x zoom would show nothing)",
+            "autoaim range 'by name' (12 / 18.75)": "Halo 4's MODE block 25 (Original) written; Balanced 18.75 = the 4a "
+                "catalog row",
+            'max movement / turning acceleration / velocity 0 (list 2)': "the RL's 20 kept: inert with tracking off",
+            'trigger: behavior / barrels / prediction / autofire / actions / charging / charged / overcharged (list 3)':
+                "the Boltshot's latch-autofire charge, Halo 4's values (step 4: primary -1, secondary 0, 0.2 / 0.8, "
+                "0.75 / 1.5, discharge)",
+            "Halo 4's cancelled trigger throw 16 (no Halo 2 field)": 'not carried',
+            'barrel heat 0.36 (Halo 4 barrel 0: the early release)': "no early-release barrel (-1): not carried",
+            'barrel flags (Halo 4 131584 / 131072; the RL 1536 / 9728)': "the RL's Halo 2 flags kept (the bits differ)",
+            "slug bounding radius 0 / collision radius 0 'by name' (list 2)": "the Plasma Launcher bolt's 0.1 / 0.02 kept "
+                "(B6's sticking bolt, confirmed in game)",
+            'slug danger radius 2.5 (list 2)': "0 kept: B6 rule 2 (the user: an explosive's AI must not freeze)",
+            "slug maximum range 0 (Halo 4's unset)": "the RL's 175 (step 4)",
+            'slug air damage range 0..60 (list 2)': "Halo 4's, written (x150/150)",
+            'slug initial velocity 100 / acceleration range (list 2)': "C6's SLOW LAUNCH 6 wu/s, full within 0.4 wu (the "
+                "trail starts at the muzzle); final 100 written",
+            'slug guided angular velocity 75 / 90 (list 2)': "0 kept: Halo 4 guides nothing without a lock (no tracking)",
+            'slug material responses (the bolt: default ATTACH everywhere; Halo 4: attach, force fields bounce)':
+                "B6's bolt table kept (sticks to walls and units); force-field bounce not carried",
+            'hit category needle / flags (list 3)': "the rocket impact's explosion_large (the 4a group) kept",
+            'hit breaking effect (Halo 4 0.12 / 0.2 / 3 / 0.5 / 0.2; the H4 rocket impact has none)': "the source's, "
+                "written (Halo 1's C7 close-out)",
+        },
+    },
+    'field_audit_blast': {
+        'source_kit': 'H4EK',
+        'source': {'damage_effect': (SW + r'\projectiles\damage_effects\storm_rail_gun_bolt_explosion_pve.damage_effect',
+                                     H4RL + r'\projectiles\damage_effects\storm_rocket_launcher_rocket_explosion.damage_effect')},
+        'target': {'damage_effect': (DM + r'\railgun_slug_blast.damage_effect', RL + r'\damage_effects\rocket_launcher_explosion.damage_effect')},
+        'decisions': {
+            'radius / damage (list 2: 0.61-0.8, 150)': "Original = Halo 4's own (written); Balanced = the 4a catalog rows "
+                "(radius x0.8 = 0.44-0.80: the inner ratio would invert the pair)",
+            'camo 0.111 / acceleration 2.292 / rider min 0 / AI stun bounds 1-0.5 / shake 4.8 / AOE core 0.72 / breaking '
+            'effect 30-2-0-15-0 (list 2)': "the ratio's, written",
+            'category grenade / flags (list 3)': "the rocket explosion's explosion_large (the 4a group) kept",
+        },
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
