@@ -211,7 +211,7 @@ PORT = {
     # BEAM RIFLE's projectile (two additive contrails: the inner core and the outer glow, A2's Spartan Laser route),
     # recoloured in step 4; its impact damage the SNIPER BULLET's clone (bullet_fast / sniper, can cause headshots); its
     # impact look C3's orange hardlight chain; the firing effect C5's Forerunner flash (local, one tick); the muzzle light
-    # the sniper's own (its warm colour kept: 4b decisions)
+    # the sniper's own, recoloured to Halo 4's firing light in step 4 (the close-out re-check, user)
     'weapon': {
         'weapon': WP,
         'clones': ([(SR + r'\sniper_rifle.weapon', WP),
@@ -389,6 +389,11 @@ PORT = {
             (WP, 'bounding radius', '', 0, 0, 0.325),
             (WP, 'bounding offset', '', 0, 0, [0.1, 0.0, 0.0], {'anchor': ('bounding radius', 4)}),
             (PJ, 'water gravity scale', '', 0, 0, 0.2, {'anchor': ('air damage range', 8)}),
+            # THE MUZZLE LIGHT (user 2026-12-22: 'fix the muzzle light'): the sniper's warm (0.98, 0.80, 0.47) -> Halo 4's own
+            # firing light (fx\parts\firing_1p.cheap_light `color`: function colour BGRA 00 0d ff ff = (1, 0.05, 0), a
+            # Forerunner red-orange)
+            (FX + r'\binary_rifle_muzzle_flash.light', 'diffuse upper bound', '', 0, 0, [1.0, 0.051, 0.0]),
+            (FX + r'\binary_rifle_muzzle_flash.light', 'specular upper bound', '', 0, 0, [1.0, 0.051, 0.0]),
             # THE HUD (step 7; the sniper HUD clone, its widgets gated by zoom: unit flags 64 unzoomed, 128 zoom 1, 256 zoom 2,
             # 16 single / 32 dual wielding). THE RETICLE PAIR: the brackets (`crosshair`, `crosshair_friend`) hidden while
             # zoomed ([n] 0 -> 384; zero runs anchored on their neighbours: [n] extra flags 17 at +2, the friend's [y] extra
@@ -548,9 +553,9 @@ PORT = {
             'zoom effect ticks 1 (list 3)': "with the zoom effect: not carried (user)",
             'the firing damage (binary_rifle_trigger: the sniper\'s rumble / shake; in no audit)': "the sniper's clone "
                 "kept; Halo 4's own firing feedback (camera_shake / rumble / damage_response tags) has no Halo 2 twin",
-            'the muzzle light (binary_rifle_muzzle_flash: the sniper\'s light, in no audit)': "the sniper's warm light "
-                "(0.98, 0.80, 0.47) kept on `illumination` -- NOT recoloured (an earlier comment here said so: corrected "
-                "2026-12-22); not remarked on in 6 boots. Halo 4's own firing light is Forerunner orange: offered, unbooted",
+            'the muzzle light (binary_rifle_muzzle_flash: the sniper\'s light, in no audit)': "the re-check found the "
+                "sniper's warm light (0.98, 0.80, 0.47) still there; user 2026-12-22 'fix the muzzle light' -> Halo 4's own "
+                "firing-light colour (1, 0.05, 0), written (`numbers`), boot 3",
             "the beam's per-material impact sounds (Bungie's bullet_impact_* set inside C3's chain, beside bi_impact)":
                 "the same as the Boltshot / LightRifle / Scattershot chains (C3's, confirmed in game): kept",
         },
