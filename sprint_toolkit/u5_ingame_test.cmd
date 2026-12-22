@@ -1,0 +1,94 @@
+@echo off
+rem U5 in-game tests (reports\u5_ingame_tests.md): swap a staged test level into MCC and back.
+rem
+rem   u5_ingame_test.cmd reach      Halo: Reach, ONI: Sword Base        tests 1, 2, 6, 7d
+rem   u5_ingame_test.cmd package    Halo: Reach, The Package, Bravo     test 3 (Engineer)
+rem   u5_ingame_test.cmd h4         Halo 4, Requiem                     tests 5, 7a, 7c
+rem   u5_ingame_test.cmd h2         Halo 2, Quarantine Zone             tests 7b, 4
+rem   u5_ingame_test.cmd restore    put back every map that was live before its test
+rem   u5_ingame_test.cmd status     which test copies are live right now
+rem
+rem The copies are built by u5_ingame_stage.py into E:\HaloBackups\u5_ingame_tests\<kind>\.
+rem Installing a copy saves YOUR map to ...\live_before first (a marker in ...\installed says a
+rem test copy is live, so installing twice keeps your map); restore puts it back.
+rem MCC can stay open; only the level being swapped must not be running (quit to the menu).
+rem Start the test from the mission menu, not from a run of the Enhancer.
+setlocal EnableDelayedExpansion
+set "MCC=C:\Program Files (x86)\Steam\steamapps\common\Halo The Master Chief Collection"
+set "ST=E:\HaloBackups\u5_ingame_tests"
+set "MODE=%~1"
+set "REL="
+if /i "%MODE%"=="reach"   set "REL=haloreach\maps\m20.map"
+if /i "%MODE%"=="package" set "REL=haloreach\maps\m60.map"
+if /i "%MODE%"=="h4"      set "REL=halo4\maps\m020.map"
+if /i "%MODE%"=="h2"      set "REL=halo2\h2_maps_win64_dx11\06b_floodzone.map"
+if /i "%MODE%"=="restore" goto restore
+if /i "%MODE%"=="status"  goto status
+if "%REL%"=="" (
+    echo usage: %~nx0 reach^|package^|h4^|h2^|restore^|status
+    exit /b 1
+)
+
+set "LIVE=%MCC%\%REL%"
+if not exist "%ST%\%MODE%\%REL%" (
+    echo %REL%: not staged - run  python sprint_toolkit\u5_ingame_stage.py %MODE%  first
+    exit /b 1
+)
+rem no marker = the live map is the user's own (maybe patched since the last test): save it afresh
+if not exist "%ST%\installed\%REL%.txt" (
+    for %%D in ("%ST%\live_before\%REL%") do if not exist "%%~dpD" mkdir "%%~dpD"
+    copy /y "%LIVE%" "%ST%\live_before\%REL%" >nul || goto locked
+    echo %REL%: your map saved to %ST%\live_before
+)
+copy /y "%ST%\%MODE%\%REL%" "%LIVE%" >nul || goto locked
+for %%D in ("%ST%\installed\%REL%.txt") do if not exist "%%~dpD" mkdir "%%~dpD"
+echo %MODE%> "%ST%\installed\%REL%.txt"
+echo %REL%: test copy "%MODE%" installed. Start the mission from the mission menu.
+exit /b 0
+
+:restore
+set FAILED=0
+for %%M in (
+    "haloreach\maps\m20.map"
+    "haloreach\maps\m60.map"
+    "halo4\maps\m020.map"
+    "halo2\h2_maps_win64_dx11\06b_floodzone.map"
+) do call :one "%%~M"
+if "%FAILED%"=="0" (echo Done: restore.) else (echo %FAILED% map^(s^) could not be written - is that level running? Quit to the menu and run restore again.)
+exit /b %FAILED%
+
+:one
+set "R=%~1"
+if not exist "%ST%\installed\%R%.txt" (
+    echo   %R%: no test copy live, left as it is
+    exit /b 0
+)
+if not exist "%ST%\live_before\%R%" (
+    echo   %R%: NO saved map - copy it from E:\HaloBaselines by hand
+    set /a FAILED+=1
+    exit /b 0
+)
+copy /y "%ST%\live_before\%R%" "%MCC%\%R%" >nul || (set /a FAILED+=1 & echo   FAILED %R% & exit /b 0)
+del "%ST%\installed\%R%.txt"
+echo   %R%: restored
+exit /b 0
+
+:status
+for %%M in (
+    "haloreach\maps\m20.map"
+    "haloreach\maps\m60.map"
+    "halo4\maps\m020.map"
+    "halo2\h2_maps_win64_dx11\06b_floodzone.map"
+) do (
+    if exist "%ST%\installed\%%~M.txt" (
+        set /p K=<"%ST%\installed\%%~M.txt"
+        echo   %%~M: test copy "!K!" is LIVE
+    ) else (
+        echo   %%~M: your own map
+    )
+)
+exit /b 0
+
+:locked
+echo %REL%: could not be written - is that level running? Quit to the menu and run this again.
+exit /b 1

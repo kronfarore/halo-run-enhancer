@@ -1,0 +1,816 @@
+r"""Stage the in-game tests the U5 card review left open (reports/u5_followup_2026-12-22.md).
+
+    python sprint_toolkit\u5_ingame_stage.py reach      # Halo: Reach, ONI: Sword Base (m20)
+    python sprint_toolkit\u5_ingame_stage.py --list     # the kinds and what each carries
+    python sprint_toolkit\u5_ingame_stage.py reach --check   # re-read a staged copy only
+
+Every kind is ONE staged copy of one level, built from the patcher baseline (E:\HaloBaselines)
+into E:\HaloBackups\u5_ingame_tests\<kind>\<game folder>\<map>; u5_ingame_test.cmd swaps a copy
+into MCC and back (the live map is saved first). Nothing here touches halo.json: the answers go
+back to the card session. What was staged, with the values read back from the staged copy, is
+appended to sprint_toolkit\reports\u5_ingame_tests.jsonl ("event": "staged"); the user's
+observations are appended to the same file by `--observe`.
+
+KIND reach -- Halo: Reach, ONI: Sword Base, from the mission start (the Armed tests' level)
+  TEST 1  recharge time or recharge velocity?   Elite ranks, told apart by armour colour:
+            Elite (Minor, blue)    Shield Recharge Time x100, the velocity untouched
+            Elite Officer (red)    Runtime Shield Recharge Velocity / 100, the time untouched
+            Elite Ultra (white)    untouched (the control)
+          all three: body vitality x10, so a shield can be broken and probed again and again
+  TEST 2  enemy Rate Of Fire 0 = trigger held down: the highest rate?   by the same colours:
+            blue / orange = stock (ai\generic's row), red / green = 10, white = 0
+            Elites carry the Needler (automatic) or the Needle Rifle (one shot a pull),
+            Grunts (orange Minor, green Heavy, white Ultra) the Plasma Pistol (charges while held)
+  TEST 7d does a Grunt Ultra (white) show a shield when shot?
+  TEST 6  Autoaim Leading Maximum Lead Time: Plasma Rifle bolt keeps its 1.0, the Plasma
+          Repeater's is set to 0, both bolts slowed to the same 12 wu/s; the Concussion Rifle's
+          round (ships 0) gets 1.0. The three weapons lie at the start.
+  aids    god shield, run x2, Kat's Magnum harmless, a x1000 Shotgun at the start (the DMR and
+          the Assault Rifle stay as shipped: they are the measuring tools)
+
+KIND package -- Halo: Reach, The Package, RALLY POINT BRAVO (the lab defence in the ice cave: the
+only place in Reach where the Engineer is loaded from a start point; it is in a late designer
+zone on all eight missions that hold the tag)
+  TEST 3  Engineer / Detonation Body Vitality (Reach ships 0; plugin: "If shield vitality AND
+          body vitality fall below the thresholds below, detonate"). Two Engineers appear when the
+          battle starts, in place of the first two Banshees (the script places sq_ice_banshee_00
+          and _03 and makes every AI disregard them, so the allies leave them alone):
+            Engineer A   the shipped tag: both thresholds 0
+            Engineer B   a copy of the tag with Detonation Body Vitality = 300 (the card's field)
+            Engineer C   a copy with Detonation Body Vitality = 300 AND Detonation Shield
+                         Threshold = 30; in the other four Banshee squads, which the script's
+                         spawner places one at a time once fewer than two Engineers are alive
+          all: body 400 (shipped 75 / 125), shield 60 (shipped 300), so the difference shows
+          as a number of Assault Rifle bullets.
+  aids    god shield, run x2, the DMR is the x1000 cheat; the Assault Rifle is the measuring tool
+
+KIND h4 -- Halo 4, Requiem (m020), from the mission start: a quiet start, so NO god shield --
+the laser's self-damage has to show on the shield bar. Four weapons lie at the start:
+  TEST 5  projectile gravity below 0: Plasma Pistol bolt, Scattershot shard and Boltshot bolt
+          ship Air Gravity Scale 0 and get -1.0 (the Boltshot's bolt flies 2700 wu/s: probably
+          too fast to show anything; the other two are slow enough to watch)
+  TEST 7a Spartan Laser: the beam impact's Radius Max 0 -> 0.6 (two picks of the card)
+  TEST 7c Plasma Pistol: Age Misfire Chance 0 -> 0.25, Age Misfire Start stays 0
+
+KIND h2 -- Halo 2, Quarantine Zone (06b), from the mission start: two Enforcers attack the camp
+  TEST 7b Enforcer shield panels: left_shield Maximum Shield Vitality x10 (50 -> 500), right_shield
+          untouched -- one panel of every Enforcer should outlast the other by far
+  TEST 4  Fire Recovery Time on an automatic that ships 0: SMG and Needler (Shots Per Fire 0) get
+          0.2 s; both lie at the start. Measured 2026-11-24 on the Plasma Rifle in all five games:
+          a held automatic ignores the recovery -- this is the check on the named weapons
+  aids    god shield; the allied squads of the camp are blind and deaf, so the panels are yours
+"""
+import contextlib
+import datetime
+import io
+import json
+import os
+import shutil
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+with contextlib.redirect_stdout(io.StringIO()):
+    import stable_grenades_stage as SG   # noqa: E402  (chdir to the tool folder, CONFIG)
+
+hp, C = SG.hp, SG.C
+OUT = r'E:\HaloBackups\u5_ingame_tests'
+LOG = os.path.join(HERE, 'reports', 'u5_ingame_tests.jsonl')
+B = chr(92)
+
+
+def _p(*parts):
+    return B.join(parts)
+
+
+def _f32(m, o):
+    return struct.unpack_from('<f', m.data, o)[0]
+
+
+def _i16(m, o):
+    return struct.unpack_from('<h', m.data, o)[0]
+
+
+def _leaf(n):
+    return (n or '').rsplit(B, 1)[-1]
+
+
+def log(rec):
+    rec = dict({'time': datetime.datetime.now().isoformat(timespec='seconds')}, **rec)
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + '\n')
+    return rec
+
+
+def registry(game):
+    return hp.PluginRegistry(C['assembly_plugins_dir'], C['plugin_subdirs_by_game'][game])
+
+
+def paths(kind, game, mid):
+    """(baseline, staged copy, live map) of a level."""
+    sub = C['map_game_folder'][game]
+    live = hp.default_map_path(C['mcc_root'], sub, mid)
+    src = hp.existing_baseline(live, C.get('baseline_root'), sub)
+    dst = os.path.join(OUT, kind, sub.replace('/', os.sep), os.path.basename(live))
+    return src, dst, live
+
+
+def open_quiet(path, game, readonly=False):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return hp.open_map(path, game, readonly=readonly)
+
+
+def tag(m, cls, path):
+    """Tag base of one exactly named tag."""
+    hit = dict(m.find_tags(cls, path)).get(path)
+    if hit is None:
+        raise SystemExit('%s %s is not in this map' % (cls, path))
+    return hit
+
+
+class Fields:
+    """Plugin-addressed reads / writes on one map, every write kept for the report."""
+
+    def __init__(self, m, game):
+        self.m, self.game, self.reg, self.rows = m, game, registry(game), []
+
+    def _fld(self, cls, field, block):
+        f = self.reg.get(cls).find(field, block, 0)
+        if f is None:
+            raise SystemExit('%s: no field %r in block %r' % (cls, field, block))
+        return f
+
+    def elems(self, cls, path, field, block=None):
+        f = self._fld(cls, field, block)
+        tb = tag(self.m, cls, path)
+        if not f['block_offsets']:
+            return f, [tb]
+        return f, self.m.follow_all(tb, f['block_offsets'], f['block_sizes'], 'all')
+
+    def get(self, cls, path, field, block=None):
+        f, els = self.elems(cls, path, field, block)
+        return [_f32(self.m, e + f['offset']) for e in els]
+
+    def put(self, cls, path, field, block=None, value=None, scale=None, note=''):
+        """Set (value) or multiply (scale) a float field on every element of its block."""
+        f, els = self.elems(cls, path, field, block)
+        if not els:
+            raise SystemExit('%s %s: block %r is empty' % (cls, path, block))
+        for e in els:
+            old = _f32(self.m, e + f['offset'])
+            new = old * scale if scale is not None else float(value)
+            struct.pack_into('<f', self.m.data, e + f['offset'], new)
+            self.rows.append({'tag': '%s %s' % (cls, _leaf(path)), 'field': field, 'old': round(old, 6),
+                              'new': round(new, 6), 'note': note})
+        return self
+
+
+# --------------------------------------------------------------------------------------------
+# Halo: Reach, ONI: Sword Base
+# --------------------------------------------------------------------------------------------
+R_GAME, R_LEVEL = 'Halo Reach', 'm20'
+RC = _p('objects', 'characters')
+RW = _p('objects', 'weapons')
+R_ELITE = _p(RC, 'elite', 'ai', 'elite')
+R_OFFICER = _p(RC, 'elite', 'ai', 'elite_officer')
+R_ULTRA = _p(RC, 'elite', 'ai', 'elite_ultra')
+R_GRUNT = _p(RC, 'grunt', 'ai', 'grunt')
+R_GHEAVY = _p(RC, 'grunt', 'ai', 'grunt_heavy')
+R_GULTRA = _p(RC, 'grunt', 'ai', 'grunt_ultra')
+R_NEEDLER = _p(RW, 'pistol', 'needler', 'needler')
+R_NEEDLE_RIFLE = _p(RW, 'rifle', 'needle_rifle', 'needle_rifle')
+R_PLASMA_PISTOL = _p(RW, 'pistol', 'plasma_pistol', 'plasma_pistol')
+R_PLASMA_RIFLE = _p(RW, 'rifle', 'plasma_rifle', 'plasma_rifle')
+R_REPEATER = _p(RW, 'rifle', 'plasma_repeater', 'plasma_repeater')
+R_CONCUSSION = _p(RW, 'rifle', 'concussion_rifle', 'concussion_rifle')
+R_SHOTGUN = _p(RW, 'rifle', 'shotgun', 'shotgun')
+R_PR_BOLT = _p(RW, 'rifle', 'plasma_rifle', 'projectiles', 'plasma_rifle_bolt')
+R_REP_BOLT = _p(RW, 'rifle', 'plasma_repeater', 'projectiles', 'plasma_repeater_bolt')
+R_CONC_ROUND = _p(RW, 'rifle', 'concussion_rifle', 'projectiles', 'concussion_rifle_grenade')
+R_MAGNUM_BULLET = _p(RW, 'pistol', 'magnum', 'projectiles', 'magnum_bullet')
+R_RECHARGE_FACTOR = 100.0
+R_BODY_FACTOR = 10.0
+R_BOLT_SPEED = 12.0
+#: (character, weapon) dealt to the cells that natively hold Elites, in this order
+R_ELITE_CASES = ((R_ELITE, R_NEEDLER), (R_OFFICER, R_NEEDLER), (R_ULTRA, R_NEEDLER),
+                 (R_ELITE, R_NEEDLE_RIFLE), (R_OFFICER, R_NEEDLE_RIFLE), (R_ULTRA, R_NEEDLE_RIFLE))
+#: ... and to every other hostile cell on foot (Grunts, Jackals, Skirmishers)
+R_GRUNT_CASES = ((R_GULTRA, R_PLASMA_PISTOL), (R_GRUNT, R_PLASMA_PISTOL), (R_GHEAVY, R_PLASMA_PISTOL))
+#: Rate Of Fire per rank: None = the shipped row (ai\generic's), else the value on every difficulty
+R_ROF = {R_ELITE: None, R_OFFICER: 10.0, R_ULTRA: 0.0, R_GRUNT: None, R_GHEAVY: 10.0, R_GULTRA: 0.0}
+#: THE FIRST FIGHT, cell by cell. m20's script (f_court_spawn_control) places gr_court_cov_init
+#: at once, the Phantom wave (sq_court_cov_w1_*) when four of them are left, and the elbow squads
+#: at tv_court_elbow. The sq_intro_* squads are the intro cinematic's and are erased after it.
+R_PLAN = {
+    ('sq_court_cov_init_1', 0): (R_ELITE, R_NEEDLER),            # 1  blue Elite
+    ('sq_court_cov_init_4', 0): (R_OFFICER, R_NEEDLER),          # 1  red Officer
+    ('sq_court_cov_init_3', 0): (R_ULTRA, R_NEEDLER),            # 2  white Ultras
+    ('sq_court_cov_init_1', 1): (R_GULTRA, R_PLASMA_PISTOL),     # 3  white Grunt Ultras
+    ('sq_court_cov_init_2', 0): (R_GRUNT, R_PLASMA_PISTOL),      # 4  orange Grunts
+    ('sq_court_cov_w1_1', 0): (R_ELITE, R_NEEDLE_RIFLE),         # Phantom wave: 1 blue Elite
+    ('sq_court_cov_w1_2', 0): (R_OFFICER, R_NEEDLE_RIFLE),       # 1  red Officer
+    ('sq_court_cov_w1_4', 0): (R_ULTRA, R_NEEDLE_RIFLE),         # 3  white Ultras
+    ('sq_court_cov_w1_3', 0): (R_GHEAVY, R_PLASMA_PISTOL),       # 3  green Grunt Heavies
+    ('sq_court_cov_elbow_1', 0): (R_GULTRA, R_PLASMA_PISTOL),    # the elbow: 2 white Grunt Ultras
+    ('sq_court_cov_elbow_2', 0): (R_GHEAVY, R_PLASMA_PISTOL),    # 2  green Grunt Heavies
+}
+#: squads never dealt: the intro cinematic's
+R_SKIP = ('sq_intro',)
+#: allies that would kill the test enemies: their cells go onto the harmless Magnum
+R_DISARM = ('spartan_kat', 'trooper')
+
+
+def _reach_modules():
+    import h3_enemy_weapons as ew
+    import reach_armed_test as RT
+    return ew, RT
+
+
+def _own_firing_rows(m, ew, char_path, weapons, rof, report):
+    """Give `char_path` a PRIVATE Firing Pattern Properties block: ai\\generic's row of each of
+    `weapons`, its Firing Patterns copied too, Rate Of Fire = `rof` on every element (one per
+    difficulty). The character's shipped block must be empty (it inherited the rows)."""
+    cb = tag(m, 'char', char_path)
+    gen = tag(m, 'char', _p('ai', 'generic'))
+    off, es, at = ew.GEN_FPP, 0x1C, 0xC
+    if max(0, m.i32(cb + off)):
+        raise SystemExit('%s already owns firing rows: not handled' % char_path)
+    rows = {(hp._tag_name_by_id(m, m.u32(e + at)) or '').lower(): e
+            for e in m.follow_all(gen, [off], [es], 'all')}
+    src = []
+    for w in weapons:
+        e = rows.get(w.lower())
+        if e is None:
+            raise SystemExit('ai\\generic has no firing row for %s' % w)
+        src.append((w, e, max(0, m.i32(e + 0x10)), hp._block_base(m, e + 0x10)))
+    sizes = [len(src) * es] + [n * 0x40 for _w, _e, n, _b in src]
+    got = hp._h3_reserve(m, sizes)
+    if not got:
+        raise SystemExit('no slack for the firing rows of %s' % char_path)
+    for k, (w, e, n, pb) in enumerate(src):
+        row = got[0] + k * es
+        m.data[row:row + es] = m.data[e:e + es]
+        pat = got[1 + k]
+        m.data[pat:pat + n * 0x40] = m.data[pb:pb + n * 0x40]
+        old = [round(_f32(m, pat + i * 0x40), 3) for i in range(n)]
+        for i in range(n):
+            struct.pack_into('<f', m.data, pat + i * 0x40, rof)
+        struct.pack_into('<iI', m.data, row + 0x10, n, m.off2data(pat))
+        report.append({'tag': 'char ' + _leaf(char_path), 'field': 'Rate Of Fire, own row for ' + _leaf(w),
+                       'old': old, 'new': rof,
+                       'note': "copy of ai\\generic's row, %d difficulty elements, bursts unchanged" % n})
+    struct.pack_into('<iI', m.data, cb + off, len(src), m.off2data(got[0]))
+
+
+def stage_reach(check=False):
+    ew, RT = _reach_modules()
+    src, dst, _live = paths('reach', R_GAME, R_LEVEL)
+    if check:
+        return dst, check_reach(dst)
+    print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, R_GAME)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    rep = F.rows
+    VIT = 'Vitality Properties'
+
+    # ---- TEST 1: opposite edits on two ranks, the third untouched ----
+    F.put('char', R_ELITE, 'Shield Recharge Time', VIT, scale=R_RECHARGE_FACTOR,
+          note='TEST 1: time x100, velocity untouched (blue Elite)')
+    F.put('char', R_OFFICER, 'Runtime Shield Recharge Velocity', VIT, scale=1.0 / R_RECHARGE_FACTOR,
+          note='TEST 1: velocity / 100, time untouched (red Elite Officer)')
+    for c in (R_ELITE, R_OFFICER, R_ULTRA):
+        for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+            F.put('char', c, f, VIT, scale=R_BODY_FACTOR, note='aid: body x10 so the shield can be probed')
+    # the ranks stay as dealt: no promotion to the next rank on a higher difficulty
+    for c in (R_ELITE, R_OFFICER, R_GRUNT):
+        cb = tag(m, 'char', c)
+        was = hp._tag_name_by_id(m, m.u32(cb + ew.CHAR_MAJOR + 0xC))
+        struct.pack_into('<I', m.data, cb + ew.CHAR_MAJOR + 0xC, 0xFFFFFFFF)
+        rep.append({'tag': 'char ' + _leaf(c), 'field': 'Major Character', 'old': _leaf(was), 'new': 'none',
+                    'note': 'aid: no promotion, a dealt rank stays that rank'})
+
+    # ---- TEST 2: Rate Of Fire by rank ----
+    _own_firing_rows(m, ew, R_OFFICER, (R_NEEDLER, R_NEEDLE_RIFLE), R_ROF[R_OFFICER], rep)
+    _own_firing_rows(m, ew, R_ULTRA, (R_NEEDLER, R_NEEDLE_RIFLE), R_ROF[R_ULTRA], rep)
+    _own_firing_rows(m, ew, R_GHEAVY, (R_PLASMA_PISTOL,), R_ROF[R_GHEAVY], rep)
+    _own_firing_rows(m, ew, R_GULTRA, (R_PLASMA_PISTOL,), R_ROF[R_GULTRA], rep)
+
+    # ---- TEST 6: the lead time, on twin bolts ----
+    for bolt in (R_PR_BOLT, R_REP_BOLT):
+        for f in ('Initial Velocity', 'Final Velocity'):
+            F.put('proj', bolt, f, value=R_BOLT_SPEED, note='TEST 6: both bolts the same slow speed')
+    F.put('proj', R_REP_BOLT, 'Autoaim Leading Maximum Lead Time', value=0.0,
+          note='TEST 6: Plasma Repeater = no lead time (the Plasma Rifle keeps 1.0)')
+    F.put('proj', R_PR_BOLT, 'Autoaim Leading Maximum Lead Time', scale=1.0, note='TEST 6: kept')
+    F.put('proj', R_CONC_ROUND, 'Autoaim Leading Maximum Lead Time', value=1.0,
+          note='TEST 6: Concussion Rifle round, ships 0')
+
+    # ---- the scenario: Grunt Ultra into the palette, the cells dealt ----
+    base = hp._scnr_base(m)
+    pal = m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in pal]
+    wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '')
+              for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    used = RT._used_chars(m, base)
+    if R_GULTRA not in cnames:
+        spare = [i for i, n in enumerate(cnames) if i not in used and _leaf(n) == 'elite_pilot']
+        if not spare:
+            raise SystemExit('no unused elite_pilot palette entry to hold the Grunt Ultra')
+        datum = hp._h3_tag_datum(m, 'char', R_GULTRA)
+        struct.pack_into('<I', m.data, pal[spare[-1]] + ew.CPAL_ID, datum)
+        rep.append({'tag': 'scnr character palette', 'field': 'entry %d' % spare[-1], 'old': 'elite_pilot (unused)',
+                    'new': 'grunt_ultra', 'note': 'TEST 7d / 2: the Grunt Ultra was in the cache only'})
+        cnames[spare[-1]] = R_GULTRA
+
+    def cidx(path):
+        return cnames.index(path)
+
+    def widx(path):
+        return next(i for i, n in enumerate(wnames) if n.lower() == path.lower())
+
+    ids = [m.u32(e + ew.CPAL_ID) for e in pal]
+    friends, char_team = hp._player_friends(m, R_GAME, cnames, ids)
+    # squads share cell blocks (one block, several squads): the planned squads get their own copy
+    planned = {n for n, _c in R_PLAN}
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        blk = sq + ew.CELL_BLOCKS[0]
+        n = max(0, m.i32(blk))
+        if name in planned and n:
+            got = hp._h3_reserve(m, [n * ew.CELL_ES])
+            if not got:
+                raise SystemExit('no slack for a private cell block of %s' % name)
+            old = hp._block_base(m, blk)
+            m.data[got[0]:got[0] + n * ew.CELL_ES] = m.data[old:old + n * ew.CELL_ES]
+            struct.pack_into('<I', m.data, blk + 4, m.off2data(got[0]))
+    cells = []
+    for si, sq in enumerate(m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all')):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        if any(w in name.lower() for w in RT.LATE_SQUADS):
+            continue
+        sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
+        steam = _i16(m, sq + ew.SQ_TEAM)
+        for ci, cell in enumerate(m.follow_all(sq, [ew.CELL_BLOCKS[0]], [ew.CELL_ES], 'all')):
+            if _i16(m, cell + RT.CELL_VEH) >= 0:
+                continue
+            chars = [_i16(m, e + ew.CELL_IDX)
+                     for e in m.follow_all(cell, [ew.CELL_CHARS], [ew.CELL_ARR_ES], 'all')]
+            types = set(ew.enemy_of(cnames[c]) if 0 <= c < len(cnames) else None for c in chars)
+            if not chars or None in types or 'Marine' in types:
+                continue
+            team = steam if steam > 0 else (char_team[chars[0]] if chars[0] < len(char_team) else None)
+            if team in friends:
+                continue
+            if any(name.lower().startswith(w) for w in R_SKIP):
+                continue
+            rank = 0 if (name, ci) in R_PLAN else 1
+            mine = [sp for sp in sps if _i16(m, sp + ew.SP_CELL) == ci]
+            cells.append((rank, si, ci, name, cell, mine, types == {'Elite'}))
+    missing = set(R_PLAN) - {(c[3], c[2]) for c in cells}
+    if missing:
+        raise SystemExit('planned cells not found as hostile cells on foot: %s' % sorted(missing))
+    cells.sort(key=lambda c: c[:3])
+    ke = kg = 0
+    done, dealt = set(), []
+    for rank, si, ci, name, cell, mine, is_elite in cells:
+        if cell in done:
+            if (name, ci) in R_PLAN:
+                raise SystemExit('planned cell %s/%d shares its block with a cell dealt before' % (name, ci))
+            continue
+        done.add(cell)
+        if (name, ci) in R_PLAN:
+            ch, wp = R_PLAN[(name, ci)]
+        elif is_elite:
+            ch, wp = R_ELITE_CASES[ke % len(R_ELITE_CASES)]
+            ke += 1
+        else:
+            ch, wp = R_GRUNT_CASES[kg % len(R_GRUNT_CASES)]
+            kg += 1
+        RT._one(m, cell + ew.CELL_CHARS, cidx(ch))
+        RT._one(m, cell + ew.CELL_WEAPS, widx(wp))
+        struct.pack_into('<i', m.data, cell + ew.CELL_WEAPS + 0xC, 0)          # no secondary weapon
+        for sp in mine:
+            struct.pack_into('<hhh', m.data, sp + ew.SP_CHAR, -1, -1, -1)
+            struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
+        dealt.append('%s cell %d: %d x %s + %s' % (name, ci, _i16(m, cell + ew.CELL_COUNT), _leaf(ch), _leaf(wp)))
+
+    # ---- aids ----
+    aid = []
+    RT.disarm_allies(m, aid, words=R_DISARM)    # Kat, troopers: a Magnum whose bullet does no damage ...
+    F.put('proj', R_MAGNUM_BULLET, 'Maximum Range', value=0.3,
+          note='aid: ... and never reaches a target (a hit might restart a shield delay)')
+    for leaf in RT.PLAYER_MODELS:
+        for _n, t in m.find_tags('hlmt', _p(RC, leaf)):
+            for e in m.follow_all(t, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[:1]:
+                for off, v in RT.GOD:
+                    struct.pack_into('<f', m.data, e + off, v)
+                struct.pack_into('<f', m.data, t + RT.HLMT_ROOT_VITALITY, 1e6)
+                aid.append('god shield: %s body + shield 1e6' % leaf)
+    for _n, t in m.find_tags('matg', _p('globals', 'globals')):
+        for e in m.follow_all(t, [RT.MATG_PLAYER], [RT.MATG_PLAYER_ES], 'all'):
+            for off in RT.SPEED_FIELDS:
+                struct.pack_into('<f', m.data, e + off, _f32(m, e + off) * 2.0)
+            aid.append('player run / sneak x2')
+    jpt = F.reg.get('jpt!')
+    cheat = [p for p, _b in m.find_tags('jpt!', '*shotgun*') if 'melee' not in p]
+    for p in cheat:
+        for f in ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max'):
+            fld = jpt.find(f, None, 0)
+            o = tag(m, 'jpt!', p) + fld['offset']
+            struct.pack_into('<f', m.data, o, _f32(m, o) * 1000.0)
+        aid.append('cheat: %s damage x1000' % _leaf(p))
+    placed = [R_SHOTGUN, R_PLASMA_RIFLE, R_REPEATER, R_CONCUSSION]
+    for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [placed]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+
+    for r in rep:
+        print('   %-22s %-48s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    print('   cells dealt (%d), the first fight first:' % len(dealt))
+    for d in dealt[:14]:
+        print('      ' + d)
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_reach(dst)
+    log({'event': 'staged', 'kind': 'reach', 'game': R_GAME, 'level': 'm20 ONI: Sword Base', 'map': dst,
+         'baseline': src, 'writes': rep, 'cells_dealt': len(dealt), 'first_cells': dealt[:14], 'aids': aid,
+         'read_back': chk})
+    return dst, chk
+
+
+def check_reach(dst):
+    """Re-read the staged copy: the values a person can compare with the report."""
+    ew, _RT = _reach_modules()
+    m = open_quiet(dst, R_GAME, readonly=True)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    out = {}
+    for c in (R_ELITE, R_OFFICER, R_ULTRA):
+        out[_leaf(c)] = {'Shield Recharge Delay Time': F.get('char', c, 'Shield Recharge Delay Time', 'Vitality Properties'),
+                         'Shield Recharge Time': F.get('char', c, 'Shield Recharge Time', 'Vitality Properties'),
+                         'Runtime Shield Recharge Velocity': F.get('char', c, 'Runtime Shield Recharge Velocity', 'Vitality Properties'),
+                         'Normal Shield Vitality': F.get('char', c, 'Normal Shield Vitality', 'Vitality Properties'),
+                         'Normal Body Vitality': F.get('char', c, 'Normal Body Vitality', 'Vitality Properties')}
+    gen = tag(m, 'char', _p('ai', 'generic'))
+    for c in (R_ELITE, R_OFFICER, R_ULTRA, R_GRUNT, R_GHEAVY, R_GULTRA):
+        cb = tag(m, 'char', c)
+        own = {}
+        for src_tag in (cb, gen):
+            for e in m.follow_all(src_tag, [ew.GEN_FPP], [0x1C], 'all'):
+                w = _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC)))
+                if w in ('needler', 'needle_rifle', 'plasma_pistol') and w not in own:
+                    own[w] = ('own' if src_tag == cb else 'generic',
+                              [round(_f32(m, x), 3) for x in m.follow_all(e, [0x10], [0x40], 'all')])
+        out.setdefault(_leaf(c), {})['Rate Of Fire rows'] = own
+    for pth in (R_PR_BOLT, R_REP_BOLT, R_CONC_ROUND):
+        out[_leaf(pth)] = {f: F.get('proj', pth, f)[0] for f in
+                           ('Initial Velocity', 'Final Velocity', 'Autoaim Leading Maximum Lead Time')}
+    for k, v in out.items():
+        print('   read back %-26s %s' % (k, json.dumps(v)))
+    return out
+
+
+# --------------------------------------------------------------------------------------------
+# Halo: Reach, The Package (Rally Point Bravo)
+# --------------------------------------------------------------------------------------------
+P_LEVEL = 'm60'
+P_ENGINEER = _p(RC, 'engineer', 'ai', 'engineer')
+P_ENGINEER_MODEL = _p(RC, 'engineer', 'engineer')
+P_NATIVE = 'sq_ice_engineer_00'
+P_BODY, P_SHIELD = 400.0, 60.0
+#: palette entries no squad uses: they take the copies of the Engineer tag
+P_SLOT_LEAVES = ('trooper_pilot', 'null_human_flying')
+#: THE ENGINEERS. The battle's script places sq_ice_banshee_00 and _03 when it starts and lets
+#: every AI disregard them; its spawner places another Banshee squad whenever fewer than two of
+#: the group are alive. Each squad becomes one Engineer:
+#:   label: (squads, host tag of the copy or None = the shipped tag, Detonation Shield Threshold,
+#:           Detonation Body Vitality, spawn shifts)
+#: a host is a character of another mission that m60 carries loose (in no palette entry, nobody's
+#: parent or Major, its tag resident in every zone set)
+P_VARIANTS = (
+    ('A', ('sq_ice_banshee_00',), None, None, None, ((0.0, 0.0, 0.0),)),
+    ('B', ('sq_ice_banshee_03',), 'generic_m35_railride', None, 300.0, ((2.5, 0.0, 0.0),)),
+    ('C', ('sq_ice_banshee_01', 'sq_ice_banshee_02', 'sq_ice_banshee_04', 'sq_ice_banshee_05'),
+     'generic_m45_rocket', 30.0, 300.0, ((-2.5, 0.0, 0.0), (0.0, 2.5, 0.0), (0.0, -2.5, 0.0), (2.5, 2.5, 0.0))),
+)
+
+
+def stage_package(check=False):
+    ew, RT = _reach_modules()
+    src, dst, _live = paths('package', R_GAME, P_LEVEL)
+    if check:
+        return dst, check_package(dst)
+    print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    print('   buffs:', '; '.join(SG.reach_test_buffs(dst)), flush=True)   # god shield, run x2, DMR x1000
+    m = open_quiet(dst, R_GAME)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    rep = F.rows
+    base = hp._scnr_base(m)
+    pal = m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in pal]
+    used = RT._used_chars(m, base)
+    slots = [i for i, n in enumerate(cnames) if i not in used and _leaf(n) in P_SLOT_LEAVES]
+
+    # every Engineer: the same body and shield (the copies share the Vitality block)
+    VIT = 'Vitality Properties'
+    for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+        F.put('char', P_ENGINEER, f, VIT, value=P_BODY, note='aid: every Engineer, body 400')
+    for f in ('Normal Shield Vitality', 'Legendary Shield Vitality'):
+        F.put('char', P_ENGINEER, f, VIT, value=P_SHIELD, note='aid: every Engineer, shield 60 (0 = the model\'s 300)')
+    F.put('hlmt', P_ENGINEER_MODEL, 'Maximum Shield Vitality', 'Old Damage Info', value=P_SHIELD,
+          note='aid: the model\'s own shield figure, the same 60')
+
+    eng = tag(m, 'char', P_ENGINEER)
+    plug = F.reg.get('char')
+    f_body = plug.find('Detonation Body Vitality', 'Engineer Properties', 0)
+    f_shield = plug.find('Detonation Shield Threshold', 'Engineer Properties', 0)
+    boff, bes = f_body['block_offsets'][0], f_body['block_sizes'][0]
+    if max(0, m.i32(eng + boff)) != 1:
+        raise SystemExit('Engineer Properties has %d elements, expected 1' % m.i32(eng + boff))
+    squads = {bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1'): sq
+              for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all')}
+    nat = squads[P_NATIVE]
+    eng_i = cnames.index(P_ENGINEER)
+    for label, names, host_leaf, shield_thr, body_thr, shifts in P_VARIANTS:
+        ci = eng_i
+        if host_leaf:
+            # the Engineer's root over a loose tag, with its OWN Engineer Properties element
+            host_path = next(pth for pth, _b in m.find_tags('char', '*') if _leaf(pth) == host_leaf)
+            if host_path in cnames:
+                raise SystemExit('%s is in the palette: not a free host' % host_path)
+            for pth, cb in m.find_tags('char', '*'):
+                for off in (0x4, ew.CHAR_MAJOR):
+                    if (hp._tag_name_by_id(m, m.u32(cb + off + 0xC)) or '') == host_path:
+                        raise SystemExit('%s is the parent or Major of %s: not a free host' % (host_path, pth))
+            host = tag(m, 'char', host_path)
+            m.data[host:host + ew.CHAR_ROOT] = m.data[eng:eng + ew.CHAR_ROOT]
+            got = hp._h3_reserve(m, [bes])
+            if not got:
+                raise SystemExit('no slack for the Engineer Properties copy')
+            old = hp._block_base(m, eng + boff)
+            m.data[got[0]:got[0] + bes] = m.data[old:old + bes]
+            for fld, val in ((f_shield, shield_thr), (f_body, body_thr)):
+                if val is not None:
+                    was = _f32(m, got[0] + fld['offset'])
+                    struct.pack_into('<f', m.data, got[0] + fld['offset'], val)
+                    rep.append({'tag': 'char %s (= Engineer %s)' % (host_leaf, label), 'field': fld['name'],
+                                'old': round(was, 4), 'new': val,
+                                'note': 'TEST 3: a copy of the Engineer tag with its own Engineer Properties'})
+            struct.pack_into('<I', m.data, host + boff + 4, m.off2data(got[0]))
+            if not slots:
+                raise SystemExit('no unused palette entry left for Engineer %s' % label)
+            ci = slots.pop(0)
+            struct.pack_into('<I', m.data, pal[ci] + ew.CPAL_ID, hp._h3_tag_datum(m, 'char', host_path))
+            rep.append({'tag': 'scnr character palette', 'field': 'entry %d' % ci,
+                        'old': _leaf(cnames[ci]) + ' (unused)', 'new': host_leaf,
+                        'note': 'TEST 3: the palette entry of Engineer %s' % label})
+        for name, shift in zip(names, shifts):
+            sq = squads[name]
+            # zone / objective / task / folder and every block (formations, spawn points, cells): the
+            # Engineer squad's; name, flags, team and squad group stay the Banshee squad's, so the
+            # script's counts of gr_ice_banshees keep working
+            m.data[sq + 0x28:sq + ew.SQ_ES] = m.data[nat + 0x28:nat + ew.SQ_ES]
+            sizes = [ew.SP_ES, ew.CELL_ES, ew.CELL_ES]
+            got = hp._h3_reserve(m, sizes)
+            if not got:
+                raise SystemExit('no slack for the spawn point and cells of %s' % name)
+            for dst_off, blk, es in zip(got, (ew.SP, ew.CELL_BLOCKS[0], ew.CELL_BLOCKS[1]), sizes):
+                if max(0, m.i32(sq + blk)) != 1:
+                    raise SystemExit('%s: block +0x%X has %d elements, expected 1' % (name, blk, m.i32(sq + blk)))
+                old = hp._block_base(m, sq + blk)
+                m.data[dst_off:dst_off + es] = m.data[old:old + es]
+                struct.pack_into('<I', m.data, sq + blk + 4, m.off2data(dst_off))
+            x, y, z = struct.unpack_from('<fff', m.data, got[0] + 0x14)
+            struct.pack_into('<fff', m.data, got[0] + 0x14, x + shift[0], y + shift[1], z + shift[2])
+            for cell in got[1:]:
+                RT._one(m, cell + ew.CELL_CHARS, ci)
+            rep.append({'tag': 'scnr squad ' + name, 'field': 'spawn point, cells, objective',
+                        'old': '1 Banshee', 'new': 'Engineer %s at (%.1f, %.1f, %.1f)'
+                        % (label, x + shift[0], y + shift[1], z + shift[2]),
+                        'note': "TEST 3: sq_ice_engineer_00's blocks, private copies"})
+    m.save(dst)
+    for r in rep:
+        print('   %-40s %-30s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    chk = check_package(dst)
+    log({'event': 'staged', 'kind': 'package', 'game': R_GAME, 'level': 'm60 The Package, Rally Point Bravo',
+         'map': dst, 'baseline': src, 'writes': rep, 'read_back': chk})
+    return dst, chk
+
+
+def check_package(dst):
+    ew, _RT = _reach_modules()
+    m = open_quiet(dst, R_GAME, readonly=True)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    out = {}
+    tags = [('A', P_ENGINEER)] + [(lab, next(pth for pth, _b in m.find_tags('char', '*') if _leaf(pth) == host))
+                                  for lab, _n, host, _s, _b2, _sh in P_VARIANTS if host]
+    for label, c in tags:
+        k = 'Engineer %s (%s)' % (label, _leaf(c))
+        out[k] = {f: F.get('char', c, f, 'Engineer Properties')[0] for f in
+                  ('Detonation Shield Threshold', 'Detonation Body Vitality', 'Proximity Radius',
+                   'Death Height', 'Death Rise Time', 'Death Detonation Time')}
+        out[k].update({f: F.get('char', c, f, 'Vitality Properties')[0] for f in
+                       ('Normal Body Vitality', 'Normal Shield Vitality', 'Legendary Body Vitality')})
+        out[k]['unit'] = _leaf(hp._tag_name_by_id(m, m.u32(tag(m, 'char', c) + 0x14 + 0xC)))
+    base = hp._scnr_base(m)
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    watch = {P_NATIVE} | {n for _l, names, _h, _s, _b, _sh in P_VARIANTS for n in names}
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        if name in watch:
+            sps = [tuple(round(v, 1) for v in struct.unpack_from('<fff', m.data, sp + 0x14))
+                   for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')]
+            cells = []
+            for off in ew.CELL_BLOCKS:
+                for cell in m.follow_all(sq, [off], [ew.CELL_ES], 'all'):
+                    cells.append('%d x %s' % (_i16(m, cell + ew.CELL_COUNT), ','.join(
+                        _leaf(cnames[_i16(m, e + ew.CELL_IDX)])
+                        for e in m.follow_all(cell, [ew.CELL_CHARS], [ew.CELL_ARR_ES], 'all'))))
+            out['squad ' + name] = {'spawn points': sps, 'cells': cells, 'group': _i16(m, sq + 0x26),
+                                    'objective': _i16(m, sq + 0x2A)}
+    for k, v in out.items():
+        print('   read back %-38s %s' % (k, json.dumps(v)))
+    return out
+
+
+def by_leaf(m, cls, leaf):
+    """Full path of the one tag of `cls` whose basename is `leaf`."""
+    hits = [pth for pth, _b in m.find_tags(cls, '*') if _leaf(pth) == leaf]
+    if len(hits) != 1:
+        raise SystemExit('%s %s: %d tags by that name' % (cls, leaf, len(hits)))
+    return hits[0]
+
+
+# --------------------------------------------------------------------------------------------
+# Halo 4, Requiem
+# --------------------------------------------------------------------------------------------
+H4_GAME, H4_LEVEL = 'Halo 4', 'm020'
+H4_GRAVITY = -1.0
+H4_GRAVITY_PROJ = ('storm_plasma_pistol_bolt', 'storm_spread_gun_shard', 'storm_stasis_pistol_bolt')
+H4_MISFIRE = (('storm_plasma_pistol', 0.25), ('storm_plasma_pistol_pve', 0.25))
+H4_LASER_IMPACT, H4_LASER_RADIUS = 'storm_spartan_laser_beam_impact', 0.6
+H4_PLACED = ('storm_plasma_pistol_pve', 'storm_spread_gun', 'storm_stasis_pistol', 'storm_spartan_laser')
+
+
+def stage_h4(check=False):
+    src, dst, _live = paths('h4', H4_GAME, H4_LEVEL)
+    if check:
+        return dst, check_h4(dst)
+    print('## %s %s <- %s' % (H4_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, H4_GAME)
+    F = Fields(m, H4_GAME)
+    for leaf in H4_GRAVITY_PROJ:
+        F.put('proj', by_leaf(m, 'proj', leaf), 'Air Gravity Scale', value=H4_GRAVITY,
+              note='TEST 5: ships 0 (flies straight); below 0 = should rise if the engine takes it')
+    for leaf, chance in H4_MISFIRE:
+        pth = by_leaf(m, 'weap', leaf)
+        F.put('weap', pth, 'Age Misfire Chance', value=chance, note='TEST 7c: the reversed-only card, one pick')
+        F.put('weap', pth, 'Age Misfire Start', scale=1.0, note='TEST 7c: stays 0')
+    F.put('jpt!', by_leaf(m, 'jpt!', H4_LASER_IMPACT), 'Radius Max', value=H4_LASER_RADIUS,
+          note='TEST 7a: two picks of +0.3 (what Halo 3 ships)')
+    aid = []
+    placed = [by_leaf(m, 'weap', w) for w in H4_PLACED]
+    for r in hp._apply_spawn_weapons(m, H4_GAME, {'groups': [placed]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in F.rows:
+        print('   %-34s %-22s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_h4(dst)
+    log({'event': 'staged', 'kind': 'h4', 'game': H4_GAME, 'level': 'm020 Requiem', 'map': dst,
+         'baseline': src, 'writes': F.rows, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_h4(dst):
+    m = open_quiet(dst, H4_GAME, readonly=True)
+    F = Fields(m, H4_GAME)
+    out = {}
+    for leaf in H4_GRAVITY_PROJ:
+        pth = by_leaf(m, 'proj', leaf)
+        out[leaf] = {f: F.get('proj', pth, f)[0] for f in
+                     ('Air Gravity Scale', 'Initial Velocity', 'Final Velocity', 'Maximum Range')}
+    for leaf, _c in H4_MISFIRE:
+        pth = by_leaf(m, 'weap', leaf)
+        out[leaf] = {f: F.get('weap', pth, f)[0] for f in ('Age Misfire Start', 'Age Misfire Chance')}
+    pth = by_leaf(m, 'jpt!', H4_LASER_IMPACT)
+    out[H4_LASER_IMPACT] = {f: F.get('jpt!', pth, f)[0] for f in
+                            ('Radius', 'Radius Max', 'Damage Lower Bound', 'Damage Upper Bound')}
+    for k, v in out.items():
+        print('   read back %-34s %s' % (k, json.dumps(v)))
+    return out
+
+
+# --------------------------------------------------------------------------------------------
+# Halo 2, Quarantine Zone
+# --------------------------------------------------------------------------------------------
+H2_GAME, H2_LEVEL = 'Halo 2', '06b'
+H2_ENF = _p('objects', 'characters', 'sentinel_enforcer')
+H2_LEFT, H2_RIGHT = _p(H2_ENF, 'left_shield', 'left_shield'), _p(H2_ENF, 'right_shield', 'right_shield')
+H2_PANEL_FACTOR = 10.0
+H2_SMG = _p('objects', 'weapons', 'rifle', 'smg', 'smg')
+H2_NEEDLER = _p('objects', 'weapons', 'pistol', 'needler', 'needler')
+H2_RECOVERY = 0.2
+#: the camp's allied squads (they would strip the panels before the player can): blind + deaf,
+#: the two squad flags the level's own constructor squads carry
+H2_QUIET = ('qz_cov_def_spec_ops', 'qz_cov_def_spectre', 'qz_cov_def_ghosts')
+H2_BLIND_DEAF = (1 << 8) | (1 << 9)
+
+
+def stage_h2(check=False):
+    src, dst, _live = paths('h2', H2_GAME, H2_LEVEL)
+    if check:
+        return dst, check_h2(dst)
+    print('## %s %s <- %s' % (H2_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    import h2_armed_test as T
+    m = open_quiet(dst, H2_GAME)
+    F = Fields(m, H2_GAME)
+    F.put('hlmt', H2_LEFT, 'Maximum Shield Vitality', 'New Damage Info', scale=H2_PANEL_FACTOR,
+          note='TEST 7b: left panel x10')
+    F.put('hlmt', H2_RIGHT, 'Maximum Shield Vitality', 'New Damage Info', scale=1.0,
+          note='TEST 7b: right panel untouched (the control)')
+    for w in (H2_SMG, H2_NEEDLER):
+        F.put('weap', w, 'Fire Recovery Time', 'Barrels', value=H2_RECOVERY,
+              note='TEST 4: an automatic (Shots Per Fire 0) that ships 0')
+    aid = ['god shield: ' + (', '.join(T.god_shield(m)) or 'NO player model')]
+    base = hp._scnr_base(m)
+    for sq in m.follow_all(base, [0x160], [0x74], 'all'):
+        name = m.data[sq:sq + 0x20].split(b'\0')[0].decode('latin-1')
+        if name in H2_QUIET:
+            was = m.u32(sq + 0x20)
+            struct.pack_into('<I', m.data, sq + 0x20, was | H2_BLIND_DEAF)
+            aid.append('squad %s: flags 0x%X -> 0x%X (blind, deaf)' % (name, was, was | H2_BLIND_DEAF))
+    for r in hp._apply_spawn_weapons(m, H2_GAME, {'groups': [[H2_SMG, H2_NEEDLER]]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in F.rows:
+        print('   %-22s %-26s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_h2(dst)
+    log({'event': 'staged', 'kind': 'h2', 'game': H2_GAME, 'level': '06b Quarantine Zone', 'map': dst,
+         'baseline': src, 'writes': F.rows, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_h2(dst):
+    m = open_quiet(dst, H2_GAME, readonly=True)
+    F = Fields(m, H2_GAME)
+    out = {'left_shield': F.get('hlmt', H2_LEFT, 'Maximum Shield Vitality', 'New Damage Info'),
+           'right_shield': F.get('hlmt', H2_RIGHT, 'Maximum Shield Vitality', 'New Damage Info')}
+    for w in (H2_SMG, H2_NEEDLER):
+        out[_leaf(w)] = {f: F.get('weap', w, f, 'Barrels') for f in
+                         ('Rounds Per Second', 'Rounds Per Second Max', 'Fire Recovery Time')}
+    for k, v in out.items():
+        print('   read back %-14s %s' % (k, json.dumps(v)))
+    return out
+
+
+KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6 and 7d'),
+         'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
+         'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
+         'h2': (stage_h2, 'Halo 2, Quarantine Zone: tests 7b and 4')}
+
+
+def observe(argv):
+    """--observe KIND "test" "what the user reported" ["reading"]"""
+    kind, test, seen = argv[0], argv[1], argv[2]
+    rec = log({'event': 'observed', 'kind': kind, 'test': test, 'measured': seen,
+               'reading': argv[3] if len(argv) > 3 else '', 'condition': 'user observation in game'})
+    print('logged:', json.dumps(rec, ensure_ascii=False))
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if '--list' in sys.argv:
+        for k, (_f, text) in KINDS.items():
+            print('%-8s %s' % (k, text))
+        return
+    if '--observe' in sys.argv:
+        return observe(args)
+    for k in args or list(KINDS):
+        if k not in KINDS:
+            raise SystemExit('unknown kind %r (have: %s)' % (k, ', '.join(KINDS)))
+        dst, _chk = KINDS[k][0](check='--check' in sys.argv)
+        print('staged:', dst)
+
+
+if __name__ == '__main__':
+    main()
