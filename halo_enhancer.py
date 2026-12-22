@@ -3127,6 +3127,11 @@ EFFECT_RENAMES = {
     # one day under its own name (2026-12-21/22): the card that LOWERS the retreat chances
     # is Retreat Chance itself since the user judged retreating as bad for the enemy
     'Less Retreat': 'Retreat Chance',
+    # the leap's range and chance are ONE card again (user, 2026-12-21: 'Combine the cards
+    # into Melee Leap. Only for characters, that have a leap animation'). An enemy without
+    # a leap animation keeps its old cards, held out, so its names still resolve.
+    'Melee Leap Range': 'Melee Leap',
+    'Melee Leap Chance': 'Melee Leap',
 }
 
 

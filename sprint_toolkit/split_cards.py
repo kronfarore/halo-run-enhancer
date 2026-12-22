@@ -31,7 +31,8 @@ HALO_JSON = os.path.join(os.path.dirname(HERE), 'halo.json')
 MELEE = [('Melee Timing', ['Melee Attack Delay Timer', 'Melee Attack Timeout',
                            'Melee Attack Delay', 'Melee Charge Time']),
          ('Melee Chance', ['Melee Chance']),
-         ('Melee Leap Range', ['Melee Leap Range'])]
+         # named 'Melee Leap' since 2026-12-22, like the per-enemy card (see 'Melee Leap' below)
+         ('Melee Leap', ['Melee Leap Range'])]
 PER_ROUND = [('Heat Per Round', ['Heat Generated Per Round']),
              ('Age Per Round', ['Age Generated Per Round'])]
 HOMING = [('Homing Leading', ['Targeted Leading Fraction']),
@@ -260,10 +261,11 @@ SPEC = {
                           ('Flee Timeout', ['Flee Timeout', 'Flee Time'])]},
     'Shield Recharge': {'split': [('Shield Recharge Delay', ['Shield Recharge Delay Time']),
                                   ('Shield Recharge Time', ['Shield Recharge Time'])]},
-    'Melee Leap': {'split': [('Melee Leap Range', ['Melee Leap Range', 'Balling Melee Leap Attack Range']),
-                             ('Melee Leap Velocity', ['Leap Velocity', 'Melee Leap Velocity', 'Melee Leap Ballistic']),
-                             ('Melee Leap Chance', ['Melee Leap Chance', 'Balling Melee Leap Chance',
-                                                    'Melee Leap Prediction Time'])]},
+    # 'Melee Leap' is NOT a family to split any more. It was Range / Velocity / Chance from
+    # 2026-09-27 to 2026-12-22; then the user had Range and Chance combined again under the
+    # family's own name ('Combine the cards into Melee Leap. Only for characters, that have
+    # a leap animation', 2026-12-21). A spec entry here would split that card on the next
+    # run, so the entry is gone; Melee Leap Velocity stays the card it became.
     'Needler Projectile': {'split': [('Needler Projectile Range', ['Range']),
                                      ('Needler Projectile Velocity', ['Velocity'])]},
     'Projectile Range Sentinel Beam': {'split': [('Sentinel Beam Range', ['Range']),
