@@ -1587,8 +1587,9 @@ CONFIG = {
     # Armed cards together take at most this share of an enemy-card draw (user, 2026-10-25)
     "armed_max_share": 0.25,
     # Hero 4 / Exhaust 3 / Ally 2 are the user's chosen defaults. Skull stays at 1:
-    # a skull is a whole-map rule that lasts the REST OF THE RUN, so it should be
-    # the rarest of the four.
+    # a skull is a whole-map rule for every map of its duration (Options -> Skulls; it
+    # lasted the rest of the run when this weight was chosen), so it should be the
+    # rarest of the four.
     # Bane (user, 2026-10-02): weight 3. Wins the Other roll, then REPLACES the pair's
     # enemy card with a Bane copy of an enemy card -- 3 picks' worth of step, and
     # blacklisted once patched.
@@ -21646,6 +21647,15 @@ class HaloGUI(QMainWindow):
                     # on `enemy` let every Elite hero card straight through.
                     mod['_game_excluded'] = True
                     continue
+                # NO gate for a Human enemy card whose skull is over -- on purpose. The
+                # Human family is OFFERED only while Betrayal (or Halo 1's Insurrection)
+                # is in force, but a card drafted then stays in the run and keeps
+                # patching the Marine tags after the skull has expired, when the Marines
+                # fight for the player again. The review put the choice to the user
+                # (U5 part 3, SK3: switch such a card off while no skull makes humans
+                # hostile, as the score side does, or keep it); the user's decision of
+                # 2026-12-22: "Human cards after Betrayal: Keep them." A drafted card
+                # stays, like the cards of an enemy a Thunderstorm moved away.
                 # Flagged BEFORE the tag is resolved, since genericness is decided per
                 # game from the unresolved per-game tag. collect_effects then files it
                 # under the general group instead of the enemy it was drafted from —
