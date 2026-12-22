@@ -17902,6 +17902,7 @@
 				]
 			},
 			"General Melee Timing": {
+				"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- the row sits on the shared ai\\generic.",
 				"color": "aggressive",
 				"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 				"debug_desc": "`Melee Attack Delay Timer` (4.0 on the base) and `Melee Attack Timeout` (2.5) are the pause before and the window of a melee attempt; `Melee Chance` is how willing they are, and the base ships it at 0.\\n\\nThis edits `ai\\\\generic`, the shared AI base, so it moves every character that inherits the field -- which in Reach is nearly all of them. It exists because the per-enemy cards for this field write nothing here: the enemies they name do not define the block, so the edit lands on nobody. Measured over Reach's fielded cast: 25 of 33 tags inherit the melee block.",
@@ -19165,13 +19166,14 @@
 					}
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- Elites shoot, and only some carry a sword.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay, Melee Charge Time",
 					"tag": {"Halo 1": "actr characters\\elite\\*", "Halo 2": "char objects\\characters\\elite\\ai\\elite* & objects\\characters\\heretic\\ai\\heretic & objects\\characters\\heretic\\ai\\heretic_leader & objects\\characters\\heretic\\ai\\heretic_major", "Halo 3": "char objects\\characters\\elite\\ai\\elite*", "Halo 4": "char objects\\characters\\storm_elite\\ai\\storm_elite*"},
 					"split_from": "Melee Behavior",
 					"targets": [
 						{ "step": "*0.8", "field": { "Halo 1": "Melee Attack Delay", "Halo 2": "Melee Attack Delay Timer" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "decreased" },
-						{ "step": "*1.2", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "increased" }
+						{ "step": "*0.8", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Melee Chance": {
@@ -20191,6 +20193,7 @@
 					}
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- the Hunter's cannon is as dangerous as its charge (both overlap).",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay, Melee Charge Time",
 					"tag": {"Halo 1": "actr characters\\hunter\\*", "Halo 2": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 3": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 4": "char objects\\characters\\storm_hunter\\ai\\storm_hunter*"},
@@ -20198,7 +20201,7 @@
 					"split_from": "Melee Behavior",
 					"targets": [
 						{ "step": "*0.8", "field": { "Halo 1": "Melee Attack Delay", "Halo 2": "Melee Attack Delay Timer" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "decreased" },
-						{ "step": "*1.2", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "increased" }
+						{ "step": "*0.8", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Melee Chance": {
@@ -22237,6 +22240,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- armed combat forms shoot, unarmed ones charge (both overlap).",
 					"color": "aggressive",
 					"skip_games": ["Halo Reach"],
 					"desc": "Melee Attack Delay, Melee Charge Time",
@@ -22244,7 +22248,7 @@
 					"split_from": "Melee Behavior",
 					"targets": [
 						{ "step": "*0.8", "field": { "Halo 1": "Melee Attack Delay", "Halo 2": "Melee Attack Delay Timer" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "decreased" },
-						{ "step": "*1.2", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "increased" }
+						{ "step": "*0.8", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Melee Chance": {
@@ -22704,6 +22708,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: LONGER in Halo 1, where the card edits the Infection Form's own tag and it has nothing but its leap; shorter from Halo 2 on, where the row sits on the shared ai\\generic.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay, Melee Charge Time",
 					"debug_desc": "In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
@@ -22712,7 +22717,7 @@
 					"targets": {
 						"Halo 1": [
 							{ "step": "*0.8", "field": "Melee Attack Delay", "harder_when": "decreased" },
-							{ "step": "*0.8", "field": "Melee Charge Time", "harder_when": "decreased" }
+							{ "step": "*1.2", "field": "Melee Charge Time", "harder_when": "increased" }
 						],
 						"Halo 2": [
 							{ "step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased" },
@@ -22981,6 +22986,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: LONGER -- the Carrier Form has no ranged attack, reaching you is all it does.",
 					"color": "aggressive",
 					"skip_games": ["Halo Reach"],
 					"desc": "Melee Attack Delay, Melee Charge Time",
@@ -22988,7 +22994,7 @@
 					"split_from": "Melee Behavior",
 					"targets": [
 						{ "step": "*0.8", "field": { "Halo 1": "Melee Attack Delay", "Halo 2": "Melee Attack Delay Timer" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "decreased" },
-						{ "step": "*0.8", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "decreased" }
+						{ "step": "*1.2", "field": { "Halo 1": "Melee Charge Time", "Halo 2": "Melee Attack Timeout" }, "block": { "Halo 1": null, "Halo 2": "Charge Properties" }, "harder_when": "increased" }
 					]
 				},
 				"Melee Chance": {
@@ -23318,6 +23324,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- the card covers the Tank, the Stalker and the Ranged form together (melee and shooting overlap).",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"game": "Halo 3",
@@ -24375,6 +24382,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- Buggers shoot, and the row sits on the shared ai\\generic.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"debug_desc": "In Halo 2 this edits the shared AI base, so it also moves every enemy that inherits it: Buggers and Flood Infection Forms.",
@@ -24769,6 +24777,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- Brutes shoot and charge (both overlap).",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"game": ["Halo 2", "Halo 3", "Halo Reach"],
@@ -26093,6 +26102,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- Knights shoot and charge (both overlap).",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Balling Melee Attack Delay Timer, Melee Attack Timeout",
 					"debug_desc": "Melee Attack Delay Timer is grouped with Balling Melee Attack Delay Timer, the same wait for a Knight that attacks out of its balled-up dash (5 s on storm_knight and the Battlewagon, against 1 s normally). Melee Leap Prediction Time moved to **Melee Leap** 2026-09-17.",
@@ -26102,7 +26112,7 @@
 					"targets": [
 						{ "step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "harder_when": "decreased", "index": "all", "group": "Melee Attack Delay" },
 						{ "step": "*0.8", "field": "Balling Melee Attack Delay Timer", "block": "Charge Properties", "group": "Melee Attack Delay", "harder_when": "decreased", "index": "all", "min": 0 },
-						{ "step": "*1.2", "field": "Melee Attack Timeout", "block": "Charge Properties", "harder_when": "increased", "index": "all" }
+						{ "step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "harder_when": "decreased", "index": "all" }
 					]
 				},
 				"Melee Chance": {
@@ -27655,12 +27665,13 @@
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 2 Body Recharge Time: marine, marine_sgt 2; Halo 3 Body Recharge Time: marine, marine_sgt 0.5..2; Halo 3: ODST Body Recharge Time: civilain_police_sarge_survival, civilian_police, civilian_police_survival, marine +1 more 0.5..2; Halo Reach Body Recharge Time: trooper, trooper_odst 2; Halo 4 Body Recharge Time: storm_marine, storm_marine_m60, storm_spartan_ai 2."
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- humans are dangerous while they shoot.",
 					"color": "aggressive",
 					"split_from": "Melee Behavior",
 					"desc": "How quickly they melee once they are close.",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 2": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_dress & objects\\characters\\marine\\ai\\marine_wounded", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*", "Halo Reach": "char objects\\characters\\marine\\ai\\trooper & objects\\characters\\marine\\ai\\trooper_odst & objects\\characters\\marine\\ai\\trooper_odst_jetpack & objects\\characters\\marine\\ai\\trooper_pilot & objects\\characters\\marine\\ai\\trooper_pilot_flying & objects\\characters\\marine\\ai\\trooper_sgt & objects\\characters\\marine\\ai\\trooper_space & objects\\characters\\marine_female\\ai\\trooper_female", "Halo 4": "char objects\\characters\\storm_marine\\ai\\storm_marine* & objects\\characters\\storm_marine\\ai\\storm_fleet_officer & objects\\characters\\storm_spartans_ai\\ai\\storm_spartan_ai & objects\\characters\\storm_civilian_male\\ai\\storm_scientist_male_armed & objects\\characters\\storm_civilian_female\\ai\\storm_scientist_female_armed"},
-					"targets": {"Halo 2": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*1.2", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "increased"}], "Halo 3": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*1.2", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*1.2", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "increased"}], "Halo Reach": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*1.2", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "increased"}], "Halo 4": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*1.2", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "increased"}]},
+					"targets": {"Halo 2": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}], "Halo 3": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}], "Halo 3: ODST": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}], "Halo Reach": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}], "Halo 4": [{"step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}, {"step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 2 Melee Attack Delay Timer: marine 2..4; Halo 2 Melee Attack Timeout: marine 2; Halo 3 Melee Attack Delay Timer: marine 2..8; Halo 3 Melee Attack Timeout: marine 2; Halo 3: ODST Melee Attack Delay Timer: marine 4..8; Halo 3: ODST Melee Attack Timeout: marine 2; Halo Reach Melee Attack Delay Timer: trooper 10; Halo Reach Melee Attack Timeout: trooper 2; Halo 4 Melee Attack Delay Timer: storm_marine, storm_marine_m60, storm_spartan_ai 4..10; Halo 4 Melee Attack Timeout: storm_marine, storm_marine_m60, storm_spartan_ai 2..3."
 				},
 				"Melee Chance": {
@@ -28194,6 +28205,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: LONGER -- Tartarus fights with the hammer only.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"game": "Halo 2",
@@ -28201,7 +28213,7 @@
 					"split_from": "Melee Behavior",
 					"targets": [
 						{ "step": "*0.8", "field": "Melee Attack Delay Timer", "block": "Charge Properties", "index": "all", "harder_when": "decreased" },
-						{ "step": "*0.8", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "decreased" }
+						{ "step": "*1.2", "field": "Melee Attack Timeout", "block": "Charge Properties", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Melee Chance": {
@@ -28677,6 +28689,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- as for the Elite.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"debug_desc": "This variant inherits the block from its parent rather than carrying its own copy, so it has nothing of its own to edit until the block is inserted. `init_defaults` with `grow` does exactly that, and runs FIRST: it copies the element from the nearest populated ancestor into this character, and the card's operators then scale that fresh copy.\n\nMeasured working -- on Reach's Elite General the melee timers move 3.0 to 6.0 and grenade chance 0.25 to 0.5. A General card on the shared base in the same run does NOT compound with it: with both drafted, in either order, this character lands on the same value as the hero card alone.\n\nOn a level that does not field this character the row reads 'not present in this map', which is expected rather than a failure.",
@@ -28767,6 +28780,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- the card covers the hammer Chieftain and the one with the heavy weapon together (melee and shooting overlap).",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"desc_overrides": {"Halo 3": "Delay/timeout between hammer swings, the chance of one, and its lunge range. Only the armoured Chieftain carries a Charge block here; the hammer variant is seeded from its nearest ancestor first.", "Halo 3: ODST": "Delay/timeout between hammer swings, the chance of one, and its lunge range. Only the armoured Chieftain carries a Charge block here; the hammer variant is seeded from its nearest ancestor first.", "Halo Reach": "Delay/timeout between hammer swings, the chance of one, and its lunge range. Both Chieftain variants carry their own Charge block in Reach."},
@@ -28851,6 +28865,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- as for the Elite.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"debug_desc": "This variant inherits the block from its parent rather than carrying its own copy, so it has nothing of its own to edit until the block is inserted. `init_defaults` with `grow` does exactly that, and runs FIRST: it copies the element from the nearest populated ancestor into this character, and the card's operators then scale that fresh copy.\n\nMeasured working -- on Reach's Elite General the melee timers move 3.0 to 6.0 and grenade chance 0.25 to 0.5. A General card on the shared base in the same run does NOT compound with it: with both drafted, in either order, this character lands on the same value as the hero card alone.\n\nOn a level that does not field this character the row reads 'not present in this map', which is expected rather than a failure.",
@@ -28987,6 +29002,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- as for the Knight.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"debug_desc": "The Knight Commander is Halo 4's toughest declared Hero at **160 metagame points** -- more than the Elite General's 150 -- and the only new hero the game adds that has no counterpart in an earlier title. It ships 90 body / 110 shield on Normal and **150 / 250 on Legendary**, against an ordinary Knight's 70/80 and 120/200. Fielded on Midnight (m90) and Shutdown (m70).\n\nIt owns ONLY its Vitality Properties. Melee and grenades are inherited from `storm_knight`, so those two cards carry a source-less `grow` and seed from the parent -- melee chance 0.3 with a 1.0 second delay and a 3.0 leap range, grenade chance 0.2. Its shield takes **8 seconds** to start recharging against the base Knight's 4, which is its own value and needs no seeding.\n\nThe Commander owns only its Vitality Properties, so moving its melee or grenades ALONE means giving it its own copy of that block first -- a `grow`, seeded from `storm_knight`. Editing storm_knight instead would move every Knight, which is the species card's job.\n\nHalo 4 could not grow a block at all until 2026-09-09: its tag partitions end with 0-3 trailing zero bytes where Reach has 17k-43k, so the slack finder came back empty every time. It now also searches the INTERIOR of a partition, where Halo 4 has thousands of multi-kilobyte zero runs (7375 usable ones on Shutdown alone). Measured here: the block seeds from storm_knight at melee chance 0.3 / grenade chance 0.2 and edits cleanly afterwards.",
@@ -29115,6 +29131,7 @@
 			},
 			"Elite General": {
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- as for the Elite.",
 					"color": "aggressive",
 					"desc": "Melee Attack Delay Timer, Melee Attack Timeout",
 					"debug_desc": "This variant inherits the block from its parent rather than carrying its own copy, so it has nothing of its own to edit until the block is inserted. `init_defaults` with `grow` does exactly that, and runs FIRST: it copies the element from the nearest populated ancestor into this character, and the card's operators then scale that fresh copy.\n\nMeasured working -- on Reach's Elite General the melee timers move 3.0 to 6.0 and grenade chance 0.25 to 0.5. A General card on the shared base in the same run does NOT compound with it: with both drafted, in either order, this character lands on the same value as the hero card alone.\n\nOn a level that does not field this character the row reads 'not present in this map', which is expected rather than a failure.",
@@ -29244,6 +29261,7 @@
 					]
 				},
 				"Melee Timing": {
+					"note": "Melee Attack Timeout (Halo 1: Melee Charge Time), direction by the user's rule of 2026-12-21: longer is harder for a species whose melee is the threat, shorter is harder for one that is dangerous while it shoots, and where the two overlap -- or the edit is shared with others -- shorter it is. Here: shorter -- as for the Elite.",
 					"color": "aggressive",
 					"desc": "Melee Attack Timeout",
 					"debug_desc": "Only the named Zealot defines these fields; the plain story Elites inherit them and are unaffected by this card.",
