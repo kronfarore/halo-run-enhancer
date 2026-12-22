@@ -4148,11 +4148,14 @@ def _camo_bit_field(plugin, bit_name):
     return None
 
 
-def _apply_camo(m, game, pattern, registry, label):
+def _apply_camo(m, game, pattern, registry, label, dry=False):
+    """Assassins / Friend Active Camo: the characters matching `pattern` spawn cloaked (the
+    per-game routes above). `dry`: the same row, nothing written -- the validator's rule 20
+    asks on a read-only map whether the skull would act there at all."""
     ref = {'effect': label, 'field': 'Active camo'}
     if game == 'Halo 1':
         tags = m.find_tags('actv', pattern)
-        for _name, base in tags:
+        for _name, base in () if dry else tags:
             f = struct.unpack_from('<I', m.data, base + _CAMO_H1_FLAGS)[0]
             struct.pack_into('<I', m.data, base + _CAMO_H1_FLAGS, f | (1 << _CAMO_H1_BIT))
         if not tags:
@@ -4182,7 +4185,8 @@ def _apply_camo(m, game, pattern, registry, label):
                 continue
             done.add(o)
             a = orders[o] + L['flags']
-            struct.pack_into('<I', m.data, a, m.u32(a) | (1 << L['bit']))
+            if not dry:
+                struct.pack_into('<I', m.data, a, m.u32(a) | (1 << L['bit']))
         if not squads:
             return {**ref, 'ok': True, 'skip': True, 'reason': 'not in this map'}
         # ...and the model flag too, as from Halo 3 on: the order bit drops whenever a
@@ -4223,7 +4227,7 @@ def _apply_camo(m, game, pattern, registry, label):
         fh = m.find_tags('hlmt', mn) if mn else []
         if fh:
             models.add((mn, fh[0][1]))
-    for _mn, base in models:
+    for _mn, base in () if dry else models:
         v = struct.unpack_from(fmt, m.data, base + off)[0]
         struct.pack_into(fmt, m.data, base + off, v | (1 << bit))
     hl = ('Active Camo Always On: ' + ', '.join(sorted(_short_name(n) for n, _b in models))

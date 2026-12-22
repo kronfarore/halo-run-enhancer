@@ -1228,6 +1228,57 @@ def check_ladder(game, mid, m):
                 f'or never spawns -- {names} move(s) nobody and is not dealt there')
 
 
+_camo_cards = {}
+
+
+def camo_skulls(game):
+    """[(card name, its `enemy`, the game's tag)]: the Assassins skulls offered in `game`."""
+    if game not in _camo_cards:
+        out = []
+        for n, e in (DB.get('Skull modifiers') or {}).items():
+            if not (isinstance(e, dict) and not card_ignored(e) and e.get('enemy')
+                    and str(e.get('skull') or '').lower() == 'assassins'
+                    and game in declared_games(e)):
+                continue
+            tag = resolve_gamed(e.get('tag'), game)
+            if isinstance(tag, str) and tag.strip():
+                out.append((n, e['enemy'], tag))
+        _camo_cards[game] = out
+    return _camo_cards[game]
+
+
+def check_camo(game, mid, m):
+    """20. An Assassins skull is dealt on every level that lists its enemy, holds the
+    Other slot for its maps and pays its points. The patch's own handler must find
+    someone to cloak there: an actor variant (Halo 1), a squad that fields the character
+    (Halo 2), a model (Halo 3 on). halo_patch._apply_camo is asked DRY -- the same row,
+    nothing written -- on the map this pass has open; a skip row is a skull that does
+    nothing on that level. 'Assassins: Infection Form' was one on Halo 3's four Flood
+    levels: its character names a creature, the handler only followed the unit (review U5
+    part 3, SK5)."""
+    mission = (DB['Missions'].get(game) or {}).get(mid)
+    if not isinstance(mission, dict):
+        return
+    listed = set(mission.get('enemies') or ())
+    reg = None
+    for name, enemy, tag in camo_skulls(game):
+        if enemy not in listed:
+            continue
+        if reg is None:
+            reg = {'hlmt': plugin(game, 'hlmt')}
+        try:
+            _cls, path = hm.split_tag(tag)
+            row = hp._apply_camo(m, game, path, reg, name, dry=True)
+        except Exception as ex:
+            report(f'{game} {mid}: {name!r} could not be tried on the map '
+                   f'({type(ex).__name__}: {ex})')
+            continue
+        if row.get('skip') or not row.get('ok'):
+            report(f'{game} {mid} ({mission.get("name")}): lists {enemy!r} and deals {name!r}, '
+                   f'but the skull cloaks nobody there -- {row.get("reason") or "no row"} '
+                   f'(tag {tag!r})')
+
+
 def _check_placed(label, game, field, t, quiet):
     """A `placed` target (the inverted Stable Grenades, Halo 1 / 2) is a bit on the
     pickup's scnr Equipment PLACEMENTS, written by halo_patch._apply_placed_flag from
@@ -1588,6 +1639,7 @@ def check_resolution():
             n_read += 1
             check_humans(game, mn, m)       # rule 15
             check_ladder(game, mn, m)       # rule 19
+            check_camo(game, mn, m)         # rule 20
             hits = {}
 
             def tags_for(cls, path):
