@@ -1258,16 +1258,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 80.0, "Halo 3: ODST": 80.0, "Halo Reach": 3000.0, "Halo 4": 1500.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"tag": { "Halo 1": "proj weapons\\assault rifle\\bullet", "Halo 3": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo Reach": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -1646,16 +1645,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 180.0, "Halo 3: ODST": 180.0, "Halo Reach": 3000.0, "Halo 4": 3000.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": {"Halo 1": "proj weapons\\pistol\\bullet", "Halo 2": "proj objects\\weapons\\pistol\\magnum\\projectiles\\magnum_bullet", "Halo 3": "proj objects\\weapons\\pistol\\magnum\\projectiles\\magnum_bullet", "Halo 3: ODST": "proj objects\\weapons\\pistol\\magnum\\projectiles\\magnum_bullet & objects\\weapons\\pistol\\automag\\projectiles\\automag_bullet", "Halo Reach": "proj objects\\weapons\\pistol\\magnum\\projectiles\\magnum_bullet", "Halo 4": "proj objects\\weapons\\pistol\\storm_magnum\\projectiles\\storm_magnum_bullet"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -2072,13 +2070,15 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo 3": 21.0, "Halo 3: ODST": 21.0, "Halo Reach": 30.0, "Halo 4": 30.0},
+					"inverted_only": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 1": "proj weapons\\plasma pistol\\bolt", "Halo 2": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_bolt", "Halo 3": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_bolt", "Halo Reach": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_bolt", "Halo 4": "proj objects\\weapons\\pistol\\storm_plasma_pistol\\projectiles\\storm_plasma_pistol_bolt" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -2503,13 +2503,15 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo 3": 25.0, "Halo 3: ODST": 25.0, "Halo Reach": 25.0},
+					"inverted_only": ["Halo 3", "Halo 3: ODST", "Halo Reach"],
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": {"Halo 1": "proj weapons\\plasma rifle\\bolt", "Halo 2": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "Halo 3": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "Halo Reach": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -2910,15 +2912,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"skip_games": ["Halo 3", "Halo 3: ODST"],
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 11.0, "Halo 3: ODST": 11.0, "Halo Reach": 11.0, "Halo 4": 11.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": true, "Halo 4": true},
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 1": "proj weapons\\needler\\needle", "Halo 2": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo 3": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard\\needler_shard", "Halo Reach": "proj objects\\weapons\\pistol\\needler\\projectiles\\needler_shard", "Halo 4": "proj objects\\weapons\\pistol\\storm_needler\\projectiles\\storm_needler_shard" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Needle Timer": {
@@ -3274,16 +3276,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 1200.0, "Halo 3: ODST": 1200.0, "Halo Reach": 6000.0, "Halo 4": 2799.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": {"Halo 1": "proj weapons\\sniper rifle\\sniper bullet", "Halo 2": "proj objects\\weapons\\rifle\\sniper_rifle\\projectiles\\sniper_bullet", "Halo 3": "proj objects\\weapons\\rifle\\sniper_rifle\\projectiles\\sniper_bullet", "Halo Reach": "proj objects\\weapons\\rifle\\sniper_rifle\\projectiles\\sniper_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_sniper_rifle\\projectiles\\storm_sniper_rifle_bullet"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -3620,16 +3621,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 16.0, "Halo 3: ODST": 16.0, "Halo Reach": 16.0, "Halo 4": 20.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": {"Halo 1": "proj weapons\\rocket launcher\\rocket", "Halo 2": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "Halo 3": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "Halo Reach": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket_launcher_rocket", "Halo 4": "proj objects\\weapons\\support_high\\storm_rocket_launcher\\projectiles\\storm_rocket_launcher_rocket"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Radius": {
@@ -3925,16 +3925,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 480.0, "Halo 3: ODST": 480.0, "Halo Reach": 480.0, "Halo 4": 480.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 1": "proj weapons\\shotgun\\pellet", "Halo 2": "proj objects\\weapons\\rifle\\shotgun\\projectiles\\shotgun_bullet", "Halo 3": "proj objects\\weapons\\rifle\\shotgun\\projectiles\\shotgun_bullet", "Halo Reach": "proj objects\\weapons\\rifle\\shotgun\\projectiles\\shotgun_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_shotgun\\projectiles\\storm_shotgun_bullet" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -4250,16 +4249,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 400.0, "Halo 3: ODST": 400.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 3"],
 					"tag": { "Halo 2": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet", "Halo 3": "proj objects\\weapons\\rifle\\smg\\projectiles\\smg_bullet" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Zoom": {
@@ -4532,7 +4530,7 @@
 					"tag": {"Halo 2": "proj objects\\weapons\\rifle\\brute_plasma_rifle\\projectiles\\brute_plasma_rifle_bolt"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Heat Threshold": {
@@ -4843,16 +4841,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 180.0, "Halo 3: ODST": 180.0, "Halo 4": 3000.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 2": "proj objects\\weapons\\rifle\\battle_rifle\\projectiles\\battle_rifle_bullet", "Halo 3": "proj objects\\weapons\\rifle\\battle_rifle\\projectiles\\battle_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_br\\projectiles\\storm_br_bullet" },
 					"game": ["Halo 3", "Halo 4"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -5136,16 +5133,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 16.0, "Halo 3: ODST": 16.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 2": "proj objects\\weapons\\support_low\\brute_shot\\projectiles\\grenade\\grenade", "Halo 3": "proj objects\\weapons\\support_low\\brute_shot\\projectiles\\grenade\\grenade" },
 					"game": ["Halo 3"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -5457,16 +5453,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 1200.0, "Halo 3: ODST": 1200.0, "Halo 4": 2799.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 2": "proj objects\\weapons\\rifle\\beam_rifle\\projectiles\\beam_rifle_beam", "Halo 3": "proj objects\\weapons\\rifle\\beam_rifle\\projectiles\\beam_rifle_beam", "Halo 4": "proj objects\\weapons\\rifle\\storm_beam_rifle\\projectiles\\storm_beam_rifle_beam" },
 					"game": ["Halo 3", "Halo 4"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -5761,16 +5756,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 180.0, "Halo 3: ODST": 180.0, "Halo 4": 3000.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 2": "proj objects\\weapons\\rifle\\covenant_carbine\\projectiles\\carbine_slug\\carbine_slug", "Halo 3": "proj objects\\weapons\\rifle\\covenant_carbine\\projectiles\\carbine_slug\\carbine_slug", "Halo 4": "proj objects\\weapons\\rifle\\storm_covenant_carbine\\projectiles\\storm_covenant_carbine_bullet" },
 					"game": ["Halo 3", "Halo 4"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -6105,16 +6099,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 15.0, "Halo 3: ODST": 15.0, "Halo 4": 19.5},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 2": "proj objects\\weapons\\support_high\\flak_cannon\\projectiles\\flak_bolt\\flak_bolt", "Halo 3": "proj objects\\weapons\\support_high\\flak_cannon\\projectiles\\flak_bolt\\flak_bolt", "Halo 4": "proj objects\\weapons\\support_high\\storm_fuel_rod_cannon\\projectiles\\flak_bolt" },
 					"game": ["Halo 3", "Halo 4"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -6402,15 +6395,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"skip_games": ["Halo 3"],
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 4000.0, "Halo 3: ODST": 4000.0, "Halo 4": 4000.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"tag": { "Halo 2": "proj objects\\characters\\sentinel_aggressor\\weapons\\beam\\sentinel_aggressor_beam & objects\\characters\\sentinel_aggressor\\weapons\\welder\\sentinel_aggressor_welder", "Halo 3": "proj objects\\weapons\\support_low\\sentinel_gun\\projectiles\\sentinel_gun_beam & objects\\characters\\sentinel_aggressor\\weapons\\welder\\sentinel_aggressor_welder", "Halo 4": "proj objects\\weapons\\pistol\\storm_sentinel_beam\\projectiles\\storm_sentinel_beam_beam_enemy & objects\\weapons\\pistol\\storm_sentinel_beam\\projectiles\\storm_sentinel_beam_beam_friendly" },
 					"game": ["Halo 3", "Halo 4"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Beam Damage": {
@@ -6698,7 +6691,7 @@
 					"tag": {"Halo 2": "proj objects\\characters\\sentinel_aggressor\\weapons\\beam_elim\\sent_agg_beam_elim"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Beam Damage": {
@@ -7598,16 +7591,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 480.0, "Halo 3: ODST": 480.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": "Halo 3",
 					"tag": "proj objects\\weapons\\pistol\\excavator\\projectiles\\excavator_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -7961,13 +7953,15 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo 3": 25.0, "Halo 3: ODST": 25.0},
+					"inverted_only": ["Halo 3", "Halo 3: ODST"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": "Halo 3",
 					"tag": "proj objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_shard\\spike_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -8842,16 +8836,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 12.0, "Halo 3: ODST": 12.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": "Halo 3",
 					"tag": "proj objects\\weapons\\turret\\flamethrower\\projectiles\\flamethrower_stream",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -9260,16 +9253,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 100.0, "Halo 3: ODST": 100.0, "Halo Reach": 100.0, "Halo 4": 400.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 3": "proj objects\\weapons\\turret\\machinegun_turret\\projectiles\\machinegun_turret_bullet & objects\\vehicles\\warthog\\turrets\\chaingun\\weapon\\bullet", "Halo Reach": "proj objects\\vehicles\\human\\turrets\\machinegun\\weapon\\machinegun_turret\\projectiles\\machinegun_turret_bullet & objects\\vehicles\\human\\warthog\\weapons\\warthog_chaingun\\weapon\\projectiles\\warthog_chaingun_bullet", "Halo 4": "proj objects\\weapons\\turret\\storm_machinegun_turret\\projectiles\\storm_machinegun_turret_bullet & objects\\vehicles\\human\\storm_warthog\\weapons\\storm_warthogchaingun\\weapon\\projectiles\\warthog_chaingun_bullet"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -9532,16 +9524,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 50.0, "Halo 3: ODST": 50.0, "Halo Reach": 50.0, "Halo 4": 60.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 3", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 3": "proj objects\\weapons\\turret\\plasma_cannon\\projectiles\\plasma_cannon_bolt", "Halo Reach": "proj objects\\vehicles\\covenant\\turrets\\plasma_turret\\weapon\\plasma_turret\\projectiles\\plasma_turret_bolt", "Halo 4": "proj objects\\vehicles\\covenant\\turrets\\plasma_turret\\weapon\\plasma_turret_mounted\\projectiles\\plasma_turret_bolt"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -9769,16 +9760,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 15.0, "Halo 3: ODST": 15.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": "Halo 3",
 					"tag": "proj objects\\weapons\\turret\\missile_pod\\projectiles\\missile_pod_missile",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -10263,16 +10253,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo Reach": 16.0, "Halo 4": 17.5},
+					"invertible": {"Halo Reach": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": { "default": "proj objects\\weapons\\rifle\\concussion_rifle\\projectiles\\concussion_rifle_grenade", "Halo 4": "proj objects\\weapons\\rifle\\storm_concussion_rifle\\projectiles\\storm_concussion_rifle_grenade" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -10600,16 +10589,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo Reach": 3000.0, "Halo 4": 3000.0},
+					"invertible": {"Halo Reach": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": { "default": "proj objects\\weapons\\rifle\\dmr\\projectiles\\dmr_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_dmr\\projectiles\\storm_dmr_bullet" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -11101,16 +11089,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo Reach": 4000.0, "Halo 4": 4000.0},
+					"invertible": {"Halo Reach": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach", "Halo 4"],
 					"tag": { "Halo Reach": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam", "Halo 4": "proj objects\\weapons\\rifle\\focus_rifle\\projectiles\\focus_rifle_beam" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Beam Damage": {
@@ -11465,16 +11452,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo Reach": 12.5},
+					"invertible": {"Halo Reach": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach"],
 					"tag": "proj objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_grenade",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -11899,16 +11885,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo Reach": 1500.0},
+					"invertible": {"Halo Reach": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach"],
 					"tag": "proj objects\\weapons\\rifle\\needle_rifle\\projectiles\\needle_rifle_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -12359,16 +12344,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo Reach": 11.0},
+					"invertible": {"Halo Reach": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach"],
 					"tag": "proj objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_grenade",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -12767,13 +12751,15 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo Reach": 35.0},
+					"inverted_only": ["Halo Reach"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach"],
 					"tag": "proj objects\\weapons\\rifle\\plasma_repeater\\projectiles\\plasma_repeater_bolt",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -13072,16 +13058,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo Reach": 100.0},
+					"invertible": {"Halo Reach": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo Reach"],
 					"tag": "proj objects\\weapons\\pistol\\target_laser\\projectiles\\airstrike_marker_round & objects\\weapons\\pistol\\target_laser\\projectiles\\airstrike_turret_round & objects\\weapons\\pistol\\target_laser\\projectiles\\target_laser_tracer",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Explosion Damage": {
@@ -13284,13 +13269,15 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo 4": 50.0},
+					"inverted_only": ["Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\rifle\\storm_assault_carbine\\projectiles\\storm_assault_carbine_bolt",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -13658,16 +13645,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 3": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 3: ODST": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo Reach": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0", "Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 3": 80.0, "Halo 3: ODST": 80.0, "Halo Reach": 300.0, "Halo 4": 300.0},
+					"invertible": {"Halo 3": false, "Halo 3: ODST": false, "Halo Reach": false, "Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4", "Halo 3", "Halo Reach"],
 					"tag": { "Halo 4": "proj objects\\weapons\\rifle\\storm_lmg\\projectiles\\storm_lmg_bullet", "Halo 3": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers", "Halo Reach": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -14088,13 +14074,14 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo 4": 75.0},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\rifle\\storm_spread_gun\\projectiles\\storm_spread_gun_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -14436,16 +14423,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 4": 3000.0},
+					"invertible": {"Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\rifle\\storm_forerunner_rifle\\projectiles\\storm_forerunner_rifle & objects\\weapons\\rifle\\storm_forerunner_rifle\\projectiles\\storm_forerunner_rifle_combined",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -14732,13 +14718,15 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo 4": 60.0},
+					"inverted_only": ["Halo 4"],
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\rifle\\storm_forerunner_smg\\projectiles\\storm_forerunner_smg_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -15104,16 +15092,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 4": 2700.0},
+					"invertible": {"Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_bolt & objects\\weapons\\pistol\\storm_stasis_pistol\\projectiles\\storm_stasis_pistol_bolt_npc",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -15849,16 +15836,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 4": 24.0},
+					"invertible": {"Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\pistol\\storm_sticky_detonator\\projectiles\\storm_sticky_detonator_grenade_pve",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -16035,16 +16021,15 @@
 					]
 				},
 				"Projectile Lead Time": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 4": "[Autoaim Leading Maximum Lead Time] *1.2 on 0.0"},
+					"requires_slow": {"Halo 4": 2799.0},
+					"invertible": {"Halo 4": false},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\rifle\\storm_forerunner_sniper_rifle\\projectiles\\storm_forerunner_sniper_rifle_bullet",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -16362,13 +16347,14 @@
 					]
 				},
 				"Projectile Lead Time": {
+					"requires_slow": {"Halo 4": 6.0},
 					"desc": "Autoaim Leading Maximum Lead Time",
 					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\projectiles\\submunition & objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\projectiles\\storm_forerunner_incineration_launcher",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "*1.2", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Radius": {

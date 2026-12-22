@@ -1706,6 +1706,108 @@ def check_glyphs():
         report('SOUNDS: ' + pr)
 
 
+def check_slow():
+    """17. `requires_slow` (Projectile Lead Time): the speed gate's numbers, against the
+    baselines. A card records, per game, its projectile's stock speed -- the faster of
+    Initial and Final Velocity, on the slowest projectile its tag names -- and the app
+    offers it only while that speed, after the run's Projectile Velocity picks, is below
+    he.SLOW_PROJECTILE_BELOW[game] (ModifierDatabase._slow_ok). Reported here:
+      * a record that is not {game: number}, or names a game the card is not offered in;
+      * a game where the card's projectile is on a baseline and no speed is recorded
+        (the card could never be offered there), or the recorded speed is not the one
+        the baseline holds;
+      * a game with such cards and no limit; a limit that is not the slowest recorded
+        speed among the reference weapons (he.SLOW_REFERENCE_WEAPONS);
+      * a Projectile Velocity card whose step is not the one the gate stacks."""
+    cards = [(label, eff, w) for label, eff, w in iter_effects()
+             if isinstance(eff, dict) and eff.get('requires_slow') is not None
+             and not card_ignored(eff)]
+    if not cards:
+        return
+    want = {}                               # game -> [(label, eff, weapon, tag)]
+    for label, eff, w in cards:
+        rec = eff['requires_slow']
+        if not isinstance(rec, dict) or any(
+                isinstance(v, bool) or not isinstance(v, (int, float)) for v in rec.values()):
+            report(f'{label}: "requires_slow" must be {{game: speed}}, got {rec!r}')
+            continue
+        offered = declared_games(eff)
+        for g in rec:
+            if g not in offered:
+                report(f'{label}: "requires_slow" names {g!r}, where the card is not offered')
+        for g in offered:
+            tag = resolve_gamed(eff.get('tag'), g)
+            if isinstance(tag, str) and tag.strip() and g in MAPS:
+                want.setdefault(g, []).append((label, eff, w, tag))
+    measured = {}                           # (label, game) -> speed on a baseline
+    for g, items in want.items():
+        tp = plugin(g, 'proj')
+        fi = tp.find('Initial Velocity', None, 0) if tp else None
+        ff = tp.find('Final Velocity', None, 0) if tp else None
+        if not (fi and ff):
+            continue
+        todo = [it for it in items if hm.split_tag(it[3])[0] == 'proj']
+        for _mn, fn in map_paths(g):
+            if not todo:
+                break
+            try:
+                m = hp.open_map(fn, g, readonly=True)
+            except Exception:
+                continue
+            for it in list(todo):
+                hits = []
+                for part in hm.split_tag(it[3])[1].split(' & '):
+                    hits += m.find_tags('proj', part.strip())
+                if not hits:
+                    continue
+                speeds = []
+                for _tp, b in hits:
+                    a, z = (m.read_tag_field(b, 'Initial Velocity', tp),
+                            m.read_tag_field(b, 'Final Velocity', tp))
+                    if a is not None and z is not None:
+                        speeds.append(max(a, z))
+                if speeds:
+                    measured[(it[0], g)] = min(speeds)
+                todo.remove(it)
+            del m
+    for label, eff, w in cards:
+        rec = eff['requires_slow'] if isinstance(eff['requires_slow'], dict) else {}
+        for g in declared_games(eff):
+            got = measured.get((label, g))
+            if got is None:
+                continue                    # the projectile is on no baseline of that game
+            if g not in rec:
+                report(f'{label} [{g}]: "requires_slow" has no speed for this game (the '
+                       f'baseline holds {got:g}) -- the card can never be offered there')
+            elif abs(rec[g] - got) > 1e-3 * max(1.0, abs(got)):
+                report(f'{label} [{g}]: "requires_slow" says {rec[g]:g}, the baseline holds '
+                       f'{got:g}')
+    limits = he.SLOW_PROJECTILE_BELOW
+    for g in sorted({g for label, eff, w in cards for g in (eff['requires_slow'] or {})
+                     if isinstance(eff['requires_slow'], dict)}, key=GAMES.index):
+        ref = [eff['requires_slow'][g] for label, eff, w in cards
+               if w in he.SLOW_REFERENCE_WEAPONS and isinstance(eff['requires_slow'], dict)
+               and g in eff['requires_slow'] and g in declared_games(eff)]
+        if g not in limits:
+            report(f'{g}: cards carry "requires_slow" and halo_enhancer.SLOW_PROJECTILE_BELOW '
+                   f'has no limit for this game -- none of them can be offered')
+        elif not ref:
+            report(f'{g}: no reference weapon ({", ".join(he.SLOW_REFERENCE_WEAPONS)}) records '
+                   f'a speed, so the limit {limits[g]:g} cannot be checked')
+        elif abs(limits[g] - min(ref)) > 1e-3 * max(1.0, min(ref)):
+            report(f'{g}: SLOW_PROJECTILE_BELOW is {limits[g]:g}, the slowest reference weapon '
+                   f'flies at {min(ref):g}')
+    for label, eff, w in iter_effects():
+        if not (w and isinstance(eff, dict) and label.endswith('/' + he.SLOW_SPEED_CARD)):
+            continue
+        steps = {t.get('step') for _where, t in _rows(eff) if isinstance(t, dict)
+                 and t.get('field') in ('Initial Velocity', 'Final Velocity')}
+        if steps - {he.SLOW_SPEED_STEP}:
+            report(f'{label}: velocity step {sorted(map(str, steps))} is not '
+                   f'{he.SLOW_SPEED_STEP}, the step the "requires_slow" gate stacks '
+                   f'(halo_enhancer.SLOW_SPEED_STEP)')
+
+
 def check_scores():
     """SCORES -- the metagame score rescale (scoredb_patch): every offered enemy-effect name
     of the four enemy groups must fall in a score category (weight > 0), and every Boss /
@@ -1748,6 +1850,7 @@ if __name__ == '__main__':
         check_layout()
         print(f'inherited layout checks: {len(problems) - n_before} problem(s)')
         check_resolution()
+        check_slow()
     else:
         print(f'  (skipping resolution checks — plugins not found at {PLUGINS})')
     print(f'\n===== {len(problems)} problem(s) =====')

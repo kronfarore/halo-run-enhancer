@@ -3854,6 +3854,11 @@ class ModifierDatabase:
             # the inverted one is not, because its rows carry an additive `inverse_step`.
             # ModifierDatabase.inverted_only; every other offer path drops the card.
             'inverted_only': mod_data.get('inverted_only'),
+            # Offered only while the weapon's projectile is SLOW (Projectile Lead Time,
+            # user 2026-12-21 / 22): {game: the projectile's stock speed}, compared with
+            # SLOW_PROJECTILE_BELOW after the run's Projectile Velocity picks
+            # (ModifierDatabase._slow_ok)
+            'requires_slow': mod_data.get('requires_slow'),
             # the card family this card was split from (a pre-split run names it)
             'split_from': mod_data.get('split_from'),
             # Offered only for a weapon that can zoom: innately in this game, or because
@@ -3894,8 +3899,8 @@ class ModifierDatabase:
         'harder_when', 'easier_when', 'init_defaults', 'constraints', 'requires_mcc',
         'invert_step',
         'inverse_floor', 'color', 'exclusive', 'invertible', 'inverted_only', 'split_from',
-        'requires_zoom', 'requires_pick', 'requires_config', 'requires_config_in', 'targets',
-        'variant_family')
+        'requires_zoom', 'requires_pick', 'requires_slow', 'requires_config',
+        'requires_config_in', 'targets', 'variant_family')
 
     @staticmethod
     def inverted_only(mod, game):
@@ -5231,6 +5236,38 @@ class ModifierDatabase:
         held = (getattr(self, 'zoom_picks_fn', None) or (lambda: ()))()
         return m['weapon'] in held or self.resolve_weapon(m['weapon']) in held
 
+    def projectile_speed(self, m, game):
+        """A `requires_slow` card's projectile speed in `game` as the run stands: the
+        stock speed halo.json records for that game (the faster of Initial and Final
+        Velocity, world units per second) times the run's Projectile Velocity picks for
+        this weapon, stacked the way the patcher stacks them -- an inverted pick (the down
+        half of a Weapon Identity pair) slows the shot. None where no speed is recorded."""
+        rec = m.get('requires_slow')
+        stock = rec.get(game) if isinstance(rec, dict) else None
+        if not isinstance(stock, (int, float)) or isinstance(stock, bool):
+            return None
+        n = (getattr(self, 'card_count_fn', None) or (lambda _w, _n: 0))(m.get('weapon'), SLOW_SPEED_CARD)
+        if not n:
+            return float(stock)
+        import halo_patch
+        step = SLOW_SPEED_STEP if n > 0 else halo_patch.invert_step(SLOW_SPEED_STEP)
+        op = halo_patch.hm.parse_operator(halo_patch.stack_op(step, abs(n)))
+        return float(stock) * op[1] if op and op[0] == 'mul' else float(stock)
+
+    def _slow_ok(self, m, game):
+        """`requires_slow`: offered only while the projectile is slow -- its speed as the
+        run stands (projectile_speed) is BELOW the game's limit, the stock speed of its
+        slowest fast automatic weapon (SLOW_PROJECTILE_BELOW; user, 2026-12-21 / 22:
+        'a per game gate that checks the projectile velocity as is after a patch'). A
+        lead time changes nothing a player could notice on a shot that arrives at once.
+        A game without a limit or a card without a recorded speed there is not offered:
+        the validator reports the missing number."""
+        if not m.get('requires_slow') or not m.get('weapon') or not game:
+            return True
+        limit = SLOW_PROJECTILE_BELOW.get(game)
+        speed = self.projectile_speed(m, game)
+        return limit is not None and speed is not None and speed < limit
+
     def _pick_ok(self, m):
         """`requires_pick`: the run holds a pick of that card (or a variant of it) for this
         weapon -- any earlier round, either player, a Weapon Identity x2 half included."""
@@ -5261,6 +5298,7 @@ class ModifierDatabase:
                 and self._weapon_fielded(m, game, fielded)
                 and self._zoom_ok(m, game)
                 and self._pick_ok(m)
+                and self._slow_ok(m, game)
                 # Enemies the game no longer fields, whose tags nonetheless resolve:
                 # the Flood from ODST on, and the Elites from Halo 3 on. Both are
                 # excluded at patch time too — this is the offer half of the pair.
@@ -7419,6 +7457,22 @@ def _h1_bank_ports():
 # Weapon Identity: the x2 card and the inverted card (keep in step with halo_patch)
 IDENTITY_UP_PICKS = 2
 IDENTITY_DOWN_PICKS = 1
+
+# `requires_slow` (Projectile Lead Time): a projectile counts as slow while it flies
+# slower than the game's slowest FAST AUTOMATIC weapon -- the Assault Rifle or SMG, or an
+# automatic weapon slower still (user, 2026-12-22: 'The Assault Rifle / SMG is a good
+# reference point, unless there is a fast automatic weapon below it'). World units per
+# second, the faster of a projectile's Initial and Final Velocity, measured on the
+# baselines: Halo 3 and ODST Assault Rifle 80, Reach machine gun 100 (its Assault Rifle
+# flies at 3000), Halo 4 SAW 300 (Assault Rifle 1500). validate_halo_json.check_slow
+# holds each limit to the reference weapons' recorded speeds and each card's recorded
+# speed to the baselines. Halo 1 and Halo 2 projectiles have no lead-time field, so
+# there is no card and no limit there.
+SLOW_PROJECTILE_BELOW = {'Halo 3': 80.0, 'Halo 3: ODST': 80.0, 'Halo Reach': 100.0,
+                         'Halo 4': 300.0}
+SLOW_REFERENCE_WEAPONS = ('Assault Rifle', 'SMG', 'SAW', 'Machine Gun')
+SLOW_SPEED_CARD = 'Projectile Velocity'     # the card whose picks change the speed ...
+SLOW_SPEED_STEP = '*1.2'                    # ... and its step (all 41 cards; check_slow)
 
 
 def identity_mods(rd):
@@ -18297,6 +18351,8 @@ class HaloGUI(QMainWindow):
         self.db.zoom_picks_fn = self._zoom_picks
         # weapons the run holds a pick of a named card for (requires_pick)
         self.db.card_picks_fn = self._card_picks
+        # net picks of a named card for one weapon (requires_slow: Projectile Velocity)
+        self.db.card_count_fn = self._card_count
         self.loaded_run_path = None   # set when a run is loaded; steers the save default
         self.shared_run_path = None   # this run's file in the shared folder, re-used
         self.enhancer = RunEnhancer(self.db, self.run_state)
@@ -20998,6 +21054,27 @@ class HaloGUI(QMainWindow):
                 if n == name or n.startswith(name + ' ('):
                     out.add(m['weapon'])
         return out
+
+    def _card_count(self, weapon, name):
+        """Net picks of card `name` for `weapon` anywhere in the run, counted the way
+        halo_patch.collect_effects counts them: an ordinary pick is 1, the x2 half of a
+        Weapon Identity pair IDENTITY_UP_PICKS, its inverted half MINUS
+        IDENTITY_DOWN_PICKS. Below 0 the card's step is applied inverted."""
+        if not weapon:
+            return 0
+        same = {weapon, self.db.resolve_weapon(weapon)}
+        total = 0
+        for rd in getattr(self.run_state, 'rounds', None) or ():
+            for pk in ('player1', 'player2'):
+                slot = rd.get(pk) or {}
+                ident = slot.get('identity') or {}
+                for m, picks in ((slot.get('mod'), 1), (ident.get('up'), IDENTITY_UP_PICKS),
+                                 (ident.get('down'), -IDENTITY_DOWN_PICKS)):
+                    if (isinstance(m, dict) and m.get('name') == name
+                            and (m.get('weapon') in same
+                                 or self.db.resolve_weapon(m.get('weapon')) in same)):
+                        total += picks
+        return total
 
     def _zoom_picks(self):
         """Weapons with a Zoom card picked anywhere in the run. A Weapon Identity
