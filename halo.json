@@ -28392,16 +28392,14 @@
 					]
 				},
 				"Shield Vitality": {
-					"ignore": "yes",
-					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 2": "[Shield Vitality] (Normal, Legendary) *1.2 on 0.0"},
+					"note": "The Enforcer's character tag holds no shield (0 on Normal and Legendary), which is why this card multiplied nothing and was held out. Its two shield panels are objects of their own, left_shield and right_shield, each a model with Maximum Shield Vitality 50 (the Enforcer's own model: 300 body in ten sections, shield 0). The card scales those two (user, 2026-12-21: 'The Sentinel Enforcer could have the card if it affects the actual shield, which needs to be found'). Found 2026-12-22 by reading the models on Sacred Icon and Quarantine Zone; not seen in game yet.",
 					"color": "defensive",
 					"desc": "Shield of the Enforcer.",
 					"game": "Halo 2",
-					"tag": "char objects\\characters\\sentinel_enforcer\\ai\\sentinel_enforcer",
+					"tag": "hlmt objects\\characters\\sentinel_enforcer\\left_shield\\left_shield & objects\\characters\\sentinel_enforcer\\right_shield\\right_shield",
 					"harder_when": "increased",
 					"targets": [
-						{ "step": "*1.2", "field": "Shield Vitality", "block": "Vitality Properties", "index": "all", "diff_prefix_nl": true, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Maximum Shield Vitality", "block": "New Damage Info", "harder_when": "increased" }
 					]
 				},
 				"Grapple Melee": {
@@ -29316,6 +29314,8 @@
 					]
 				},
 				"Shield Vitality": {
+					"ignore": "yes",
+					"note": "Held out in every game (user, 2026-12-21: 'I can't explain the Grunt, they hold no shields, so they are dead'). Halo 4's tag holds 0 (see dead_by_value); Reach's holds 50 at every difficulty, which this card used to scale. If an Ultra in Reach does show a shield in play, the card can come back for Reach.",
 					"skip_games": ["Halo 4"],
 					"dead_by_value": {"Halo 4": "[Shield Vitality] (Normal, Legendary) *1.2 on 0.0"},
 					"color": "defensive",
