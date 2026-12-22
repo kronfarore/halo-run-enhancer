@@ -4559,8 +4559,8 @@ contrails: A2's Spartan Laser route) coloured to Halo 1's C6 colour stops, its d
 sniper, can cause headshots), C3's orange impact chain, C5's FP flash (local, one tick); the Sniper's HUD; Halo 4's model, FP
 animations (both species, on the CARBINE seed), Wwise sounds, CUI crosshair pair, polyart scope and numbers. 6 boots, CLASSIC:
 Outskirts (1-1c Original: FP position, meter, reticle, flash, plate, beam start; Marine trade), The Arbiter (2-2b Balanced:
-Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade; melee; red reticle). Every point
-confirmed by the user.
+Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade; melee; red reticle), Outskirts
+(3: the muzzle light). Every point confirmed by the user.
 
 * 4a (user): the SNIPER ratio (H2 Sniper x Binary / H4 Sniper), Halo 1's pick: 72.56 a shot, recovery 0.652 (fires every 20
   ticks: 2.2 % slow, no fire-rule k), magazine 2 (6 / 10), reload x72/86, 1200 wu/s, range 120, zoom 3.5 / 10.56, aim by the
@@ -4600,8 +4600,9 @@ confirmed by the user.
   prints FAILED for an unanchored zero field and GOES ON (soft recovery and both contrail durations, first write) -- grep.
 * SOUNDS: forerunner_sniper_player, the fire's 6 actions as layers, both fidgets folded (`~`), the ammo pickup from
   weapon_sync (own: no keep left); fire -6 dB (user); port_volume 'Binary Rifle' 0.20, headroom 3.2 dB.
-* CLOSE-OUT RE-CHECK (2026-12-22): 4b's 61 distinct rows decided line by line (30 decisions); the sniper's warm muzzle light
-  KEPT (not recoloured); `h2_plate_box.py <donor plate>` (new, read-only) prints the box a port's `fallback_box` must cover.
+* CLOSE-OUT RE-CHECK (2026-12-22): 4b's 61 distinct rows decided line by line (30 decisions); THE MUZZLE LIGHT
+  still cast the sniper's yellow -> Halo 4's firing_1p.cheap_light colour (1, 0.05, 0), diffuse + specular upper bound (boot
+  3, Outskirts, confirmed); a cloned light is in no audit; `h2_plate_box.py <donor plate>` (new, read-only) prints the box a port's `fallback_box` must cover.
 * ARMED: Halo 4 m020 #26 over the sniper (fires to 100 wu, fights 15-25, one shot every 2-2.8 s). Two-handed; Grunt / Brute
   type teach sr, Drone / Jackal rifle. Elite, Grunt, Sentinel, Jackal, Brute, Drone, Flood carry / fire; Marine and Elite
   trades. Glass in Outskirts stops the stock Sniper too (Halo 2's): nothing to change.

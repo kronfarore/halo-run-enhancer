@@ -555,7 +555,7 @@ PORT = {
                 "kept; Halo 4's own firing feedback (camera_shake / rumble / damage_response tags) has no Halo 2 twin",
             'the muzzle light (binary_rifle_muzzle_flash: the sniper\'s light, in no audit)': "the re-check found the "
                 "sniper's warm light (0.98, 0.80, 0.47) still there; user 2026-12-22 'fix the muzzle light' -> Halo 4's own "
-                "firing-light colour (1, 0.05, 0), written (`numbers`), boot 3",
+                "firing-light colour (1, 0.05, 0), written (`numbers`); boot 3 (Outskirts): 'the change is good'",
             "the beam's per-material impact sounds (Bungie's bullet_impact_* set inside C3's chain, beside bi_impact)":
                 "the same as the Boltshot / LightRifle / Scattershot chains (C3's, confirmed in game): kept",
         },
@@ -927,7 +927,8 @@ if __name__ == '__main__':
 #   left, the shard meter one a round, the zoomed reticle centred, the flash calibrated by two moves, fire -6 dB, the plate
 #   from the pickup glyph on the sniper's own box, THE BEAM START by a slow launch; Marine trade), The Arbiter boots 2 / 2b
 #   (BALANCED: Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade; the Arbiter's
-#   hand at the Chief's wrist + C5's finger_from / finger_turn; the melee eased by C5's cut; the zoomed ticks red on target).
+#   hand at the Chief's wrist + C5's finger_from / finger_turn; the melee eased by C5's cut; the zoomed ticks red on target),
+#   Outskirts boot 3 (2026-12-22, Original: the muzzle light in Halo 4's firing colour).
 # Closing checks (boot 2b's built The Arbiter): port_refs_audit 0 problems (own beam / bullet / trigger damage, melee
 #   GLOBAL); port_sound_refs all OWN (no keep left); port_volume #fire -9.2, rest -3.2, headroom 3.2 dB; check 10 (C5's FP
 #   flash clone, local, one tick); glyph U+E14F captured (port_glyphs --capture --game halo2); resident (palette in all 13,

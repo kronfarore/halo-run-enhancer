@@ -2351,8 +2351,8 @@ session had BUILT staged it -- The Great Journey was staged and restored at once
 Halo 4's Binary Rifle is a complete Halo 2 port: `ports_h2/binary_rifle.py`. Tested in game, CLASSIC, 6 boots: Outskirts
 (Original, boots 1-1c: FP position, meter, zoomed reticle, flash, plate, the beam's start; Marine trade), The Arbiter
 (Balanced, boots 2-2b: Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade; melee;
-the red zoomed reticle). Every item confirmed by the user. Residency: palette entry in all 13; ships with the batched
-rebuild. PORTING "Halo 2: the Binary Rifle, wave C6" is the recipe; the shared notes' `c6_binary_rifle_progress.md` the log.
+the red zoomed reticle), Outskirts again (boot 3, 2026-12-22: the muzzle light). Every item confirmed by the user. Residency:
+palette entry in all 13; ships with the batched rebuild. PORTING "Halo 2: the Binary Rifle, wave C6" is the recipe; the shared notes' `c6_binary_rifle_progress.md` the log.
 
 **Step 4a (user):** the SNIPER ratio (Halo 1's pick), the one-hit kill left to the ratio (on Legendary an Elite minor needs
 97.5 a shot for one body shot: Original 129 does it, Balanced 72.6 takes 2 body / 1 head), error Halo 4's own 4 deg hip / 0
@@ -2411,8 +2411,11 @@ F:\HaloPortBackups\2026-12-21_binary-rifle-h2-final, enhancer hand-off in the sh
 every pipeline section present (the LightRifle's set + `reticle_zoomed`); 4b: the 61 distinct list-3 / 4 / 5 rows of the
 final audit matched line by line -- 8 more decisions (30 now: Halo 4's older response table, the projectile's AI-velocity /
 flyby-response fields, the weapon's object functions and attachment flags, the FP offset block, the firing damage, the
-beam's per-material impact sounds = C3's chain, and the muzzle light: the sniper's warm light was KEPT, not recoloured as an
-early step-3 comment claimed -- corrected; Forerunner orange offered, unbooted). Promoted from scratch: the 4a report's
+beam's per-material impact sounds = C3's chain, and the muzzle light). **THE MUZZLE LIGHT had been
+missed:** the clone still cast the sniper's warm yellow (0.98, 0.80, 0.47) though a step-3 comment said recoloured -> Halo 4's
+own firing light, (1, 0.05, 0) (user: 'fix the muzzle light'; boot 3: 'the change is good'). A cloned light is in NO audit
+(4b reads weapon / projectile / damage): read its diffuse / specular upper bound, and take Halo 4's from the weapon's
+fx\parts\firing_1p.cheap_light (`color` function, BGRA). Promoted from scratch: the 4a report's
 per-Elite-rank and head-section tables into h2_bi_ttk_4a.py (the report regenerated, identical), and NEW read-only
 h2_plate_box.py (a plate's symbol box: run it on the donor before `fallback_box` -- reproduces (68, 197, 5, 34) for the
 sniper). Nothing of the port's left uncommitted; backup refreshed.
