@@ -19430,7 +19430,7 @@
 					"tag": {"Halo 1": "actv characters\\elite\\*", "Halo 2": "char objects\\characters\\elite\\ai\\elite* & objects\\characters\\heretic\\ai\\heretic & objects\\characters\\heretic\\ai\\heretic_leader & objects\\characters\\heretic\\ai\\heretic_major", "Halo 4": "char objects\\characters\\storm_elite\\ai\\storm_elite*"},
 					"split_from": "Target Tracking & Leading",
 					"targets": [
-						{ "step": "*1.2", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "+0.5", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Weapon Damage Modifier": {
@@ -20142,18 +20142,18 @@
 					}
 				},
 				"Target Leading": {
-					"dead_by_value": {"Halo 2": "[Target Leading] *1.2 on 0.0", "Halo 3": "[Target Leading] *1.2 on 0.0", "Halo 3: ODST": "[Target Leading] *1.2 on 0.0"},
+					"note": "Additive since 2026-12-21 (user: +0.5 on every Target Leading card, ceiling 1). Hunters ship 0 from Halo 2 to ODST, where a multiplier could never move it; the card is offered there again.",
 					"color": "aggressive",
 					"desc": "Target Leading",
-					"skip_games": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
+					"skip_games": ["Halo Reach", "Halo 4"],
 					"tag": {"Halo 1": "actv characters\\hunter\\*", "Halo 2": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 3": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 4": "char objects\\characters\\storm_hunter\\ai\\storm_hunter*"},
 					"split_from": "Target Tracking & Leading",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
+							{ "step": "+0.5", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+							{ "step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 						]
 					}
 				},
@@ -21398,7 +21398,7 @@
 					"harder_when": "increased",
 					"split_from": "Target Tracking & Leading",
 					"targets": [
-						{ "step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Arm Shield": {
@@ -22438,7 +22438,7 @@
 					"game": "Halo 1",
 					"split_from": "Target Tracking & Leading",
 					"targets": [
-						{ "step": "*1.2", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "+0.5", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Weapon Damage Modifier": {
@@ -23882,10 +23882,10 @@
 					"split_from": "Target Tracking & Leading",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
+							{ "step": "+0.5", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+							{ "step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 						]
 					}
 				},
@@ -27094,7 +27094,7 @@
 					"tag": "char objects\\characters\\storm_bishop\\ai\\storm_bishop*",
 					"split_from": "Target Tracking & Leading",
 					"targets": [
-						{ "step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Body Vitality": {
@@ -27601,7 +27601,7 @@
 					"desc": "How well they lead their shots ahead of you.",
 					"game": ["Halo 1", "Halo 3", "Halo 3: ODST"],
 					"tag": {"Halo 1": "actv characters\\marine* & characters\\crewman\\*", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*"},
-					"targets": {"Halo 1": [{"step": "*1.2", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased"}], "Halo 3": [{"step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased"}]},
+					"targets": {"Halo 1": [{"step": "+0.5", "field": "Target Leading", "min": 0, "max": 1, "harder_when": "increased"}], "Halo 3": [{"step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased"}], "Halo 3: ODST": [{"step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Target Leading: crewman pistol, crewman security pistol, marine assault rifle, marine assault rifle major +12 more 0..1; Halo 3 Target Leading: marine 0.5..1; Halo 3: ODST Target Leading: marine 0.5..1. Not in Halo Reach (review U5 EN2): there the troopers define none of these fields -- only spartan_generic carried values, the tag Noble Team inherits from, and Betrayal keeps Noble Team loyal."
 				},
 				"Grenade Velocity": {
@@ -28046,9 +28046,7 @@
 					]
 				},
 				"Target Leading": {
-					"ignore": "yes",
-					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 2": "[Target Leading] *1.2 on 0.0"},
+					"note": "Additive since 2026-12-21 (user: +0.5 on every Target Leading card, ceiling 1). Regret ships 0, where a multiplier could never move it; the card is offered again.",
 					"color": "aggressive",
 					"desc": "Target Leading",
 					"game": "Halo 2",
@@ -28056,7 +28054,7 @@
 					"harder_when": "increased",
 					"split_from": "Target Tracking & Leading",
 					"targets": [
-						{ "step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Gravity Cannon Salvo": {
@@ -28239,7 +28237,7 @@
 					"harder_when": "increased",
 					"split_from": "Hologram Target Tracking & Leading",
 					"targets": [
-						{ "step": "*1.2", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Hologram Body Vitality": {
