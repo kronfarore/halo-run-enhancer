@@ -2204,13 +2204,16 @@
 					]
 				},
 				"Misfire": {
-					"skip_games": ["Halo Reach", "Halo 4"],
+					"inverted_only": ["Halo Reach", "Halo 4"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo Reach and Halo 4 (`inverted_only`; user, 2026-12-21: 'The reverse step could be additive, so it can be used in Identity Rounds'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds 0.25 to Age Misfire Chance per pick, the chance Reach's own misfiring weapons ship; Age Misfire Start stays 0, so the misfires grow from the first shot as the battery drains. The size is not the user's and has not been seen in game. Halo 1 to ODST keep the ordinary card.",
 					"dead_by_value": {"Halo Reach": "[Age Misfire Start] *1.2 on 0.0; [Age Misfire Chance] *1.2 on 0.0", "Halo 4": "[Age Misfire Start] *1.2 on 0.0; [Age Misfire Chance] *1.2 on 0.0"},
 					"desc": "When Misifirng starts and how likely it is",
 					"tag": { "Halo 1": "weap weapons\\plasma pistol\\plasma pistol", "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo Reach": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 4": "weap objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol & objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol_pve" },
 					"targets": [
-						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased" },
-						{ "step": "*1.2", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased" }
+						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased", "skip_games": ["Halo Reach", "Halo 4"] },
+						{ "step": "*1.2", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased", "skip_games": ["Halo Reach", "Halo 4"] },
+						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
+						{ "step": "*1.2", "inverse_step": "+0.25", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] }
 					]
 				},
 				"Charging Time": {
@@ -13357,15 +13360,15 @@
 					]
 				},
 				"Misfire": {
-					"ignore": "yes",
-					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"inverted_only": ["Halo 4"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 4 (`inverted_only`; user, 2026-12-21: 'The reverse step could be additive, so it can be used in Identity Rounds'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds 0.25 to Age Misfire Chance per pick, the chance Reach's own misfiring weapons ship; Age Misfire Start stays 0, so the misfires grow from the first shot as the battery drains. The size is not the user's and has not been seen in game.",
 					"dead_by_value": {"Halo 4": "[Age Misfire Start] *1.2 on 0.0; [Age Misfire Chance] *1.2 on 0.0"},
 					"desc": "When Misifirng starts and how likely it is",
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine",
 					"targets": [
 						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased" },
-						{ "step": "*1.2", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased" }
+						{ "step": "*1.2", "inverse_step": "+0.25", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
