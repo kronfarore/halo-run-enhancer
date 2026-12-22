@@ -22,9 +22,9 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `camo2` | Halo 2, Gravemind | mission start | B | played 2026-12-22 |
 | `camo2b` | Halo 2, Gravemind | mission start | B again | played 2026-12-22: a lent shader changes nothing, still totally invisible |
 | `camo2c` | Halo 2, Gravemind | mission start | B, third copy | played 2026-12-22: answered; the user's map is back |
-| `camo2d` | Halo 2, Gravemind | mission start | B, fourth copy (flag and order bit together) | **live** since 2026-12-22 20:12, not played yet |
-| `camo3b` | Halo 3, Cortana | mission start | A again (shimmer or nothing drawn) | **live** since 2026-12-22 20:12, not played yet |
-| `walk` | Halo: Reach, Lone Wolf | mission start | 6, the player's side | **live** since 2026-12-22 20:12, not played yet |
+| `camo2d` | Halo 2, Gravemind | mission start | B, fourth copy (flag and order bit together) | played 2026-12-22: answered; the user's map is back |
+| `camo3b` | Halo 3, Cortana | mission start | A again (shimmer or nothing drawn) | played 2026-12-22: answered; the user's map is back |
+| `walk` | Halo: Reach, Lone Wolf | mission start | 6, the player's side | played 2026-12-22: answered, the walking lane works; the user's map is back |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db), tests A and B the same day (commit 4dfd6459).
 
@@ -335,6 +335,17 @@ The Needle Rifle is the control for the steering: with `Deviation Angle` 0 its b
 
 Not known before the boot, and said to the user: whether the Elites walk at all (three things are new at once: the opcode swap, infantry in a dropship squad, a walk to a moved point). If they stand where they appear, there is no reading and the copy is rebuilt.
 
+**Seen** (user, 2026-12-22, boot `walk`). "The testing setup works perfectly. 1. Plasma Rifle clearly tries to follow where they go and hit them, shots go in front of them when the crosshair is aligned perfectly. 2. Plasma Repeater does not follow their movements. 3. Spike Rifle looks like it's trying to follow like the Plasma Rifle, but has no time to. 4. Needle Rifle looks like it shoots ahead where they go, but misses regardless where the Plasma Rifle would hit."
+
+**What it means for the card.**
+
+- **The bolt's lead time is a player setting.** Three rifles alike but for the field behaved three ways: at 3.0 the shot is thrown ahead of the walking Elite, at 0 it is not, at 0.1 it is, by too little to hit. So the field is how far ahead a player's autoaimed shot leads a moving target, and it is live in campaign. With the result above: it is the player's and not the enemies'.
+- **More is not simply better.** At 3.0 the bolts passed in front of the Elite when the crosshair sat exactly on him (10.5 wu away, bolt 16 wu/s, about 0.7 s of flight): the game led by more than the flight needed. Which value suits which bolt speed and distance was not measured; here 0.1 is too little and 3.0 too much, and the plasma bolts ship 1.0.
+- **`Deviation Angle` 0 does not switch the lead off.** The Needle Rifle, the control with 0, still looked to shoot ahead, though it missed where the Plasma Rifle (40 degrees) would hit. Read from the tags afterwards: none of the four bolts is guided (`Guided Angular Velocity` 0 and `Targeted Leading Fraction` 0 on all four), so what was seen is not homing. And 0 was a poor control: every spread weapon with autoaim ships 0 (Assault Rifle with 5 degrees of autoaim, shotgun with 6), while the precise ones ship their autoaim angle (DMR, Magnum, Needle Rifle 2.25; Needler 8; Plasma Pistol 4; Sniper Rifle 0.4 of 0.8). So the earlier line, that a player's shot cannot bend on most of the card's weapons, is withdrawn: the lead reaches a weapon with `Deviation Angle` 0 as well, less well by this one look. How much less was not measured.
+- **The walking lane works** and is worth keeping (Lone Wolf, boot `walk`): Elites on foot from the dropship squads, a walking command made from a flying one by its opcode, its point on a firing position with that position's ground reference.
+
+Only Reach was measured.
+
 ## Test 7. Quick looks at what was changed without a boot
 
 ### 7a. Spartan Laser radius (boot `h4`)
@@ -457,6 +468,10 @@ One thing the boot has to show beside the question: the ten spots are driven by 
 
 The Carrier is a side look that costs no boot: `has active camo` is the route the shipped Arbiter uses in this very map (`dervish`, General Flags 0x2A4), and in Reach `elite_specops` sets it. If the model flag turns out to draw nothing in Halo 3 as in Halo 2, this would be the next route to try; if the Carrier shimmers, it is one. Read back: the four models flagged as before, the Carrier's character flag on, the Tank Form untouched. The answer wanted per group is one of three: plainly visible, cloaked with the usual shimmer, or nothing to be seen at all.
 
+**Seen** (user, 2026-12-22, boot `camo3b`). "1. Flood Infections shimmer. 2. Carrier Form visible. 3. Tank Pure Form visible. 4. Combat Forms are shimmering."
+
+**What it means for the card.** Settled for Halo 3: the model flag is a real cloak, shimmer included, on a biped (the three Combat Forms) and on the Infection Form creature. That is unlike Halo 2, where the same flag alone draws nothing. `Assassins: Infection Form` and the biped route stand as they are in Halo 3. The character's own flag `has active camo` did nothing on the Carrier Form: on its own it is no route. The untouched Tank Form looked normal. A Carrier Form under the model flag was never staged: in `camo3` it was the unflagged control, here it carried the character flag only.
+
 ### Test B. Halo 2: the model flag on its own (boot `camo2`, Gravemind)
 
 **Staged.** Gravemind starts with the Chief alone in the council chamber. Its encounter script places two squads at once: `council_brute_ini`, two Honor Guard Brutes on the pedestal (the `council_ped` device, about 8 wu from the start), and `council_grunt_ini`.
@@ -522,6 +537,17 @@ For the handler as it stands since 4dfd6459: in Halo 2 it sets the order bit and
 
 The same squads under the order bit alone, in the boot before: all shimmered, and the Brute that was left lost his cloak and could be seen. What each outcome means now: everything shimmers as before and the last Brute shows himself = the flag adds nothing beside the bit, it is noise. Everything shimmers and the last Brute cannot be seen at all = the flag does harm exactly where an order changes: an enemy that should have lost his cloak becomes impossible to see. Nothing can be seen from the start = the flag takes the shimmer away even under the bit, and has to go. The start Grunts were taken out of the floor's squad group so that the doors open when the two Brutes are dead, whether or not the Grunts can be found. Three squads of these species have no initial order on this level and so carry the flag alone (`room_a_tube_fodder`, `ext_b_jackal_b`, `ext_b_jackal_c`); they come later in the level and are not part of the look.
 
+**Seen** (user, 2026-12-22, boot `camo2d`). "1. Brutes shimmer as they did last time. The grunts as well. 2. The enraged brute kept it's invisibility, shimmering. 3. Grunts, Jackals and Brutes are invisible. This time the Jackal shield is also invisible, which is pretty rude, but something I have seen in Halo Reach before."
+
+**What it means for the card.** None of the three outcomes written down before the boot: the flag turned out to do something useful.
+
+- **Beside the order bit the flag does not hurt.** The start Brutes and Grunts shimmered as under the bit alone.
+- **It is not noise.** Two things differ from the boot before, where the same squads carried the bit alone: the Honor Guard Brute who is moved to an order without the bit KEEPS his cloak, shimmer included (he lost it then), and a cloaked Jackal's shield is hidden too (it stayed visible then). With the flag an Assassins enemy stays cloaked whatever the level's scripts do with its orders.
+- **The flag alone, with no order bit ever, still draws nothing** (the Elites of `camo2c`, the Brutes and Jackals of `camo2` and `camo2b`). That is the case of a squad without an initial order: on Gravemind the three squads named above, not looked at in this boot. Whether such a squad is better left invisible without a cloak or given an order with the bit is for the card session and the user.
+- Point 3 says "invisible" where point 1 says "shimmer". I take it as cloaked like the start squads (the same bit and flag), with the Jackal's shield as the one difference the user names. That reading is mine and was not asked back.
+
+By the user's rule ("If the camo flag doesn't hurt, we might as well keep it, unless it's noise") the flag stays. The Infection Forms were never found in my staging and stay unanswered.
+
 ## Do the Reach results need a boot in the other games? (from data, 2026-12-22)
 
 The user's question: "Do we need to test recharge, ramp, rate of fire and Target Leading in other games?" Recommendation: **no boot for any of the four**, for two different reasons.
@@ -540,25 +566,75 @@ So the cards need no knowledge of which member each game reads: write the time a
 
 **Rate Of Fire and Target Leading: the definition is word for word the same in all five games, and Reach behaved as it says.** The character plugin text of Halo 2, Halo 3, ODST, Reach and Halo 4 reads alike: Rate Of Fire "how many times per second we pull the trigger (zero = continuously held down)", Target Leading "how much we lead moving targets. 0.0= no prediction. 1.0= predict completely." Reach showed exactly that: 0 was the held trigger with the weapon's own rate, a number was that many pulls, Target Leading 0 never hit a strafing player and 1 did. One detail is not in the text and was measured in Reach only: a pull fires one shot even on an automatic and is capped neither by Rounds Per Second nor by Fire Recovery Time. A card that leans on that detail in another game (an enemy firing faster than the weapon's own rate) rests on Reach alone; if one does, a single station boot in that game settles it, and it is the only thing here I would spend a boot on.
 
+## Rate Of Fire 0 and `zero_is` (the user's question, from data, 2026-12-22)
+
+The user, after the last reports: "Rate Of Fire: Do we need to store the Rate of Fire for every enemy and every weapon they use to set the zero_is?"
+
+**No. What a stored 0 stands for belongs to the weapon, not to the enemy, and the patcher can read it from the map.** By test 2c a 0 is the held trigger, and a held trigger fires the weapon's own rate: two enemies that hold the same weapon with a 0 fire alike. Each firing row names its weapon (a tag reference in the row), and that weapon's rate stands in its own tag in the same map. So nothing has to be stored per enemy: at most one number per weapon, and none at all if `zero_is` may say "the weapon's own rate" instead of a number. Today it takes a fixed number only, so that is a patcher change, for the card session.
+
+How many rows it concerns, every baseline map of each game read (a row = one character's firing row for one weapon, with all its difficulty elements):
+
+| Game | Firing rows | Rate Of Fire 0 | Weapons with a 0 row | Who owns the 0 rows |
+|---|---|---|---|---|
+| Halo 2 | 80 | 58 | 39 | `ai\generic` 30, `floodcombat_elite` 15, `sentinel_aggressor` 5, `generic_turret` 4, four more with 1 each |
+| Halo 3 | 80 | 53 | 38 | `ai\generic` 29, `floodcombat_base` 8, `generic_turret`, `marine` and `monitor` 3 each, six more with 1 or 2 |
+| ODST | 80 | 49, and 1 on some difficulties | 36 | `ai\generic` 30, `floodcombat_base` 8, `generic_turret` 3, `marine` 3, five more with 1 or 2 |
+| Reach | 141 | 58 | 31 | `ai\generic` 31, `generic_playfight` 20, `elite` 2 (Assault Rifle, Spartan Laser), `spartan_generic` 2, `spartan_playfight` 2, `mule` 1 |
+| Halo 4 | 150 | 60, and 1 on some difficulties | 36 | `ai\generic` 33, `generic_playfight` 11, `storm_cortana` 7, `storm_didact` 5, `storm_elite_wraith_m70` 3, `storm_elite_taxi_driver` 2 |
+
+(The weapon counts include the rows whose weapon reference is empty, one group per game.) Most 0 rows are vehicle and turret guns, and most sit on the shared character `ai\generic`, whose rows an enemy without rows of its own inherits. A per-enemy card reaches only the rows its own character holds.
+
+What "the weapon's own rate" is depends on the weapon's kind (the three kinds of `reports/rate_of_fire_categories.md`), and all three occur among the 0 rows:
+
+- automatic (Assault Rifle, SMG, the chain guns, the beams): `Rounds Per Second`, rising to `Rounds Per Second Max` where the two differ;
+- one shot a pull (Rocket Launcher, Shotgun, Gauss, the tank and Wraith cannons): 1 / `Fire Recovery Time`;
+- burst and charge weapons (Halo 2's Battle Rifle and Carbine, the Spartan Laser) and melee weapons (sword and hammer have no barrel at all): no single number. A rate card had better leave a 0 alone there.
+
+That matches what test 2 read from Bungie's own rows: Reach's `ai\generic` ships 0 only where holding is how the weapon works (Assault Rifle, Focus Rifle, the Plasma Launcher and Spartan Laser with a burst as long as their charge, the Hunter's cannon, turrets, melee). A shipped 0 is a deliberate "hold", not an unset value, so for most of these rows the right treatment is to skip them; only on a plain automatic does a number stand for anything.
+
+**The three rows that carry `zero_is` 1.0 today** (`halo.json`, read only; the other 36 Rate Of Fire rows carry none): `Elite / Rate of Fire` for Reach and for Halo 4 (the card is not offered in Halo 4) and the rate row of `Downpour: Hunter` for Reach. All three act on the Elite characters (`elite*`, `storm_elite*`) and read a stored 0 as one pull a second.
+
+What they meet in Reach, read from the ten baselines: of the nine `elite*` characters only `elite` holds firing rows, seven of them, all for human weapons.
+
+| Weapon | Rate Of Fire, four difficulty elements |
+|---|---|
+| Assault Rifle | 0 |
+| DMR | 1.5 / 3 / 3 / 3 |
+| Grenade Launcher | 1 |
+| Magnum | 3 / 6 / 6 / 7 |
+| Rocket Launcher | 1 / 1 / 1 / 2 |
+| Sniper Rifle | 1 / 1.5 / 1.5 / 1.5 |
+| Spartan Laser | 0 |
+
+- **The card reaches no Covenant weapon.** No Elite character holds a row for one; those rows are `ai\generic`'s. So `Elite / Rate of Fire` changes an Elite's rate only with these seven human weapons, which he holds under an Armed card, and nothing with his own. The card's note ("they define Rate Of Fire as 0 ... no Elite tag in Reach ships one") holds for two of the seven rows; five ship a number.
+- **1.0 is wrong for the Assault Rifle.** Held, it fires 10 rounds a second; read as 1.0 and multiplied by the card's 1.2 it becomes 1.2 shots a second, so the harder card makes him fire about an eighth as fast.
+- **The Spartan Laser row is better left at 0.** It is a charge weapon, and a number is that many pulls: whether an enemy that lets go 1.2 times a second ever finishes the charge was not looked at.
+- In Halo 4 the two one-mission Elites that hold rows (`storm_elite_taxi_driver`, `storm_elite_wraith_m70`) hold the same set, with the same two zeros and a Wraith mortar row at 0.
+
+All of this is read from the tags and from test 2c, not seen in game.
+
+One caution that rests on Reach alone (see the section above): a number is one shot a pull, capped neither by `Rounds Per Second` nor by `Fire Recovery Time`. A number written in place of a 0 on a one-shot-a-pull weapon (a Rocket Launcher's 1.25 a second, times 1.2) would let the enemy fire faster than the weapon's own recovery allows.
+
 ## The answers, one line each
 
-Three copies are live and not played yet: `camo3b` (Cortana), `camo2d` (Gravemind), `walk` (Lone Wolf). Lines 6, A and B say what they are to answer.
+Every boot is played and every level carries the map that was there before (restored 2026-12-22 21:50).
 
 1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
 2. **Rate Of Fire 0 (Reach, seen and counted):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic 0 fires the weapon's own rate with its ramp, and a number fires one shot a pull, capped neither by the weapon's Rounds Per Second nor by its Fire Recovery Time (5 pulls gave about 4 shots a second on weapons limited to 2). So 0 is slower than any number above the weapon's own rate, and it is not the top of the ladder.
 3. **Engineer (Reach, seen):** the detonation thresholds change nothing; eight Engineers with three settings all took the same 2 magazines and a bit. The card stays gated in Reach.
 4. **Fire Recovery Time (from the 2026-11-24 measurement):** ignored by a held automatic. User: the reversed-only card stays out.
 5. **Gravity below 0 (Halo 4, seen):** it works, the shots curve up.
-6. **Lead time (Reach, the enemy's side measured):** the bolt's lead time is not an enemy setting; enemies lead by their own `Target Leading`, which works strongly (0: a strafing player's shield never broke; 1: it broke in 1.5 times the standing time, with the bolt's lead time at 1.0 or at 0 alike). The player's side is staged now (boot `walk`: four rifles on Elites that walk a line; live, not played). From data: a player's shot cannot bend on most of the card's weapons (`Deviation Angle` 0); the Plasma Pistol is the one Reach weapon that ships both a bend and a lead time.
+6. **Lead time (Reach, both sides seen):** the bolt's lead time is the player's and not the enemies'. Enemies lead by their own `Target Leading`, which works strongly (0: a strafing player's shield never broke; 1: it broke in 1.5 times the standing time, with the bolt's lead time at 1.0 or at 0 alike). A player's autoaimed shot leads a walking target by the bolt's field: 0 no lead, 0.1 too little to hit, 3.0 ahead of him and too far at 10 wu. `Deviation Angle` 0 does not switch the lead off (the Needle Rifle still led, and hit worse); the line that a player's shot cannot bend on most of the card's weapons is withdrawn. Which value suits which bolt was not measured.
 7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) the Enforcer panel field acts, one panel outlasts the other, and the raised one shows no colour change when hit (seen); (c) a start of 0 switches misfiring off in Halo 4 (seen on two weapons, both run dry), so the Misfire card as built is dead and needs a start above 0; (d) a Reach Grunt Ultra shows no shield (seen).
 8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
 9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped, the time-only one fired at full rate at once). The 13 cards that write only the times need a rate row.
 10. **The other games (from data):** no boot needed. Recharge and ramp: in all five later games the rate is exactly 1 / time on every shipped tag, so a card that writes both is right whichever one a game reads. Rate Of Fire and Target Leading: the definition text is word for word the same in all five, and Reach behaved as it says; only "a pull is not capped by the weapon's own rate" rests on Reach alone.
-A. **Assassins model flag, Halo 3 (seen):** it cloaks a biped and the Infection Form creature; the creature route works. Open since the Halo 2 result: whether "cloaked" there meant the usual shimmer or nothing drawn at all; the user is not sure, so it is staged again (boot `camo3b`, live, not played), with the character's own cloak flag beside it.
-B. **Assassins in Halo 2 (seen):** the model flag is no cloak: it draws nothing, on any model, and the crosshair still turns red. The order bit is the cloak, shimmer included, on Grunt, Brute and Jackal alike (the Jackal's model has no cloak shader, so the shader is not what it needs), and it drops on an order change. The Infection Forms were never found in my staging: open. Whether the flag does harm beside the order bit is staged (boot `camo2d`, live, not played): the user keeps the flag if it does not hurt and is not noise.
+11. **`zero_is` for enemy Rate Of Fire (from data):** nothing needs storing per enemy and weapon. A 0 is the weapon's own held rate, each firing row names its weapon, and the patcher can read the rate from that weapon's tag; at most one number per weapon (31 to 39 weapons a game ship a 0 row, 49 to 60 rows, most of them on `ai\generic`). The three rows with `zero_is` 1.0 meet a 0 only on the Elite's Assault Rifle and Spartan Laser rows, and 1.0 makes the Assault Rifle fire about an eighth as fast. The Reach Elite card reaches seven human-weapon rows and no Covenant weapon at all.
+A. **Assassins model flag, Halo 3 (seen twice):** a real cloak with the usual shimmer, on a biped (Combat Forms) and on the Infection Form creature; the creature route works. The character's own flag `has active camo` alone does nothing (Carrier Form).
+B. **Assassins in Halo 2 (seen):** the order bit is the cloak, shimmer included, on Grunt, Brute and Jackal. The model flag alone draws nothing, and the crosshair still turns red. The two together, which is what the handler writes: the shimmer stays, the cloak outlasts an order change (the enraged Brute kept it) and a Jackal's shield is hidden too. So the flag neither hurts nor is noise, and by the user's rule it stays. Open: a squad without an initial order carries the flag alone (invisible, no cloak), and the Infection Forms were never found in my staging.
 
 ## Restoring
 
-**Three test copies are live since 2026-12-22 20:12:** Cortana (`camo3b`), Gravemind (`camo2d`) and Lone Wolf (`walk`), each identical to its staged file by hash; the three maps that were there are saved (the same hashes as at the 19:05 restore). The other four levels carry their own maps. (At 19:05 everything had been restored; these three were installed again for the follow-up boots.)
+**No test copy is live.** Restored 2026-12-22 21:50 after the last three boots (`camo3b`, `camo2d`, `walk`): Cortana, Gravemind and Lone Wolf carry the maps that were there before, each identical by hash to the map saved before its test and to its baseline (hashes in the log); `status` reads "your own map" for all eight levels.
 
 `sprint_toolkit\u5_ingame_test.cmd restore` puts back every map that was live before its test (saved under `E:\HaloBackups\u5_ingame_tests\live_before`); `... status` says which copies are live. The saved maps of ONI: Sword Base, The Package, Lone Wolf, Quarantine Zone, Cortana and Gravemind were identical to their baselines when they were saved (hashes in the log); Halo 4's Requiem was not (an older build of the user's), and goes back as it was.
