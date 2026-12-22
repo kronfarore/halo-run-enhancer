@@ -3414,7 +3414,12 @@ _TS_FAMILIES = (
     ('Jackal', 'covenant', 2, ('jackal',)),
     ('Skirmisher', 'covenant', 2, ('skirmisher',)),
     ('Bugger', 'covenant', 2, ('bugger',)),
-    ('Elite', 'covenant', 3, ('elite',)),
+    # Halo 2's Heretic Elites (folder `heretic`, The Arbiter and Oracle) are Elites to the
+    # ladder (user, 2026-12-22): the Elite skulls' own tags name them and both levels list
+    # 'Elite', but the folder matched no row, so Thunderstorm / Downpour: Elite moved
+    # nobody there and a promoted Heretic Grunt had no Elite to become. `heretic_grunt`
+    # still meets the Grunt row first; the Heretic Leader and his holograms are bosses.
+    ('Elite', 'covenant', 3, ('elite', 'heretic')),
     ('Brute', 'covenant', 3, ('brute',)),
     ('Hunter', 'covenant', 4, ('hunter',)),
     ('Flood Infection Form', 'flood', 1, ('infection',)),
