@@ -1,10 +1,10 @@
 # U5 follow-up: the in-game tests (started 2026-12-22)
 
-The tests `reports/u5_followup_2026-12-22.md` left open, staged on four levels and played by the user. Tool: `sprint_toolkit/u5_ingame_stage.py` builds one test copy per level from the baseline into `E:\HaloBackups\u5_ingame_tests\<kind>`; `sprint_toolkit/u5_ingame_test.cmd <kind>` swaps it into MCC and `... restore` puts the user's map back. Staged values (read back from each copy) and every observation are in `sprint_toolkit/reports/u5_ingame_tests.jsonl`. No card was changed here.
+The tests `reports/u5_followup_2026-12-22.md` left open, staged on six levels and played by the user. Tool: `sprint_toolkit/u5_ingame_stage.py` builds one test copy per level from the baseline into `E:\HaloBackups\u5_ingame_tests\<kind>`; `sprint_toolkit/u5_ingame_test.cmd <kind>` swaps it into MCC and `... restore` puts the user's map back. Staged values (read back from each copy) and every observation are in `sprint_toolkit/reports/u5_ingame_tests.jsonl`. No card was changed here.
 
 Status words used below: **staged** (copy built, values read back), **live** (copy installed in MCC), **seen** (the user's observation is recorded), **from data** (answered without a boot).
 
-## The four boots
+## The boots
 
 | Boot | Level | Start | Tests | State |
 |---|---|---|---|---|
@@ -12,10 +12,11 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | played 2026-12-22, the user's map is back |
 | `rof` | Halo: Reach, ONI: Sword Base | mission start | 2b, 8 again, 9 | played 2026-12-22: 8 and 9 seen, 2b by eye only (the place is not fit for counting) |
 | `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | played 2026-12-22: all three seen |
-| `arena` | Halo: Reach, Lone Wolf | mission start | 2c | staged: the clean ground for the rate question |
-| `h4b` | Halo 4, Requiem | mission start | 7c again | staged: does the gun misfire at all |
-| `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | staged (rebuilt: the Sentinels and the allied Phantom are passive too) |
-| `h3` | Halo 3, The Covenant | mission start | 6 | staged; a beach fight with allies, see test 6 |
+| `arena` | Halo: Reach, Lone Wolf | mission start | 2c | live since 2026-12-22 13:05, not played yet (the user's Lone Wolf run of that day was before the copy was in MCC, see test 2c) |
+| `h4b` | Halo 4, Requiem | mission start | 7c again | live, not played yet: does the gun misfire at all |
+| `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | live, not played yet (rebuilt: the Sentinels and the allied Phantom are passive too) |
+| `lead` | Halo: Reach, Lone Wolf | mission start | 6 | staged: Banshees on a fixed line past the start; goes in after `arena` is played (same map file) |
+| `h3` | Halo 3, The Covenant | mission start | 6 | staged, never installed; a beach fight with allies, replaced by `lead` (see test 6) |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db).
 
@@ -130,6 +131,10 @@ What each outcome means, on the Needler: red fires 2 a second like white and gol
 
 Bursts last 6 s. Shots in one burst, by rule: a held trigger at 2 a second gives 12; pulls honoured give 6, 12 and 30; pulls capped by the weapon's rate give 6, 12, 12; pulls capped by a 0.5 s recovery give 6, 12, 12 on the Plasma Rifle only. On the Needle Rifle a held trigger that climbs the ramp gives about 15 and speeds up; one that does not gives 6.
 
+**A run that does not count.** The user played Lone Wolf on 2026-12-22 before the copy was in MCC and reported: "Test setup doesn't work (assuming it is active). Enemies come in with ships on Lone Wolf and Elite still move. God shield is not active." The install ran from 13:02 to 13:05 (the backup drive was being read at about 2 MB a second) and the report came before it ended; my message before it had said the copies were still being written. What ran was the level's own map: the god shield and the double run speed exist only in the copy, and their absence is the proof. The run says nothing about the stations. Lesson kept: never describe a boot before the copy is verified in place, and name a sign the user sees in the first second (here: running at twice the speed, no Phantom over the hill).
+
+**Checked again from data before asking for the boot.** The copy's script dump differs from the pristine map's in exactly the two intended places (the command script's tail, the fourth spawner's wake). The level teleports the player to `ps_hill_spawn/player0`, which is the scenario's player start, so the station distances hold: 32 to 86 wu from the start (100 to 260 m), the closest two 14.6 wu apart, all 3 to 8 wu below the hilltop. That a command script leaves moving off is the designers' own usage: Reach's mission scripts turn `cs_enable_moving` on explicitly wherever an actor is meant to move by itself (ONI: Sword Base, The Package), and the placement script index 243 is the one the level's own Phantom spawn point holds. Whether the Elites stand and fire is still for the boot to show.
+
 **Seen.** Pending.
 
 **What it means for the card.** Pending. The three rows together give the rule for a number against 0 on a full automatic: what a held trigger fires (the weapon's rate, with or without its ramp) and what limits pulls (nothing, the weapon's rate, or the recovery). From those two the point where 0 is slower follows for every weapon from its own tag values.
@@ -195,9 +200,18 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 **Seen.** Reach pair: not run. The user: "Not sure what I am supposed to test here with the Plasma Rifle and Repeater." My instruction said what was staged and not what to do; the Halo 3 boot carries the question with a step-by-step procedure (stand 8 to 10 m from an enemy walking sideways, hold the reticle on it, fire single shots with each rifle in turn, and say whether the slow bolts hit it or pass behind it).
 
-**Open point after the Reach boots.** The Halo 3 copy is the beach of The Covenant, with Marines; by the user's standard ("a testing setup completely without allies") it is a poor place to judge something this subtle, and no Halo 3 level starts without allies and with enemies that strafe. The clean alternative is Reach's Lone Wolf with a few unkillable Elites left free to move, and the same pair of rifles. Not built yet: it trades the game the card session named for a setup that can be read.
+**Why the Halo 3 copy was not played.** It is the beach of The Covenant, with Marines; by the user's standard ("a testing setup completely without allies") it is a poor place to judge something this subtle, and no Halo 3 level starts without allies and with enemies that move sideways.
 
-**What it means for the card.** Pending. If the pair behaves alike with controller and with mouse, the field does nothing a player can see and the card has no use in that game; if the bolts with 1.0 go ahead of a strafing target and the others do not, the card works and the rocket at 2.0 shows whether it works on a weapon that shipped 0.
+**Staged a third time** (boot `lead`, Lone Wolf), on targets that fly a fixed line. Lead needs a target with sideways speed, and enemies on foot do not give a steady one. Lone Wolf has one built in: its four dropship squads fly command scripts over fixed point sets, are erased at the end of the route and placed again at once, for as long as the level runs. One of the four routes (`cs_fork02`) passes the player's start 5 wu to the side and 2.5 wu above it.
+
+- **From data: the dropship itself cannot be the target.** Its model (`tuning_fork` hlmt) has no model target, so autoaim has nothing to hold and there is nothing to lead; the test would have read "no difference" for the wrong reason. The Banshee has four targets (hull, wings), and its vehicle tag is loaded in both zone sets of the level.
+- So the four squads fly Banshees (the cell's vehicle index; the pilot stays `null_cov_flying`, which is what the game's own Banshee squads on The Package use), all four on `cs_fork02`. The lane is the shipped route: it starts at the route's second point; its next point lies only 2 wu further, because `cs_fly_to` slows a craft at each point and none should lie where the player stands; the hover near the ground is skipped (one relink of `next`), and the last two points are pulled in so a round is short. The Banshees appear at four spots on the dropship's own approach (20, 45, 70 and 95 wu before the lane, set a few wu apart sideways and in height so one does not fly through the spot where another reappears). Read back from the copy: the lane passes the start 5.5 wu to the side and 2.4 wu above it, and one round is 132 to 207 wu. A Banshee's top speed is 5 wu/s (its vehicle tag), so by that figure one passes the start about every 8 s in a straight line; the speed under a command script was not seen in game.
+- Nothing else is in the level: `sc_spawn_start` wakes only the four dropship spawners (one relink), so there is no infantry, no escalation and no Wraith; the Phantom squads are emptied.
+- The pair: Plasma Rifle bolt (ships 25 wu/s) and Plasma Repeater bolt (ships 25 rising to 35) both at 12 wu/s; the Plasma Rifle keeps lead time 1.0, the Plasma Repeater's 1.0 becomes 0. The Concussion Rifle (ships 0, 12 to 16 wu/s) gets 2.0, the card's ceiling for explosive weapons. All three lie at the start. The script dump of the copy differs from the pristine map's in the two relinks only.
+
+What the numbers predict at 10 wu: a 12 wu/s bolt flies 0.83 s, in which the Banshee moves 4.2 wu, twice its own length. Without lead the bolts go where the crosshair points and pass behind the tail; with lead they leave the muzzle about 20 degrees ahead of the crosshair and hit. Autoaim ranges are 12 wu (Plasma Rifle) and 15 wu (Plasma Repeater, Concussion Rifle), so the Banshee has to be shot within about 35 m, with the reticle red.
+
+**What it means for the card.** Pending. If the pair behaves alike with controller and with mouse, the field does nothing a player can see and the card has no use; if the Plasma Rifle's bolts go ahead of the Banshee and the Plasma Repeater's do not, the card works, and the Concussion Rifle at 2.0 shows whether it works on a weapon that shipped 0. The answer will be Reach's; Halo 3, the game the card session named, is the same engine family and was not looked at.
 
 ## Test 7. Quick looks at what was changed without a boot
 
@@ -225,9 +239,9 @@ Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle
 
 **Seen** (user, 2026-12-22). "Not a single Missfire on the Plasma Pistol."
 
-**What it means for the card.** The reversed-only Misfire card as built (chance +0.25, start left at 0) does nothing on the Halo 4 Plasma Pistol. Two explanations fit: the gun cannot misfire at all, or a start of 0 switches the mechanism off (every weapon that does misfire in any of the games ships a start of 0.9).
+**What it means for the card.** No misfire was seen with the card as built (chance +0.25, start left at 0). Three explanations fit, and I named only two at first: the gun cannot misfire at all; a start of 0 switches the mechanism off (every weapon that does misfire in any of the games ships a start of 0.9); or the chance was simply too small where the gun was fired. Read literally, the chance grows from nothing at a full battery to 0.25 at an empty one, so above half a battery it is under one shot in eight. How far the battery was drained was not reported (asked back on 2026-12-22). "The card does nothing" was said too early.
 
-**Follow-up staged** (boot `h4b`), to tell the two apart: Plasma Pistol with start 0.5 and chance 1.0 (every shot below half a battery should fail if the gun can misfire), Storm Rifle with start 0 and chance 1.0 (every shot should fail if a start of 0 is a valid start). Pending.
+**Follow-up staged** (boot `h4b`), to tell the three apart, both weapons fired down to empty: Plasma Pistol with start 0.5 and chance 1.0 (below half a battery shots should fail, more and more towards empty, if the gun can misfire), Storm Rifle with start 0 and chance 1.0 (shots should fail from early on, about every second one at half a battery, if a start of 0 is a valid start). Storm Rifle fails = the built card works and only its chance is small near a full battery; only the Plasma Pistol fails = the card needs a start above 0; neither fails even near empty = no misfire in Halo 4. Pending.
 
 ### 7d. Does a Reach Grunt Ultra show a shield? (boot `reach`)
 
@@ -274,9 +288,9 @@ The first build, the one being played when the request came, has the shipped fun
 
 Hold the trigger with each. Whichever starts slow and speeds up over about 3 s names the field the engine reads; the other fires at full rate at once.
 
-**Seen** (user, 2026-12-22). "Spiker starts slow and speeds up." The Assault Rifle was not mentioned; the answer was given to "which one starts slow and speeds up", so I read it as firing at full rate at once (asked back to confirm).
+**Seen** (user, 2026-12-22). "Spiker starts slow and speeds up." And, asked back: "Assault Rifle fired at full speed immediately, judged by how much ammo is drained."
 
-**What it means for the cards.** The engine reads `Rate Of Fire Acceleration Rate`: the Spike Rifle, which carried the rate edit alone, ramps. If the Assault Rifle is confirmed as unchanged, `Acceleration Time` is not read, and the 13 cards that write only the times (Ramp Up and its reversed-only forms) change nothing as they stand in Reach; each needs a rate row = 1 / time (30 where the time is 0), as the recharge cards need a velocity row. Deceleration and the spread twins (`Error Acceleration Rate`, `Error Deceleration Rate`) follow the same pattern in the data and were not tested. Other games not measured.
+**What it means for the cards.** The engine reads `Rate Of Fire Acceleration Rate` and not `Acceleration Time`: the Spike Rifle, which carried the rate edit alone, ramps; the Assault Rifle, which carried the time edit alone, does not. The 13 cards that write only the times (Ramp Up and its reversed-only forms) change nothing as they stand in Reach; each needs a rate row = 1 / time (30 where the time is 0), as the recharge cards need a velocity row. Deceleration and the spread twins (`Error Acceleration Rate`, `Error Deceleration Rate`) follow the same pattern in the data and were not tested. Other games not measured.
 
 ## The answers, one line each
 
@@ -287,10 +301,10 @@ Filled in as the boots are played.
 3. **Engineer (Reach, seen):** the detonation thresholds change nothing; eight Engineers with three settings all took the same 2 magazines and a bit. The card stays gated in Reach.
 4. **Fire Recovery Time (from the 2026-11-24 measurement):** ignored by a held automatic. User: the reversed-only card stays out.
 5. **Gravity below 0 (Halo 4, seen):** it works, the shots curve up.
-6. **Lead time:** pending (boot `h3`; the Reach pair was not run).
-7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) Enforcer panels pending (`h2`); (c) no misfire at all on the Halo 4 Plasma Pistol with chance 0.25 and start 0 (seen): the card does nothing as built, why is pending (`h4b`); (d) a Reach Grunt Ultra shows no shield (seen).
+6. **Lead time:** pending (boot `lead`, Lone Wolf with Banshees on a fixed line; the first Reach pair was not run and the Halo 3 copy was never installed).
+7. **Quick looks:** (a) the Halo 4 laser with radius 0.6 hurts the shooter when fired at the ground (seen); (b) Enforcer panels pending (`h2`); (c) no misfire seen on the Halo 4 Plasma Pistol with chance 0.25 and start 0; whether the card is dead or the chance was only too small near a full battery is pending (`h4b`); (d) a Reach Grunt Ultra shows no shield (seen).
 8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
-9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped; the time-only one to be confirmed). The 13 cards that write only the times need a rate row.
+9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped, the time-only one fired at full rate at once). The 13 cards that write only the times need a rate row.
 
 ## Restoring
 

@@ -124,10 +124,33 @@ KIND h2 -- Halo 2, Quarantine Zone (06b), from the mission start: two Enforcers 
 
 KIND h4b -- Halo 4, Requiem again, the follow-up to 7c (no misfire at all with chance 0.25 and
 start 0): does the mechanism exist on these weapons, and is a start of 0 what switches it off?
-            Plasma Pistol  Age Misfire Start 0.5, Age Misfire Chance 1.0 -- every shot below half
-                           a battery should fail if the gun can misfire at all
-            Storm Rifle    Age Misfire Start 0 (kept), Age Misfire Chance 1.0 -- every shot
-                           should fail if a start of 0 is a valid start
+            Plasma Pistol  Age Misfire Start 0.5, Age Misfire Chance 1.0 -- below half a battery
+                           shots should fail, more and more towards empty, if the gun can
+                           misfire at all
+            Storm Rifle    Age Misfire Start 0 (kept), Age Misfire Chance 1.0 -- shots should
+                           fail from early on (about every second one at half a battery) if a
+                           start of 0 is a valid start
+          Fire both down to EMPTY: the chance grows with the age of the battery, which is also why
+          the first staging (0.25 at an empty battery) may only have been too small to show.
+
+KIND lead -- Halo: Reach, Lone Wolf again: TEST 6 on targets with a steady sideways speed.
+Lone Wolf's four dropship squads (sq_tuningfork_*) fly command scripts over fixed point sets,
+are erased at the end and placed again at once, for as long as the level runs; route cs_fork02
+passes the start 5 wu to the side. The dropship's own model has NO model target (nothing for
+autoaim to hold, so nothing to lead); the Banshee has four. So:
+  * the four squads fly Banshees (the cell's vehicle index; pilot null_cov_flying as on The
+    Package), all on cs_fork02, which is flown through (its hover is skipped, one relink); the
+    lane starts at the shipped route's second point, the Banshees appear on the dropship's own
+    approach, and the route's tail is pulled in so a round is short;
+  * sc_spawn_start wakes only the four dropship spawners (one relink): no infantry, no
+    escalation, no Wraiths; the Phantom squads are emptied.
+  TEST 6  Autoaim Leading Maximum Lead Time on a Banshee crossing at its 5 wu/s:
+            Plasma Rifle bolt      keeps its 1.0   } both bolts 12 wu/s: at 10 wu the Banshee
+            Plasma Repeater bolt   1.0 -> 0        } moves 4 wu, twice its length, in the flight
+            Concussion Rifle       0 -> 2.0 (the card's ceiling for explosive weapons)
+          With lead the bolts leave ahead of the crosshair and hit; without it they go where the
+          crosshair points and pass behind the tail. Once with a controller, once with the mouse.
+  aids    god shield, run x2, the three weapons at the start
 """
 import contextlib
 import datetime
@@ -1185,6 +1208,290 @@ def check_arena(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo: Reach, Lone Wolf: lead time on targets that fly a fixed line
+# --------------------------------------------------------------------------------------------
+#: Lone Wolf's four dropship squads fly command scripts over fixed point sets, are erased at the
+#: end and placed again at once (sc_fork_*), for as long as the level runs. Their hull has NO
+#: model target (nothing for autoaim to hold, so nothing to lead); the Banshee has four. So the
+#: four squads fly Banshees here, all on the route that passes the start, with the pilot the
+#: game's own Banshee squads use (null_cov_flying, as on The Package).
+L_BANSHEE = 'banshee'                   # vehicle palette leaf
+L_ROUTE, L_PSET = 'cs_fork02', 'ps_fork02'
+L_NATIVE = 'sq_tuningfork_right'        # the squad that flies L_ROUTE as shipped
+L_FORKS = ('sq_tuningfork_right', 'sq_tuningfork_bot', 'sq_tuningfork_left', 'sq_tuningfork_top')
+#: where each Banshee appears: (wu before the lane's first point along the shipped approach, wu to
+#: its side, wu above it). The offsets keep one Banshee's flight to the lane clear of the spot
+#: where another reappears
+L_SPAWN_AT = ((20.0, 0.0, 0.0), (45.0, 7.0, 0.0), (70.0, -7.0, 3.0), (95.0, 3.0, 10.0))
+L_LEAD_IN = 2.0                        # the route's second point, wu past the first: cs_fly_to slows at a
+#                                         point, so none lies where the player stands
+L_TAIL = (10.0, 20.0)                   # the last two points, wu past p6 (shipped: 43 and 93)
+L_BOLT_SPEED = 12.0
+L_LEAD = 'Autoaim Leading Maximum Lead Time'
+L_CONC_LEAD = 2.0                       # the card's ceiling for explosive weapons
+#: squads the level places whole, emptied (the dropship squads stay)
+L_EMPTY = ('sq_hill_phantom', 'wraith', 'sq_hill_cov_w')
+L_PSETS = (0x460, 0x84, 0x0, 0x38)      # scnr Scripting Data block, its size, Point Sets in it, its size
+L_PT = (0x20, 0x40, 0x24)               # Points block in a set, its size, Position in a point
+L_VPAL = (0x138, 0x10)
+L_CELL_VEHICLE, L_CELL_SCRIPT, L_CELL_SCRIPT_IDX = 0x46, 0x4C, 0x50
+L_SP_FACING, L_SP_SEAT, L_SEAT_DRIVER = 0x24, 0x3C, 3
+
+
+def _statements(t, root):
+    """(index of the block's function-name record, [statement indices]) of a script's begin."""
+    import hud_titles as ht
+    fn = t.at(root & 0xFFFF)['child'] & 0xFFFF
+    out, g = [], t.at(fn)['next']
+    while g != ht.TERMINATOR and len(out) < 64:
+        out.append(g & 0xFFFF)
+        g = t.at(g & 0xFFFF)['next']
+    return fn, out
+
+
+def _verb(t, g):
+    """(function name, text of the first argument) of the statement at g."""
+    f = t.at(t.at(g)['child'])
+    a = t.at(f['next'] & 0xFFFF) if f['next'] != 0xFFFFFFFF else None
+    return f['string'], (a['string'] if a else None)
+
+
+def _lead_scripts(m, report):
+    """Two relinks of `next`, the way _stand_and_shoot does it: sc_spawn_start wakes only the four
+    dropship spawners (no infantry, no escalation, no Wraiths), and the route skips its hover."""
+    import hud_titles as ht
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, R_GAME, hp._block_base, base)
+    if not t.ok():
+        raise SystemExit('no compiled scripts')
+    so, se, ro, _kind = ht.SCRIPTS[R_GAME]
+    roots = {}
+    for k, e in enumerate(m.follow_all(base, [so], [se], 'all')):
+        roots[m.resolve_stringid(m.u32(e))] = (k, m.u32(e + ro))
+
+    def datum(g):
+        return (t.at(g)['salt'] << 16) | g
+    # --- sc_spawn_start
+    fn, st = _statements(t, roots['sc_spawn_start'][1])
+    verbs = [_verb(t, g) for g in st]
+    tail = [('wake', 'sc_fork_bottom'), ('wake', 'sc_fork_right'), ('wake', 'sc_fork_left'), ('wake', 'sc_fork_top')]
+    if verbs[-4:] != tail or verbs[0] != ('wake', 'sc_spawn_bottom'):
+        raise SystemExit('sc_spawn_start is not as expected: %s' % verbs)
+    t.set_next(fn, datum(st[-4]))
+    report.append({'tag': 'scnr script sc_spawn_start', 'field': 'first statement',
+                   'old': '(wake sc_spawn_bottom) and %d more before the dropship spawners' % (len(st) - 5),
+                   'new': '(wake sc_fork_bottom)',
+                   'note': 'aid: no infantry, no escalation, no Wraiths; the four dropship spawners only'})
+    # --- the route
+    idx, root = roots[L_ROUTE]
+    fn, st = _statements(t, root)
+    names = [_verb(t, g)[0] for g in st]
+    want = ['cs_fly_to'] * 4 + ['cs_fly_to_and_face', 'sleep'] + ['cs_fly_to'] * 3 + ['ai_erase']
+    if names != want:
+        raise SystemExit('%s is not as expected: %s' % (L_ROUTE, names))
+    t.set_next(st[3], datum(st[6]))
+    report.append({'tag': 'scnr script ' + L_ROUTE, 'field': 'statement after (cs_fly_to %s/p3)' % L_PSET,
+                   'old': '(cs_fly_to_and_face p4 p5) (sleep 120)', 'new': '(cs_fly_to %s/p6)' % L_PSET,
+                   'note': 'aid: the route is flown through, without the 4 s hover near the ground'})
+    return idx
+
+
+def _lead_points(m):
+    """{point name: element offset} of the route's point set."""
+    base = hp._scnr_base(m)
+    so, ss, po, ps = L_PSETS
+    for e in m.follow_all(base, [so, po], [ss, ps], 'all'):
+        if bytes(m.data[e:e + 32]).split(b'\0')[0].decode('latin-1') == L_PSET:
+            return {bytes(m.data[q:q + 32]).split(b'\0')[0].decode('latin-1'): q
+                    for q in m.follow_all(e, [L_PT[0]], [L_PT[1]], 'all')}
+    raise SystemExit('point set %s not found' % L_PSET)
+
+
+def stage_lead(check=False):
+    import math
+    ew, RT = _reach_modules()
+    src, dst, _live = paths('lead', R_GAME, A_LEVEL)
+    if check:
+        return dst, check_lead(dst)
+    print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, R_GAME)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    rep = F.rows
+
+    # ---- TEST 6: the pair, and the explosive that ships 0 ----
+    for bolt in (R_PR_BOLT, R_REP_BOLT):
+        for f in ('Initial Velocity', 'Final Velocity'):
+            F.put('proj', bolt, f, value=L_BOLT_SPEED, note='TEST 6: both bolts the same slow speed')
+    F.put('proj', R_PR_BOLT, L_LEAD, scale=1.0, note='TEST 6: Plasma Rifle, kept')
+    F.put('proj', R_REP_BOLT, L_LEAD, value=0.0, note='TEST 6: Plasma Repeater = no lead time')
+    F.put('proj', R_CONC_ROUND, L_LEAD, value=L_CONC_LEAD, note='TEST 6: Concussion Rifle, the explosive ceiling')
+    for f in ('Initial Velocity', 'Final Velocity'):
+        F.put('proj', R_CONC_ROUND, f, scale=1.0, note='TEST 6: untouched')
+
+    # ---- scripts ----
+    route_idx = _lead_scripts(m, rep)
+
+    # ---- the lane: the shipped approach and pass of the route, its start moved up to p1 ----
+    pts = _lead_points(m)
+
+    def pos(name):
+        return struct.unpack_from('<fff', m.data, pts[name] + L_PT[2])
+
+    def put(name, xyz):
+        was = pos(name)
+        struct.pack_into('<fff', m.data, pts[name] + L_PT[2], *xyz)
+        rep.append({'tag': 'scnr point %s/%s' % (L_PSET, name), 'field': 'Position',
+                    'old': [round(v, 1) for v in was], 'new': [round(v, 1) for v in xyz],
+                    'note': 'aid: a point of the shipped route (proven air)'})
+
+    def along(a, b, d):
+        """The point d wu from a towards b."""
+        k = d / math.dist(a, b)
+        return tuple(a[i] + (b[i] - a[i]) * k for i in range(3))
+    base = hp._scnr_base(m)
+    squads = {}
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        squads[bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')] = sq
+    nsp = m.follow_all(squads[L_NATIVE], [ew.SP], [ew.SP_ES], 'all')[0]
+    E = struct.unpack_from('<fff', m.data, nsp + 0x14)               # where the shipped dropship appears
+    P0, P1, P2, P6, P7 = pos('p0'), pos('p1'), pos('p2'), pos('p6'), pos('p7')
+    # the polyline E -> P0 -> P1 is the shipped approach; the lane starts at P1
+    legs = [(P1, P0), (P0, E)]
+
+    def before_lane(d, side, up):
+        """The point d wu before P1, back along the approach, `side` wu to its left and `up` wu
+        above it; and the heading from there to P1."""
+        for a, b in legs:
+            n = math.dist(a, b)
+            if d <= n:
+                q = along(a, b, d)
+                h = math.atan2(a[1] - b[1], a[0] - b[0])                 # heading of the approach here
+                q = (q[0] - math.sin(h) * side, q[1] + math.cos(h) * side, q[2] + up)
+                return q, math.atan2(P1[1] - q[1], P1[0] - q[0])
+            d -= n
+        raise SystemExit('spawn distance runs past the shipped approach')
+    put('p0', P1)
+    put('p1', along(P1, P2, L_LEAD_IN))
+    put('p7', along(P6, P7, L_TAIL[0]))
+    put('p8', along(P6, P7, L_TAIL[1]))
+
+    # ---- the four squads ----
+    vnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 0xC)) or '') for e in m.follow_all(base, [L_VPAL[0]], [L_VPAL[1]], 'all')]
+    banshee = vnames.index(L_BANSHEE)
+    ncell = m.follow_all(squads[L_NATIVE], [ew.CELL_BLOCKS[0]], [ew.CELL_ES], 'all')[0]
+    script_sid = m.u32(ncell + L_CELL_SCRIPT)
+    if m.resolve_stringid(script_sid) != L_ROUTE or _i16(m, ncell + L_CELL_SCRIPT_IDX) != route_idx:
+        raise SystemExit('%s does not fly %s' % (L_NATIVE, L_ROUTE))
+    cells_seen, flown, emptied = set(), [], []
+    start = struct.unpack_from('<fff', m.data, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0])
+    for k, name in enumerate(L_FORKS):
+        sq = squads[name]
+        cells = [c for off in ew.CELL_BLOCKS for c in m.follow_all(sq, [off], [ew.CELL_ES], 'all')]
+        sps = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')
+        if len(cells) != 1 or len(sps) != 1 or cells[0] in cells_seen:
+            raise SystemExit('%s: %d cells, %d spawn points (shared: %s)' % (name, len(cells), len(sps), cells[0] in cells_seen))
+        cells_seen.add(cells[0])
+        cell, sp = cells[0], sps[0]
+        was = (vnames[_i16(m, cell + L_CELL_VEHICLE)], m.resolve_stringid(m.u32(cell + L_CELL_SCRIPT)))
+        struct.pack_into('<h', m.data, cell + L_CELL_VEHICLE, banshee)
+        struct.pack_into('<I', m.data, cell + L_CELL_SCRIPT, script_sid)
+        struct.pack_into('<h', m.data, cell + L_CELL_SCRIPT_IDX, route_idx)
+        q, yaw = before_lane(*L_SPAWN_AT[k])
+        struct.pack_into('<fff', m.data, sp + 0x14, *q)
+        struct.pack_into('<fff', m.data, sp + L_SP_FACING, yaw, 0.0, 0.0)          # yaw, pitch, roll
+        struct.pack_into('<h', m.data, sp + L_SP_SEAT, L_SEAT_DRIVER)
+        flown.append('%s: %s on %s -> banshee on %s, appears at (%.0f, %.0f, %.0f), %.0f wu from the start, %.0f wu before the lane'
+                     % (name, was[0], was[1], L_ROUTE, q[0], q[1], q[2], math.dist(q[:2], start[:2]), L_SPAWN_AT[k][0]))
+    for name, sq in squads.items():
+        if any(w in name for w in L_EMPTY):
+            for off in (0x30, ew.SP, ew.CELL_BLOCKS[0], ew.CELL_BLOCKS[1]):
+                struct.pack_into('<i', m.data, sq + off, 0)
+            emptied.append(name)
+
+    # ---- aids: god shield, run x2, the three weapons at the start ----
+    aid = ['emptied (placed whole by the scripts): %d squads' % len(emptied)]
+    for leaf in RT.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
+            for e in m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[:1]:
+                for off, v in RT.GOD:
+                    struct.pack_into('<f', m.data, e + off, v)
+                struct.pack_into('<f', m.data, tb + RT.HLMT_ROOT_VITALITY, 1e6)
+                aid.append('god shield: %s body + shield 1e6' % leaf)
+    for _n, tb in m.find_tags('matg', _p('globals', 'globals')):
+        for e in m.follow_all(tb, [RT.MATG_PLAYER], [RT.MATG_PLAYER_ES], 'all'):
+            for off in RT.SPEED_FIELDS:
+                struct.pack_into('<f', m.data, e + off, _f32(m, e + off) * 2.0)
+        aid.append('player run / sneak x2')
+    for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [[R_PLASMA_RIFLE, R_REPEATER, R_CONCUSSION]]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in rep:
+        print('   %-34s %-40s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for f in flown:
+        print('   target ' + f)
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_lead(dst)
+    log({'event': 'staged', 'kind': 'lead', 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst,
+         'baseline': src, 'writes': rep, 'targets': flown, 'emptied': emptied, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_lead(dst):
+    import math
+    import hud_titles as ht
+    ew, RT = _reach_modules()
+    m = open_quiet(dst, R_GAME, readonly=True)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    out = {}
+    for pth in (R_PR_BOLT, R_REP_BOLT, R_CONC_ROUND):
+        out[_leaf(pth)] = {f: round(F.get('proj', pth, f)[0], 4) for f in ('Initial Velocity', 'Final Velocity', L_LEAD)}
+    for w in (R_PLASMA_RIFLE, R_REPEATER, R_CONCUSSION):
+        out[_leaf(w) + ' autoaim'] = {f: round(F.get('weap', w, f)[0], 4) for f in ('Autoaim Angle', 'Autoaim Range')}
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, R_GAME, hp._block_base, base)
+    so, se, ro, _k = ht.SCRIPTS[R_GAME]
+    for e in m.follow_all(base, [so], [se], 'all'):
+        nm = m.resolve_stringid(m.u32(e))
+        if nm in ('sc_spawn_start', L_ROUTE):
+            _fn, st = _statements(t, m.u32(e + ro))
+            out['script ' + nm] = [' '.join(str(x) for x in _verb(t, g)) for g in st]
+    pts = _lead_points(m)
+    lane = [struct.unpack_from('<fff', m.data, pts[n] + L_PT[2]) for n in ('p0', 'p1', 'p2', 'p3', 'p6', 'p7', 'p8')]
+    out['lane p0 p1 p2 p3 p6 p7 p8'] = [[round(v, 1) for v in q] for q in lane]
+    start = struct.unpack_from('<fff', m.data, m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0])
+
+    def seg_dist(a, b):
+        ax, ay, bx, by = a[0], a[1], b[0], b[1]
+        k = max(0.0, min(1.0, ((start[0] - ax) * (bx - ax) + (start[1] - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+        return math.dist((ax + (bx - ax) * k, ay + (by - ay) * k), start[:2]), a[2] + (b[2] - a[2]) * k - start[2]
+    near = min(seg_dist(a, b) for a, b in zip(lane, lane[1:]))
+    out['lane passes the start at (wu sideways, wu above)'] = [round(near[0], 1), round(near[1], 1)]
+    vnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 0xC)) or '') for e in m.follow_all(base, [L_VPAL[0]], [L_VPAL[1]], 'all')]
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '') for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    length = sum(math.dist(a, b) for a, b in zip(lane, lane[1:]))
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        if name in L_FORKS:
+            cell = m.follow_all(sq, [ew.CELL_BLOCKS[0]], [ew.CELL_ES], 'all')[0]
+            sp = m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')[0]
+            q = struct.unpack_from('<fff', m.data, sp + 0x14)
+            pilot = [cnames[_i16(m, e + ew.CELL_IDX)] for e in m.follow_all(cell, [ew.CELL_CHARS], [ew.CELL_ARR_ES], 'all')]
+            out[name] = '%d x %s in %s, script %s (#%d), seat %d, at (%.0f, %.0f, %.0f), one round %.0f wu' % (
+                _i16(m, cell + ew.CELL_COUNT), '/'.join(pilot), vnames[_i16(m, cell + L_CELL_VEHICLE)],
+                m.resolve_stringid(m.u32(cell + L_CELL_SCRIPT)), _i16(m, cell + L_CELL_SCRIPT_IDX),
+                _i16(m, sp + L_SP_SEAT), q[0], q[1], q[2], math.dist(q, lane[0]) + length)
+    for k2, v in out.items():
+        print('   read back %-48s %s' % (k2, json.dumps(v)))
+    return out
+
+
 def by_leaf(m, cls, leaf):
     """Full path of the one tag of `cls` whose basename is `leaf`."""
     hits = [pth for pth, _b in m.find_tags(cls, '*') if _leaf(pth) == leaf]
@@ -1449,7 +1756,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'h3': (stage_h3, 'Halo 3, The Covenant: test 6 with the card\'s values'),
          'rof': (stage_rof, 'Halo: Reach, ONI: Sword Base again: tests 2b (countable rates), 8 again, 9'),
          'arena': (stage_arena, 'Halo: Reach, Lone Wolf: test 2c, stations (no allies, enemies that stand still)'),
-         'h4b': (stage_h4b, 'Halo 4, Requiem again: test 7c follow-up (does the gun misfire at all)')}
+         'h4b': (stage_h4b, 'Halo 4, Requiem again: test 7c follow-up (does the gun misfire at all)'),
+         'lead': (stage_lead, 'Halo: Reach, Lone Wolf again: test 6, lead time on Banshees that fly a fixed line')}
 
 
 def observe(argv):
