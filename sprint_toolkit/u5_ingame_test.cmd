@@ -1,10 +1,11 @@
 @echo off
 rem U5 in-game tests (reports\u5_ingame_tests.md): swap a staged test level into MCC and back.
 rem
-rem   u5_ingame_test.cmd reach      Halo: Reach, ONI: Sword Base        tests 1, 2, 6, 7d
+rem   u5_ingame_test.cmd reach      Halo: Reach, ONI: Sword Base        tests 1, 2, 6, 7d, 8
 rem   u5_ingame_test.cmd package    Halo: Reach, The Package, Bravo     test 3 (Engineer)
 rem   u5_ingame_test.cmd h4         Halo 4, Requiem                     tests 5, 7a, 7c
 rem   u5_ingame_test.cmd h2         Halo 2, Quarantine Zone             tests 7b, 4
+rem   u5_ingame_test.cmd h3         Halo 3, The Covenant                test 6
 rem   u5_ingame_test.cmd restore    put back every map that was live before its test
 rem   u5_ingame_test.cmd status     which test copies are live right now
 rem
@@ -22,10 +23,11 @@ if /i "%MODE%"=="reach"   set "REL=haloreach\maps\m20.map"
 if /i "%MODE%"=="package" set "REL=haloreach\maps\m60.map"
 if /i "%MODE%"=="h4"      set "REL=halo4\maps\m020.map"
 if /i "%MODE%"=="h2"      set "REL=halo2\h2_maps_win64_dx11\06b_floodzone.map"
+if /i "%MODE%"=="h3"      set "REL=halo3\maps\100_citadel.map"
 if /i "%MODE%"=="restore" goto restore
 if /i "%MODE%"=="status"  goto status
 if "%REL%"=="" (
-    echo usage: %~nx0 reach^|package^|h4^|h2^|restore^|status
+    echo usage: %~nx0 reach^|package^|h4^|h2^|h3^|restore^|status
     exit /b 1
 )
 
@@ -53,6 +55,7 @@ for %%M in (
     "haloreach\maps\m60.map"
     "halo4\maps\m020.map"
     "halo2\h2_maps_win64_dx11\06b_floodzone.map"
+    "halo3\maps\100_citadel.map"
 ) do call :one "%%~M"
 if "%FAILED%"=="0" (echo Done: restore.) else (echo %FAILED% map^(s^) could not be written - is that level running? Quit to the menu and run restore again.)
 exit /b %FAILED%
@@ -79,6 +82,7 @@ for %%M in (
     "haloreach\maps\m60.map"
     "halo4\maps\m020.map"
     "halo2\h2_maps_win64_dx11\06b_floodzone.map"
+    "halo3\maps\100_citadel.map"
 ) do (
     if exist "%ST%\installed\%%~M.txt" (
         set /p K=<"%ST%\installed\%%~M.txt"

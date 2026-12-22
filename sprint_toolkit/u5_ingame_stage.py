@@ -25,8 +25,22 @@ KIND reach -- Halo: Reach, ONI: Sword Base, from the mission start (the Armed te
   TEST 6  Autoaim Leading Maximum Lead Time: Plasma Rifle bolt keeps its 1.0, the Plasma
           Repeater's is set to 0, both bolts slowed to the same 12 wu/s; the Concussion Rifle's
           round (ships 0) gets 1.0. The three weapons lie at the start.
+  TEST 8  Plasma Repeater / Heat Per Round (card of 1e35a440): the output of the weapon's own
+          object function heat_generated_per_round, 0.03 a shot, is halved to 0.015. Read off
+          the battery number when the heat is full: 33 shots at least on the shipped gun (battery
+          83 or a little lower), 67 at least with the edit (66 or lower).
   aids    god shield, run x2, Kat's Magnum harmless, a x1000 Shotgun at the start (the DMR and
           the Assault Rifle stay as shipped: they are the measuring tools)
+
+KIND h3 -- Halo 3, The Covenant (100), from the mission start (the fight on the beach)
+  TEST 6  Autoaim Leading Maximum Lead Time, in the game the card session named, with the card's
+          values (1c30c2db: +0.5 a pick, ceiling 1.0, 2.0 for explosive weapons):
+            Plasma Rifle bolt        keeps its 1.0   } the pair: both bolts slowed to 12 wu/s,
+            Brute Plasma Rifle bolt  1.0 -> 0        } so the only difference is the lead time
+            Rocket Launcher rocket   0 -> 2.0  (the explosive ceiling)
+            Brute Shot grenade       0 -> 1.0
+          all four weapons lie at the start
+  aids    god shield, run x2, a x1000 SMG at the start
 
 KIND package -- Halo: Reach, The Package, RALLY POINT BRAVO (the lab defence in the ice cave: the
 only place in Reach where the Engineer is loaded from a start point; it is in a late designer
@@ -193,6 +207,7 @@ R_MAGNUM_BULLET = _p(RW, 'pistol', 'magnum', 'projectiles', 'magnum_bullet')
 R_RECHARGE_FACTOR = 100.0
 R_BODY_FACTOR = 10.0
 R_BOLT_SPEED = 12.0
+R_HEAT_FUNCTION, R_HEAT_FACTOR = 'heat_generated_per_round', 0.5
 #: (character, weapon) dealt to the cells that natively hold Elites, in this order
 R_ELITE_CASES = ((R_ELITE, R_NEEDLER), (R_OFFICER, R_NEEDLER), (R_ULTRA, R_NEEDLER),
                  (R_ELITE, R_NEEDLE_RIFLE), (R_OFFICER, R_NEEDLE_RIFLE), (R_ULTRA, R_NEEDLE_RIFLE))
@@ -309,6 +324,16 @@ def stage_reach(check=False):
     F.put('proj', R_PR_BOLT, 'Autoaim Leading Maximum Lead Time', scale=1.0, note='TEST 6: kept')
     F.put('proj', R_CONC_ROUND, 'Autoaim Leading Maximum Lead Time', value=1.0,
           note='TEST 6: Concussion Rifle round, ships 0')
+
+    # ---- TEST 8: the Plasma Repeater's heat, through the weapon's own object function ----
+    wplug = F.reg.get('weap')
+    hrows = hp.scale_function_output(m, R_GAME, 'weap', R_REPEATER, wplug, R_HEAT_FUNCTION, 'mul', R_HEAT_FACTOR)
+    if not hrows or not all(r.get('ok') for r in hrows):
+        raise SystemExit('the heat function was not written: %s' % hrows)
+    for r in hrows:
+        rep.append({'tag': r['tag'], 'field': 'function ' + R_HEAT_FUNCTION + ' (both output bounds)',
+                    'old': round(r['old'], 6), 'new': round(r['new'], 6),
+                    'note': 'TEST 8: half the heat a shot (the card writes x0.8 a pick)'})
 
     # ---- the scenario: Grunt Ultra into the palette, the cells dealt ----
     base = hp._scnr_base(m)
@@ -471,6 +496,10 @@ def check_reach(dst):
     for pth in (R_PR_BOLT, R_REP_BOLT, R_CONC_ROUND):
         out[_leaf(pth)] = {f: F.get('proj', pth, f)[0] for f in
                            ('Initial Velocity', 'Final Velocity', 'Autoaim Leading Maximum Lead Time')}
+    out['plasma_repeater ' + R_HEAT_FUNCTION] = [
+        {'lower': round(lo, 6), 'upper': round(hi, 6)}
+        for _leaf2, lo, hi, _off in hp.function_outputs(m, R_GAME, 'weap', R_REPEATER, F.reg.get('weap'),
+                                                        R_HEAT_FUNCTION)]
     for k, v in out.items():
         print('   read back %-26s %s' % (k, json.dumps(v)))
     return out
@@ -783,10 +812,80 @@ def check_h2(dst):
     return out
 
 
-KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6 and 7d'),
+# --------------------------------------------------------------------------------------------
+# Halo 3, The Covenant
+# --------------------------------------------------------------------------------------------
+H3_GAME, H3_LEVEL = 'Halo 3', '100'
+H3W = _p('objects', 'weapons')
+H3_PR = _p(H3W, 'rifle', 'plasma_rifle', 'plasma_rifle')
+H3_PR_RED = _p(H3W, 'rifle', 'plasma_rifle_red', 'plasma_rifle_red')
+H3_ROCKET = _p(H3W, 'support_high', 'rocket_launcher', 'rocket_launcher')
+H3_BRUTE_SHOT = _p(H3W, 'support_low', 'brute_shot', 'brute_shot')
+H3_PR_BOLT = _p(H3W, 'rifle', 'plasma_rifle', 'projectiles', 'plasma_rifle_bolt')
+H3_RED_BOLT = _p(H3W, 'rifle', 'plasma_rifle_red', 'projectiles', 'plasma_rifle_red')
+H3_ROCKET_PROJ = _p(H3W, 'support_high', 'rocket_launcher', 'projectiles', 'rocket')
+H3_GRENADE_PROJ = _p(H3W, 'support_low', 'brute_shot', 'projectiles', 'grenade', 'grenade')
+H3_BOLT_SPEED = 12.0
+H3_LEAD = 'Autoaim Leading Maximum Lead Time'
+
+
+def stage_h3(check=False):
+    src, dst, _live = paths('h3', H3_GAME, H3_LEVEL)
+    if check:
+        return dst, check_h3(dst)
+    print('## %s %s <- %s' % (H3_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    import h3_armed_test as T
+    m = open_quiet(dst, H3_GAME)
+    F = Fields(m, H3_GAME)
+    for bolt in (H3_PR_BOLT, H3_RED_BOLT):
+        for f in ('Initial Velocity', 'Final Velocity'):
+            F.put('proj', bolt, f, value=H3_BOLT_SPEED, note='TEST 6: both bolts the same slow speed')
+    F.put('proj', H3_PR_BOLT, H3_LEAD, scale=1.0, note='TEST 6: Plasma Rifle, kept')
+    F.put('proj', H3_RED_BOLT, H3_LEAD, value=0.0, note='TEST 6: Brute Plasma Rifle = no lead time')
+    F.put('proj', H3_ROCKET_PROJ, H3_LEAD, value=2.0, note='TEST 6: four picks, the explosive ceiling')
+    F.put('proj', H3_GRENADE_PROJ, H3_LEAD, value=1.0, note='TEST 6: two picks')
+    # the aids of the Halo 3 test rig, with the SMG as the cheat (no squad of 100 carries it) and
+    # every weapon placed in ONE call, so they ring the marker instead of lying on each other
+    aid = []
+    T.CHEAT_WEAPON, T.CHEAT_DAMAGE = 'no profile weapon', SG.H3_CHEAT[1]
+    T.god_and_cheat(m, aid)
+    aid = [a.replace('carbine_slug', 'smg_bullet') for a in aid]
+    placed = [SG.H3_CHEAT[0], H3_PR, H3_PR_RED, H3_ROCKET, H3_BRUTE_SHOT]
+    for r in hp._apply_spawn_weapons_h3(m, H3_GAME, {'groups': [placed]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in F.rows:
+        print('   %-24s %-36s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_h3(dst)
+    log({'event': 'staged', 'kind': 'h3', 'game': H3_GAME, 'level': '100 The Covenant', 'map': dst,
+         'baseline': src, 'writes': F.rows, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_h3(dst):
+    m = open_quiet(dst, H3_GAME, readonly=True)
+    F = Fields(m, H3_GAME)
+    out = {}
+    for pth in (H3_PR_BOLT, H3_RED_BOLT, H3_ROCKET_PROJ, H3_GRENADE_PROJ):
+        out[pth.split('weapons' + B)[-1]] = {f: F.get('proj', pth, f)[0] for f in
+                                              ('Initial Velocity', 'Final Velocity', H3_LEAD)}
+    for w in (H3_PR, H3_PR_RED, H3_ROCKET, H3_BRUTE_SHOT):
+        out[_leaf(w)] = {f: round(F.get('weap', w, f)[0], 4) for f in ('Autoaim Angle', 'Autoaim Range')}
+    for k, v in out.items():
+        print('   read back %-58s %s' % (k, json.dumps(v)))
+    return out
+
+
+KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
-         'h2': (stage_h2, 'Halo 2, Quarantine Zone: tests 7b and 4')}
+         'h2': (stage_h2, 'Halo 2, Quarantine Zone: tests 7b and 4'),
+         'h3': (stage_h3, 'Halo 3, The Covenant: test 6 with the card\'s values')}
 
 
 def observe(argv):

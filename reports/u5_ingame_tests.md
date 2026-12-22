@@ -8,10 +8,13 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 
 | Boot | Level | Start | Tests | State |
 |---|---|---|---|---|
-| `reach` | Halo: Reach, ONI: Sword Base | mission start | 1, 2, 6, 7d | live since 2026-12-22, not played yet |
+| `reach` | Halo: Reach, ONI: Sword Base | mission start | 1, 2, 6, 7d, 8 | first build live since 2026-12-22 09:15 and being played at 09:51 (the map was locked); rebuilt at 09:50 with test 8's edit, to be installed when the level is left |
 | `package` | Halo: Reach, The Package | Rally Point Bravo | 3 | staged |
 | `h4` | Halo 4, Requiem | mission start | 5, 7a, 7c | staged |
 | `h2` | Halo 2, Quarantine Zone | mission start | 7b, 4 | staged |
+| `h3` | Halo 3, The Covenant | mission start | 6 | staged |
+
+Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db).
 
 Why these levels: ONI: Sword Base is the proven Reach test level (every Elite rank and the Grunt Ultra are loaded from its first zone set). The Engineer is loaded on no Reach level at the mission start: it sits in a late designer zone on all eight missions that hold its tag, and The Package's second rally point is the one start whose zone set holds it. Requiem starts without enemies, so the laser's self-damage can show on an ordinary shield. Quarantine Zone fields two Enforcers in its first fight, so no squad had to be changed.
 
@@ -101,11 +104,20 @@ All three: body 400 (shipped 75 / 125) and shield 60 (shipped 300 from the model
 
 **Question** (item 1). Does `Autoaim Leading Maximum Lead Time` do anything in campaign, with controller and with mouse?
 
-**Staged** (boot `reach`) as a pair instead of one weapon against memory: the Plasma Rifle bolt and the Plasma Repeater bolt both ship 1.0 and near-equal speeds. Both are slowed to 12 wu/s; the Plasma Rifle keeps 1.0, the Plasma Repeater gets 0. The Concussion Rifle's round (ships 0) gets 1.0. All three lie at the start.
+The card behind it since 1c30c2db: +0.5 a pick, ceiling 1.0, 2.0 for the ten explosive weapons, offered only for slow projectiles.
+
+**Staged twice**, each time as a pair instead of one weapon against memory: two bolts that both ship lead time 1.0 at near-equal speeds are slowed to the same 12 wu/s, and one of them loses its lead time. Whatever differs between the two weapons in play is then the lead time.
+
+| Boot | Keeps 1.0 | Set to 0 | Ships 0, given a card value |
+|---|---|---|---|
+| `h3` (the game the card session named) | Plasma Rifle | Brute Plasma Rifle | Rocket Launcher 2.0 (the explosive ceiling), Brute Shot 1.0 |
+| `reach` | Plasma Rifle | Plasma Repeater | Concussion Rifle 1.0 |
+
+Autoaim ranges, for the distance to test at: Plasma Rifle and Brute Plasma Rifle 12 wu, Brute Shot 15, Rocket Launcher 25 (Halo 3); Plasma Rifle 12, Plasma Repeater 15, Concussion Rifle 15 (Reach).
 
 **Seen.** Pending.
 
-**What it means for the card.** Pending.
+**What it means for the card.** Pending. If the pair behaves alike with controller and with mouse, the field does nothing a player can see and the card has no use in that game; if the bolts with 1.0 go ahead of a strafing target and the others do not, the card works and the rocket at 2.0 shows whether it works on a weapon that shipped 0.
 
 ## Test 7. Quick looks at what was changed without a boot
 
@@ -138,6 +150,24 @@ All three: body 400 (shipped 75 / 125) and shield 60 (shipped 300 from the model
 **Staged.** White Grunts (Ultras) stand in the first fight.
 
 **Seen.** Pending.
+
+## Test 8. Plasma Repeater / Heat Per Round in Reach (added 2026-12-22)
+
+**Question** (item 35, card of 1e35a440). The Reach Plasma Repeater's per-round heat is 0 and the heat comes from the weapon's own object function `heat_generated_per_round` (0.03 a shot). The card scales that function's output, 0.8 a pick. Does the gun then take visibly more shots to reach full heat?
+
+**Staged** (boot `reach`, second build). Both output bounds 0.03 to 0.015: half the heat a shot, written with the card's own helper (`halo_patch.scale_function_output`). The Plasma Repeater lies at the start with a full battery; it uses 0.5 % of battery a shot, so the battery number at the moment the heat is full counts the shots:
+
+| | Shots to full heat | Battery reading |
+|---|---|---|
+| shipped (0.03) | 33 at least (heat also drains while firing: 0.033 a second) | 83 or a little lower |
+| staged (0.015), if the edit works | 67 at least | 66 or lower |
+| staged, if the edit does nothing | as shipped | 83 or a little lower |
+
+The first build, the one being played when the request came, has the shipped function: its reading is the measured reference.
+
+**Seen.** Pending.
+
+**What it means for the card.** Pending.
 
 ## The answers, one line each
 
