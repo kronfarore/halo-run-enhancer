@@ -130,6 +130,12 @@ PORT = {
                     'rail_charge': 'rail_charge',
                     'left_hand': 'left_hand', 'left_hand_elite': 'left_hand_elite'},
         'marker_copies': {'muzzle_flash': ('primary_trigger', (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))},
+        # C5 RULE (Halo 4's shot marker can sit INSIDE the bore): primary_trigger at JMS x 24.55, the gun's front at 26.46
+        # (h2_fp_marker_pose: the front 1 cm centred 0.55 cm above it) -> 1.9 cm forward to the tip, world and FP; the
+        # flash and the muzzle light are drawn there (the firing effect / light attachment name primary_trigger). No blind
+        # lift up or down (C6): calibrated in game
+        'marker_offsets': {'primary_trigger': ((0.019, 0.0, 0.0), (0.019, 0.0, 0.0)),
+                           'muzzle_flash': ((0.019, 0.0, 0.0), (0.019, 0.0, 0.0))},
         'muzzle_drop': 0.0,
         'ground_point': {'rot': (0.7071068883, -1.8e-09, -7.42e-08, -0.7071067095)},   # the SMG's
         'render': ['railgun', r'railgun\fp_railgun'],
@@ -341,6 +347,10 @@ PORT = {
             (WP, 'magnetism range', '', 0, 1, 25.0),
             # the FP position lives in fp_anims model_offset (the DMR's rule): the weapon field 0
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
+            # THE SHOT START (C2 / C5 RULE, from the start): the barrel's first person offset at the TIP -- the posed
+            # primary_trigger (h2_fp_marker_pose, model_offset 0, both species, idle) after the 1.9 cm move (step 1):
+            # view 0.375 / -0.037 / -0.020 (the RL's 0 / -0.1 / 0). Re-measure after every FP move
+            (WP, 'first person offset', 'barrels', 0, 0, [0.375, -0.037, -0.020]),
             # THE SLUG (the Plasma Launcher bolt's clone): Halo 4's 100 wu/s flat, no gravity -- C6's SLOW LAUNCH from the
             # start (the trail begins at the projectile's position after its first update: 3.3 wu out at 100 wu/s, next to
             # the crosshair): 6 wu/s, full speed within 0.4 wu. Range: Halo 4's 0 = unset -> the RL's 175 (the yardstick's;

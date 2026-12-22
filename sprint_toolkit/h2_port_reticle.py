@@ -90,11 +90,12 @@ def setup(key, section='reticle'):
 
 
 def h4_art(name):
-    """One of the Halo 4 reticle bitmaps, decoded to RGBA."""
-    out = os.path.join(TEMP, 'h4_%s.png' % name)
+    """One of the Halo 4 reticle bitmaps, decoded to RGBA. A `name` with a path (opt-in; the Railgun, C7: its tick is
+    `ui\\cui\\common\\white_pix`, outside the weapon's art folder) is taken from the tags root instead."""
+    out = os.path.join(TEMP, 'h4_%s.png' % name.replace('\\', '_'))
     if not os.path.exists(out):
-        tag = os.path.join(H4EK, 'tags', H4_ART, name + '.bitmap')
-        meta = os.path.join(TEMP, 'h4_%s.xml' % name)
+        tag = os.path.join(H4EK, 'tags', *([name + '.bitmap'] if '\\' in name else [H4_ART, name + '.bitmap']))
+        meta = os.path.join(TEMP, 'h4_%s.xml' % name.replace('\\', '_'))
         subprocess.run([os.path.join(H4EK, 'tool.exe'), 'export-tag-to-xml', tag, meta],
                        cwd=H4EK, capture_output=True, text=True)
         x = open(meta, encoding='utf-8', errors='replace').read()
