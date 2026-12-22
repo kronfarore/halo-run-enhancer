@@ -4067,14 +4067,18 @@
 					]
 				},
 				"Error Angle": {
-					"skip_games": ["Halo 4"],
+					"inverted_only": ["Halo 4"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 4 (`inverted_only`; user, 2026-12-21: 'Approved, inverse step can be +1'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds one degree to each of the three spread bounds per pick. Halo 1 and Halo 2 keep the ordinary card.",
 					"dead_by_value": {"Halo 4": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread",
 					"tag": { "Halo 1": "weap weapons\\shotgun\\shotgun", "Halo 2": "weap objects\\weapons\\rifle\\shotgun\\shotgun", "Halo 4": "weap objects\\weapons\\rifle\\storm_shotgun\\storm_shotgun" },
 					"targets": [
-						{ "step": "*0.8", "field": "Minimum Error", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "nth": { "Halo 1": 0, "Halo 2": 1, "Halo Reach": 0 }, "group": "Error Angle", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Error Angle", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "nth": { "Halo 1": 0, "Halo 2": 1, "Halo Reach": 0 }, "group": "Error Angle", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Error Angle Max", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "nth": { "Halo 1": 0, "Halo 2": 1, "Halo Reach": 0 }, "group": "Error Angle", "easier_when": "decreased" }
+						{ "step": "*0.8", "field": "Minimum Error", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "nth": { "Halo 1": 0, "Halo 2": 1, "Halo Reach": 0 }, "group": "Error Angle", "easier_when": "decreased", "skip_games": ["Halo 4"] },
+						{ "step": "*0.8", "field": "Error Angle", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "nth": { "Halo 1": 0, "Halo 2": 1, "Halo Reach": 0 }, "group": "Error Angle", "easier_when": "decreased", "skip_games": ["Halo 4"] },
+						{ "step": "*0.8", "field": "Error Angle Max", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "nth": { "Halo 1": 0, "Halo 2": 1, "Halo Reach": 0 }, "group": "Error Angle", "easier_when": "decreased", "skip_games": ["Halo 4"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 4"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 4"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle Max", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 4"] }
 					],
 					"game": ["Halo 1", "Halo 2", "Halo 4"]
 				}
@@ -6552,16 +6556,16 @@
 					]
 				},
 				"Error Angle": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"inverted_only": ["Halo 1"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 1 (`inverted_only`; user, 2026-12-21: 'Approved, inverse step can be +1'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds one degree to each of the three spread bounds per pick.",
 					"dead_by_value": {"Halo 1": "[Minimum Error] *0.8 on 0.0; [Error Angle] *0.8 on 0.0; [Error Angle Max] *0.8 on 0.0"},
 					"desc": "Weapon Spread",
 					"game": ["Halo 1"],
 					"tag": { "Halo 1": "weap weapons\\sentinel beam\\sentinel beam" },
 					"targets": [
-						{ "step": "*0.8", "field": "Minimum Error", "block": "Triggers", "nth": 0, "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Error Angle", "block": "Triggers", "nth": 0, "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Error Angle Max", "block": "Triggers", "nth": 0, "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 1"] }
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Minimum Error", "block": "Triggers", "nth": 0, "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 1"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle", "block": "Triggers", "nth": 0, "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 1"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Error Angle Max", "block": "Triggers", "nth": 0, "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 1"] }
 					]
 				}
 			},
