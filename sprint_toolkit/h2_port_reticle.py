@@ -93,6 +93,11 @@ def h4_art(name):
     """One of the Halo 4 reticle bitmaps, decoded to RGBA. A `name` with a path (opt-in; the Railgun, C7: its tick is
     `ui\\cui\\common\\white_pix`, outside the weapon's art folder) is taken from the tags root instead."""
     out = os.path.join(TEMP, 'h4_%s.png' % name.replace('\\', '_'))
+    if '\\' in name:
+        # a path name decodes through h4_tags (the Railgun's boot 1: 'the crosshair is missing a single line at the
+        # bottom' -- white_pix is ONE a8r8g8b8 pixel, which h4_bitmap.py read as transparent)
+        import h4_tags
+        return h4_tags.bitmap_images(name + '.bitmap')[0].convert('RGBA')
     if not os.path.exists(out):
         tag = os.path.join(H4EK, 'tags', *([name + '.bitmap'] if '\\' in name else [H4_ART, name + '.bitmap']))
         meta = os.path.join(TEMP, 'h4_%s.xml' % name.replace('\\', '_'))
