@@ -1,0 +1,9 @@
+{
+ "ported": "Railgun",
+ "source": "Halo 4",
+ "target": "Halo 2",
+ "donor": "Rocket Launcher",
+ "hops": [["Rocket Launcher", "Rocket Launcher", "Halo 4", "Halo 2"]],
+ "note": "One ratio (user 4a 2026-12-22: the Rocket ratio per part -- the slug by the rocket's impact 150/200, the blast by its explosion 200/240): every row lives in ports_h2/railgun.py catalog.extra_rows; this table only names the entry.",
+ "rows": []
+}

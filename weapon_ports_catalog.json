@@ -15488,6 +15488,129 @@
    "anims": {
     "reload": 0.837209
    }
+  },
+  {
+   "weapon": "Railgun",
+   "source": "Halo 4",
+   "donor": "Rocket Launcher",
+   "default_on": true,
+   "desc": "Halo 4's Railgun carried into Halo 2 with its own model, textures, sounds, crosshair and its own Halo 4 first-person animations for both species: hold the trigger to charge for 0.75 s and release to fire (held 1.5 s more, it fires by itself); the slug sticks and bursts. Balanced through the Rocket Launcher.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\railgun\\railgun",
+     "field": "Rounds Loaded Maximum",
+     "block": "Magazines",
+     "value": 1,
+     "card": "Ammo Loaded",
+     "original": 1,
+     "note": "1 x 2 / 2 = 1 (= Halo 4's; the total derives from it)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\railgun\\railgun",
+     "field": "Rounds Inventory Maximum",
+     "block": "Magazines",
+     "value": 7,
+     "card": "Ammo Inventory",
+     "original": 5,
+     "note": "6 x 8 / 6 = 8 total, 1 loaded"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\railgun\\railgun",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 18.75,
+     "card": "Autoaim",
+     "original": 25.0,
+     "note": "Halo 4's mode-block 25 x 45 / 60 (the rockets)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 90.0,
+     "card": "Projectile Damage",
+     "original": 120.0,
+     "note": "120 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 90.0,
+     "card": "Projectile Damage",
+     "original": 120.0,
+     "note": "120 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 90.0,
+     "card": "Projectile Damage",
+     "original": 120.0,
+     "note": "120 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug_blast",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 150.0,
+     "card": "Explosion Damage",
+     "original": 180.0,
+     "note": "180 x 200 / 240 (the rockets' explosions)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug_blast",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 150.0,
+     "card": "Explosion Damage",
+     "original": 180.0,
+     "note": "180 x 200 / 240"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug_blast",
+     "field": "Radius",
+     "block": null,
+     "value": 0.44,
+     "card": "Explosion Radius",
+     "original": 0.55,
+     "note": "0.55 x 0.8 (the outer ratio 2 / 2.5 on both ends)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug_blast",
+     "field": "Radius Max",
+     "block": null,
+     "value": 0.8,
+     "card": "Explosion Radius",
+     "original": 1.0,
+     "note": "1.0 x 2 / 2.5"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\railgun\\railgun",
+     "field": "Rounds Total Maximum",
+     "block": "Magazines",
+     "value": 8.0,
+     "card": "Magazine",
+     "original": null,
+     "note": "derived from Rounds Inventory Maximum + Rounds Loaded Maximum"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\support_high\\fp_railgun\\fp_railgun",
+   "anims": {
+    "reload": 1.293103
+   }
   }
  ],
  "Halo 3: ODST": [

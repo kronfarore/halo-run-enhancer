@@ -704,6 +704,44 @@ PORT = {
         'weapon': WP,
     },
 
+    # make_port_catalog_h2.py railgun: the BALANCED rows (user 4a 2026-12-22: the ROCKET ratio per part), over an EMPTY table
+    # (balance_Railgun_Halo4_to_Halo2.json; C3-C6's way). x H2 rocket / H4 rocket: the hit 120 x 150/200 = 90, the blast 180 x
+    # 200/240 = 150, its radius 0.55 / 1.0 x0.8 (the outer ratio 2/2.5 on both: the inner 1/0.9 would invert the pair) =
+    # 0.44 / 0.8; recovery 0.6 x 0.8/0.8 (no row); magazine 1 x 2/2 (no row), ammo 4 x 4/4 (no row) and 6 x 8/6 = 8 total
+    # (inventory 8 - 1 = 7; Original 5); slug speed 100 x 20/20 (no row); autoaim range 25 x 45/60 = 18.75; magnetism / error:
+    # no ratio (the H2 rocket's 0); reload: the H2 rocket's 5.0 s (its tag; the FP graph has no reload field) / Halo 4's
+    # rocket reload 116 fr = 3.53 s against the port's 82-frame reload = x1.293 on every reload animation
+    'catalog': {
+        'table': 'balance_Railgun_Halo4_to_Halo2.json',
+        'weapon_tag': RG + r'\railgun',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': RG + r'\railgun', 'field': f, 'block': blk, 'value': v, 'card': card,
+              'original': o, **({'nth': nth} if nth else {}), 'note': note}
+             for f, blk, nth, v, o, card, note in (
+                ('Rounds Loaded Maximum', 'Magazines', 0, 1, 1, 'Ammo Loaded', "1 x 2 / 2 = 1 (= Halo 4's; the total derives from it)"),
+                ('Rounds Inventory Maximum', 'Magazines', 0, 7, 5, 'Ammo Inventory', '6 x 8 / 6 = 8 total, 1 loaded'),
+                ('Autoaim Range', None, 0, 18.75, 25.0, 'Autoaim', "Halo 4's mode-block 25 x 45 / 60 (the rockets)"))]
+            + [{'class': 'jpt!', 'tag': DM + r'\railgun_slug', 'field': f, 'block': None, 'value': 90.0,
+                'card': 'Projectile Damage', 'original': 120.0, 'note': '120 x 150 / 200 (the rockets\' impacts)'}
+               for f in ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max')]
+            + [{'class': 'jpt!', 'tag': DM + r'\railgun_slug_blast', 'field': f, 'block': None, 'value': v,
+                'card': card, 'original': o, 'note': note}
+               for f, v, o, card, note in (
+                ('Damage Upper Bound', 150.0, 180.0, 'Explosion Damage', "180 x 200 / 240 (the rockets' explosions)"),
+                ('Damage Upper Bound Max', 150.0, 180.0, 'Explosion Damage', "180 x 200 / 240"),
+                ('Radius', 0.44, 0.55, 'Explosion Radius', '0.55 x 0.8 (the outer ratio 2 / 2.5 on both ends)'),
+                ('Radius Max', 0.8, 1.0, 'Explosion Radius', '1.0 x 2 / 2.5'))]),
+        'fp_animations': r'objects\characters\*\fp\weapons\support_high\fp_railgun\fp_railgun',
+        # built at Halo 4's own 82 frames; the ratio's reload = the H2 rocket's 5.0 s x 82 / 116 = 3.53 s
+        'reload_mult': round(5.0 * 30 / 116.0, 6),
+        # FIRE RULE: one round a magazine (every shot reloads); the 0.6 s recovery = 18 ticks exactly -> k 1 (no row)
+        'desc': ("Halo 4's Railgun carried into Halo 2 with its own model, textures, sounds, crosshair and its own Halo 4 "
+                 "first-person animations for both species: hold the trigger to charge for 0.75 s and release to fire "
+                 "(held 1.5 s more, it fires by itself); the slug sticks and bursts. Balanced through the Rocket Launcher."),
+    },
+
     # step 4b -- port_field_audit.py --port h2:railgun: Halo 4's railgun (_pve) against Halo 4's ROCKET LAUNCHER (the yardstick's
     # twin), the port's tags against Halo 2's rocket ones (the slug: its clone is the Plasma Launcher bolt, its yardstick the
     # rocket) -- the slug's HIT here, its BLAST in `field_audit_blast`
