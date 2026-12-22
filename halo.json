@@ -21840,25 +21840,23 @@
 					]
 				},
 				"Special-Fire Chance": {
-					"skip_games": ["Halo Reach"],
-					"dead_by_value": {"Halo Reach": "[Special-Fire Chance] *1.2 on 0.0"},
+					"note": "Every element of Weapons Properties is written (index all; user, 2026-12-21): the Reach Jackal's first element holds 0 and its chance (0.2) sits on another, so the card read as dead there.",
 					"color": "aggressive",
 					"desc": "Special-Fire Chance",
 					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
 					"split_from": "Special-Case Firing",
 					"targets": [
-						{ "step": "*1.2", "field": "Special-Fire Chance", "block": { "Halo 1": null, "Halo 2": "Weapons Properties" }, "min": 0, "max": 1, "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Special-Fire Chance", "block": { "Halo 1": null, "Halo 2": "Weapons Properties" }, "index": { "Halo 1": 0, "Halo 2": "all" }, "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Special-Fire Delay": {
-					"skip_games": ["Halo Reach"],
-					"dead_by_value": {"Halo Reach": "[Special-Fire Delay] *0.8 on 0.0"},
+					"note": "Every element of Weapons Properties is written (index all; user, 2026-12-21): the Reach Jackal's first element holds 0 and its delay (10 s) sits on another, so the card read as dead there.",
 					"color": "aggressive",
 					"desc": "Special-Fire Delay",
 					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
 					"split_from": "Special-Case Firing",
 					"targets": [
-						{ "step": "*0.8", "field": "Special-Fire Delay", "block": { "Halo 1": null, "Halo 2": "Weapons Properties" }, "harder_when": "decreased" }
+						{ "step": "*0.8", "field": "Special-Fire Delay", "block": { "Halo 1": null, "Halo 2": "Weapons Properties" }, "index": { "Halo 1": 0, "Halo 2": "all" }, "harder_when": "decreased" }
 					]
 				},
 				"Weapon Damage Modifier": {
