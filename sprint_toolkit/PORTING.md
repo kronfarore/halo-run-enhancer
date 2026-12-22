@@ -4549,6 +4549,9 @@ Brute / Drone / Flood at share 1, Elite trade, the Arbiter's hand). Every point 
 * SOUNDS: h4_bank from spread_gun_player into the seed's 8 slots; the gun's sounds -2 dB (user); port_volume
   'Scattershot' 0.19 (entries -5.19 / -3.19 dB, headroom 3.19 dB); KEEP the Shotgun's ammo pickup.
 * TRAP: `timeout N python ...` in Git Bash runs the Windows Store python alias -- every line of output lost, rc 0.
+* REWORK 2026-12-22 (user, after the Binary Rifle's find): THE MUZZLE LIGHT still cast the stock Shotgun's pale yellow (0.96,
+  0.91, 0.69) -> Halo 4's own fx\muzzle_flash.cheap_light colour (1, 0.122, 0), diffuse + specular upper bound; read back,
+  the other 109 values unchanged. Not booted (user: 'no boot needed').
 
 ### Halo 2: the Binary Rifle, wave C6 (2026-12-20 / 12-21) -- the Halo 4 route's first sniper: a beam that must start at the muzzle, a reticle pair, a plate drawn from the pickup glyph
 

@@ -517,6 +517,11 @@ PORT = {
             # C4 boot 1 from the start: the fuel rod glow clone's GREEN emissive -> orange, emissive power 5 -> 8
             (SS + r'\shaders\scattershot_glow.shader', 'const color', 'parameters', 2, 0, list(ORANGE)),
             (SS + r'\shaders\scattershot_glow.shader', 'const value', 'parameters', 4, 0, 8.0),
+            # THE MUZZLE LIGHT (rework 2026-12-22, user: 'change the Scattershot light the same way, no boot needed' -- the
+            # Binary Rifle's C6 find: a cloned light is in no audit): the shotgun's pale yellow (0.96, 0.91, 0.69) -> Halo
+            # 4's own firing light (fx\muzzle_flash.cheap_light `color`: BGRA 00 1f ff ff = (1, 0.122, 0)). NOT booted
+            (FX + r'\scattershot_muzzle_flash.light', 'diffuse upper bound', '', 0, 0, [1.0, 0.122, 0.0]),
+            (FX + r'\scattershot_muzzle_flash.light', 'specular upper bound', '', 0, 0, [1.0, 0.122, 0.0]),
             # the super detonation's flare: the needler's pink-white (1, 0.81, 1) -> orange-white
             (FX + r'\scattershot_super_detonation.lens_flare', 'color', 'reflections', 0, 0, [1.0, 0.7, 0.4]),
         ],

@@ -2346,6 +2346,10 @@ INDEX flexed (~86 deg over frames 16-19, never returned: Halo 4 blends the next 
 in BOTH species, not reported in game; offered, not changed. TRAP (this re-check): `--stage-built` on a level another
 session had BUILT staged it -- The Great Journey was staged and restored at once (SHA-1 identical); list port_test first.
 
+**Rework 2026-12-22 (rule 2b), the muzzle light C6 found:** the cloned light still cast the stock Shotgun's pale yellow -> Halo
+4's own muzzle_flash.cheap_light colour (1, 0.122, 0) (user: 'the same way, no boot needed': NOT booted; read back, nothing
+else changed). Ships with the batched rebuild.
+
 ## C6: what the Binary Rifle taught (2026-12-20 / 12-21, Step 14 alone, the Halo 4 route's first sniper, DONE) -- for the Halo 4 ports after it
 
 Halo 4's Binary Rifle is a complete Halo 2 port: `ports_h2/binary_rifle.py`. Tested in game, CLASSIC, 6 boots: Outskirts
