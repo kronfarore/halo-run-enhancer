@@ -1445,16 +1445,16 @@
 					]
 				},
 				"Ramp Up": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"inverted_only": ["Halo 2"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 2 (`inverted_only`; user, 2026-12-21: 'Approved, we can set inversed steps as +1'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds one second of spin-up and one of wind-down per pick.",
 					"dead_by_value": {"Halo 2": "[Acceleration Time] *0.8 on 0.0; [Deceleration Time] *0.8 on 0.0"},
 					"desc": "How long the weapon takes to spin up to full rate, and to wind back down.",
 					"debug_desc": "`Acceleration Time` is how long the weapon takes to reach its full rate of fire, `Deceleration Time` how long it takes to wind back down. Per barrel.\n\nNo card clamps Deceleration against Acceleration any more -- the constraint was removed on 2026-08-26 for retesting. The reasoning behind it was that guns spin up slowly and spin down fast, which holds for the plasma rifle, brute plasma rifle and needler, but is NOT universal: measuring every weapon that sets these fields disproves the stronger claim this text used to make: six weapon-games ship the OPPOSITE. Halo 3 and ODST's machinegun turret and plasma cannon both run 1.25 up / 2.0 down, Reach's plasma launcher 0.7 / 1.0, and Reach's spike rifle 0.0 / 0.2 -- it has no spin-up at all and still takes time to stop.\n\nSo the weapons that ship deceleration above acceleration deliberately carry NO constraint: clamping them would quietly rewrite their vanilla behaviour the first time the card was patched.\n\nAlso note Reach's stringid Rate Of Fire Acceleration/Deceleration fields are dead -- these numeric Time fields are the ones that carry the values.",
 					"game": ["Halo 2"],
 					"tag": { "Halo 2": "weap objects\\weapons\\rifle\\assault_rifle\\assault_rifle" },
 					"targets": [
-						{ "step": "*0.8", "field": "Acceleration Time", "block": "Barrels", "index": "all", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "*0.8", "field": "Deceleration Time", "block": "Barrels", "index": "all", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Acceleration Time", "block": "Barrels", "index": "all", "easier_when": "decreased", "games": ["Halo 2"] },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Deceleration Time", "block": "Barrels", "index": "all", "easier_when": "decreased", "games": ["Halo 2"] }
 					]
 				},
 				"Recoil": {
@@ -13385,16 +13385,16 @@
 					]
 				},
 				"Ramp Up": {
-					"ignore": "yes",
-					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"inverted_only": ["Halo 4"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 4 (`inverted_only`; user, 2026-12-21: 'Approved, we can set inversed steps as +1'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds one second of spin-up and one of wind-down per pick.",
 					"dead_by_value": {"Halo 4": "[Acceleration Time] *0.8 on 0.0; [Deceleration Time] *0.8 on 0.0"},
 					"desc": "How long the weapon takes to spin up to full rate, and to wind back down.",
 					"debug_desc": "`Acceleration Time` is how long the weapon takes to reach its full rate of fire, `Deceleration Time` how long it takes to wind back down. Per barrel.\n\nNo card clamps Deceleration against Acceleration any more -- the constraint was removed on 2026-08-26 for retesting. The reasoning behind it was that guns spin up slowly and spin down fast, which holds for the plasma rifle, brute plasma rifle and needler, but is NOT universal: measuring every weapon that sets these fields disproves the stronger claim this text used to make: six weapon-games ship the OPPOSITE. Halo 3 and ODST's machinegun turret and plasma cannon both run 1.25 up / 2.0 down, Reach's plasma launcher 0.7 / 1.0, and Reach's spike rifle 0.0 / 0.2 -- it has no spin-up at all and still takes time to stop.\n\nSo the weapons that ship deceleration above acceleration deliberately carry NO constraint: clamping them would quietly rewrite their vanilla behaviour the first time the card was patched.\n\nAlso note Reach's stringid Rate Of Fire Acceleration/Deceleration fields are dead -- these numeric Time fields are the ones that carry the values.",
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine",
 					"targets": [
-						{ "step": "*0.8", "field": "Acceleration Time", "block": "Barrels", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Deceleration Time", "block": "Barrels", "easier_when": "decreased" }
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Acceleration Time", "block": "Barrels", "easier_when": "decreased" },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Deceleration Time", "block": "Barrels", "easier_when": "decreased" }
 					]
 				},
 				"Projectiles Per Shot": {
@@ -13891,16 +13891,16 @@
 					]
 				},
 				"Ramp Up": {
-					"ignore": "yes",
-					"note": "Held out (review U5 WP3, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
+					"inverted_only": ["Halo 2"],
+					"note": "Offered only as the inverted half of a Weapon Identity pair in Halo 2 (`inverted_only`; user, 2026-12-21: 'Approved, we can set inversed steps as +1'). There the game ships 0, so the card's own step changes nothing (see dead_by_value); inverted, it adds one second of spin-up and one of wind-down per pick.",
 					"dead_by_value": {"Halo 2": "[Acceleration Time] *0.8 on 0.0; [Deceleration Time] *0.8 on 0.0"},
 					"desc": "How long the weapon takes to spin up to full rate, and to wind back down.",
 					"debug_desc": "`Acceleration Time` is how long the weapon takes to reach its full rate of fire, `Deceleration Time` how long it takes to wind back down. Per barrel.\n\nNo card clamps Deceleration against Acceleration any more -- the constraint was removed on 2026-08-26 for retesting. The reasoning behind it was that guns spin up slowly and spin down fast, which holds for the plasma rifle, brute plasma rifle and needler, but is NOT universal: measuring every weapon that sets these fields disproves the stronger claim this text used to make: six weapon-games ship the OPPOSITE. Halo 3 and ODST's machinegun turret and plasma cannon both run 1.25 up / 2.0 down, Reach's plasma launcher 0.7 / 1.0, and Reach's spike rifle 0.0 / 0.2 -- it has no spin-up at all and still takes time to stop.\n\nSo the weapons that ship deceleration above acceleration deliberately carry NO constraint: clamping them would quietly rewrite their vanilla behaviour the first time the card was patched.\n\nAlso note Reach's stringid Rate Of Fire Acceleration/Deceleration fields are dead -- these numeric Time fields are the ones that carry the values.",
 					"game": ["Halo 2"],
 					"tag": { "Halo 2": "weap objects\\weapons\\rifle\\saw\\saw" },
 					"targets": [
-						{ "step": "*0.8", "field": "Acceleration Time", "block": "Barrels", "index": "all", "games": ["Halo 2"], "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Deceleration Time", "block": "Barrels", "index": "all", "games": ["Halo 2"], "easier_when": "decreased" }
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Acceleration Time", "block": "Barrels", "index": "all", "games": ["Halo 2"], "easier_when": "decreased" },
+						{ "step": "*0.8", "inverse_step": "+1", "field": "Deceleration Time", "block": "Barrels", "index": "all", "games": ["Halo 2"], "easier_when": "decreased" }
 					]
 				},
 				"Recoil": {
