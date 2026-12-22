@@ -63,6 +63,7 @@ YELLOW = (1.0, 0.855, 0.0)
 # the render model's 5 nodes (b_gun root) -> the port's JMS names (`tool render` strips a leading b_)
 GUN = ('gun', 'cover_01', 'bullet', 'cartridge', 'cover_02')
 NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
+from .binary_rifle import DROP     # the Halo 4 FP skeleton less what Halo 2's arms lack (every storm_fp graph's rig)
 
 
 PORT = {
@@ -398,6 +399,170 @@ PORT = {
         'max_growth': 1.25,
         'fit': True,
         'nodes_from_render': True,
+    },
+
+    # step 9 -- h2_port_fp_anims.py kind 'h4' (C1-C6's route): Halo 4's OWN FP animations (the Foundry dump
+    # out\h4_fp\storm_fp_rail_gun.json, Halo 1's C7: 25 animations, 85 bones), the arms RE-SOLVED onto Halo 2's masterchief,
+    # the Dervish at the CHIEF'S wrist with C5's finger_from (C6 RULE: judge the palm, then the digits); C2's pin_base.
+    # SEEDED FROM THE FLAK CANNON (C6 RULE: count the seed's sound slots -- the RL's FP graph has FIVE, Halo 4 cues SIX: ready,
+    # melee, reload_empty, reload_full, posing var1 / var2; the flak cannon's six). Halo 4: fire_2 21 (the charged shot; no
+    # fire_1), overcharged 33 (the charge), idle 99, posing 92 / 110, ready 19, put_away 4, melee_strike_1 33, reload_empty
+    # 81 (primary keyframe 36) / reload_full 58, throw_grenade 43 (frame counts of the frame_event_list). Halo 2 plays
+    # `fire_2` for the charged barrel and `overcharged` while charged (the plasma pistol's, C3 / B6) -- THE CHARGE
+    # ANIMATION reads FULL 0.25 s before the shot (the user's reaction-time rule, Halo 1's C7 boot 4): Halo 4's 33-frame
+    # motion resampled into 0.5 s (16 frames) and its last pose held to 2.5 s (the 0.2 s autofire + 0.75 s charge + 1.5 s
+    # hold: no restart before the discharge). Not reproduced: ready_initial, melee_strike_2 / dash, sprint / jump / land /
+    # fall / acceleration_screens (no Halo 2 slot)
+    'fp_anims': {
+        'model_offset': (0.0, 0.0, 0.0),
+        'kind': 'h4',
+        'pin_base': True,                     # C2 RULE
+        'retarget': {
+            'graph': H4 + SFP + '.model_animation_graph',
+            'render_model': RM,
+            'nodes': dict((n, 'frame ' + n) for n in GUN),
+            'drop_nodes': tuple(DROP),
+        },
+        'chief_arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+        'weapon_nodes': list(GUN),
+        'clear_verify': True,
+        # (the targets of `end_into` first: idle)
+        'map': [('first_person:idle', 'first_person:idle', {'loop': True}),
+                ('first_person:posing:var1', 'first_person:posing:var1', {'loop': True}),
+                ('first_person:posing:var2', 'first_person:posing:var2', {'loop': True}),
+                ('first_person:ready', 'first_person:ready'),
+                ('first_person:put_away', 'first_person:put_away'),
+                ('first_person:fire_2', 'first_person:fire_2'),
+                ('first_person:overcharged', 'first_person:overcharged', {'retime': (0, 16), 'cut': (15, 75)}),
+                ('first_person:reload_empty', 'first_person:reload_empty'),
+                ('first_person:reload_full', 'first_person:reload_full'),
+                # C6 RULE (C5's `cut`): Halo 4's melee return still moves at its last frame (3.2 deg off idle, first write;
+                # the Binary's same 33-frame strike) -> the strike kept through f26, held, bent into idle over 14 frames
+                ('first_person:melee_strike_1', 'first_person:melee_strike_1', {'cut': (26, 40)}),
+                ('first_person:throw_grenade', 'first_person:throw_grenade'),
+                ('first_person:moving', 'first_person:moving'),
+                ('first_person:look', 'first_person:overlays'),
+                ('first_person:look', 'first_person:pitch_and_turn')],
+        'overlay_reference': 'first_person:idle',
+        # C2 RULE (Halo 4 blends, Halo 2 CUTS): h2_fp_anim_seams on the first write, both species alike -- ready 0.96 deg,
+        # reload_full 3.35 deg (its left fingers 70-79 deg), melee 3.23 deg -> eased onto idle f0 (reload_empty 0.27, fire_2
+        # 0.07: no seam). `overcharged` ends in the SHOT (fire_2) or, on an early release, cuts to idle from wherever the
+        # charge stands -- Halo 2 has no blend for a cancelled charge (left)
+        'end_into': dict({a: ('first_person:idle', 0, 8) for a in ('first_person:ready', 'first_person:reload_full')},
+                         **{'first_person:melee_strike_1': ('first_person:idle', 0, 14)}),
+        # Halo 4's FRAME events (its .frame_event_list, read 2026-12-22) and one sound per Halo 4 cue (the SAW's rule); a
+        # cue's several sounds folded into one (C4's `~` in step 10): ready switchto mech + fly @0; reload (both) mech_a @1,
+        # fly_a @30, mech_b @36, fly_b + mech_c @54; posing var1 idle_a @5 + idle_b @50, var2 idle_a @5, idle_b @55, idle_a
+        # @88; melee railgun1_foley_melee @0
+        'source_events': {'cues': {
+            'first_person:ready': [('rg_ready', 0)],
+            'first_person:melee_strike_1': [('rg_melee', 0)],
+            'first_person:reload_empty': [('rg_reload_empty', 1)],
+            # (the Dervish's flak seed has FIVE slots -- no fire_animation: one reload sound for both reloads; Halo 2
+            # plays reload_empty on a 1-round magazine anyway, Halo 1's C7)
+            'first_person:reload_full': [('rg_reload_empty', 1)],
+            'first_person:posing:var1': [('rg_pose1', 5)],
+            'first_person:posing:var2': [('rg_pose2', 5)]}},
+        'drop_ik': ['masterchief'],
+        'clear_sound_ref_flags': True,
+        'weights': {'first_person:posing:var1': 0.5, 'first_person:posing:var2': 0.5},
+        'species': {
+            'masterchief': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+                'source': r'objects\characters\masterchief\fp\weapons\support_high\fp_railgun',
+                'seed': r'objects\characters\masterchief\fp\weapons\support_high\fp_flak_cannon\fp_flak_cannon'},
+            'dervish': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_dervish\dervish_fp_arms.jms',
+                'source': r'objects\characters\dervish\fp\weapons\support_high\fp_railgun',
+                'seed': r'objects\characters\dervish\fp\weapons\support_high\fp_flak_cannon\fp_flak_cannon',
+                # the SAW's three Dervish rules (H2_PORT_PLAN "SAW rework" 1-3), from the start
+                'repose': 'direction',
+                'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
+                                 'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
+                # C6 RULE: the Chief's wrist (no offset), the Elite's l_pinky (a second thumb) along the index
+                'finger_from': {'l_pinky': 'l_index'}},
+        },
+        'weapon_dir': RG + r'\fp_railgun',
+    },
+
+    # step 10 -- h2_port_sounds.py: Halo 4's OWN sounds from MCC's Wwise packages (`h4_bank`), the player bank railgun_player
+    # (Halo 1's C7 events and layers). THE FIRE: play_wea_railgun_player_fire's 5 actions are LAYERS (randoms 0x092245df /
+    # 0x3c95a894 / 0x37bf198d / 0x0c243376 + the single 0x36bb6e1a). THE CHARGE: play_wea_railgun_player_charge (a 3-way
+    # random, 1.3-1.5 s) as the charge loop's START, its last 0.4 s as the loop (Halo 4's charge-loop events ship in no bank:
+    # h4_event_banks). One sound per FP cue (the frame_event_list), several folded (C4's `~`): ready switchto mech + fly @0;
+    # reload mech_a @1, fly_a @30, mech_b @36, fly_b + mech_c @54 (both reloads); posing var1 idle_a @5 + idle_b @50, var2
+    # idle_a @5 + idle_b @55 + idle_a @88. The ammo PICKUP weapon_sync's (C6: own); the drop homing_rifle_player's (C4-C6);
+    # the burst play_wea_railgun_explosion and the whizby (the slug's flight loop) in proj_railgun. Halo 4's stick sound
+    # (needler_bolt_attached) and its flight loop (needler_proj_loop) ship in no bank: the stuck effect's sound SILENT
+    # (rg_silence, the Spartan Laser's 50 ms)
+    'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\railgun_fire.effect',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'railgun'),
+        'audio_key': 'Railgun',
+        'wwise_bank': 'railgun_player',
+        'h4_bank': {
+            'rg_fire': ['obj_092245df', 'obj_3c95a894', 'obj_36bb6e1a', 'obj_37bf198d', 'obj_0c243376'],
+            'rg_fire_lod': ['obj_092245df'],
+            'rg_charge': ['play_wea_railgun_player_charge'],
+            'rg_dryfire': ['play_wea_rail_gun_player_dry_fire'],
+            'rg_ready': ['play_wea_rail_gun_switchto_mech_player', 'play_wea_rail_gun_switchto_fly_player'],
+            'rg_melee': ['play_wea_railgun1_foley_melee_player'],
+            'rg_reload_empty': ['play_wea_rail_gun_reload_mech_a', 'play_wea_rail_gun_reload_fly_a~0.966667',
+                                'play_wea_rail_gun_reload_mech_b~1.166667', 'play_wea_rail_gun_reload_fly_b~1.766667',
+                                'play_wea_rail_gun_reload_mech_c~1.766667'],
+            'rg_pose1': ['play_wea_rail_gun_idle_player_a', 'play_wea_rail_gun_idle_player_b~1.5'],
+            'rg_pose2': ['play_wea_rail_gun_idle_player_a', 'play_wea_rail_gun_idle_player_b~1.666667',
+                         'play_wea_rail_gun_idle_player_a~2.766667'],
+            'rg_ammo': ['play_weapon_ammo_pickup_fallback@weapon_sync'],
+            'rg_drop': ['play_wea_drop_rifle_shotgun_nonplayer@homing_rifle_player'],
+            'rg_flyby': ['play_proj_railgun_whizby@proj_railgun'],
+            'rg_explode': ['play_wea_railgun_explosion@proj_railgun'],
+            'rg_explode_far': ['play_wea_railgun_explosion@proj_railgun']},
+        # the Spartan Laser's silence (a Halo 3 bank entry with no folder = 50 ms of silence)
+        'h3_bank': {'rg_silence': []},
+        'split': {'rg_charge_loop': ('rg_charge', 0.9, 1.3)},
+        'sounds': {'rg_fire': ('rg_fire', 'weapon_fire'), 'rg_fire_lod': ('rg_fire_lod', 'weapon_fire'),
+                   'rg_dryfire': ('rg_dryfire', 'weapon_empty'),
+                   'rg_charge': ('rg_charge', 'weapon_charge'), 'rg_charge_loop': ('rg_charge_loop', 'weapon_charge'),
+                   'rg_ready': ('rg_ready', 'weapon_ready'), 'rg_melee': ('rg_melee', 'weapon_melee'),
+                   'rg_reload_empty': ('rg_reload_empty', 'weapon_reload'),
+                   'rg_pose1': ('rg_pose1', 'weapon_animation'), 'rg_pose2': ('rg_pose2', 'weapon_animation'),
+                   'rg_ammo': ('rg_ammo', 'weapon_ready'),
+                   'rg_drop': ('rg_drop', 'object_impacts'),
+                   'rg_flyby': ('rg_flyby', 'projectile_flyby'),
+                   'rg_explode': ('rg_explode', 'projectile_detonation'),
+                   'rg_explode_far': ('rg_explode_far', 'projectile_detonation'),
+                   'rg_silence': ('rg_silence', 'projectile_impact')},
+        'repoint_fx': [(r'sound\weapons\plasma_launcher_port\pl_fire', 'rg_fire'),
+                       (r'sound\weapons\plasma_launcher_port\pl_fire_lod', 'rg_fire_lod')],
+        # (no zoom: the RL's sniper zoom sounds -> the ready, the Concussion Rifle's / Grenade Launcher's way)
+        'repoint_weapon': [(r'sound\weapons\sniper_rifle\zoom_in', 'rg_ready'),
+                           (r'sound\weapons\sniper_rifle\zoom_out', 'rg_ready'),
+                           (r'sound\weapons\battle_rifle\dryfire', 'rg_dryfire'),
+                           (r'sound\weapons\rocket_launcher\rocket_ammo', 'rg_ammo')],
+        'repoint_tags': [
+            (FX + r'\railgun_detonation.effect', r'sound\weapons\plasma_launcher_port\pl_expl', 'rg_explode'),
+            (FX + r'\railgun_detonation.effect', r'sound\weapons\plasma_launcher_port\pl_expl_far', 'rg_explode_far'),
+            (FX + r'\railgun_detonation_airborne.effect', r'sound\weapons\plasma_launcher_port\pl_expl', 'rg_explode'),
+            (FX + r'\railgun_detonation_airborne.effect', r'sound\weapons\plasma_launcher_port\pl_expl_far', 'rg_explode_far'),
+            (FX + r'\railgun_slug_stuck.effect', r'sound\weapons\plasma_launcher_port\pl_stick', 'rg_silence'),
+            (FX + r'\rg_projectile.sound_looping', r'sound\weapons\plasma_launcher_port\pl_proj', 'rg_flyby'),
+            (FX + r'\rg_charging.sound_looping', r'sound\weapons\plasma_launcher_port\pl_charge', 'rg_charge'),
+            (FX + r'\rg_charging.sound_looping', r'sound\weapons\plasma_launcher_port\pl_charge_loop', 'rg_charge_loop'),
+            (FX + r'\railgun.material_effects', r'sound\weapons\rocket_launcher\rocket_launcher_drop', 'rg_drop'),
+            (FX + r'\railgun.material_effects', r'sound\weapons\rocket_launcher\rocket_launcher_drop_soft', 'rg_drop'),
+            (FX + r'\railgun.material_effects', r'sound\weapons\rocket_launcher\rocket_expl', 'rg_explode')],
+        # the Flak Cannon seed's 6 references (the Dervish's 5: no fire_animation) onto the port's FP sounds
+        'graph_sounds': (('flak_cannon_ready', 'rg_ready'), ('flak_cannon_reload', 'rg_reload_empty'),
+                         ('flak_cannon_posing_var1', 'rg_pose1'), ('flak_cannon_posing_var2', 'rg_pose2'),
+                         ('flak_cannon_melee', 'rg_melee'), ('flak_cannon_fire_animation', 'rg_reload_empty')),
+        'graph_sound_dir': r'sound\weapons\flak_cannon' + '\\',
+        # C6 RULE: Halo 4 fire sounds start at gain -9 (three ports wanted -6 dB against the default -3)
+        'gain': {'rg_fire': -9.0, 'rg_fire_lod': -9.0},
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_railgun_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_railgun_graphs_before_sounds',
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
