@@ -4610,6 +4610,64 @@ Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; 
   type teach sr, Drone / Jackal rifle. Elite, Grunt, Sentinel, Jackal, Brute, Drone, Flood carry / fire; Marine and Elite
   trades. Glass in Outskirts stops the stock Sniper too (Halo 2's): nothing to change.
 
+### Halo 2: the Railgun, wave C7 (2026-12-22 / 12-23) -- the Halo 4 route's first charged single shot: a release that fires, cues full AT the charge, look overlays re-solved
+
+Halo 4's Railgun (`ports_h2/railgun.py`), alone, on the C1-C6 route. Weapon donor Halo 2's ROCKET LAUNCHER (two-handed, a
+magazine 2 -> 1, two barrels, its HUD); Halo 4's trigger `charge-with-magazine` (h2_trigger_barrels --h4: barrel 0 = the
+early release, no projectile; barrel 1 = the slug; charging 0.75 s, held 1.5 s _pve, then the overcharged discharge) -> the
+BOLTSHOT's latch-autofire charge on a magazine (C3): primary barrel -1 (a tap fires nothing), secondary barrel 0 = the slug.
+The slug = the Plasma Launcher bolt's clone (B6) with its OWN model (Halo 4's bolt render model via JMS, `--slug`), C6's slow
+launch, the rocket's impact / explosion clones for the hit and the blast; the look = the FRAG grenade's (burst, per-material
+impacts, smoke trail) and the sniper's spark for the stick. Halo 4's model, FP animations (both species, the FLAK seed),
+Wwise sounds, CUI crosshair and numbers. 5 boots, CLASSIC: Outskirts (1-1b Original: FP position, hands, HUD, slug look,
+charge probes; Marines at share 1), The Arbiter (2-2b Balanced: Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone /
+Flood at share 1; Elite trade), Outskirts (3 Balanced: the Chief's look-down hand, the world model, check 10). Every point
+confirmed by the user but one, handed to a dll session (below).
+
+* 4a (user): the ROCKET ratio per part (Halo 1's pick): slug 90 + blast 150 = 240 a direct hit (explosion_large, which takes
+  x0.5 off Elite shields: the Legendary Elite minor's one-hit needs 255, so Balanced takes 2), blast radius x0.8 (0.44 /
+  0.8), magazine 1 (4 / 8), reload x1.293, autoaim range 18.75; charge / hold x1 (no yardstick charges). h2_rg_ttk_4a.py,
+  reports/h2_railgun_4a.md / _5b.txt (h2_role_compare models the slug alone: hand-corrected lines, Elite minor 2 / 5.43 s).
+* THE TRIGGER, PROBED (h2_reload_probe; the weapon object's +0x210 = 0 idle / 1 charging / 2 charged, +0x212 = 45 ticks of
+  charge then 90 of hold, +0x172 = the trigger, +0x1D6 shots, +0x230 loaded): a tap fires nothing; the charge starts 0.2 s
+  after the press (autofire) and is full 0.75 s later; A RELEASE WHILE CHARGED FIRES (Halo 1's one-trigger charge cannot:
+  Halo 2's latch-autofire keeps Halo 4's moment of release); held, the discharge fires 1.50 s after full; held after the
+  shot = no second shot. THE HOLE: a press during the reload CHARGES DURING the reload, and the slug fires the moment the
+  round counts (the reload's primary keyframe, frame 36 of 81) -- the charge skipped (boot 3, user). No tag field stops it
+  (B4 only moved the keyframe later; Halo 4's allow interruption, 29, is earlier than its keyframe) -> the user's pick: a
+  halo2.dll option, Halo 1's h1_charge_latch twin (session h2-charge-latch-dll). The port ships without it.
+* CUES FULL AT THE CHARGE (boot 1b): Halo 1's C7 rule 'charge cues read full 0.25 s before the shot' was for a gun that
+  fires AT full. Here a release before full fires nothing: six releases 0.70 s into the 0.75 s charge were all wasted on
+  bars that read full at 2/3. Bars (the PR heat gauge on `primary_charged`, meter level (1 - A) x 0.97) and `overcharged`
+  (Halo 4's 33 frames resampled into 23 = 0.77 s, held to 2.5 s) now read full at the charge ('good').
+* THE LOOK OVERLAYS (boot 1b, 'when looking down the hand shifts into the gun; the gun moves on its own'): Halo 4's `look`
+  keeps the left hand on the gun within 0.3 units, but its per-joint DELTAS laid on the re-solved Halo 2 arm (other bone
+  lengths, the moved wrist) carried the palm 1.6 units into / out of the gun (frames 2 / 6; h2_fp_hand_check palm on the
+  .jmo). h2_port_fp_anims `overlay_resolve` (new, opt-in, proof in memory: 104 animations of three ports byte-identical):
+  every overlay frame = Halo 4's FULL pose, re-solved like a base frame. Chief 0.08-0.28, Arbiter 0.39-0.60, the walk too
+  ('fixed', both species). Earlier H4 ports carry the old deltas; their hands had more room.
+* FP: position 3 units down (user); the left wrist 1 cm down (palm under the lower rail, no finger inside: 966 -> 247
+  vertices, the Arbiter 2189 -> 748); C5's Arbiter hand from the start (finger_from pinky -> index, the thumb turned 15 deg).
+  The Flak seed (six sound slots; the Dervish's has five: one reload sound). Seams: only the cancelled charge's cut (Halo 2
+  has no blend for it); fire_2 starts on the held pose (`start_from`). The shot start re-measured after the move.
+* THE SLUG'S LOOK (boot 1, 'the plasma grenade design with the sticky property; Halo 4 fires a more physical slug and
+  burst'): the PL bolt's plasma chain replaced -- Halo 4's railgun burst is built from the frag's, so Halo 2's frag
+  airborne detonation = the burst, frag material effects = the impacts, the sniper bullet's hit = the stick, the frag
+  smoke trail; the blue light + contrail kept.
+* 3P (boot 2, 'Elite should hold it as a Rifle, not on their shoulder ... except for Grunts'): the RL's missile / rl -> the
+  SNIPER's rifle / sr. sr is a combat rifle type of Elite, Marine, both Flood, masterchief, dervish (read from the kit
+  graphs); the Grunt's rifle class has none, so h2_enemy_weapons TEACH_TYPE keeps the fuel rod's shoulder set (br would put
+  the Grunt on its one-handed plasma-rifle carry); the Brute takes the Brute Shot set.
+* ARMED: Halo 4 ai\generic storm_rail_gun_pve #37 over the RL, plus B6's charge AI (Special-Fire overcharge, situation 1,
+  chance 1, delay 0; minimum range 0.5): Marines 'struggled to fire' (boot 1) -> 'a lot more consistently, fail now and then';
+  every species fires and sometimes hurts itself up close. The 3P charge glow is hard to see on Sentinels (left).
+* HUD: the RL's, low clip cutoff 0 / low ammo cutoff 1 (the RL's 1 warned always on a 1-round magazine; B4's trap again);
+  the crosshair's single white tick is a 1x1 a8r8g8b8 bitmap h4_bitmap.py decoded transparent -> h2_port_reticle decodes
+  path-name Halo 4 art through h4_tags (proofs rg1 / rg2).
+* CLOSE: refs 0 problems (the boarding detonation the plasma grenade's GLOBAL); sounds OWN, the charge loop's lsnd a keep
+  (effects folder); headroom 3.21 dB; glyph U+E150 captured; resident in all 13 (palette); check 10: the FP flash is mostly
+  hidden by the charge light, 'seems right'; world model good.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model
