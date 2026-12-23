@@ -155,8 +155,10 @@ PORT = {
     # Halo 1's C7 look (the icons' clip by primary_charged leaves them lit at every charge: alpha 1 > the charge). THE CHARGE
     # BARS (srf_blinn_selfillum_clip by `primary_charged`; the texture's R / B = the shape, A = the fill, bright at the
     # bottom): the PLASMA RIFLE's heat-gauge shader (C1 / B3's meter) on `primary_charged` (its `heat` inputs renamed), the
-    # alpha map = the shape, the meter map = each texel's level (1 - A) x 0.667: the bars fill from the bottom and read FULL at
-    # 2/3 of the charge = 0.25 s before the shot (the user's reaction-time rule, Halo 1's C7). Prepared by
+    # alpha map = the shape, the meter map = each texel's level (1 - A) x BARS_FULL_AT: the bars fill from the bottom. FULL
+    # AT THE CHARGE (0.97: 22 ms before it, the top texel's strict pass): Halo 1's C7 rule 'full 0.25 s before the shot'
+    # was for a gun that fires AT full; here a release before full fires nothing and the shot waits for the release
+    # (boot 1b probe: six releases 0.70 s into the 0.75 s charge, all wasted, on bars read full at 2/3). Prepared by
     #     python ports_h2\railgun.py --bars          (SRC rg_bars_shape.png / rg_bars_meter.png)
     'textures': {
         'kind': 'h3',
@@ -474,9 +476,9 @@ PORT = {
     # fire_1), overcharged 33 (the charge), idle 99, posing 92 / 110, ready 19, put_away 4, melee_strike_1 33, reload_empty
     # 81 (primary keyframe 36) / reload_full 58, throw_grenade 43 (frame counts of the frame_event_list). Halo 2 plays
     # `fire_2` for the charged barrel and `overcharged` while charged (the plasma pistol's, C3 / B6) -- THE CHARGE
-    # ANIMATION reads FULL 0.25 s before the shot (the user's reaction-time rule, Halo 1's C7 boot 4): Halo 4's 33-frame
-    # motion resampled into 0.5 s (16 frames) and its last pose held to 2.5 s (the 0.2 s autofire + 0.75 s charge + 1.5 s
-    # hold: no restart before the discharge). Not reproduced: ready_initial, melee_strike_2 / dash, sprint / jump / land /
+    # ANIMATION reads FULL AT THE CHARGE (boot 1b: Halo 1's C7 'full 0.25 s early' wasted six releases; here the shot waits
+    # for the release): Halo 4's 33-frame motion resampled into 0.77 s (23 frames: the 0.75 s charge, full 17 ms after it)
+    # and its last pose held to 2.5 s (the 0.2 s autofire + 0.75 s charge + 1.5 s hold: no restart before the discharge). Not reproduced: ready_initial, melee_strike_2 / dash, sprint / jump / land /
     # fall / acceleration_screens (no Halo 2 slot)
     'fp_anims': {
         # BOOT 1 (user: 'move first person position down 3 units') -> z -0.03; the shot start re-measured after it (C5)
@@ -504,7 +506,7 @@ PORT = {
                 ('first_person:posing:var2', 'first_person:posing:var2', {'loop': True}),
                 ('first_person:ready', 'first_person:ready'),
                 ('first_person:put_away', 'first_person:put_away'),
-                ('first_person:overcharged', 'first_person:overcharged', {'retime': (0, 16), 'cut': (15, 75)}),
+                ('first_person:overcharged', 'first_person:overcharged', {'retime': (0, 23), 'cut': (22, 75)}),
                 ('first_person:fire_2', 'first_person:fire_2'),
                 ('first_person:reload_empty', 'first_person:reload_empty'),
                 ('first_person:reload_full', 'first_person:reload_full'),
@@ -516,6 +518,11 @@ PORT = {
                 ('first_person:look', 'first_person:overlays'),
                 ('first_person:look', 'first_person:pitch_and_turn')],
         'overlay_reference': 'first_person:idle',
+        # BOOT 1b (user: 'when looking down it shifts into it in idle ... the gun moves on its own while the hand stays
+        # in place'): Halo 4's look holds the left hand on the gun within 0.3 units; its per-joint deltas on Halo 2's
+        # re-solved arm swung the palm 1.6 units into the gun (frames 2 / 6, h2_fp_hand_check palm) -> every look frame
+        # rebuilt as Halo 4's full pose and re-solved (h2_port_fp_anims `overlay_resolve`, NEW)
+        'overlay_resolve': True,
         # C2 RULE (Halo 4 blends, Halo 2 CUTS): h2_fp_anim_seams on the first write, both species alike -- ready 0.96 deg,
         # reload_full 3.35 deg (its left fingers 70-79 deg), melee 3.23 deg -> eased onto idle f0 (reload_empty 0.27, fire_2
         # 0.07: no seam). `overcharged` ends in the SHOT (fire_2) or, on an early release, cuts to idle from wherever the
@@ -839,9 +846,10 @@ PORT = {
 # ------------------------------------------------------------------------------------------------- the charge bars
 # Halo 4's storm_rail_gun_bars (128 x 128): R = B = the shape, A = the fill (bright at the bottom), clipped by
 # primary_charged. Halo 2's PR gauge lights a texel while its input passes the meter map's ALPHA: the shape white with R as
-# alpha; the meter white with alpha = (1 - A) x 0.667 inside the shape (FULL at 2/3 of the charge: 0.25 s before the
-# shot), 255 outside (never lit).      python ports_h2\railgun.py --bars
-BARS_FULL_AT = 0.667
+# alpha; the meter white with alpha = (1 - A) x BARS_FULL_AT inside the shape, 255 outside (never lit). FULL AT THE CHARGE
+# (boot 1b; was 0.667 = Halo 1's C7 'full 0.25 s before the shot', which wasted releases: the shot waits for the release)
+#     python ports_h2\railgun.py --bars
+BARS_FULL_AT = 0.97
 
 
 def make_bars():
