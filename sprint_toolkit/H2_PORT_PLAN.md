@@ -2529,7 +2529,8 @@ charge AI (overcharge special fire) for a charge trigger that enemies and allies
 
 **New to the kit (opt-in, proven by narrowed proofs):** h2_port_fp_anims `overlay_resolve` (in memory, old vs new: the
 Storm Rifle / Scattershot / Binary Rifle's 104 source animations byte-identical; the proof tool's `animations` step does
-not run kind 'h4' FP -- prove h2_port_fp_anims with captured write_jma); h2_port_reticle path-name Halo 4 art (rg1) through
+not run kind 'h4' FP -- prove h2_port_fp_anims with `h2_fp_anims_proof.py --rev <before> --keys ...`, read-only:
+write_jma captured, old vs new module in memory); h2_port_reticle path-name Halo 4 art (rg1) through
 h4_tags (rg2); read-only h2_rg_ttk_4a.py; port_volume 'Railgun' 0.21 (the next port 0.22); port_backup's H2 list carries C7's.
 
 **Closed:** checks on the built The Arbiter (refs 0 problems; sounds all OWN, the charge loop's lsnd a keep; headroom 3.21 dB;
@@ -2537,5 +2538,5 @@ glyph U+E150 captured; resident), check 10 (the FP flash mostly hidden by the ch
 4b re-run (list 2 down to the first pass's decided rows), 5b reports/h2_railgun_5b.txt (hand-corrected), the fire rule
 (does not bind: one shot a release, 1-round magazine), catalog 11 rows, AI entry (Halo 4 #37 + B6's charge AI), port_backup
 F:\HaloPortBackups\2026-12-23_railgun-h2-final, enhancer hand-off in the shared notes. Also from this session (the user's
-decision, not built, an enhancer task): Jackals "Must Crouch To Shoot" -- Halo 2 with two-handed weapons, Halo 3 / ODST /
+decision, not built, an enhancer task; `crouch_flag_scan.py` reads every game's shipped flags): Jackals "Must Crouch To Shoot" -- Halo 2 with two-handed weapons, Halo 3 / ODST /
 Reach / Halo 4 with one-handed (Bungie's shielded-Jackal pattern); the shared notes' `jackal_must_crouch_handoff.md`.
