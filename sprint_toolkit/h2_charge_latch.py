@@ -1,4 +1,4 @@
-r"""Halo 2: a CHARGE trigger does not charge while its weapon RELOADS (trigger flags bit 1) --
+r"""Halo 2: a CHARGE trigger does not charge while its weapon RELOADS (weapon flags bit 13) --
 the halo2.dll twin of Halo 1's h1_charge_latch.py.
 
 THE BUG (user, the C7 Railgun boot 3 on Outskirts, 2026-12-23): "when charging up then firing, I
@@ -17,7 +17,8 @@ read 2026-12-23):
     loaded); +0x174 / +0x175 the analog trigger now / last tick, +0x176 latched value, +0x177
     pressed state, +0x178 HELD-TICKS byte (signed: past 127 it wraps negative).
   * weapon tag: +0x12C weapon flags (all 32 bits named in this build: 30 'prevents crouching',
-    31 'uses 3rd person camera' -- no free bit), +0x2C0 magazines count, +0x2C8 / +0x2CC the
+    31 'uses 3rd person camera'; 13 / 14 are H2EK's 'unused13!' / 'unused14!', read nowhere in the
+    dll), +0x2C0 magazines count, +0x2C8 / +0x2CC the
     triggers block (element 0x40: +0 FLAGS long -- only bit 0 'autofire single action only' is
     named and read, at +0x8ED6A8 --, +6 behavior, +8 / +0xA primary / secondary barrel, +0x18
     secondary action, +0x1A primary action, +0x1C charging time), +0x2D0 / +0x2D4 barrels.
@@ -32,10 +33,12 @@ read 2026-12-23):
     tap with primary action charge (+0x8EE87C) and behavior `charge` (+0x8EE9BC). Firing itself
     is refused while the magazine state is non-zero (+0x8E3E12, the barrel can-fire test).
 
-THE PATCH (opt-in per TRIGGER: tag trigger flags bit 1, value 2 -- unnamed, unread by halo2.dll,
-printed by tool export-tag-to-xml as the number, so a port writes it with h2_port_numbers
-('flags', 'new triggers', 0, 0, 2)). At the gate, after the stock `movzx edx, [trigger + 0xA]`:
-  trigger opted in AND magazine 0 state != 0 (reloading)  ->  REFUSE: bl = 0 (the gate answers
+THE PATCH (opt-in per WEAPON: weapon flags bit 13 = 8192, 'unused13!' -- a NAMED bit, so H2EK keeps
+it: tool masks UNNAMED flag bits on load (a raw 3 in trigger flags exported as 1; the first build of
+this patch used trigger flags bit 1 and was moved here 2026-12-23, after the live test). A port sets
+it with h2_port_numbers ('flags', '', 0, 2, <the weapon flags | 8192>).) At the gate, after the stock
+`movzx edx, [trigger + 0xA]`:
+  weapon opted in AND magazine 0 state != 0 (reloading)  ->  REFUSE: bl = 0 (the gate answers
      no), trigger flags 0x10 cleared (the held trigger reports autofire again next tick, so the
      charge is retried every tick) and the held-ticks byte +0x178 pinned at 126 ('held long
      enough', so it never wraps negative during a long reload and keeps retrying).
@@ -47,9 +50,9 @@ Laser port has 0 magazines). A release during the reload is a tap (the Railgun's
 one test -- byte-identical behaviour.
 
   site +0x8ED3FB  0fb754080a  (movzx edx, word [rax+rcx+0xA])  ->  e8 call A
-  A +0x8A07A1 (15)  movzx edx,[rax+rcx+0xA] ; test byte [rax+rcx],2 ; je A-1 (a ret) ; jmp B
-  B +0x8A07E1 (15)  cmp byte [r9+0x228],r14b (r14 = 0 in the gate) ; je B-1 (a ret) ;
-                    xor ebx,ebx ; jmp C
+  A +0x8A07A1 (15)  movzx edx,[rax+rcx+0xA] ; test byte [r8+0x12D],0x20 ; jmp B
+  B +0x8A07E1 (15)  je B-1 (a ret: not opted in) ; cmp byte [r9+0x228],r14b (r14 = 0 in the gate) ;
+                    je B-1 ; xor ebx,ebx ; jmp C
   C +0x8A0821 (15)  lea r10,[rsi+rsi*2] (rsi = trigger index) ; and dword [r9+r10*4+0x214],~0x10 ;
                     jmp D
   D +0x8A0861 (15)  mov byte [r9+0x178],0x7E ; ret
@@ -67,9 +70,8 @@ In co-op BOTH machines need it.
     python sprint_toolkit/h2_charge_latch.py --on --live     the running MCC only (a test)
     python sprint_toolkit/h2_charge_latch.py --off           back to stock (--restore)
 TEST helper (the opt-in is TAG data, written live into the loaded level's tag; gone on reload):
-    python sprint_toolkit/h2_charge_latch.py --flag                  the player's weapons' triggers
-    python sprint_toolkit/h2_charge_latch.py --flag on|off           opt the held weapon's charge
-                                                                     triggers in / out
+    python sprint_toolkit/h2_charge_latch.py --flag                  the player's weapons
+    python sprint_toolkit/h2_charge_latch.py --flag on|off           opt the held weapon in / out
 """
 import argparse
 import os
@@ -85,7 +87,7 @@ MODULE = 'halo2.dll'
 DLL = dt.find_dll('halo2', MODULE)
 KEY = 'h2_charge_latch'
 NAME = 'Charge weapons do not charge while reloading (Halo 2)'
-OPT_MASK = 0x02                # tag trigger flags (trigger +0), bit 1
+OPT_BYTE, OPT_MASK = 0x12D, 0x20   # weap tag: weapon flags (+0x12C) bit 13, H2EK's 'unused13!'
 
 SITE = 0x8ED3FB
 CAVE_A, CAVE_B, CAVE_C, CAVE_D = 0x8A07A1, 0x8A07E1, 0x8A0821, 0x8A0861
@@ -103,19 +105,19 @@ def _rel8(next_ip, target):
 
 
 CODE_A = (H('0fb754080a')                          # movzx edx, word [rax+rcx+0xA]  (the stock one)
-          + H('f6040802')                          # test byte [rax+rcx], 2          opted in?
-          + H('74') + _rel8(CAVE_A + 11, CAVE_A - 1)   # je -> the ret before the cave
-          + H('eb') + _rel8(CAVE_A + 13, CAVE_B))
-CODE_B = (H('4538b128020000')                      # cmp byte [r9+0x228], r14b  magazine 0 idle?
-          + H('74') + _rel8(CAVE_B + 9, CAVE_B - 1)    # yes -> ret (the stock gate goes on)
+          + H('41f6802d01000020')                  # test byte [r8+0x12D], 0x20     weapon flags bit 13?
+          + H('eb') + _rel8(CAVE_A + 15, CAVE_B))      # (jmp keeps the flags)
+CODE_B = (H('74') + _rel8(CAVE_B + 2, CAVE_B - 1)  # not opted in -> the ret before the cave
+          + H('4538b128020000')                    # cmp byte [r9+0x228], r14b  magazine 0 idle?
+          + H('74') + _rel8(CAVE_B + 11, CAVE_B - 1)   # yes -> ret (the stock gate goes on)
           + H('31db')                              # xor ebx, ebx                the gate says no
-          + H('eb') + _rel8(CAVE_B + 13, CAVE_C))
+          + H('eb') + _rel8(CAVE_B + 15, CAVE_C))
 CODE_C = (H('4c8d1476')                            # lea r10, [rsi+rsi*2]        trigger index * 3
           + H('4383a49114020000ef')                # and dword [r9+r10*4+0x214], ~0x10  retry
           + H('eb') + _rel8(CAVE_C + 15, CAVE_D))
 CODE_D = (H('41c681780100007e')                    # mov byte [r9+0x178], 126    held, no wrap
           + H('c3'))
-assert tuple(map(len, (CODE_A, CODE_B, CODE_C, CODE_D))) == (13, 13, 15, 9)
+assert tuple(map(len, (CODE_A, CODE_B, CODE_C, CODE_D))) == (15, 15, 15, 9)
 
 # (rva, context before, stock, context after); each cave's "after" is the next function's start
 _NEXT = H('4883ec28833b')[:4]                      # sub rsp, 0x28 (all four neighbours)
@@ -233,30 +235,27 @@ class _Live:
 
 def live_flags(on=None):
     """Rows (weapon object, trigger, behavior, secondary action, charging time, magazines, opted
-    in) for the player's weapons; with `on`, the charge triggers of the HELD weapon (the first
-    child) are opted in / out first."""
+    in) for the player's weapons; with `on`, the HELD weapon (the first child) is opted in / out
+    first (weapon flags bit 13)."""
     def go(h, base):
         g = _Live(h, base)
         rows = []
         for k, o in enumerate(g.weapons()):
             t = g.tag(o)
             mags = g.i32(t + 0x2C0)
+            if on is not None and k == 0:
+                b = dp.read(h, t + OPT_BYTE, 1)[0]
+                ok, err = dp.write(h, t + OPT_BYTE, bytes([(b | OPT_MASK) if on else (b & ~OPT_MASK)]), 0x04)
+                if not ok:
+                    raise SystemExit('write failed: %s' % err)
             count, trig = g.i32(t + 0x2C8), g.block(g.i32(t + 0x2CC))
             for i in range(max(0, min(count, 2))):
                 e = trig + 0x40 * i
-                flags = g.i32(e) & 0xFFFFFFFF
                 beh, sec = g.u16(e + 6), g.u16(e + 0x18)
                 charge = struct.unpack('<f', dp.read(h, e + 0x1C, 4))[0]
-                charges = charge > 0 and (beh == 3 or sec == 1 or g.u16(e + 0x1A) == 1)
-                if on is not None and k == 0 and charges:
-                    new = (flags | OPT_MASK) if on else (flags & ~OPT_MASK)
-                    ok, err = dp.write(h, e, struct.pack('<I', new), 0x04)
-                    if not ok:
-                        raise SystemExit('write failed: %s' % err)
-                    flags = new
                 rows.append(('held' if k == 0 else 'stowed', i,
                              BEHAVIOR[beh] if beh < len(BEHAVIOR) else beh, sec, charge, mags,
-                             bool(flags & OPT_MASK)))
+                             bool(dp.read(h, t + OPT_BYTE, 1)[0] & OPT_MASK)))
         return rows
     return dt.live(MODULE, go)
 

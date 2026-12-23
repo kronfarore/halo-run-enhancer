@@ -339,6 +339,10 @@ PORT = {
             (WP, 'charged time', 'new triggers', 0, 0, 1.5, {'anchor': ('behavior', 26)}),
             (WP, 'overcharged action', 'new triggers', 0, 0, 2, {'anchor': ('behavior', 30)}),  # none -> discharge
             (WP, 'flags', 'new triggers', 0, 0, 0),
+            # weapon flags bit 13 (8192, H2EK's 'unused13!', read by nothing in stock halo2.dll) = the opt-in of the
+            # halo2.dll option h2_charge_latch: no charge while the magazine reloads (user, boot 3: 'hold charging by
+            # not releasing, skipping the reload'; CONFIRMED live 2026-12-23). The RL's weapon flags are 0.
+            (WP, 'flags', '', 0, 2, 8192),
             # no lock-on (the RL's human tracking): Halo 4's railgun tracks nothing
             (WP, 'tracking type', '', 0, 0, 0),
             # THE MAGAZINE: Halo 4's 1 (4 / 6); reload time 0 = the FP animation drives it (82 fr; the DMR's rule)

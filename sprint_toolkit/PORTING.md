@@ -4668,7 +4668,7 @@ confirmed by the user but one, handed to a dll session (below).
   (effects folder); headroom 3.21 dB; glyph U+E150 captured; resident in all 13 (palette); check 10: the FP flash is mostly
   hidden by the charge light, 'seems right'; world model good.
 
-### Halo 2: a CHARGE trigger that does not charge while RELOADING (Railgun C7, 2026-12-23) -- halo2.dll option `h2_charge_latch`: built, offline-verified, NOT yet live
+### Halo 2: a CHARGE trigger that does not charge while RELOADING (Railgun C7, 2026-12-23) -- halo2.dll option `h2_charge_latch`: CONFIRMED live 2026-12-23 (Railgun, Outskirts)
 
 The Railgun's hole above (user, boot 3: "I can now hold charging by not releasing, skipping the reload and firing again
 quicker"); the user picked a halo2.dll option, Halo 1's h1_charge_latch twin. `sprint_toolkit/h2_charge_latch.py`
@@ -4681,11 +4681,13 @@ enhancer's call). Static reading of the current halo2.dll (rva at image base 0x1
   analog trigger now / last tick, +0x176 latched, +0x177 pressed, **+0x178 held ticks, a SIGNED byte: past 127 it wraps
   negative** and the autofire test (count >= autofire ticks) goes quiet for ~2.3 s.
 * **Weapon tag:** +0x12C weapon flags -- ALL 32 bits are named in this build (30 'prevents crouching', 31 'uses 3rd person
-  camera', read at +0x8EF836), so Halo 1's 'free weapon-flags bit' has no Halo 2 twin. The triggers block +0x2C8 / +0x2CC
-  (element 0x40): +0 FLAGS long -- only bit 0 'autofire single action only' is named, and +0x8ED6A8 is its only reader
-  (every triggers-block reader in the dll scanned) --, +6 behavior, +8 / +0xA primary / secondary barrel, +0x18 secondary
-  action, +0x1A primary action, +0x1C charging time. Magazines count +0x2C0. `tool export-tag-to-xml` prints a long flags
-  field as its NUMBER first, so an unnamed bit round-trips through h2_tagfield.
+  camera', read at +0x8EF836), but 13 / 14 are H2EK's **'unused13!' / 'unused14!'**: named (so H2EK keeps them) and read
+  by nothing in halo2.dll (every +0x12C reader scanned). The triggers block +0x2C8 / +0x2CC (element 0x40): +0 FLAGS long
+  (only bit 0 'autofire single action only' named, read at +0x8ED6A8), +6 behavior, +8 / +0xA primary / secondary barrel,
+  +0x18 secondary action, +0x1A primary action, +0x1C charging time. Magazines count +0x2C0.
+* **TRAP: H2EK MASKS UNNAMED FLAG BITS.** tool loads a tag with only the named bits of a flags field: a raw 3 in the
+  trigger flags exported as 1, 0x80000000 as 0. An opt-in bit in Halo 2 tag data must be a NAMED bit (here 'unused13!');
+  an unnamed one never reaches a built map. (The first build used trigger flags bit 1: live-tested, then moved.)
 * **The trigger machine** (+0x8EDA30; state table +0x8EF768, idle behavior table +0x8EF788): latch-autofire idle
   (+0x8EE78A) asks +0x8ED4A0 about the hold -- held past `autofire time`, it reports AUTOFIRE on EVERY tick unless flags
   0x10 is set. The caller sets 0x10 FIRST (+0x8EE8C9), then (secondary action charge) asks the gate **+0x8ED360 'may
@@ -4695,8 +4697,8 @@ enhancer's call). Static reading of the current halo2.dll (rva at image base 0x1
   action charge (+0x8EE87C), behavior `charge` (+0x8EE9BC). Firing is refused while the magazine state is non-zero
   (+0x8E3E12) unless weapon tag +0x292 == 1, which lets a shot INTERRUPT the reload once the round has counted -- why the
   stock slug left 'when the round counts' (frame 36), not at the reload's end.
-* **The patch (opt-in per TRIGGER: tag trigger flags bit 1 = value 2):** at the gate, after the stock `movzx edx,
-  [trigger+0xA]`, a trigger with bit 1 whose weapon's magazine 0 state is non-zero is REFUSED: bl = 0 (the gate says
+* **The patch (opt-in per WEAPON: weapon flags bit 13 = 8192):** at the gate, after the stock `movzx edx,
+  [trigger+0xA]`, an opted-in trigger whose weapon's magazine 0 state is non-zero is REFUSED: bl = 0 (the gate says
   no), flags 0x10 cleared (the held trigger reports autofire again on the next tick: the charge is RETRIED every tick)
   and +0x178 pinned at 126 (held, never wrapping during a long reload). So a trigger held, or pressed, during the reload
   starts its FULL charge on the first tick the reload is over; the slug comes after the whole charge and the release
@@ -4706,29 +4708,31 @@ enhancer's call). Static reading of the current halo2.dll (rva at image base 0x1
   | rva | stock | patched |
   |---|---|---|
   | +0x8ED3FB | `0fb754080a` | `e8 a133fbff` call A |
-  | A +0x8A07A1 (15, int3) | `cc` x15 | `0fb754080a f6040802 74f4 eb33` movzx (stock) ; test byte [rax+rcx],2 ; je A-1 (a ret) ; jmp B |
-  | B +0x8A07E1 (15, int3) | `cc` x15 | `4538b128020000 74f6 31db eb33` cmp byte [r9+0x228],r14b (r14 = 0) ; je B-1 ; xor ebx,ebx ; jmp C |
+  | A +0x8A07A1 (15, int3) | `cc` x15 | `0fb754080a 41f6802d01000020 eb31` movzx (stock) ; test byte [r8+0x12D],0x20 ; jmp B |
+  | B +0x8A07E1 (15, int3) | `cc` x15 | `74fd 4538b128020000 74f4 31db eb31` je B-1 (a ret) ; cmp byte [r9+0x228],r14b (r14 = 0) ; je B-1 ; xor ebx,ebx ; jmp C |
   | C +0x8A0821 (15, int3) | `cc` x15 | `4c8d1476 4383a49114020000ef eb31` lea r10,[rsi+rsi*2] ; and dword [r9+r10*4+0x214],~0x10 ; jmp D |
   | D +0x8A0861 (15, int3) | `cc` x15 | `41c681780100007e c3` mov byte [r9+0x178],126 ; ret |
 
-  At the site the gate holds r9 = the weapon object, rsi = the trigger index, rax = index << 6, rcx = the triggers
+  At the site the gate holds r8 = the weapon tag, r9 = the weapon object, rsi = the trigger index, rax = index << 6, rcx = the triggers
   block, r14 = 0; r10 is dead. **halo2.dll has no int3 run above 15 bytes** (16-byte function alignment), so the code is
-  a chain of four runs 0x40 apart (short jumps; A and B leave through the `ret` just before them). The runs sit after a
+  a chain of four runs 0x40 apart (short jumps; B leaves through the `ret` just before it). The runs sit after a
   `ret`, outside .pdata, with no relocation, unused by h2_dll_patch / h2_supercombine_players / h2_drops_flashlight /
   iron_live / sword_energy_live. **Verified offline** on a copy: on disassembles as above (55 bytes), off byte-identical,
   twice. LIVE + FILE through dll_tunables (swap by rename while MCC maps the dll). In co-op both machines need it.
 * **Why mag state and not 'the round has counted':** the user's words were 'no charge during the reload'; the gate
   waits for the WHOLE reload. If that plays too slow, the alternative is one compare: refuse only while loaded == 0
   (the charge may start at the keyframe and its shot interrupts the reload's tail, the +0x292 path).
-* **Opt-in:** the port writes trigger flags 2 (`('flags', 'new triggers', 0, 0, 2)` in h2_port_numbers; the Railgun's
-  line writes 0 today). It reaches a map with that map's next build. The Railgun is the candidate; the Boltshot and the
+* **Opt-in:** the port sets weapon flags bit 13 (`(WP, 'flags', '', 0, 2, <flags | 8192>)` in h2_port_numbers; the
+  Railgun: 8192, its kit tag written 2026-12-23). It reaches a map with that map's next build. The Railgun is the candidate; the Boltshot and the
   Spartan Laser on the user's word (the Spartan Laser has no magazine: no effect); the Grenade Launcher only if the user
   asks (they left its charge during the reload as it was).
-* **TEST (one boot, Outskirts, the Railgun, Balanced, Armed Jackal / Brute / Drone):** `--on --live` (the running MCC
-  only), the level loaded with the Railgun in hand, `--flag on`, then h2_reload_probe log while the user plays:
-  (a) THE USER'S CASE: fire, keep holding / press and hold during the reload -> state 1 only after +0x228 is back to 0,
-  then the full 0.75 s; (b) a normal shot: press, full, release -> slug; (c) a tap: nothing; (d) Armed AI keep firing
-  over several bursts.
+* **LIVE TEST (Outskirts, Balanced, Armed Jackal / Brute / Drone; `--on --live`, `--flag on`, h2_reload_probe run
+  1798053736):** (a) THE USER'S CASE -- shot 1 (11.31 s), trigger HELD through the reload: magazine idle at 14.878, the
+  charge started on that same tick (the round had counted at 12.875: stock fired there), full 0.75 s later, discharge
+  17.128; released, pressed and held during the next reload: charge at 20.710 = the reload's end tick; presses during the
+  third reload: charge 26.559 (reload end 26.543), released early -> nothing. (c) taps: nothing. User: "Everything checks
+  out - no more charging when reloading in either case. Shooting works as expected and the armed enemies shoot" ((b) and
+  (d) by eye). That boot opted in through the old trigger bit; the weapon-flag cave differs only in which byte it tests.
 
 ## Halo Reach
 
