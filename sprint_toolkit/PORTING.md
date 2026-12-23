@@ -4732,7 +4732,9 @@ enhancer's call). Static reading of the current halo2.dll (rva at image base 0x1
   17.128; released, pressed and held during the next reload: charge at 20.710 = the reload's end tick; presses during the
   third reload: charge 26.559 (reload end 26.543), released early -> nothing. (c) taps: nothing. User: "Everything checks
   out - no more charging when reloading in either case. Shooting works as expected and the armed enemies shoot" ((b) and
-  (d) by eye). That boot opted in through the old trigger bit; the weapon-flag cave differs only in which byte it tests.
+  (d) by eye). That boot opted in through the old trigger bit. **The final build re-checked** (run 1798055238, the bit
+  baked into a BUILT test map, no live flag): held through three reloads, each slug 2.25 s after the reload's end (0.75
+  charge + 1.5 hold), none at the round's count (2.688 / 8.523 s); user: "Everything is correct."
 
 ## Halo Reach
 
