@@ -827,6 +827,10 @@ PORT = {
         },
     },
 
+    # port_sound_refs on the built The Arbiter (2026-12-23): every sound OWN but the charge loop's lsnd
+    'sound_keeps': {FX + r'\rg_charging': "the port's own charge-loop lsnd (rg_charge / rg_charge_loop), listed BORROW "
+                                          "only because it sits in the effects folder (the Boltshot's / Focus Rifle's case)"},
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
     'residency': {'levels': 'all', 'placements': False},
     # step 11 -- THE AI: Halo 4's own ai\generic entry for storm_rail_gun_pve (m020 #37; Halo 1's C7: the MP tag has none):

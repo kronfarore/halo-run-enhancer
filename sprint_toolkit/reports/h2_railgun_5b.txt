@@ -1,0 +1,25 @@
+Railgun -- BALANCED (catalog rows on the ports), legendary, body shots (ttk_halo2); not a Halo 2 weapon here: Flak Cannon (Fuel Rod), Flak Cannon
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Railgun (port)               90 1.67-1.67 1.67-1.67  150.0    1   3.53      4/8       6/100   175    0.15-0.8    2.5/25     
+Rocket Launcher             150 1.25-1.25 1.25-1.25  187.5    2   5.00      4/8        8/20   175         0-0      5/45     
+Sniper Rifle                 45       2-2       2-2   90.0    4   2.40    12/24   1200/1200   120     0.5-0.5      1/10     
+Beam Rifle                   45       4-4       4-4  180.0    -   0.00      0/0   1200/1200   120     0.5-0.5      1/10     
+Spartan Laser (port)        453 0.211-0.211 0.211-0.211   95.5    -   0.00      0/0   4000/4000   120         0-0      1/25     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Railgun (port)                 3 / 7.07 s       3 / 7.07 s       1 / 0.00 s       1 / 0.00 s
+Rocket Launcher                2 / 0.80 s       2 / 0.80 s       1 / 0.00 s       1 / 0.00 s
+Sniper Rifle                   3 / 1.00 s       6 / 4.40 s       1 / 0.00 s       2 / 0.50 s
+Beam Rifle                     3 / 3.77 s       6 / 8.12 s       1 / 0.00 s       2 / 0.25 s
+Spartan Laser (port)           1 / 2.50 s       1 / 2.50 s       1 / 2.50 s       1 / 2.50 s
+
+HAND-CORRECTED (2026-12-23; h2_role_compare reads one barrel and one projectile -- the slug's 90 alone, no blast, no
+charge -- the C-route's known limit). The Railgun's Balanced shot = slug 90 + blast 150 (both explosion_large) = 240
+a direct hit (h2_rg_ttk_4a.py, reports/h2_railgun_4a.md, the Rocket ratio). Every shot waits 0.2 s (autofire) + 0.75 s
+(charge), then the 1-round magazine reloads (3.53 s Balanced): the n-th shot at 0.95 + (n-1) x 4.48 s.
+                              Elite minor      Brute minor      Grunt / Jackal / Drone / Sentinel
+Railgun (port), corrected      2 / 5.43 s       2 / 5.43 s       1 / 0.95 s
+(peer Rocket Launcher 2 / 0.80 s and Spartan Laser 1 / 2.50 s as above; Elite major / zealot / spec-ops 2, ultra 3,
+Hunter 2 -- the 4a table.) Conclusion: the Rocket ratio's slower, single-shot heavy: one more hit than Halo 4's own on a
+Legendary Elite minor (the user's 4a pick, its cost recorded there), the Rocket's two shots without its magazine.
