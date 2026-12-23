@@ -52,6 +52,10 @@
   "point states[1].color lower bound": 634,
   "point states[1].color upper bound": 650
  },
+ "contrail@effects\\objects\\weapons\\support_high\\railgun\\railgun_slug": {
+  "point states[0].color lower bound": 530,
+  "point states[0].color upper bound": 546
+ },
  "contrail@effects\\objects\\weapons\\support_high\\spartan_laser\\spartan_laser_inner": {
   "point states[0].color lower bound": 537,
   "point states[0].color upper bound": 553,
@@ -226,6 +230,15 @@
  "damage_effect@objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_explosion": {
   "instantaneous acceleration": 144
  },
+ "damage_effect@objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug": {
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug_attached": {
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\support_high\\railgun\\damage_effects\\railgun_slug_blast": {
+  "instantaneous acceleration": 144
+ },
  "damage_effect@objects\\weapons\\support_high\\spartan_laser\\damage_effects\\spartan_laser_splash": {
   "AI stun bounds": 172,
   "damage lower bound": 108,
@@ -364,6 +377,10 @@
   "specular upper bound": 232
  },
  "light@effects\\objects\\weapons\\support_high\\plasma_launcher\\pl_charge_fp": {
+  "diffuse upper bound": 260,
+  "specular upper bound": 232
+ },
+ "light@effects\\objects\\weapons\\support_high\\railgun\\rg_charge_fp": {
   "diffuse upper bound": 260,
   "specular upper bound": 232
  },
@@ -671,6 +688,17 @@
   "sound references[8].flags": 2637,
   "sound references[9].flags": 2657
  },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_railgun\\fp_railgun": {
+  "animations[10].production flags": 3634,
+  "animations[11].production flags": 3758,
+  "animations[12].production flags": 3882,
+  "animations[13].production flags": 4052,
+  "animations[2].production flags": 2642,
+  "animations[7].production flags": 3262,
+  "animations[8].production flags": 3386,
+  "sound references[1].flags": 2029,
+  "sound references[2].flags": 2049
+ },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_spartan_laser\\fp_spartan_laser": {
   "animations[0].production flags": 2500,
   "animations[12].production flags": 3988,
@@ -954,6 +982,17 @@
   "sound references[8].flags": 2901,
   "sound references[9].flags": 2921
  },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_railgun\\fp_railgun": {
+  "animations[10].production flags": 3876,
+  "animations[11].production flags": 4000,
+  "animations[12].production flags": 4124,
+  "animations[13].production flags": 4304,
+  "animations[2].production flags": 2884,
+  "animations[7].production flags": 3504,
+  "animations[8].production flags": 3628,
+  "sound references[2].flags": 2228,
+  "sound references[3].flags": 2248
+ },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_spartan_laser\\fp_spartan_laser": {
   "animations[0].production flags": 2764,
   "animations[12].production flags": 4252,
@@ -1068,6 +1107,7 @@
   "bitmap widgets[9].input 1": 1240,
   "bitmap widgets[9].quarterscreen offset": 1312,
   "bitmap widgets[9].quarterscreen sequence index": 1302,
+  "low ammo cutoff": 122,
   "low clip cutoff": 120
  },
  "new_hud_definition@ui\\hud\\assault_rifle": {
@@ -1151,6 +1191,9 @@
   "bitmap widgets[11].input 1": 1480,
   "bitmap widgets[9].fullscreen registration point": 1316,
   "bitmap widgets[9].input 1": 1240
+ },
+ "new_hud_definition@ui\\hud\\railgun": {
+  "low ammo cutoff": 122
  },
  "new_hud_definition@ui\\hud\\saw": {
   "bitmap widgets[12].[N] extra flags": 1614
@@ -1593,6 +1636,13 @@
   "targeted leading fraction": 668,
   "water gravity scale": 628
  },
+ "projectile@objects\\weapons\\support_high\\railgun\\projectiles\\railgun_slug": {
+  "air damage range": 620,
+  "final velocity": 644,
+  "initial velocity": 640,
+  "maximum range": 372,
+  "water gravity scale": 628
+ },
  "projectile@objects\\weapons\\support_high\\spartan_laser\\projectiles\\spartan_laser_beam": {
   "collision radius": 480
  },
@@ -1754,7 +1804,8 @@
   "new triggers[0].secondary barrel": 2909,
   "overheated heat loss per second": 568,
   "overheated threshold": 548,
-  "ready time": 508
+  "ready time": 508,
+  "tracking type": 1020
  },
  "weapon@objects\\weapons\\melee\\gravity_hammer_port\\gravity_hammer_port": {
   "AI scariness": 888,
@@ -2115,6 +2166,31 @@
   "new triggers[0].charging time": 3411,
   "new triggers[0].overcharged action": 3419,
   "new triggers[0].secondary barrel": 3393
+ },
+ "weapon@objects\\weapons\\support_high\\railgun\\railgun": {
+  "barrels[0].deceleration time#1": 3236,
+  "barrels[0].error angle#1": 3292,
+  "barrels[0].fire recovery time": 3208,
+  "barrels[0].firing noise": 3230,
+  "barrels[0].first person offset": 3300,
+  "barrels[0].illumination recovery time": 3352,
+  "barrels[0].rounds per shot": 3219,
+  "magazines[0].reload time": 2826,
+  "magazines[0].rounds loaded maximum": 2819,
+  "magazines[0].rounds reloaded": 2829,
+  "magazines[0].rounds total initial": 2815,
+  "magazines[0].rounds total maximum": 2817,
+  "new triggers[0].autofire throw": 3068,
+  "new triggers[0].behavior": 3054,
+  "new triggers[0].charged time": 3080,
+  "new triggers[0].charging time": 3076,
+  "new triggers[0].flags": 3048,
+  "new triggers[0].overcharged action": 3084,
+  "new triggers[0].prediction": 3060,
+  "new triggers[0].primary barrel": 3056,
+  "new triggers[0].secondary action": 3072,
+  "new triggers[0].secondary barrel": 3058,
+  "tracking type": 1020
  },
  "weapon@objects\\weapons\\support_high\\rocket_launcher\\rocket_launcher": {
   "barrels[0].fire recovery time": 2798

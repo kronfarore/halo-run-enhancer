@@ -815,6 +815,29 @@ PORT = {
             'hit category needle / flags (list 3)': "the rocket impact's explosion_large (the 4a group) kept",
             'hit breaking effect (Halo 4 0.12 / 0.2 / 3 / 0.5 / 0.2; the H4 rocket impact has none)': "the source's, "
                 "written (Halo 1's C7 close-out)",
+            # the close-out re-check (2026-12-23, user: 'check if every ported step is done, especially 4b'): the final
+            # re-run's lists 3 / 4 / 5 (out\rg2_4b_final.txt) read line by line -- the rows no decision above named:
+            'weapon list 4 / 5: autoaim angle 2.5, magnetism angle 7.5 / range 25, tracking none, reload time 0, fire '
+            'recovery 0.6, error 0.15-0.8 (+ deceleration 0.5), first person weapon offset 0 / barrel offset, trigger '
+            'flags 0': "the step-4 numbers (Halo 4's mode blocks / own values; the DMR's FP-offset rule; the latch-autofire "
+                       "trigger has no 'autofire single action'), written",
+            'weapon heat (Halo 4 heat loss 1, recovery threshold 0.1, overheated loss 0.45 / threshold 1, heat '
+            'illumination 1)': "not carried: Halo 4's only heat is the early-release barrel's 0.36, and that barrel is -1 "
+                               "here -- the slug barrel generates none, so the fields would be inert",
+            'weapon attachments 3 (Halo 4) / the RL 1 -> the port 5': "the RL's light + the four charge-cue attachments "
+                                                                     "(step 3 `append_attachments`)",
+            'firing noise loud / damage reporting type rail gun / weapon type undefined': "firing noise loud written; the "
+                "reporting and weapon type enums have no rail gun in Halo 2 -> the RL's rocket launcher kept",
+            'pickup magazine rounds 0 (Halo 4) / 2 (the RL)': "the RL's 2 kept: h2_port_numbers cannot pin the nested field "
+                                                             "(the `skipped` list)",
+            "slug list 4 / 5: the Plasma Launcher bolt clone's own fields (impact noise medium, material effect radius "
+            "0.1, boarding detonation 1.5, acceleration scale 2, oriented along velocity, AI perception radius 8, its "
+            "6-row material table)": "kept: B6's sticking bolt, confirmed in game; the look changed (frag), not the "
+                                     "physics",
+            'slug detonation noise loud, timer starts when at rest, targeted leading fraction 1, sweetener size, '
+            'lightmap shadow mode, bounding offset 0': "timer / when at rest written (step 4); the noise, sweetener, "
+                "shadow and offset the bolt clone's; targeted leading has nothing to lead with tracking off -- kept",
+            'hit rider direct damage scale 1 (the target 1)': 'equal, nothing to do',
         },
     },
     'field_audit_blast': {
