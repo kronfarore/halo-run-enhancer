@@ -793,7 +793,32 @@ def h4_frames(cfg, anim):
     idx = {n: i for i, n in enumerate(names)}
     jn = [(n, idx[p] if p is not None else -1) for n, p in zip(names, parents)]
     typ, frames = R1.retarget(w, anim, nodes, anims, defaults)
-    if typ == 'overlay':
+    if typ == 'overlay' and cfg.get('overlay_resolve'):
+        # opt-in `overlay_resolve` (the Railgun, C7 boot 1b, user: 'when looking down it shifts into it in idle ...
+        # the gun moves on its own while the hand stays in place'): Halo 4's look keeps the left hand on the gun
+        # within 0.3 units, but its per-joint DELTAS laid on Halo 2's re-solved arm (other bone lengths, the moved
+        # wrist) carried it 1.6 units into / out of the gun. Instead every overlay frame is rebuilt as Halo 4's FULL
+        # pose (the reference = overlay_reference frame 0 -- Foundry stacks an overlay on it, h4_tags.overlay_deltas
+        # -- with the delta undone) and RE-SOLVED like a base frame; written absolute, frame 0 the reference
+        import h4_tags as H4T
+        _t, base = R1.retarget(w, cfg.get('overlay_reference', 'first_person:idle'), nodes, anims, defaults)
+        rpose = anims[cfg.get('overlay_reference', 'first_person:idle')][1][0]
+        full = []
+        for fr in anims[anim][1]:
+            row = []
+            for i, ((n, p), (d, dt, s)) in enumerate(zip(nodes, fr)):
+                qr, tr = rpose[i][0], rpose[i][1]
+                an = H4T.axes_of(n)
+                ap = H4T.axes_of(nodes[p][0]) if p >= 0 else (1.0, 0.0, 0.0, 0.0)
+                q = H4T._qmul(qr, H4T._qmul(H4T._qmul(an, d), H4T._qconj(an)))
+                t = tuple(a + b for a, b in zip(tr, H4T._qrot(ap, dt)))
+                row.append((q, t, s))
+            full.append(row)
+        solve = dict(anims)
+        solve[anim] = ('base', full, anims[anim][2])
+        _t, solved = R1.retarget(w, anim, nodes, solve, defaults)
+        frames = [base[0]] + solved
+    elif typ == 'overlay':
         _t, base = R1.retarget(w, cfg.get('overlay_reference', 'first_person:idle'), nodes, anims, defaults)
         ref = base[0]
         animated = anims[anim][2]
