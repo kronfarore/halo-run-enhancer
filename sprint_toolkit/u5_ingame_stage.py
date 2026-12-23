@@ -1023,7 +1023,7 @@ A_SQUADS = (('sq_top_01', R_NEEDLER), ('sq_right_01', R_PLASMA_RIFLE), ('sq_bot_
 A_EMPTY = ('sq_hill_phantom', 'sq_tuningfork', 'wraith', 'sq_hill_cov_w')
 
 
-def _stand_and_shoot(m, report):
+def _stand_and_shoot(m, report, unwoken=None):
     """Cut the level's f_cs_hill_phantom_init down to
         (cs_enable_looking 1) (cs_enable_targeting 1) (sleep_forever)
     by pointing its second statement's `next` at a compiled (sleep_forever) call that already
@@ -1060,6 +1060,8 @@ def _stand_and_shoot(m, report):
     report.append({'tag': 'scnr script ' + A_SCRIPT, 'field': 'statement after (cs_enable_targeting 1)',
                    'old': '(%s ...)' % verb(was & 0xFFFF), 'new': '(sleep_forever)',
                    'note': 'aid: a stand-and-shoot command script, moving never enabled'})
+    if unwoken is not None and not unwoken:
+        return idx                                   # the caller cuts sc_spawn_start itself
     wakes = [g2 for g2, args in rs._calls(t, 'wake', parent) if args and args[0]['string'] == A_UNWOKEN]
     if len(wakes) != 1:
         raise SystemExit('expected one (wake %s), found %d' % (A_UNWOKEN, len(wakes)))
@@ -2105,6 +2107,234 @@ def check_wolf(dst):
                                      'shield stun': _f32(m, e + RT.GOD[2][0]), 'shield recharge': _f32(m, e + RT.GOD[3][0]),
                                      'root vitality': _f32(m, tb + RT.HLMT_ROOT_VITALITY),
                                      'section shares': [round(_f32(m, x + HLMT_SECTION_SHARE), 3) for x in sec]}
+    for k2, v in out.items():
+        print('   read back %-46s %s' % (k2, json.dumps(v)))
+    return out
+
+
+# --------------------------------------------------------------------------------------------
+# Halo: Reach, Lone Wolf, seventh copy: Rate Of Fire on a BURST weapon (four stations)
+# --------------------------------------------------------------------------------------------
+#: The user, 2026-12-23, on the zero_is answer: 'I need clarification on the burst weapons and why
+#: they should keep the 0 and how they could benefit from a higher rate instead.' What was measured
+#: (wolf copy) holds for weapons that fire one round a pull: a number is that many pulls, each one
+#: round, capped neither by Rounds Per Second nor by Fire Recovery Time; 0 is the held trigger. A
+#: burst weapon (Shots Per Fire above 1: the Battle Rifle's three) was never looked at, and the
+#: shipped rows do not settle it: Halo 3's Battle Rifle rows say 3.0 and 5.5, Halo 4's 1.5 and 3.0,
+#: the LightRifle's 1, 4 and 9, against a held cadence of 2.1 to 2.5 bursts a second. So: is a pull
+#: one whole burst or one round, and can pulls come faster than the weapon's own burst cadence?
+#: Reach's infantry has no burst weapon, so the Needle Rifle is made one: bursts of 3 rounds, 6 a
+#: second inside the burst (0.5 s), Fire Recovery Time 1 s -- a held trigger gives one burst every
+#: 1.5 s. Four stations of the proven rig (unkillable, standing, firing within 5 wu, 6 s volleys):
+#:     white Ultra    0   (held)        4 bursts a volley if a held trigger repeats the burst
+#:     blue Minor     1 pull a second   6 bursts = pulls beat the recovery; 4 = capped; 6 single rounds = a pull is one round
+#:     gold General   2 pulls           12 bursts (back to back) = pulls beat the recovery; 4 = capped
+#:     red Officer    5 pulls           12 bursts = the burst's own length is the only limit; more = a pull restarts it
+B_WEAPON = R_NEEDLE_RIFLE
+B_SHOTS, B_INSIDE, B_RECOVERY = 3, 6.0, 1.0
+B_SQUAD = 'sq_top_01'
+B_UNWOKEN = ('sc_spawn_bottom', 'sc_spawn_left', 'sc_spawn_right')
+B_APART = 13.0                          # between two stations (they fire within 5 wu), as on the wolf copy
+
+
+def _burst_scripts(m, report):
+    """The stand-and-shoot command script of the station rig, and sc_spawn_start without the
+    spawners of three directions: one direction = four stations. Returns the script's index."""
+    import hud_titles as ht
+    idx = _stand_and_shoot(m, report, unwoken=())
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, R_GAME, hp._block_base, base)
+    so, se, ro, _kind = ht.SCRIPTS[R_GAME]
+    root = next(m.u32(e + ro) for e in m.follow_all(base, [so], [se], 'all') if m.resolve_stringid(m.u32(e)) == 'sc_spawn_start')
+    fn, st = _statements(t, root)
+    drop = [g for g in st if _verb(t, g) in [('wake', n) for n in B_UNWOKEN]]
+    if len(drop) != len(B_UNWOKEN):
+        raise SystemExit('sc_spawn_start: %d of the %d wakes found' % (len(drop), len(B_UNWOKEN)))
+    kept = [g for g in st if g not in drop]
+    prev = fn
+    for g in kept:                                   # the chain is relinked over the kept statements
+        t.set_next(prev, (t.at(g)['salt'] << 16) | g)
+        prev = g
+    report.append({'tag': 'scnr script sc_spawn_start', 'field': ', '.join('(wake %s)' % n for n in B_UNWOKEN), 'old': 'called',
+                   'new': 'skipped', 'note': 'aid: one direction = four stations'})
+    return idx
+
+
+def stage_burst(check=False):
+    import math
+    ew, RT = _reach_modules()
+    src, dst, _live = paths('burst', R_GAME, A_LEVEL)
+    if check:
+        return dst, check_burst(dst)
+    print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, R_GAME)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    rep = F.rows
+    BAR = 'Barrels'
+    what = 'TEST burst: Needle Rifle, bursts of %d at %g rounds a second, %g s recovery' % (B_SHOTS, B_INSIDE, B_RECOVERY)
+    for f, v in (('Rounds Per Second', B_INSIDE), ('Rounds Per Second Max', B_INSIDE), ('Acceleration Time', 0.0),
+                 ('Rate Of Fire Acceleration Rate', 30.0), ('Deceleration Time', 0.0),
+                 ('Rate Of Fire Deceleration Rate', 30.0), ('Fire Recovery Time', B_RECOVERY)):
+        F.put('weap', B_WEAPON, f, BAR, value=v, note=what)
+    wplug = F.reg.get('weap')
+    nb = tag(m, 'weap', B_WEAPON)
+    for f in ('Shots Per Fire', 'Shots Per Fire Max'):
+        fld = wplug.find(f, BAR, 0)
+        for e in m.follow_all(nb, fld['block_offsets'], fld['block_sizes'], 'all'):
+            was = _i16(m, e + fld['offset'])
+            struct.pack_into('<h', m.data, e + fld['offset'], B_SHOTS)
+            rep.append({'tag': 'weap ' + _leaf(B_WEAPON), 'field': f, 'old': was, 'new': B_SHOTS, 'note': what})
+
+    # ---- the ranks: their rows, immortal, no promotion ----
+    cplug = F.reg.get('char')
+    for c, rof in A_N:
+        _own_firing_rows(m, ew, c, (B_WEAPON,), rof, rep, burst=A_BURST, keep=(c == R_ELITE))
+        for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+            F.put('char', c, f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
+    for c in (R_ELITE, R_OFFICER):
+        struct.pack_into('<I', m.data, tag(m, 'char', c) + ew.CHAR_MAJOR + 0xC, 0xFFFFFFFF)
+    fr = cplug.find('Maximum Firing Range', 'Weapons Properties', 0)
+    for cpath, cb in m.find_tags('char', '*'):
+        for e in m.follow_all(cb, fr['block_offsets'], fr['block_sizes'], 'all'):
+            if (hp._tag_name_by_id(m, m.u32(e + 0x10)) or '').lower() == B_WEAPON.lower():
+                was = _f32(m, e + fr['offset'])
+                struct.pack_into('<f', m.data, e + fr['offset'], W_RANGE)
+                rep.append({'tag': 'char ' + _leaf(cpath), 'field': 'Maximum Firing Range, ' + _leaf(B_WEAPON),
+                            'old': round(was, 2), 'new': W_RANGE, 'note': 'aid: a station fires only at close range'})
+    script_idx = _burst_scripts(m, rep)
+
+    # ---- four stations on open ground inside the boundary, everything else emptied ----
+    base = hp._scnr_base(m)
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower()
+              for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    ps = m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0]
+    pstart, face = struct.unpack_from('<fff', m.data, ps), _f32(m, ps + 0xC)
+    squads, emptied, script_sid = {}, [], None
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        squads[name] = sq
+        for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all'):
+            if m.resolve_stringid(m.u32(sp + 0x5C)) == A_SCRIPT:
+                script_sid = m.u32(sp + 0x5C)
+        if any(w in name for w in A_EMPTY):
+            for off in (0x30, ew.SP, ew.CELL_BLOCKS[0], ew.CELL_BLOCKS[1]):
+                struct.pack_into('<i', m.data, sq + off, 0)
+            emptied.append(name)
+    if script_sid is None:
+        raise SystemExit('no spawn point names %s' % A_SCRIPT)
+    x0, x1, y0, y1 = W_INSIDE
+    cand = set()
+    for z in m.follow_all(base, [W_ZONES[0]], [W_ZONES[1]], 'all'):
+        if bytes(m.data[z:z + 32]).split(b'\0')[0].decode('latin-1') != W_ZONE:
+            continue
+        for f in m.follow_all(z, [W_FPOS[0]], [W_FPOS[1]], 'all'):
+            q = struct.unpack_from('<fff', m.data, f)
+            flags = struct.unpack_from('<H', m.data, f + W_FPOS[2])[0]
+            if flags & W_FP_OPEN_GROUND == W_FP_OPEN_GROUND and x0 <= q[0] <= x1 and y0 <= q[1] <= y1 \
+                    and math.dist(q[:2], pstart[:2]) >= W_START_CLEAR:
+                cand.add(q)
+    # the four NEAREST spots that still lie B_APART from each other: a short walk, one station in range at a time
+    spots = []
+    for q in sorted(cand, key=lambda q: math.dist(q[:2], pstart[:2])):
+        if all(math.dist(q[:2], s2[:2]) >= B_APART for s2 in spots):
+            spots.append(q)
+        if len(spots) == len(A_N):
+            break
+    if len(spots) < len(A_N):
+        raise SystemExit('only %d spots %g wu apart' % (len(spots), B_APART))
+    spots.sort(key=lambda q: (math.atan2(q[1] - pstart[1], q[0] - pstart[0]) - face + math.pi) % (2 * math.pi))
+    by_name = {m.resolve_stringid(m.u32(sp + 0xC)): sp for sp in m.follow_all(squads[B_SQUAD], [ew.SP], [ew.SP_ES], 'all')}
+    stations = []
+    for j, ((c, rof), (x, y, z)) in enumerate(zip(A_N, spots)):
+        sp = by_name['esc0_%02d' % (j + 1)]
+        struct.pack_into('<fff', m.data, sp + 0x14, x, y, z)
+        struct.pack_into('<fff', m.data, sp + 0x24, math.atan2(pstart[1] - y, pstart[0] - x), 0.0, 0.0)
+        struct.pack_into('<hhhh', m.data, sp + ew.SP_CHAR, cnames.index(c), wnames.index(B_WEAPON.lower()), -1, -1)
+        struct.pack_into('<h', m.data, sp + 0x3E, 0)
+        struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
+        struct.pack_into('<I', m.data, sp + 0x5C, script_sid)
+        struct.pack_into('<h', m.data, sp + 0x60, script_idx)
+        stations.append('%s/esc0_%02d: %s, %g pulls a second, at (%.0f, %.0f, %.0f), %.0f wu from the start'
+                        % (B_SQUAD, j + 1, _leaf(c), rof, x, y, z, math.dist((x, y), pstart[:2])))
+
+    # ---- the player: god shield ----
+    aid = ['emptied (placed whole by the scripts): %d squads' % len(emptied)]
+    for leaf in RT.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
+            for e in m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[:1]:
+                for off, v in RT.GOD:
+                    struct.pack_into('<f', m.data, e + off, v)
+                struct.pack_into('<f', m.data, tb + RT.HLMT_ROOT_VITALITY, 1e6)
+                aid.append('god shield: %s body + shield 1e6' % leaf)
+    m.save(dst)
+    for r in rep:
+        print('   %-34s %-46s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for st in stations:
+        print('   station ' + st)
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_burst(dst)
+    log({'event': 'staged', 'kind': 'burst', 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
+         'writes': rep, 'stations': stations, 'emptied': emptied, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_burst(dst):
+    import math
+    import hud_titles as ht
+    ew, RT = _reach_modules()
+    m = open_quiet(dst, R_GAME, readonly=True)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    wplug = F.reg.get('weap')
+    out = {_leaf(B_WEAPON): {f: round(F.get('weap', B_WEAPON, f, 'Barrels')[0], 4) for f in
+                             ('Rounds Per Second', 'Rounds Per Second Max', 'Fire Recovery Time')}}
+    nb = tag(m, 'weap', B_WEAPON)
+    for f in ('Shots Per Fire', 'Shots Per Fire Max'):
+        fld = wplug.find(f, 'Barrels', 0)
+        out[_leaf(B_WEAPON)][f] = [_i16(m, e + fld['offset']) for e in m.follow_all(nb, fld['block_offsets'], fld['block_sizes'], 'all')]
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, R_GAME, hp._block_base, base)
+    so, se, ro, _k = ht.SCRIPTS[R_GAME]
+    for e in m.follow_all(base, [so], [se], 'all'):
+        nm = m.resolve_stringid(m.u32(e))
+        if nm in (A_SCRIPT, 'sc_spawn_start'):
+            _fn, st = _statements(t, m.u32(e + ro))
+            out['script ' + nm] = [' '.join(str(x) for x in _verb(t, g) if x is not None) for g in st]
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '') for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '') for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    ps = m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0]
+    pstart, face = struct.unpack_from('<fff', m.data, ps), _f32(m, ps + 0xC)
+    pts = []
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        if bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1') != B_SQUAD:
+            continue
+        for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all'):
+            nm = m.resolve_stringid(m.u32(sp + 0xC))
+            if nm.startswith('esc0'):
+                pos = struct.unpack_from('<fff', m.data, sp + 0x14)
+                pts.append(pos)
+                rel = math.degrees((math.atan2(pos[1] - pstart[1], pos[0] - pstart[0]) - face + math.pi) % (2 * math.pi) - math.pi)
+                out['%s/%s' % (B_SQUAD, nm)] = '%s + %s, script %s (#%d), %.0f m from the start, %.0f degrees to the %s' % (
+                    cnames[_i16(m, sp + ew.SP_CHAR)], wnames[_i16(m, sp + ew.SP_WEAP)],
+                    m.resolve_stringid(m.u32(sp + 0x5C)), _i16(m, sp + 0x60), math.dist(pos[:2], pstart[:2]) * 3.048,
+                    abs(rel), 'left' if rel > 0 else 'right')
+    out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
+    for c, _n in A_N:
+        for e in m.follow_all(tag(m, 'char', c), [ew.GEN_FPP], [0x1C], 'all'):
+            if _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC))) == _leaf(B_WEAPON):
+                els = m.follow_all(e, [0x10], [0x40], 'all')
+                out[_leaf(c)] = 'pulls %s, volley %s s, pause %s s' % (sorted({round(_f32(m, x), 3) for x in els}),
+                                                                         sorted({round(_f32(m, x + 0x20), 2) for x in els}),
+                                                                         sorted({round(_f32(m, x + 0x28), 2) for x in els}))
+    for leaf in RT.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
+            e = m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[0]
+            out['player ' + leaf] = {'body': _f32(m, e + RT.GOD[0][0]), 'shield': _f32(m, e + RT.GOD[1][0])}
     for k2, v in out.items():
         print('   read back %-46s %s' % (k2, json.dumps(v)))
     return out
@@ -3240,9 +3470,18 @@ def _h2_hold_script(m, report):
     return idx
 
 
-def stage_camo2e(check=False):
+def stage_camo2f(check=False):
+    """KIND camo2f (user on camo2e, 2026-12-23: 'Left infection forms there and plainly visible.
+    Right infection forms there and plainly visible. Right Brutes shimmering.'): the order bit does
+    not cloak the creature. The one route left is the model flag, never seen on a creature in the
+    open. The same copy with ONE change: the card Assassins: Infection Form through the real
+    handler (it flags the flood_infection model; the bit it sets lands on the blank order only)."""
+    return stage_camo2e(check, 'camo2f', ('Assassins: Infection Form',))
+
+
+def stage_camo2e(check=False, kind='camo2e', skulls=()):
     import math
-    src, dst, _live = paths('camo2e', C2_GAME, C2_LEVEL)
+    src, dst, _live = paths(kind, C2_GAME, C2_LEVEL)
     if check:
         return dst, check_camo2e(dst)
     print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
@@ -3324,6 +3563,8 @@ def stage_camo2e(check=False):
                         C2E_INFECTION, C2E_TEAM, C2E_ORDER if order >= 0 else 'NONE', '; '.join(placed[side])),
                     'note': 'TEST camo: the %s group -- %s' % (side.upper(), 'no order, the control: plainly visible'
                                                                if order < 0 else 'the blank order with the camo bit')})
+    if skulls:
+        _camo_skulls(m, C2_GAME, skulls, F.reg, rep)
     _h2_skip_wake(m, rep)
     # the level's berserk script hands the last unit of council_brute_ini (here: the RIGHT group) the
     # order council_floor_all and sets it berserk: both groups are to keep what they were given
@@ -3341,7 +3582,7 @@ def stage_camo2e(check=False):
     for a in aid:
         print('   aid: ' + a)
     chk = check_camo2e(dst)
-    log({'event': 'staged', 'kind': 'camo2e', 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
+    log({'event': 'staged', 'kind': kind, 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
          'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
     return dst, chk
 
@@ -3401,7 +3642,9 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'camo2e': (stage_camo2e, 'Halo 2, Gravemind, fifth copy: a blank order with the camo bit beside no order; Infection Forms staged visibly'),
          'camo3b': (stage_camo3b, 'Halo 3, Cortana again: model flag, the character flag, and an untouched control side by side'),
          'walk': (stage_walk, 'Halo: Reach, Lone Wolf, fifth copy: test 6 on the player\'s side, four rifles on Elites that walk a line'),
-         'walk2': (stage_walk2, 'Halo: Reach, Lone Wolf, sixth copy: the same lead time under three Deviation Angles, and one rifle at 2.0')}
+         'walk2': (stage_walk2, 'Halo: Reach, Lone Wolf, sixth copy: the same lead time under three Deviation Angles, and one rifle at 2.0'),
+         'camo2f': (stage_camo2f, 'Halo 2, Gravemind, sixth copy: camo2e with the model flag on the Infection Form'),
+         'burst': (stage_burst, 'Halo: Reach, Lone Wolf, seventh copy: Rate Of Fire on a burst weapon, four stations')}
 
 
 def observe(argv):
