@@ -73,7 +73,7 @@ PORT = {
     'wave': 'C7',
     'name': 'Railgun',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': SW + r'\storm_rail_gun_pve',
     'reservations': {
         'message_prefix': 'rg2',
