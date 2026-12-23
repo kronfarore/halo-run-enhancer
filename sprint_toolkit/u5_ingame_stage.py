@@ -2156,6 +2156,24 @@ K_RIFLES = ((R_PLASMA_RIFLE, R_PR_BOLT, R_PR_DAMAGE, 3.0, True),
 K_IN_HAND = (('primary', R_PLASMA_RIFLE), ('secondary', R_REPEATER))
 K_LAID_OUT = (R_SPIKE, R_NEEDLE_RIFLE)
 K_WALKER, K_WALKER_WEAPON = R_ELITE, R_PLASMA_PISTOL
+#: KIND walk2 (user, 2026-12-23, on the walk result: 'Cards can just change that, ideally setting the
+#: Steered flag on on a normal step and off on a reversed' / 'a Deviation Angle of 0 did not switch
+#: the lead off. What's open here?'). There is no steered flag: the walk copy's 'steered' was the
+#: weapon's Deviation Angle (40 degrees against 0), and the Needle Rifle at 0 still led, only worse
+#: -- on a shard that differs from the plasma bolts in more than that. So: the SAME lead time 1.0
+#: (what the plasma bolts ship) under three Deviation Angles, on bolts of one family, and one rifle
+#: at 2.0 (the card's ceiling for explosive weapons) to see whether more lead overshoots:
+#:     Plasma Rifle     lead 1.0, Deviation Angle 40
+#:     Plasma Repeater  lead 1.0, Deviation Angle 0      (what it ships)
+#:     Spike Rifle      lead 1.0, Deviation Angle 5      (the size the precise weapons ship)
+#:     Plasma Pistol    lead 2.0, Deviation Angle 40     (tap, never hold: a held trigger charges)
+R_PP_BOLT = _p(RW, 'pistol', 'plasma_pistol', 'projectiles', 'plasma_pistol_bolt')
+R_PP_DAMAGE = _p(RW, 'pistol', 'plasma_pistol', 'projectiles', 'damage_effects', 'plasma_pistol_bolt')
+K2_RIFLES = ((R_PLASMA_RIFLE, R_PR_BOLT, R_PR_DAMAGE, 1.0, 40.0),
+             (R_REPEATER, R_REP_BOLT, R_REP_DAMAGE, 1.0, 0.0),
+             (R_SPIKE, R_SPIKE_SHARD, R_SPIKE_SHARD, 1.0, 5.0),
+             (R_PLASMA_PISTOL, R_PP_BOLT, R_PP_DAMAGE, 2.0, 40.0))
+K2_LAID_OUT = (R_SPIKE, R_PLASMA_PISTOL)
 PT_BSP, PT_REF, FP_BSP, FP_REF = 0x32, 0x34, 0xE, 0x18     # point: BSP index, ground reference; firing position: the same two
 
 
@@ -2298,12 +2316,22 @@ def _walk_lane(m, ew, RT, rep, route_idx):
     return squads, walkers
 
 
-def stage_walk(check=False):
+def _walk_deviation(steered):
+    """The fifth member of a rifle row: True = K_DEVIATION, False = 0, a number = that many degrees."""
+    return K_DEVIATION if steered is True else 0.0 if steered is False else float(steered)
+
+
+def stage_walk2(check=False):
+    return stage_walk(check, 'walk2', K2_RIFLES, K_IN_HAND, K2_LAID_OUT)
+
+
+def stage_walk(check=False, kind='walk', rifles=None, in_hand=None, laid_out=None):
     import math
     ew, RT = _reach_modules()
-    src, dst, _live = paths('walk', R_GAME, A_LEVEL)
+    rifles, in_hand, laid_out = rifles or K_RIFLES, in_hand or K_IN_HAND, laid_out or K_LAID_OUT
+    src, dst, _live = paths(kind, R_GAME, A_LEVEL)
     if check:
-        return dst, check_walk(dst)
+        return dst, check_walk(dst, rifles)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copyfile(src, dst)
@@ -2313,15 +2341,16 @@ def stage_walk(check=False):
     rep = F.rows
 
     # ---- TEST 6, the player's side: four rifles alike but for the lead time and the steering ----
-    for w, proj, dmg, lead, steered in K_RIFLES:
-        what = 'TEST 6: %s, %s, lead time %g' % (_leaf(w), 'steered' if steered else 'NOT steered', lead)
+    for w, proj, dmg, lead, steered in rifles:
+        dev = _walk_deviation(steered)
+        what = 'TEST 6: %s, Deviation Angle %g degrees, lead time %g' % (_leaf(w), dev, lead)
         for f in ('Initial Velocity', 'Final Velocity'):
             F.put('proj', proj, f, value=K_SPEED, note='TEST 6: all four bolts the same slow speed')
         F.put('proj', proj, 'Air Gravity Scale', value=0.0, note='TEST 6: all four fly straight')
         F.put('proj', proj, L_LEAD, value=lead, note=what)
         for f in W_DAMAGE_FIELDS:
             F.put('jpt!', dmg, f, value=K_DAMAGE, note='aid: one hit kills')
-        F.put('weap', w, 'Deviation Angle', value=math.radians(K_DEVIATION) if steered else 0.0, note=what)
+        F.put('weap', w, 'Deviation Angle', value=math.radians(dev), note=what)
         F.put('weap', w, 'Autoaim Angle', value=math.radians(K_AUTOAIM), note='TEST 6: the same wide autoaim on all four')
         F.put('weap', w, 'Autoaim Range', value=K_AUTOAIM_RANGE[0], note='TEST 6: the same wide autoaim on all four')
         F.put('weap', w, 'Autoaim Falloff Range', value=K_AUTOAIM_RANGE[1], note='TEST 6: the same wide autoaim on all four')
@@ -2356,7 +2385,7 @@ def stage_walk(check=False):
     base = hp._scnr_base(m)
     pf = F.reg.get('scnr').find('Primary Rounds Loaded', 'Player Starting Profile', 0)
     for poff in m.follow_all(base, pf['block_offsets'], pf['block_sizes'], 'all'):
-        for slot, w in K_IN_HAND:
+        for slot, w in in_hand:
             ref = hp._weap_ref_id(m, w, R_GAME)
             if ref is None:
                 raise SystemExit('%s is not in this map' % w)
@@ -2365,7 +2394,7 @@ def stage_walk(check=False):
             hp._write_starting_weapon(m, poff, slot, ref, 0, 0, R_GAME)
             aid.append('starting profile %r, %s: %s -> %s (a battery weapon: 0/0 rounds = its full charge)'
                        % (bytes(m.data[poff:poff + 0x20]).split(b'\0')[0].decode('latin-1'), slot, _leaf(old), _leaf(w)))
-    for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [list(K_LAID_OUT)], 'radius': K_RING}, F.reg):
+    for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [list(laid_out)], 'radius': K_RING}, F.reg):
         if not r.get('ok'):
             raise SystemExit('not placed: %s' % r)
     # the placer rings two weapons at 0 and 180 degrees; 180 was never tried on this platform (120 is
@@ -2382,7 +2411,7 @@ def stage_walk(check=False):
         pos = (marker[0] + K_RING * math.cos(math.radians(ang)), marker[1] + K_RING * math.sin(math.radians(ang)), z)
         struct.pack_into('<fff', m.data, e + hp._EQ_POS, *pos)
         aid.append('laid out: %s at (%.3f, %.3f, %.3f), %g degrees round the marker (a spot that held a weapon before)'
-                   % (_leaf(K_LAID_OUT[k]), pos[0], pos[1], pos[2], ang))
+                   % (_leaf(laid_out[k]), pos[0], pos[1], pos[2], ang))
     m.save(dst)
     for r in rep:
         print('   %-34s %-52s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
@@ -2390,13 +2419,13 @@ def stage_walk(check=False):
         print('   walker ' + w)
     for a in aid:
         print('   aid: ' + a)
-    chk = check_walk(dst)
-    log({'event': 'staged', 'kind': 'walk', 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
+    chk = check_walk(dst, rifles)
+    log({'event': 'staged', 'kind': kind, 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
          'writes': rep, 'walkers': walkers, 'emptied': emptied, 'aids': aid, 'read_back': chk})
     return dst, chk
 
 
-def check_walk(dst):
+def check_walk(dst, rifles=None):
     import math
     import hud_titles as ht
     ew, RT = _reach_modules()
@@ -2404,7 +2433,7 @@ def check_walk(dst):
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     out = {}
-    for w, proj, dmg, _lead, _steered in K_RIFLES:
+    for w, proj, dmg, _lead, _steered in (rifles or K_RIFLES):
         out[_leaf(w)] = {
             'deviation deg': round(math.degrees(F.get('weap', w, 'Deviation Angle')[0]), 2),
             'autoaim deg, range, falloff': [round(math.degrees(F.get('weap', w, 'Autoaim Angle')[0]), 2),
@@ -2710,9 +2739,11 @@ def _h2_names(m, base, block):
             for e in m.follow_all(base, [block[0]], [block[1]], 'all')]
 
 
-def _h2_skip_wake(m, report):
-    """Orphan (wake ai_council_orders) in enc_council_chamber: one relink of `next`. Halo 2 keeps
-    no names in the tree (function names are opcodes, a script argument is its index)."""
+def _h2_skip_wake(m, report, unwoken=None, note=None):
+    """Orphan (wake ai_council_orders), or (wake <unwoken>), in enc_council_chamber: one relink of
+    `next`. Halo 2 keeps no names in the tree (function names are opcodes, a script argument is
+    its index)."""
+    unwoken = unwoken or C2_UNWOKEN
     import hud_titles as ht
     base = hp._scnr_base(m)
     t = ht.Tree(m, C2_GAME, hp._block_base, base)
@@ -2720,7 +2751,7 @@ def _h2_skip_wake(m, report):
         raise SystemExit('no compiled scripts')
     scripts = m.follow_all(base, [H2_SCRIPT_BLOCK[0]], [H2_SCRIPT_BLOCK[1]], 'all')
     names = _h2_names(m, base, H2_SCRIPT_BLOCK)
-    target = names.index(C2_UNWOKEN)
+    target = names.index(unwoken)
     _fn, st = _statements(t, m.u32(scripts[names.index(C2_SCRIPT)] + H2_SCRIPT_BLOCK[2]))
     hits = []
     for g in st:
@@ -2729,12 +2760,12 @@ def _h2_skip_wake(m, report):
                 and (t.at(f['next'] & 0xFFFF)['value'] & 0xFFFF) == target:
             hits.append(g)
     if len(hits) != 1:
-        raise SystemExit('expected one (wake %s) in %s, found %d' % (C2_UNWOKEN, C2_SCRIPT, len(hits)))
+        raise SystemExit('expected one (wake %s) in %s, found %d' % (unwoken, C2_SCRIPT, len(hits)))
     how = ht._skip(t, hits[0])
     if not how:
-        raise SystemExit('(wake %s) could not be skipped' % C2_UNWOKEN)
-    report.append({'tag': 'scnr script ' + C2_SCRIPT, 'field': '(wake %s)' % C2_UNWOKEN, 'old': 'called',
-                   'new': 'skipped', 'note': 'aid: the floor squads get no order from where the player stands (%s)' % how})
+        raise SystemExit('(wake %s) could not be skipped' % unwoken)
+    report.append({'tag': 'scnr script ' + C2_SCRIPT, 'field': '(wake %s)' % unwoken, 'old': 'called', 'new': 'skipped',
+                   'note': '%s (%s)' % (note or 'aid: the floor squads get no order from where the player stands', how)})
 
 
 def _h2_wakes(m, script):
@@ -3100,6 +3131,258 @@ def stage_camo2d(check=False):
     return dst, chk
 
 
+# ---- test B, fifth copy: a blank order that carries the camo bit; Infection Forms staged visibly ----
+#: The user, 2026-12-23, on the two points left open: 'Halo 2 squads without an initial order: give
+#: them an order with the bit, if it doesn't interfere with their behavior.' / 'Halo 2 Infection
+#: Forms: Stage them visibly.' From data (all 13 levels): 153 squads have no initial order (elite 14,
+#: flood_infection 10 of the 28 Infection squads, brute 7, grunt 4, jackal_sniper 2 ...), and Bungie
+#: ships orders WITHOUT areas as initial orders (Gravemind's own cortana_0..4 / cortana_jail, Sacred
+#: Icon's gap_phantom with style -1 and no forced status, Old Mombasa's e12_cov_inf0_3_init). So
+#: the route is a new order appended to the level's Orders: no areas, no style, no forced combat
+#: status, the Active Camo bit and nothing else. What map data cannot say is whether an actor under
+#: an order without areas still moves and fights like one with no order at all.
+#: The copy, with NO model flag anywhere and no card through the handler (so whatever has no order
+#: bit is plainly visible):
+#:   LEFT of the pedestal   2 Brutes + Infection Forms, NO order           -- visible: the control
+#:   RIGHT of the pedestal  2 Brutes + Infection Forms, the BLANK ORDER    -- cloak? same behaviour?
+#: Both groups are one squad each (the two the level places at once), same team, same weapons; the
+#: Brutes are location overrides in a squad whose own character is the Infection Form, as the
+#: level's native Infection squads are built (squad character flood_infection, locations with a
+#: Swarm Count). WHERE: the open floor in front of the player. The four points the start Grunts
+#: run to (council/p0..p3, the only positions of the Grunts' retreat area) are where the door
+#: squads spawn too, i.e. INSIDE the closets behind the side doors -- the two floor swarms of
+#: camo2b sat on p1 and p2 and could not have been seen even without a cloak. So the swarms stand
+#: on firing positions of the floor areas 2 and 5, 4 to 5 wu from the start, left and right.
+#: HELD: a swarm that attacks at once is on the shield before it can be looked at, so each swarm
+#: location runs one of the Grunts' command scripts with its cs_go_to skipped (one relink): what
+#: is left is cs_abort_on_damage and the script's own wait, so the swarm should sit where it is
+#: placed until one of it is shot. Whether a creature obeys that is not known; if not, it attacks
+#: at once and the look is a short one.
+C2E_ORDER = 'u5_blank_camo'
+C2E_LEFT, C2E_RIGHT = 'council_grunt_ini', 'council_brute_ini'
+C2E_BRUTE, C2E_BRUTE_WEAPON, C2E_INFECTION = 'brute', 'brute_plasma_rifle', 'flood_infection'
+C2E_SWARM = 4                                # Infection Forms per swarm location, two locations a side
+C2E_TEAM, C2E_NO_UPGRADE = 7, 3              # the team of the level's own Grunts; Major Upgrade 'none'
+C2E_PAIR = ((6.2, 4.3), (4.6, 4.6))          # the Brutes: wu ahead of the start, wu to the side
+C2E_BERSERK = 'ai_council_brutes_berserk'
+C2E_SNAP = 1.0                               # ... each on the nearest floor firing position, this near or stop
+C2E_SWARM_AT = ((2.0, 4.0), (0.5, 4.0))      # the two swarm locations of a side: wu ahead, wu to the side
+C2E_HOLD, C2E_HOLD_DROP = 'cs_council_grunt_c', 3     # the script the swarms run, and its statement that goes (cs_go_to)
+H2_ZONES, H2_FPOS = (0x168, 0x38), (0x28, 0x20)
+H2_CFLAGS = (0x1E0, 0x38)                    # Cutscene Flags: name +0x4, position +0x24, facing +0x30
+H2_PSETS = ((0x1D8, 0x80), (0x0, 0x30), (0x20, 0x3C))      # Scripting Data -> Point Sets -> Points (position +0x20)
+SQ2_TEAM, SQ2_UPGRADE = 0x24, 0x30
+LOC2_POS, LOC2_RF, LOC2_FACING, LOC2_FLAGS, LOC2_WEAP = 0x4, 0x10, 0x14, 0x1C, 0x22
+
+
+def _h2_start(m, base):
+    """((x, y, z), facing in radians) of the cutscene flag player0_start: where the level's
+    script puts the player (not the scenario's player start 0)."""
+    for e in m.follow_all(base, [H2_CFLAGS[0]], [H2_CFLAGS[1]], 'all'):
+        if bytes(m.data[e + 4:e + 0x24]).split(b'\0')[0] == b'player0_start':
+            return struct.unpack_from('<fff', m.data, e + 0x24), _f32(m, e + 0x30)
+    raise SystemExit('no cutscene flag player0_start')
+
+
+def _h2_rel(start, facing, pos):
+    """(wu ahead, wu to the RIGHT) of `pos` as the player sees it at the start."""
+    import math
+    dx, dy = pos[0] - start[0], pos[1] - start[1]
+    return (dx * math.cos(facing) + dy * math.sin(facing), dx * math.sin(facing) - dy * math.cos(facing))
+
+
+def _h2_where(start, facing, pos):
+    a, r = _h2_rel(start, facing, pos)
+    return '%.1f wu ahead, %.1f wu to the %s' % (a, abs(r), 'right' if r > 0 else 'left')
+
+
+def _h2_point(m, base, pset, name):
+    for ps in m.follow_all(base, [H2_PSETS[0][0], H2_PSETS[1][0]], [H2_PSETS[0][1], H2_PSETS[1][1]], 'all'):
+        if bytes(m.data[ps:ps + 0x20]).split(b'\0')[0].decode('latin-1') != pset:
+            continue
+        for p in m.follow_all(ps, [H2_PSETS[2][0]], [H2_PSETS[2][1]], 'all'):
+            if bytes(m.data[p:p + 0x20]).split(b'\0')[0].decode('latin-1') == name:
+                return struct.unpack_from('<fff', m.data, p + 0x20)
+    raise SystemExit('no point %s/%s' % (pset, name))
+
+
+def _h2_loc(m, l, pos, facing, char=-1, weapon=-1, swarm=0, script=('', -1)):
+    """Rewrite one Halo 2 starting location in place."""
+    struct.pack_into('<fff', m.data, l + LOC2_POS, *pos)
+    struct.pack_into('<h', m.data, l + LOC2_RF, -1)
+    struct.pack_into('<ff', m.data, l + LOC2_FACING, facing, 0.0)
+    struct.pack_into('<I', m.data, l + LOC2_FLAGS, 0)
+    struct.pack_into('<hhh', m.data, l + LOC2_CHAR, char, weapon, -1)
+    struct.pack_into('<hhhh', m.data, l + 0x28, -1, 0, 0, swarm)          # vehicle, seat, grenade, swarm count
+    name = script[0].encode('latin-1')
+    m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32] = name + bytes(32 - len(name))
+    struct.pack_into('<h', m.data, l + LOC2_SCRIPT_IDX, script[1])
+
+
+def _h2_hold_script(m, report):
+    """Take the cs_go_to out of C2E_HOLD (one relink): the script then only sets its abort rule and
+    waits, so an actor that runs it stays where it was placed. Returns the script's index."""
+    import hud_titles as ht
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, C2_GAME, hp._block_base, base)
+    scripts = m.follow_all(base, [H2_SCRIPT_BLOCK[0]], [H2_SCRIPT_BLOCK[1]], 'all')
+    names = _h2_names(m, base, H2_SCRIPT_BLOCK)
+    idx = names.index(C2E_HOLD)
+    _fn, st = _statements(t, m.u32(scripts[idx] + H2_SCRIPT_BLOCK[2]))
+    if len(st) != 5:
+        raise SystemExit('%s: %d statements, expected 5' % (C2E_HOLD, len(st)))
+    how = ht._skip(t, st[C2E_HOLD_DROP])
+    if not how:
+        raise SystemExit('%s: statement %d could not be skipped' % (C2E_HOLD, C2E_HOLD_DROP))
+    report.append({'tag': 'scnr script ' + C2E_HOLD, 'field': 'statement %d (cs_go_to council/p2)' % (C2E_HOLD_DROP + 1),
+                   'old': 'called', 'new': 'skipped',
+                   'note': 'aid: an actor on this script stays where it is placed until it is hurt (%s)' % how})
+    return idx
+
+
+def stage_camo2e(check=False):
+    import math
+    src, dst, _live = paths('camo2e', C2_GAME, C2_LEVEL)
+    if check:
+        return dst, check_camo2e(dst)
+    print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    import h2_armed_test as T
+    m = open_quiet(dst, C2_GAME)
+    F = Fields(m, C2_GAME)
+    rep = F.rows
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_WPAL[0]], [H2_WPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    squads = dict(zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')))
+    start, facing = _h2_start(m, base)
+    ahead, right = (math.cos(facing), math.sin(facing)), (math.sin(facing), -math.cos(facing))
+    floor = [p for z in m.follow_all(base, [H2_ZONES[0]], [H2_ZONES[1]], 'all')[:1]
+             for p in (struct.unpack_from('<fff', m.data, e) for e in m.follow_all(z, [H2_FPOS[0]], [H2_FPOS[1]], 'all'))
+             if abs(p[2] - start[2]) < 1.0]
+
+    # ---- the blank order: appended to the level's Orders, the camo bit and nothing else ----
+    blank = bytearray(H2_ORDERS[1])
+    blank[:len(C2E_ORDER)] = C2E_ORDER.encode('latin-1')
+    struct.pack_into('<h', blank, 0x20, -1)                             # Style Index: none
+    struct.pack_into('<I', blank, H2_ORDER_FLAGS, 1 << H2_CAMO_BIT)
+    struct.pack_into('<h', blank, 0x28, 0)                              # Force Combat Status: none
+    struct.pack_into('<hh', blank, 0x4C, -1, -1)                        # Script Index, Follow Squad Index
+    blank_idx = len(onames)
+    m.grow_block(base, H2_ORDERS[0], H2_ORDERS[1], [bytes(blank)])
+    rep.append({'tag': 'scnr Orders', 'field': 'new order #%d %s' % (blank_idx, C2E_ORDER), 'old': '%d orders' % blank_idx,
+                'new': 'no areas, no style, no forced combat status, Flags = bit %d Active Camo' % H2_CAMO_BIT,
+                'note': 'TEST camo: the order an order-less squad of a cloaked species would be given'})
+
+    # ---- the two squads the level places at once ----
+    hold_idx = _h2_hold_script(m, rep)
+    sq = squads[C2E_RIGHT]
+    have = m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all')
+    if len(have) < 4:
+        one = bytes(m.data[have[0]:have[0] + H2_LOCS[1]])
+        m.grow_block(sq, H2_LOCS[0], H2_LOCS[1], [one] * (4 - len(have)))
+    used, placed = [], {}
+    for side, name, order in (('left', C2E_LEFT, -1), ('right', C2E_RIGHT, blank_idx)):
+        sq = squads[name]
+        sign = -1.0 if side == 'left' else 1.0
+        o, grp = _i16(m, sq + SQ2_ORDER), _i16(m, sq + SQ2_GROUP)
+        was = '%d / %d x %s, team %d, order %s' % (_i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2), cnames[_i16(m, sq + SQ2_CHAR)],
+                                                   _i16(m, sq + SQ2_TEAM), onames[o] if o >= 0 else 'none')
+        struct.pack_into('<h', m.data, sq + SQ2_TEAM, C2E_TEAM)
+        struct.pack_into('<hh', m.data, sq + SQ2_COUNTS, 4, 4)
+        struct.pack_into('<h', m.data, sq + SQ2_UPGRADE, C2E_NO_UPGRADE)
+        struct.pack_into('<h', m.data, sq + SQ2_CHAR, cnames.index(C2E_INFECTION))
+        struct.pack_into('<hh', m.data, sq + SQ2_WEAP, -1, -1)
+        struct.pack_into('<hh', m.data, sq + SQ2_GRENADE, 0, order)
+        locs = m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all')
+        if len(locs) != 4:
+            raise SystemExit('%s: %d starting locations' % (name, len(locs)))
+        spots = []
+        for a, s2 in C2E_PAIR:                                           # the two Brutes, on the floor beside the pedestal
+            want = (start[0] + a * ahead[0] + sign * s2 * right[0], start[1] + a * ahead[1] + sign * s2 * right[1])
+            q = min((p for p in floor if p not in used), key=lambda p: math.dist(p[:2], want))
+            if math.dist(q[:2], want) > C2E_SNAP:
+                raise SystemExit('no floor position within %g wu of %s' % (C2E_SNAP, want))
+            used.append(q)
+            spots.append((q, cnames.index(C2E_BRUTE), wnames.index(C2E_BRUTE_WEAPON), 0, ('', -1)))
+        for a, s2 in C2E_SWARM_AT:                                       # two swarm locations on the open floor
+            want = (start[0] + a * ahead[0] + sign * s2 * right[0], start[1] + a * ahead[1] + sign * s2 * right[1])
+            q = min((p for p in floor if p not in used), key=lambda p: math.dist(p[:2], want))
+            if math.dist(q[:2], want) > C2E_SNAP:
+                raise SystemExit('no floor position within %g wu of %s' % (C2E_SNAP, want))
+            used.append(q)
+            spots.append((q, -1, -1, C2E_SWARM, (C2E_HOLD, hold_idx)))
+        placed[side] = []
+        for l, (pos, char, weapon, swarm, script) in zip(locs, spots):
+            _h2_loc(m, l, pos, math.atan2(start[1] - pos[1], start[0] - pos[0]), char, weapon, swarm, script)
+            placed[side].append('%s at %s' % ('%d Infection Forms (%s)' % (swarm, script[0]) if swarm else
+                                              '%s + %s' % (C2E_BRUTE, C2E_BRUTE_WEAPON), _h2_where(start, facing, pos)))
+        rep.append({'tag': 'scnr squad ' + name, 'field': 'the squad', 'old': was,
+                    'new': '4 / 4 locations, squad character %s, team %d, no upgrade, order %s: %s' % (
+                        C2E_INFECTION, C2E_TEAM, C2E_ORDER if order >= 0 else 'NONE', '; '.join(placed[side])),
+                    'note': 'TEST camo: the %s group -- %s' % (side.upper(), 'no order, the control: plainly visible'
+                                                               if order < 0 else 'the blank order with the camo bit')})
+    _h2_skip_wake(m, rep)
+    # the level's berserk script hands the last unit of council_brute_ini (here: the RIGHT group) the
+    # order council_floor_all and sets it berserk: both groups are to keep what they were given
+    _h2_skip_wake(m, rep, C2E_BERSERK, 'aid: nobody is given an order or set berserk when the right group is down to one')
+    aid = ['models flagged: ' + (', '.join(_camo_models(m, F.reg)) or 'none'),
+           'player start (cutscene flag player0_start): (%.2f, %.2f, %.2f), facing %.0f degrees' % (start[0], start[1], start[2], math.degrees(facing)),
+           'god shield: ' + (', '.join(T.god_shield(m)) or 'NO player model')]
+    aid += ['cheat: ' + a for a in T.cheat_map(m)]
+    for r in hp._apply_spawn_weapons(m, C2_GAME, {'groups': [[C2_CARBINE]]}, F.reg):
+        aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
+                                                   r.get('new') or r.get('reason') or r.get('field')))
+    m.save(dst)
+    for r in rep:
+        print('   %-30s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_camo2e(dst)
+    log({'event': 'staged', 'kind': 'camo2e', 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
+         'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_camo2e(dst):
+    m = open_quiet(dst, C2_GAME, readonly=True)
+    reg = registry(C2_GAME)
+    base = hp._scnr_base(m)
+    out = {'models with Active Camo Always On': _camo_models(m, reg)}
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_WPAL[0]], [H2_WPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    orders = m.follow_all(base, [H2_ORDERS[0]], [H2_ORDERS[1]], 'all')
+    out['orders'] = len(orders)
+    out['orders with the Active Camo bit'] = [onames[i] for i, o in enumerate(orders) if m.u32(o + H2_ORDER_FLAGS) >> H2_CAMO_BIT & 1]
+    o = orders[onames.index(C2E_ORDER)]
+    out['order ' + C2E_ORDER] = 'index %d, style %d, flags 0x%X, force combat status %d, script %d, follow squad %d, areas %d / %d, triggers %d, endings %d' % (
+        onames.index(C2E_ORDER), _i16(m, o + 0x20), m.u32(o + H2_ORDER_FLAGS), _i16(m, o + 0x28), _i16(m, o + 0x4C), _i16(m, o + 0x4E),
+        m.i32(o + 0x54), m.i32(o + 0x5C), m.i32(o + 0x64), m.i32(o + 0x74))
+    start, facing = _h2_start(m, base)
+    gnames = _h2_names(m, base, (0x158, 0x24))
+    for name, sq in zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')):
+        if name not in (C2E_LEFT, C2E_RIGHT):
+            continue
+        oi, g = _i16(m, sq + SQ2_ORDER), _i16(m, sq + SQ2_GROUP)
+        rows = []
+        for l in m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all'):
+            c, w, n = _i16(m, l + LOC2_CHAR), _i16(m, l + LOC2_WEAP), _i16(m, l + LOC2_SWARM)
+            rows.append('%s%s%s at %s, reference frame %d, script %r #%d' % (
+                cnames[c] if c >= 0 else '(squad character)', ' + ' + wnames[w] if w >= 0 else '', ' x%d' % n if n else '',
+                _h2_where(start, facing, struct.unpack_from('<fff', m.data, l + LOC2_POS)), _i16(m, l + LOC2_RF),
+                bytes(m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32]).split(b'\0')[0].decode('latin-1'), _i16(m, l + LOC2_SCRIPT_IDX)))
+        out[name] = {'counts': [_i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2)], 'squad character': cnames[_i16(m, sq + SQ2_CHAR)],
+                     'team': _i16(m, sq + SQ2_TEAM), 'major upgrade': _i16(m, sq + SQ2_UPGRADE),
+                     'group': gnames[g] if g >= 0 else 'none', 'initial order': onames[oi] if oi >= 0 else 'NONE', 'locations': rows}
+    out['scripts %s wakes' % C2_SCRIPT] = _h2_wakes(m, C2_SCRIPT)
+    for k, v in out.items():
+        print('   read back %-40s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -3115,8 +3398,10 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'camo2b': (stage_camo2b, 'Halo 2, Gravemind again: a cloak shader lent to the Brute, Jackal and Infection Form models'),
          'camo2c': (stage_camo2c, 'Halo 2, Gravemind, third copy: model flag on an Elite, order bit on Grunts, Brutes and Jackals'),
          'camo2d': (stage_camo2d, 'Halo 2, Gravemind, fourth copy: model flag and order bit together, as the handler writes'),
+         'camo2e': (stage_camo2e, 'Halo 2, Gravemind, fifth copy: a blank order with the camo bit beside no order; Infection Forms staged visibly'),
          'camo3b': (stage_camo3b, 'Halo 3, Cortana again: model flag, the character flag, and an untouched control side by side'),
-         'walk': (stage_walk, 'Halo: Reach, Lone Wolf, fifth copy: test 6 on the player\'s side, four rifles on Elites that walk a line')}
+         'walk': (stage_walk, 'Halo: Reach, Lone Wolf, fifth copy: test 6 on the player\'s side, four rifles on Elites that walk a line'),
+         'walk2': (stage_walk2, 'Halo: Reach, Lone Wolf, sixth copy: the same lead time under three Deviation Angles, and one rifle at 2.0')}
 
 
 def observe(argv):
