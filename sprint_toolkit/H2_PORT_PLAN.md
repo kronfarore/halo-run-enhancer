@@ -2479,3 +2479,63 @@ fx\parts\firing_1p.cheap_light (`color` function, BGRA). Promoted from scratch: 
 per-Elite-rank and head-section tables into h2_bi_ttk_4a.py (the report regenerated, identical), and NEW read-only
 h2_plate_box.py (a plate's symbol box: run it on the donor before `fallback_box` -- reproduces (68, 197, 5, 34) for the
 sniper). Nothing of the port's left uncommitted; backup refreshed.
+
+## C7: what the Railgun taught (2026-12-22 / 12-23, Step 15 alone, the Halo 4 route's first charged single shot, DONE) -- for the ports after it
+
+Halo 4's Railgun is a complete Halo 2 port: `ports_h2/railgun.py`. Tested in game, CLASSIC, 5 boots: Outskirts (Original,
+boots 1-1b: FP position, hands, HUD, the slug's look, two charge probes; Marines at share 1), The Arbiter (Balanced, boots
+2-2b: Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1; Elite trade), Outskirts (boot 3,
+Balanced: the Chief's look-down hand, the world model, check 10). Every item confirmed by the user, but ONE handed to a
+halo2.dll session (the reload, below). Residency: palette entry in all 13; ships with the batched rebuild. PORTING "Halo 2:
+the Railgun, wave C7" is the recipe; the shared notes' `c7_railgun_progress.md` the log and the enhancer hand-off.
+
+**Step 4a (user):** the ROCKET ratio per part (Halo 1's pick): slug 90 + blast 150 = 240 a hit, both explosion_large (x0.5 on
+Elite shields: the Legendary Elite minor's one-hit needs 255 -> 2 shots, the pick's recorded cost); charge / hold x1.
+h2_rg_ttk_4a.py. h2_role_compare models the slug alone (one barrel, one projectile): 5b needs hand-corrected lines.
+
+**THE TRIGGER (C3's latch-autofire charge on a magazine, second use) -- probed, three findings:**
+1. **A RELEASE WHILE CHARGED FIRES** (Halo 1's one-trigger charge cannot): Halo 4's charge HOLD carries over as it is --
+   autofire 0.2 s, charging 0.75 s, charged 1.5 s, then the overcharged discharge. Held after the shot: nothing more.
+2. **Cues read full AT the charge, not before** (Halo 1's C7 'full 0.25 s before the shot' was for a gun that fires AT full):
+   with release-to-fire an early cue wastes the release -- the user's six releases 0.70 s into the 0.75 s charge all fired
+   nothing. Bars full at 0.97 of `primary_charged`, `overcharged` resampled to the charge. RULE for a release-fired charge.
+3. **A press during the reload CHARGES DURING it** and the slug fires the moment the round counts (the reload's primary
+   keyframe, 36 of 81): the charge skipped. No tag field prevents it; B4's keyframe move cannot reach Halo 4's timing
+   (Halo 4's allow interruption, 29, comes before its keyframe). The user picked a halo2.dll option (Halo 1's
+   h1_charge_latch twin, opt-in per tag) -> its own session, h2-charge-latch-dll. The Boltshot, the Grenade Launcher (left
+   as is earlier, no dll -- the user's call then) and the Spartan Laser are candidates for its flag.
+
+**Earlier rules, exercised here -- all HELD:** pin the FP base; Halo 4 blends / Halo 2 cuts (eased; `start_from` puts fire_2
+on the held charge pose; the cancelled charge's cut left -- Halo 2 has no blend for it); h4_bank with fire at gain -9 (the
+FOURTH port: start there); C6's slow launch for a fast trail (6 -> 100 wu/s within 0.4 wu); the barrel's first person offset
+at the tip, re-measured after the FP move; C5 / C6's Arbiter hand (finger_from, finger_turn, the Chief's wrist) -- plus a 1 cm
+lower wrist for both species on this gun; count the seed's sound slots (the Flak's six; the Dervish's Flak has five); B6's
+charge AI (overcharge special fire) for a charge trigger that enemies and allies must fire -- Marines from 'struggled' to
+'consistently'; B4's HUD trap (the 1-round magazine's low cutoffs); the cloned muzzle light read by hand (Halo 4's blue).
+
+**New observations (one port each):**
+- **Halo 4 OVERLAY deltas drift the left hand on Halo 2's re-solved arm** (look 1.6 units, the walk 0.4: 'when looking down
+  the gun moves on its own'); Halo 4's own hand-vs-gun drift is 0.3. `overlay_resolve` re-solves each overlay frame from
+  Halo 4's full pose. Earlier Halo 4 ports (C1-C6) carry the old deltas: if their look-down hand is ever reported, switch it
+  on (opt-in; their sources regenerate byte-identical without it).
+- **A source's charge-slug look may be another weapon's**: Halo 4's railgun burst is built from the frag grenade -> Halo 2's
+  frag burst / material effects / smoke trail, not the cloned plasma bolt's sticky look (user: 'more physical').
+- **A 3P label decides per species**: pick the weapon NAME by reading every species' combat-mode types (`rifle` / `sr` kept
+  the Grunts on the fuel rod's shoulder through TEACH_TYPE, as the user wanted; `br` would have given them the one-handed
+  plasma-rifle carry).
+- **A 1x1 Halo 4 bitmap** (CUI `white_pix`, a8r8g8b8) decoded transparent through h4_bitmap.py: path-name art now decodes
+  through h4_tags in h2_port_reticle.
+- **The 3P charge glow is hard to see on Sentinels** (the body hides most of the gun) -- left.
+
+**New to the kit (opt-in, proven by narrowed proofs):** h2_port_fp_anims `overlay_resolve` (in memory, old vs new: the
+Storm Rifle / Scattershot / Binary Rifle's 104 source animations byte-identical; the proof tool's `animations` step does
+not run kind 'h4' FP -- prove h2_port_fp_anims with captured write_jma); h2_port_reticle path-name Halo 4 art (rg1) through
+h4_tags (rg2); read-only h2_rg_ttk_4a.py; port_volume 'Railgun' 0.21 (the next port 0.22); port_backup's H2 list carries C7's.
+
+**Closed:** checks on the built The Arbiter (refs 0 problems; sounds all OWN, the charge loop's lsnd a keep; headroom 3.21 dB;
+glyph U+E150 captured; resident), check 10 (the FP flash mostly hidden by the charge light, 'seems right'), the world model,
+4b re-run (list 2 down to the first pass's decided rows), 5b reports/h2_railgun_5b.txt (hand-corrected), the fire rule
+(does not bind: one shot a release, 1-round magazine), catalog 11 rows, AI entry (Halo 4 #37 + B6's charge AI), port_backup
+F:\HaloPortBackups\2026-12-23_railgun-h2-final, enhancer hand-off in the shared notes. Also from this session (the user's
+decision, not built, an enhancer task): Jackals "Must Crouch To Shoot" -- Halo 2 with two-handed weapons, Halo 3 / ODST /
+Reach / Halo 4 with one-handed (Bungie's shielded-Jackal pattern); the shared notes' `jackal_must_crouch_handoff.md`.
