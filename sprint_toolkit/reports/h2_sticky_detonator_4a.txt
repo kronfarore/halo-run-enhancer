@@ -1,0 +1,185 @@
+=========== targets (Legendary, matg dials) and the damage groups ===========
+Elite minor    shield  105.0 (energy_shield_thin_cov_elite)  body   45.0 (hard_metal_thin_cov_elite)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/1
+Elite major    shield  150.0 (energy_shield_thin_cov_elite)  body   60.0 (hard_metal_thin_cov_elite)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/1
+Elite ultra    shield  300.0 (energy_shield_thin_cov_elite)  body  120.0 (hard_metal_thin_cov_elite)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/1
+Elite zealot   shield  150.0 (energy_shield_thin_cov_elite)  body   60.0 (hard_metal_thin_cov_elite)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/1
+Elite spec-ops shield  150.0 (energy_shield_thin_cov_elite)  body   60.0 (hard_metal_thin_cov_elite)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/1
+Brute minor    shield    0.0 ()  body  250.0 (tough_organic_flesh_brute)
+      collision 0/1  explosion_small 0/1  explosion_attached 0/1  explosion_large 0/1  explosion_largw 0/1  bullet_fast 0/1
+Brute captain  shield    0.0 ()  body  250.0 (tough_organic_flesh_brute)
+      collision 0/1  explosion_small 0/1  explosion_attached 0/1  explosion_large 0/1  explosion_largw 0/1  bullet_fast 0/1
+Grunt minor    shield    0.0 ()  body   40.0 (soft_organic_flesh_grunt)
+      collision 0/1  explosion_small 0/1  explosion_attached 0/1  explosion_large 0/1  explosion_largw 0/1  bullet_fast 0/1
+Jackal minor   shield    0.0 (energy_shield_thick_cov_jackal)  body   60.0 (soft_organic_flesh_jackal)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 0/1
+Hunter (armour) shield    0.0 (energy_shield_thin_cov)  body  400.0 (hard_metal_solid_cov_hunter)
+      collision 1/1  explosion_small 0.5/0.25  explosion_attached 0.5/0  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/0
+Hunter (skin)  shield    0.0 (energy_shield_thin_cov)  body  400.0 (soft_organic_flesh_hunter)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/2
+Flood Elite    shield    0.0 (energy_shield_thin_cov_elite)  body  200.0 (tough_floodflesh_combatform)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/0.5
+Drone          shield    0.0 ()  body   45.0 (soft_organic_flesh_bugger)
+      collision 0/1  explosion_small 0/1  explosion_attached 0/1  explosion_large 0/1  explosion_largw 0/1  bullet_fast 0/1
+Sentinel       shield    0.0 (energy_shield_thin_for)  body   60.0 (hard_metal_thin_for_sentinel_aggressor)
+      collision 1/1  explosion_small 0.5/1  explosion_attached 0.5/1  explosion_large 0.5/1  explosion_largw 1/1  bullet_fast 1/1
+
+=========== the HOLES by the ROCKET ratio (H2 rocket / H4 rocket) ===========
+recovery 1.00 s (1.0 x 0.8/0.8); magazine 1 (x2/2); ammo 4 / 8 (4 x4/4, 6 x8/6); reload 2.50 s (58 fr x 1.293); flight 19.2 -> 10.0 wu/s (x0.8, x1); range 20 (x1); autoaim 4 / 11.25, magnetism 8 / 11.25 (ranges x45/60, angles KEPT: the H2 rocket's magnetism 0 kills the red reticle, Halo 1's rule); error Halo 4's 0.15 / 0..0.4; gravity 0.25 (Halo 4's; the rocket has none)
+Halo 4 own pace: recovery 1.0 s, reload 1.93 s, flight 24 -> 10 (_pve) / 10 -> 15 (MP)
+
+=========== CANDIDATES: charges to kill, LEGENDARY (body / head: no explosion headshots -> equal) ===========
+
+Halo 4 _pve own (Original):  impact 5.00 collision | free 500.0 explosion_small | stuck +500.0 explosion_small | radius 0.40-2.50
+   impact 5 + free 75..500 / attached 50..500 explosion_small; flight 24 -> 10; Halo 4 pace (1.0 s + 1.93 s)
+                    IMPACT alone           FREE burst (core)      STUCK victim
+     Elite minor    30/30                  1/1  1.09 s            1/1  1.09 s
+     Elite major    42/42                  1/1  1.09 s            1/1  1.09 s
+     Elite ultra    84/84                  2/2  4.02 s            2/2  4.02 s
+     Elite zealot   42/42                  1/1  1.09 s            1/1  1.09 s
+     Elite spec-ops 42/42                  1/1  1.09 s            1/1  1.09 s
+     Brute minor    50/50                  1/1  1.09 s            1/1  1.09 s
+     Brute captain  50/50                  1/1  1.09 s            1/1  1.09 s
+     Grunt minor    8/8                    1/1  1.09 s            1/1  1.09 s
+     Jackal minor   12/12                  1/1  1.09 s            1/1  1.09 s
+     Hunter (armour) 80/80                  4/4  9.89 s            4/4  9.89 s
+     Hunter (skin)  80/80                  1/1  1.09 s            1/1  1.09 s
+     Flood Elite    40/40                  1/1  1.09 s            1/1  1.09 s
+     Drone          9/9                    1/1  1.09 s            1/1  1.09 s
+     Sentinel       12/12                  1/1  1.09 s            1/1  1.09 s
+
+Halo 4 MP own:  impact 5.00 collision | free 240.0 explosion_large | stuck +240.0 explosion_large | radius 0.40-2.50
+   impact 5 + free / attached 75..240 explosion_large; flight 10 -> 15; Halo 4 pace
+                    IMPACT alone           FREE burst (core)      STUCK victim
+     Elite minor    30/30                  2/2  4.02 s            2/2  4.02 s
+     Elite major    42/42                  2/2  4.02 s            2/2  4.02 s
+     Elite ultra    84/84                  3/3  6.95 s            3/3  6.95 s
+     Elite zealot   42/42                  2/2  4.02 s            2/2  4.02 s
+     Elite spec-ops 42/42                  2/2  4.02 s            2/2  4.02 s
+     Brute minor    50/50                  2/2  4.02 s            2/2  4.02 s
+     Brute captain  50/50                  2/2  4.02 s            2/2  4.02 s
+     Grunt minor    8/8                    1/1  1.09 s            1/1  1.09 s
+     Jackal minor   12/12                  1/1  1.09 s            1/1  1.09 s
+     Hunter (armour) 80/80                  2/2  4.02 s            2/2  4.02 s
+     Hunter (skin)  80/80                  2/2  4.02 s            2/2  4.02 s
+     Flood Elite    40/40                  1/1  1.09 s            1/1  1.09 s
+     Drone          9/9                    1/1  1.09 s            1/1  1.09 s
+     Sentinel       12/12                  1/1  1.09 s            1/1  1.09 s
+
+PLASMA GRENADE ratio, free (prov.):  impact 0.00 collision | free 240.0 explosion_small | stuck +240.0 explosion_small | radius 1.00-2.59
+   burst x0.48 (H2 PG free 120 / H4 PG free 250) = 240; impact 5 x 0/2 (H2 PG has none) = 0; attached slot EMPTY (the free burst at distance 0 IS the stuck kill: Halo 4 gives sticking no bonus); radius 0.4 x 2.50, 2.5 x 1.034
+                    IMPACT alone           FREE burst (core)      STUCK victim
+     Elite minor    -                      2/2  4.68 s            2/2  4.68 s
+     Elite major    -                      2/2  4.68 s            2/2  4.68 s
+     Elite ultra    -                      3/3  8.18 s            3/3  8.18 s
+     Elite zealot   -                      2/2  4.68 s            2/2  4.68 s
+     Elite spec-ops -                      2/2  4.68 s            2/2  4.68 s
+     Brute minor    -                      2/2  4.68 s            2/2  4.68 s
+     Brute captain  -                      2/2  4.68 s            2/2  4.68 s
+     Grunt minor    -                      1/1  1.18 s            1/1  1.18 s
+     Jackal minor   -                      1/1  1.18 s            1/1  1.18 s
+     Hunter (armour) -                      7/7  22.18 s           7/7  22.18 s
+     Hunter (skin)  -                      2/2  4.68 s            2/2  4.68 s
+     Flood Elite    -                      1/1  1.18 s            1/1  1.18 s
+     Drone          -                      1/1  1.18 s            1/1  1.18 s
+     Sentinel       -                      1/1  1.18 s            1/1  1.18 s
+
+PLASMA GRENADE ratio, STUCK kill:  impact 0.00 collision | free 240.0 explosion_small | stuck +742.9 explosion_small | radius 1.00-2.59
+   Halo 1's way: the stuck victim takes 500 x (120 + 400) / 350 = 742.9 (if Halo 2 adds both; 571.4 = x400/350 if the attached slot alone); free burst x0.48 = 240 for bystanders
+                    IMPACT alone           FREE burst (core)      STUCK victim
+     Elite minor    -                      2/2  4.68 s            1/1  1.18 s
+     Elite major    -                      2/2  4.68 s            1/1  1.18 s
+     Elite ultra    -                      3/3  8.18 s            1/1  1.18 s
+     Elite zealot   -                      2/2  4.68 s            1/1  1.18 s
+     Elite spec-ops -                      2/2  4.68 s            1/1  1.18 s
+     Brute minor    -                      2/2  4.68 s            1/1  1.18 s
+     Brute captain  -                      2/2  4.68 s            1/1  1.18 s
+     Grunt minor    -                      1/1  1.18 s            1/1  1.18 s
+     Jackal minor   -                      1/1  1.18 s            1/1  1.18 s
+     Hunter (armour) -                      7/7  22.18 s           3/3  8.18 s
+     Hunter (skin)  -                      2/2  4.68 s            1/1  1.18 s
+     Flood Elite    -                      1/1  1.18 s            1/1  1.18 s
+     Drone          -                      1/1  1.18 s            1/1  1.18 s
+     Sentinel       -                      1/1  1.18 s            1/1  1.18 s
+
+ROCKET ratio (alt.):  impact 3.75 collision | free 416.7 explosion_small | stuck +416.7 explosion_small | radius 0.44-2.00
+   burst x0.8333 (H2 RL 200 / H4 RL 240) = 416.7, kept in explosion_small; impact x0.75 = 3.75; radius by the rocket (1/0.9, 2/2.5) = 0.44-2.0
+                    IMPACT alone           FREE burst (core)      STUCK victim
+     Elite minor    40/40                  1/1  1.18 s            1/1  1.18 s
+     Elite major    56/56                  1/1  1.18 s            1/1  1.18 s
+     Elite ultra    112/112                2/2  4.68 s            2/2  4.68 s
+     Elite zealot   56/56                  1/1  1.18 s            1/1  1.18 s
+     Elite spec-ops 56/56                  1/1  1.18 s            1/1  1.18 s
+     Brute minor    67/67                  1/1  1.18 s            1/1  1.18 s
+     Brute captain  67/67                  1/1  1.18 s            1/1  1.18 s
+     Grunt minor    11/11                  1/1  1.18 s            1/1  1.18 s
+     Jackal minor   16/16                  1/1  1.18 s            1/1  1.18 s
+     Hunter (armour) 107/107                4/4  11.68 s           4/4  11.68 s
+     Hunter (skin)  107/107                1/1  1.18 s            1/1  1.18 s
+     Flood Elite    54/54                  1/1  1.18 s            1/1  1.18 s
+     Drone          12/12                  1/1  1.18 s            1/1  1.18 s
+     Sentinel       16/16                  1/1  1.18 s            1/1  1.18 s
+
+ROCKET ratio, explosion_large:  impact 3.75 collision | free 416.7 explosion_large | stuck +416.7 explosion_large | radius 0.44-2.00
+   the same in the rocket's group (Elite shields x0.5 in Halo 2)
+                    IMPACT alone           FREE burst (core)      STUCK victim
+     Elite minor    40/40                  1/1  1.18 s            1/1  1.18 s
+     Elite major    56/56                  1/1  1.18 s            1/1  1.18 s
+     Elite ultra    112/112                2/2  4.68 s            2/2  4.68 s
+     Elite zealot   56/56                  1/1  1.18 s            1/1  1.18 s
+     Elite spec-ops 56/56                  1/1  1.18 s            1/1  1.18 s
+     Brute minor    67/67                  1/1  1.18 s            1/1  1.18 s
+     Brute captain  67/67                  1/1  1.18 s            1/1  1.18 s
+     Grunt minor    11/11                  1/1  1.18 s            1/1  1.18 s
+     Jackal minor   16/16                  1/1  1.18 s            1/1  1.18 s
+     Hunter (armour) 107/107                1/1  1.18 s            1/1  1.18 s
+     Hunter (skin)  107/107                1/1  1.18 s            1/1  1.18 s
+     Flood Elite    54/54                  1/1  1.18 s            1/1  1.18 s
+     Drone          12/12                  1/1  1.18 s            1/1  1.18 s
+     Sentinel       16/16                  1/1  1.18 s            1/1  1.18 s
+
+FUEL ROD ratio (alt.):  impact 5.00 collision | free 750.0 explosion_small | stuck +750.0 explosion_small | radius 0.40-1.67
+   burst x1.50 (H2 Flak 90 / H4 Fuel Rod 60) = 750; impact x1 = 5; radius x(1, 0.667)
+                    IMPACT alone           FREE burst (core)      STUCK victim
+     Elite minor    30/30                  1/1  1.18 s            1/1  1.18 s
+     Elite major    42/42                  1/1  1.18 s            1/1  1.18 s
+     Elite ultra    84/84                  1/1  1.18 s            1/1  1.18 s
+     Elite zealot   42/42                  1/1  1.18 s            1/1  1.18 s
+     Elite spec-ops 42/42                  1/1  1.18 s            1/1  1.18 s
+     Brute minor    50/50                  1/1  1.18 s            1/1  1.18 s
+     Brute captain  50/50                  1/1  1.18 s            1/1  1.18 s
+     Grunt minor    8/8                    1/1  1.18 s            1/1  1.18 s
+     Jackal minor   12/12                  1/1  1.18 s            1/1  1.18 s
+     Hunter (armour) 80/80                  3/3  8.18 s            3/3  8.18 s
+     Hunter (skin)  80/80                  1/1  1.18 s            1/1  1.18 s
+     Flood Elite    40/40                  1/1  1.18 s            1/1  1.18 s
+     Drone          9/9                    1/1  1.18 s            1/1  1.18 s
+     Sentinel       12/12                  1/1  1.18 s            1/1  1.18 s
+
+=========== stock Halo 2 peers (direct hits; charges or rounds / seconds) ===========
+H2 Rocket Launcher               Elite minor 1/0.00s  Elite major 2/0.80s  Elite ultra 3/5.80s  Elite zealot 2/0.80s  Elite spec-o 2/0.80s  Brute minor 1/0.00s  Brute captai 1/0.00s  Grunt minor 1/0.00s  Jackal minor 1/0.00s  Hunter (armo 2/0.80s  Hunter (skin 2/0.80s  Flood Elite 1/0.00s  Drone 1/0.00s  Sentinel 1/0.00s
+H2 Flak Cannon (Fuel Rod)        Elite minor 1/0.00s  Elite major 2/0.40s  Elite ultra 3/0.80s  Elite zealot 2/0.40s  Elite spec-o 2/0.40s  Brute minor 2/0.40s  Brute captai 2/0.40s  Grunt minor 1/0.00s  Jackal minor 1/0.00s  Hunter (armo 3/0.80s  Hunter (skin 3/0.80s  Flood Elite 2/0.40s  Drone 1/0.00s  Sentinel 1/0.00s
+H2 Brute Shot                    Elite minor 3/0.60s  Elite major 5/2.90s  Elite ultra 9/5.80s  Elite zealot 5/2.90s  Elite spec-o 5/2.90s  Brute minor 4/0.90s  Brute captai 4/0.90s  Grunt minor 1/0.00s  Jackal minor 1/0.00s  Hunter (armo 32/21.20s  Hunter (skin 5/2.90s  Flood Elite 4/0.90s  Drone 1/0.00s  Sentinel 1/0.00s
+H2 plasma grenade, free          Elite minor 3  Elite major 3  Elite ultra 6  Elite zealot 3  Elite spec-o 3  Brute minor 3  Brute captai 3  Grunt minor 1  Jackal minor 1  Hunter (armo 14  Hunter (skin 4  Flood Elite 2  Drone 1  Sentinel 1
+H2 plasma grenade, stuck (both)  Elite minor 1  Elite major 1  Elite ultra 2  Elite zealot 1  Elite spec-o 1  Brute minor 1  Brute captai 1  Grunt minor 1  Jackal minor 1  Hunter (armo 14  Hunter (skin 1  Flood Elite 1  Drone 1  Sentinel 1
+H2 plasma grenade, stuck (att.)  Elite minor 1  Elite major 1  Elite ultra 2  Elite zealot 1  Elite spec-o 1  Brute minor 1  Brute captai 1  Grunt minor 1  Jackal minor 1  Hunter (armo None  Hunter (skin 1  Flood Elite 1  Drone 1  Sentinel 1
+
+=========== a ONE-charge kill needs (free burst at the core, Legendary) ===========
+Elite minor    explosion_small >= 255.0   explosion_large >= 255.0
+Elite major    explosion_small >= 360.0   explosion_large >= 360.0
+Elite ultra    explosion_small >= 720.0   explosion_large >= 720.0
+Elite zealot   explosion_small >= 360.0   explosion_large >= 360.0
+Elite spec-ops explosion_small >= 360.0   explosion_large >= 360.0
+Brute minor    explosion_small >= 250.0   explosion_large >= 250.0
+Brute captain  explosion_small >= 250.0   explosion_large >= 250.0
+Grunt minor    explosion_small >= 40.0   explosion_large >= 40.0
+Jackal minor   explosion_small >= 60.0   explosion_large >= 60.0
+Hunter (armour) explosion_small >= 1600.0   explosion_large >= 400.0
+Hunter (skin)  explosion_small >= 400.0   explosion_large >= 400.0
+Flood Elite    explosion_small >= 200.0   explosion_large >= 200.0
+Drone          explosion_small >= 45.0   explosion_large >= 45.0
+Sentinel       explosion_small >= 60.0   explosion_large >= 60.0
