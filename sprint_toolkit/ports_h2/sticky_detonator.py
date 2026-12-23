@@ -9,7 +9,7 @@ PORT = {
     'wave': 'C8',
     'name': 'Sticky Detonator',
     'source': 'Halo 4',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': r'objects\weapons\pistol\storm_sticky_detonator\storm_sticky_detonator_pve',
     'reservations': {
         'message_prefix': 'sd2',
