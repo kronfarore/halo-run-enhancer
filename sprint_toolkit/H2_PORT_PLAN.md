@@ -1376,6 +1376,70 @@ what the Railgun taught" last.
 > rules for a TWO-handed port, every species at `--share 1`, START_SQUADS.
 > Then the COMMON DONE of "Step 15", "C7: what the Railgun taught" last.
 
+### Step 16: C8 Sticky Detonator ALONE (prepared 2026-12-23)
+
+User, 2026-12-23: "The Railgun port is finished, continue with the next." ONE session, with no other port session on the
+H2 kit. Done before it: 21 ports (wave A, S1, the SAW rework, wave B, C1-C7). The 13-level rebuild has still NOT run (the
+user's go; no all-13 Halo 2 rebuild until every Halo 2 port is done). Two ports are left: C8 Sticky Detonator, C9
+Incineration Cannon. The Sticky Detonator is the Halo 4 route's first ONE-HANDED EXPLOSIVE and its first REMOTE
+detonation: a 1-round pistol that fires an arcing sticky charge on the first press and detonates it on the second
+(Halo 4's double-latch-tether trigger). Halo 2 has NO tether trigger and no remote detonation (untested); Halo 1 made it
+a stick + fuse (its option A, the user's pick). It has NO ai\generic entry in any Halo 4 map: a Halo 2 stand-in.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C8 Sticky Detonator | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 15", plus "C7: what the Railgun taught" (its RULES: cues full AT the charge for a release-fired
+trigger, `overlay_resolve` for a drifting overlay hand, a source's burst look may be another weapon's (the frag), the 3P
+label read per species, `h2_fp_anims_proof.py` for h2_port_fp_anims changes), the shared notes'
+`c7_railgun_progress.md`, "B6: what the Plasma Launcher taught" (the STICKY bolt, the stuck group, rules 1-2: the charge
+AI and the explosive's close-range freeze), "B4: what the Grenade Launcher taught" (Reach's hold-to-detonate as the
+charged pair, the fuse rules, rule 4: a 1-round HUD's low clip cutoff 0), "C3: what the Boltshot taught" (the Halo 4
+route's PISTOL: one-handed graphs, the Arbiter hand on a pistol), H1_PORT_PLAN "C8: what the Sticky Detonator taught"
+and PORTING "Halo 1: the Sticky Detonator, wave C8". COMMON DONE: as "Step 15", "C8: what the Sticky Detonator taught"
+last.
+
+### The Sticky Detonator (C8), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the STICKY DETONATOR into Halo 2 (H2_PORT_PLAN.md wave C, #C8, "Step 16"). Source: Halo 4,
+> `objects\weapons\pistol\storm_sticky_detonator\storm_sticky_detonator_pve` (H4EK; the multiplayer twin
+> `storm_sticky_detonator` -- DIFF the two before 4a: in Halo 1 they differed only in the projectile + damage, MP 10 -> 15
+> wu/s, 240 explosion_large; _pve 24 -> 10, 500 explosion_small; pick with me), on the Halo 4 route (`c1_halo4_route.md`,
+> the RULES of C2 / C4 / C5 / C6 / C7; copy `ports_h2/boltshot.py` (the pistol) / `railgun.py` section by section).
+> Your config: ports_h2/sticky_detonator.py (a stub). Reserved: prefix `sd2`, glyph U+E151 (DECIMAL 57681),
+> `objects\weapons\pistol\sticky_detonator`, effects `effects\objects\weapons\pistol\sticky_detonator`, FP graph
+> `weapons\pistol\fp_sticky_detonator\fp_sticky_detonator`, HUD `ui\hud\sticky_detonator` + `sticky_detonator_*`,
+> sounds `sound\weapons\sticky_detonator_port`, catalog name `Sticky Detonator`, port_volume 0.22.
+> STEP 4a WITH ME first: candidates in the config (provisional the PLASMA GRENADE with the Rocket Launcher for the holes,
+> Halo 1's family rule; alternatives the Rocket Launcher, the Flak Cannon (Fuel Rod); peers Brute Shot, RL, Fuel Rod).
+> Show the charge's impact and its burst as separate rows, heads beside bodies (C6's 4a tool), MP beside _pve.
+> NEW for this port: (1) THE DETONATION: read Halo 4's trigger (h2_trigger_barrels.py `--h4`: double-latch-tether) and
+> every Halo 2 trigger type, the plasma grenade's and the B6 bolt's stick flags and attached detonation, and Halo 2's
+> projectile fuse rules ('when at rest' = stuck, 'after first bounce') BEFORE choosing. Then bring me the OPTIONS with
+> what each loses: Halo 1's stick + fuse (0.5 s when at rest; all damage in the burst; shields / force fields detonate
+> at once), the charged pair (B4), anything else the read turns up. If a real second-press detonation needs a halo2.dll
+> patch, STOP and ask me: the enhancer owns dll options (the Railgun's h2-charge-latch-dll session is the pattern);
+> (2) ONE-HANDED: the port's own FP graph on the pistol (C3's Boltshot: the Arbiter hand start, finger_from /
+> finger_turn), Halo 4's fire_1 + fire_2 charged sequence (Halo 1 made it ONE animation with the detonate press at
+> ~stick + 0.5 s and its own cue sound), the 3P label read per species (C7); dual wield cleared unless Halo 4 allows it;
+> (3) THE EMPTY GUN: a 1-round gun whose loaded charge is visible -- read whether Halo 2 has an empty idle or a
+> first-person ammunition overlay picked by rounds (Halo 1 had neither in a usable form; the user kept it); Halo 4's
+> on-gun SCREEN (a meter? C1 rule 2 functions, Halo 2's HUD inputs carry no charge: B6 rule 6);
+> (4) THE LOOK and SOUND: the charge's glow RULES and its blink, the burst (the frag look if Halo 4's is built from it,
+> C7), its HIT FLASH, the impact CHAIN on SAND and GLASS (a stock twin first), the cloned muzzle light read by hand;
+> h4_bank with fire at gain -9; Halo 1's sound lessons (a Halo 4 fire event can mix the wrong layers -- offer
+> candidates from DIFFERENT material, not mixes; the tag's gain modifier above the PCM ceiling); count the seed graph's
+> sound slots; B4 rule 4 (the 1-round HUD's low clip cutoff 0);
+> (5) THE AI: NO Halo 4 entry -- pick a Halo 2 stand-in with me (the Brute Shot's, the Plasma Launcher port's, the
+> plasma pistol's) and record why; B6 rule 2 from the start (danger radius 0, minimum firing range 0.5); whatever the
+> detonation becomes, enemies must be able to fire it (B6 rule 1); the class teach; the Armed rules for a ONE-handed port
+> (shielded Jackals are fine: the user's crouch rule is for two-handed weapons in Halo 2), every species at `--share 1`,
+> START_SQUADS.
+> Then the COMMON DONE of "Step 16", "C8: what the Sticky Detonator taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
