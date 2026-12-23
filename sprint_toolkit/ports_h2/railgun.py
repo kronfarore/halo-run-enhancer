@@ -1,7 +1,7 @@
 r"""Railgun into Halo 2 (H2_PORT_PLAN.md wave C (Halo 4), #C7, "Step 15") -- the Halo 4 route's first CHARGED single shot,
 alone (started 2026-12-22). The route: the shared notes' c1_halo4_route.md, C2's RULES, C4's, C5's and C6's; this file copies
 ports_h2/binary_rifle.py / boltshot.py section by section, on Halo 2's ROCKET LAUNCHER (the yardstick: two-handed, a
-magazine, two barrels, its HUD, its 3P `missile` class) with the BOLTSHOT's latch-autofire charge (C3: proven on a magazine).
+magazine, two barrels, its HUD; its 3P `missile` class relabelled rifle / sr, boot 2) with the BOLTSHOT's latch-autofire charge (C3: proven on a magazine).
 
 STEP 4a (user 2026-12-22; h2_rg_ttk_4a.py, reports/h2_railgun_4a.md): the ROCKET ratio, Halo 1's pick -- the slug by the
 rocket's impact (150 / 200), the blast by its explosion (200 / 240): 90 + 150 = 240 a direct hit (explosion_large both),
@@ -87,7 +87,7 @@ PORT = {
     },
     'donor': {'weapon': RL + r'\rocket_launcher', 'message_prefix': 'rl',
               'why': ("Halo 2's ROCKET LAUNCHER (the yardstick too): two-handed, one magazine (2 -> 1), two barrels on it, its "
-                      "HUD (round count), 3P `missile` / rl; its trigger latch-rocketlauncher -> the BOLTSHOT's latch-autofire "
+                      "HUD (round count), 3P `missile` / rl (-> the sniper's rifle / sr, boot 2); its trigger latch-rocketlauncher -> the BOLTSHOT's latch-autofire "
                       "charge (C3, on a magazine): primary barrel -1 (a tap fires nothing, Halo 2's AI charge weapons' "
                       "shape), secondary barrel 0 = the slug; tracking off. The slug = the PLASMA LAUNCHER bolt's clone (B6: "
                       "Halo 2's attach responses with 'only against units' cleared, the impact slot filled, fuse 'when at "
@@ -302,6 +302,14 @@ PORT = {
             (WP, 'lsnd', FX + r'\rg_charging', 'primary_trigger', 'ligh', 'primary_charged'),
             (WP, 'effe', FX + r'\rg_charging_glow', 'primary_trigger', 'ligh', 'primary_charged'),
         ],
+        # THE 3P LABEL (boot 2, user: 'Elite should hold it as a Rifle, not on their shoulder. Same will be true for the
+        # other species, except for Grunts'): the RL's missile / rl -> the SNIPER's rifle / sr. Combat-mode rifle types
+        # read from the kit graphs (2026-12-23): sr in Elite, Marine, both Flood, masterchief, dervish (a long two-handed
+        # rifle); the Grunt's rifle class (any / ne / pp / br) has no sr -> h2_enemy_weapons TEACH_TYPE gives it the
+        # fuel rod's set (the shoulder, kept); the Brute's (any / pr / sg) -> TEACH_TYPE's Brute Shot set; the Jackal's
+        # rifle `any` is its two-handed stance. (br would put the Grunt on its one-handed plasma-rifle carry)
+        'string_ids': {'missile': 'rifle', 'rl': 'sr'},
+        'string_ids_done': ('weapon name', 'sr'),
         'shared': [(r'objects\weapons\damage_effects\strike_melee(_response)', "every rifle's melee (Halo 4: strike_melee)"),
                    (r'objects\powerups\rocket_launcher_ammo\rocket_launcher_ammo', "the RL's ammo pickup (its rounds)"),
                    (RL + r'\rocket_launcher.model_animation_graph', "the .model's 3P weapon graph (the RL's nodes: animates none of the port's)"),
