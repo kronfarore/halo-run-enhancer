@@ -268,7 +268,11 @@ PORT = {
             (WP, 'reload time', 'magazines', 0, 0, 0.0),
             # recovery 0.8 and zoom 1.8 are the RL's own = Halo 4's; AIM Halo 4's 5 / 60, 10 / 25
             (WP, 'autoaim range', '', 0, 0, 60.0),
+            (WP, 'magnetism angle', '', 0, 1, 10.0),
+            (WP, 'magnetism range', '', 0, 1, 25.0),
             (WP, 'firing noise', 'barrels', 0, 0, 2),
+            # the shell leaves the muzzle (h2_fp_marker_pose, idle, both species; again after every FP move)
+            (WP, 'first person offset', 'barrels', 0, 0, [0.366, -0.062, -0.007]),
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
             # THE SHELL: 21 wu/s flat, no gravity, range 175; no guidance (the fuel rod's 6 deg/s), radius 0.1, danger radius 0
             # (B6 rule 2); flags: the fuel rod's ROBOTRON STEERING off
@@ -304,6 +308,16 @@ PORT = {
             (BO + '.projectile', 'parallel friction', 'material responses', 0, 0, 0.1),
             (BO + '.projectile', 'perpendicular friction', 'material responses', 0, 0, 0.1),
             ] + [(pj + '.projectile', 'danger radius', '', 0, 0, 0.0) for pj in (SH, BO)] + [
+            # step 4b's first run (2026-12-24): Halo 4's collision radius 0.1 (the fuel rod's 0.2), leading 0 (nothing guides),
+            # the shell's impact fading over 0..50 wu, no water gravity; the bursts' AI stun and shake radii at the ratio
+            ] + [(pj + '.projectile', f, '', 0, 0, v) for pj in (SH, BO)
+                 for f, v in (('collision radius', 0.1), ('targeted leading fraction', 0.0))] + [
+            (SH + '.projectile', 'air damage range', '', 0, 0, [0.0, 50.0]),
+            (SH + '.projectile', 'water gravity scale', '', 0, 0, 0.0),
+            (DM + r'\ic_shell_burst.damage_effect', 'ai stun radius', '', 0, 0, 6.0),
+            (DM + r'\ic_shell_burst.damage_effect', 'shake radius', '', 0, 0, 6.4),
+            (DM + r'\ic_bomblet_burst.damage_effect', 'ai stun radius', '', 0, 0, 2.5),
+            (DM + r'\ic_bomblet_burst.damage_effect', 'shake radius', '', 0, 0, 6.4),
             # THE DAMAGE: shell impact 200 (accel 1.5 = the RL's), burst 40..240 over 0.75 -> 2.0 (core 0.75, accel 3); a
             # bomblet's impact 200 on touch, burst 30..120 over 0.61 -> 1.25 (core 0.6, accel 2.5)
             (DM + r'\ic_shell_impact.damage_effect', 'damage lower bound', '', 0, 0, 200.0),
@@ -404,7 +418,9 @@ PORT = {
         'overlay_resolve': True,              # C7 RULE
         # C2 RULE (Halo 4 blends, Halo 2 CUTS): the melee's end eased into idle (Halo 1's boot 2: 12 frames); the rest by
         # h2_fp_anim_seams after the first write
-        'end_into': {'first_person:melee_strike_1': ('first_person:idle', 0, 12)},
+        # (2026-12-24: the shot ended 0.88 deg off idle, ready / throw with the right pinky 22-24 deg off)
+        'end_into': {'first_person:melee_strike_1': ('first_person:idle', 0, 12), 'first_person:fire_1': ('first_person:idle', 0, 6),
+                     'first_person:ready': ('first_person:idle', 0, 8), 'first_person:throw_grenade': ('first_person:idle', 0, 8)},
         # Halo 4's FRAME events (its .frame_event_list, read 2026-12-24): ready, melee, reload @0; posing var1 a @0 / b @33 /
         # c @79, var2 a @0 / b @54 (each folded into one sound, step 10)
         'source_events': {'cues': {
@@ -430,7 +446,12 @@ PORT = {
                 'repose': 'direction',
                 'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
                                  'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
-                'finger_from': {'l_pinky': 'l_index'}}},
+                'finger_from': {'l_pinky': 'l_index'},
+                # the cannon has a slanted FOREGRIP: the Elite's index and ring stood off it, pointing forward -> turned round it
+                # (h2_fp_hand_check swing: index 5 -> 0 vertices inside at 30 deg, ring 12 at 15); the thumb C6's 15 deg
+                'finger_turn': {'l_thumb': ((0.5693, -0.8075, -0.1545), 15.0),
+                                'l_index': ((-0.4889, -0.1815, -0.8532), 30.0),
+                                'l_ring': ((-0.4889, -0.1815, -0.8532), 15.0)}}},
         'weapon_dir': IC + r'\fp_incineration_cannon',
     },
 
@@ -438,6 +459,9 @@ PORT = {
     # layers (three / two random takes, the 99 Hz thump, a tail). The drop's own event is in no bank -> the siblings' rifle drop.
     # Folded cues: posing var1 a @0 / b @33 / c @79 frames, var2 a @0 / b @54
     'sounds': {
+        'weapon': WP,
+        'fire_fx': FX + r'\incineration_cannon_fire.effect',
+        'audio': _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), 'out', 'h2_sounds', 'incineration_cannon'),
         'audio_key': 'Incineration Cannon',
         'wwise_bank': 'forerunner_incineration_launcher_player',
         'h4_bank': {
@@ -499,7 +523,7 @@ PORT = {
     },
 
     # step 7 -- the HUD: a clone of the ROCKET LAUNCHER's (the Railgun's route). THE METER: Halo 4's `ammo_incinerator` (the
-    # CUI's silhouette of the gun, one a round; decodes 177 x 54, ink 2..174) as the ONE tick on the rocket strip's canvas
+    # CUI's silhouette of the gun, one a round; the meter tool decodes it 59 x 18) as the ONE tick on the rocket strip's canvas
     'meter': {
         'donor_meter': NEW_HUD + r'\meters\rocket_meter',
         'rel': NEW_HUD + r'\meters',
@@ -509,7 +533,7 @@ PORT = {
         'weapon': WP,
         'rounds': 1, 'rows': 1,
         'canvas': (205, 24), 'tick_w': 79,
-        'tick_art': {'h3': (H4 + ICUI + r'\ammo_incinerator', 0), 'h': 24, 'pip_w': 177},
+        'tick_art': {'h3': (H4 + ICUI + r'\ammo_incinerator', 0), 'h': 24, 'pip_w': 59},
         'backpack': NEW_HUD + r'\backpack_weapons',
         'backpack_port': NEW_HUD + r'\incineration_cannon_backpack',
         'backpack_size': (62, 30),

@@ -68,7 +68,8 @@ PORT_SOUNDS = {'SAW': B.join(['sound', 'weapons', 'saw_port']),
                'Scattershot': B.join(['sound', 'weapons', 'scattershot_port']),   # Halo 2's port (C5; Halo 1's plays from its FMOD bank)
                'Binary Rifle': B.join(['sound', 'weapons', 'binary_rifle_port']),   # Halo 2's port (C6; Halo 1's plays from its FMOD bank)
                'Railgun': B.join(['sound', 'weapons', 'railgun_port']),   # Halo 2's port (C7; Halo 1's plays from its FMOD bank)
-               'Sticky Detonator': B.join(['sound', 'weapons', 'sticky_detonator_port'])}   # Halo 2's port (C8; Halo 1's plays from its FMOD bank)
+               'Sticky Detonator': B.join(['sound', 'weapons', 'sticky_detonator_port']),   # Halo 2's port (C8; Halo 1's plays from its FMOD bank)
+               'Incineration Cannon': B.join(['sound', 'weapons', 'incineration_cannon_port'])}   # Halo 2's port (C9; Halo 1's plays from its FMOD bank)
 #: the build-time marker: each port's sounds sit this far below their as-built gain. One
 #: value PER PORT, so two ports in one map can never pool with each other.
 MARKER_DB = {'SAW': 0.01,
@@ -113,7 +114,9 @@ MARKER_DB = {'SAW': 0.01,
              # Halo 2's Railgun (C7, 2026-12-22, alone)
              'Railgun': 0.21,
              # Halo 2's Sticky Detonator (C8, 2026-12-23, alone)
-             'Sticky Detonator': 0.22}
+             'Sticky Detonator': 0.22,
+             # Halo 2's Incineration Cannon (C9, 2026-12-24, alone)
+             'Incineration Cannon': 0.23}
 #: game -> (snd! playback index offset, ugh! Playbacks block offset, element size,
 #:          Gain Base offset) -- Assembly's MCC plugins
 LAYOUT = {'Halo 3': (0x0C, 0x10, 0x44, 0x1C),

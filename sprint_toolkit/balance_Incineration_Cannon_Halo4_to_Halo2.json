@@ -1,0 +1,9 @@
+{
+ "ported": "Incineration Cannon",
+ "source": "Halo 4",
+ "target": "Halo 2",
+ "donor": "Rocket Launcher",
+ "hops": [["Rocket Launcher", "Rocket Launcher", "Halo 4", "Halo 2"]],
+ "note": "One ratio (user 4a 2026-12-24: the Rocket ratio per part -- shell and bomblet impacts by the rocket's impact 150/200, the bursts by its explosion): every row lives in ports_h2/incineration_cannon.py catalog.extra_rows; this table only names the entry.",
+ "rows": []
+}
