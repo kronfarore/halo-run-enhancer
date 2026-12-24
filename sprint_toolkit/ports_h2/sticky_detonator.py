@@ -689,8 +689,10 @@ PORT = {
                 ('Radius', 1.0, 0.4, 'Explosion Radius', '0.4 x 0.75 / 0.3 (the plasma grenades)'),
                 ('Radius Max', 2.586, 2.5, 'Explosion Radius', '2.5 x 1.5 / 1.45'))]),
         'fp_animations': r'objects\characters\*\fp\weapons\pistol\fp_sticky_detonator\fp_sticky_detonator',
-        # built at Halo 4's own 58 frames; the ratio's reload = the H2 rocket's 5.0 s x 58 / 116 = 2.50 s
-        'reload_mult': round(5.0 * 30 / 116.0, 6),
+        # the ratio's reload = Halo 4's 58 fr x the H2 rocket's 5.0 s / Halo 4's 116 fr = 2.50 s; the port's reload_empty
+        # plays 60 frames (2.0 s: step 9's `cut` 48 -> 60 for the blend into idle) -> x2.50 / 2.0 = x1.25 (5b found the
+        # first catalog's x1.293, the Railgun's by-frames rule, giving 2.59 s)
+        'reload_mult': round(58 / 30.0 * 5.0 / (116 / 30.0) / (60 / 30.0), 6),
         # FIRE RULE: one round a magazine (every shot reloads); the 1.0 s recovery = 30 ticks exactly -> k 1 (no row)
         'desc': ("Halo 4's Sticky Detonator carried into Halo 2 with its own model, textures, sounds, crosshair and its own "
                  "Halo 4 first-person animations for both species: a one-shot launcher whose charge sticks to whatever it "

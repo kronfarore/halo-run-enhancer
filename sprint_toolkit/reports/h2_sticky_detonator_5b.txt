@@ -1,0 +1,33 @@
+Sticky Detonator -- DEFAULT (the kit's tags), legendary, body shots (ttk_halo2); not a Halo 2 weapon here: Plasma Grenade + Rocket Launcher for the holes, Flak Cannon, Flak Cannon
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Sticky Detonator (port)       0       1-1       1-1    0.0    1   2.00      4/6       24/10    20       0-0.4      4/15     
+Rocket Launcher             150 1.25-1.25 1.25-1.25  187.5    2   5.00      4/8        8/20   175         0-0      5/45     
+Brute Shot                   20 3.33-3.33 3.33-3.33   66.7    4   2.00    12/16       20/10     0     0.6-0.6      4/15     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Sticky Detonator (port)                 -                -                -                -
+Rocket Launcher                2 / 0.80 s       2 / 0.80 s       1 / 0.00 s       1 / 0.00 s
+Brute Shot                     8 / 3.80 s      13 / 8.70 s       2 / 0.30 s       3 / 0.60 s
+
+=== BALANCED
+Sticky Detonator -- BALANCED (catalog rows on the ports), legendary, body shots (ttk_halo2); not a Halo 2 weapon here: Plasma Grenade + Rocket Launcher for the holes, Flak Cannon, Flak Cannon
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Sticky Detonator (port)       0       1-1       1-1    0.0    1   2.59      4/8     19.2/10    20       0-0.4      4/15     
+Rocket Launcher             150 1.25-1.25 1.25-1.25  187.5    2   5.00      4/8        8/20   175         0-0      5/45     
+Brute Shot                   20 3.33-3.33 3.33-3.33   66.7    4   2.00    12/16       20/10     0     0.6-0.6      4/15     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Sticky Detonator (port)                 -                -                -                -
+Rocket Launcher                2 / 0.80 s       2 / 0.80 s       1 / 0.00 s       1 / 0.00 s
+Brute Shot                     8 / 3.80 s      13 / 8.70 s       2 / 0.30 s       3 / 0.60 s
+
+=== HAND-CORRECTED (h2_role_compare models the impact alone; the Sticky Detonator's impact is 0 -- all damage in the burst,
+=== the user's rule): the burst at the core, from h2_sd_ttk_4a.py (reports/h2_sticky_detonator_4a.txt), Legendary
+DEFAULT  (Original, Halo 4's own): burst 80..505 explosion_small over 0.4-2.5, 1 charge every 1.0 s recovery + 2.0 s reload
+   Elite minor 1, major 1, ultra 2 | Brute 1 | Grunt 1 | Jackal 1 | Hunter armour 4 / skin 1 | Drone 1 | Sentinel 1
+BALANCED (Plasma Grenade ratio): burst 36..240 over 1.0-2.586, 1 charge every 1.0 s + 2.5 s reload (x1.25 on the 60-frame reload)
+   Elite minor 2 (~4.7 s), major 2, ultra 3 | Brute 2 | Grunt 1 | Jackal 1 | Hunter armour 7 / skin 2 | Drone 1 | Sentinel 1
+Peers (Halo 2, direct hits): Rocket Launcher 1-3 Elites, Hunter 2; Flak 1-3; Brute Shot 3-9 grenades (h2_sd_ttk_4a)
+FIRE RULE: one round a magazine (every shot reloads); the 1.0 s recovery = 30 ticks exactly -> k 1 (does not bind)

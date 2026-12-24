@@ -15733,7 +15733,7 @@
    ],
    "fp_animations": "objects\\characters\\*\\fp\\weapons\\pistol\\fp_sticky_detonator\\fp_sticky_detonator",
    "anims": {
-    "reload": 1.293103
+    "reload": 1.25
    }
   }
  ],
