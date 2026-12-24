@@ -201,7 +201,12 @@ PORT = {
                    (PLFX + r'\bolt.light', FX + r'\sticky_charge.light'),
                    (r'effects\impact\explosion_small\frag_grenade\airborne_detonation.effect', FX + r'\sticky_charge_burst.effect'),
                    (MAT + r'\frag_grenade.material_effects', FX + r'\sticky_charge_burst.material_effects'),
-                   (r'effects\impact\bullet_fast\sniper_rifle\impact.effect', FX + r'\sticky_charge_hit.effect'),
+                   # the STICK: the Plasma Launcher bolt's stuck effect (a sound, a light, a glow decal, a smoke wisp) --
+                   # its sound Halo 4's stick (step 10), its light the charge's own red one, its glow decal recoloured red
+                   # (Halo 4: the stuck charge glows red, projectile_active). First build: the sniper bullet's hit (the
+                   # Railgun's) had no sound part for Halo 4's stick
+                   (PLFX + r'\bolt_stuck.effect', FX + r'\sticky_charge_stuck.effect'),
+                   (r'effects\decals\bullet_holes\plasma_grenade_glow.decal', FX + r'\sticky_charge_glow.decal'),
                    (r'effects\objects\weapons\grenade\frag_grenade\smoke_trail.effect', FX + r'\sticky_charge_trail.effect'),
                    (PLFX + r'\pl_projectile.sound_looping', FX + r'\sd_projectile.sound_looping'),
                    (PLFX + r'\bolt.contrail', FX + r'\sticky_charge.contrail')],
@@ -242,7 +247,11 @@ PORT = {
             (PJ, 'cont', PLFX + r'\bolt', FX + r'\sticky_charge', 'its trail', {'nth': 0}),
             (PJ, 'effe', PLFX + r'\bolt_armed', FX + r'\sticky_charge_trail', "the flight effect (the frag's smoke trail)"),
             (PJ, 'lsnd', PLFX + r'\pl_projectile', FX + r'\sd_projectile', 'flight loop'),
-            (PJ, 'effe', PLFX + r'\bolt_stuck', FX + r'\sticky_charge_hit', "the stick (the sniper bullet's hit, the Railgun's)"),
+            (PJ, 'effe', PLFX + r'\bolt_stuck', FX + r'\sticky_charge_stuck', "the stick (the bolt's stuck effect, the port's own)"),
+            (FX + r'\sticky_charge_stuck.effect', 'deca', r'effects\decals\bullet_holes\plasma_grenade_glow', FX + r'\sticky_charge_glow',
+             "the stuck glow decal (recoloured red, step 4)"),
+            (FX + r'\sticky_charge_stuck.effect', 'ligh', r'effects\objects\weapons\grenade\plasma_grenade\plasma_grenade_charge',
+             FX + r'\sticky_charge', "the stuck light: the charge's own red light"),
             (PJ, 'effe', PLFX + r'\detonation_airborne', FX + r'\sticky_charge_burst', "the burst (airborne: the frag's)"),
             (PJ, 'effe', PLFX + r'\detonation', FX + r'\sticky_charge_burst', "the burst (ground: the same, as Halo 4)"),
             (PJ, 'jpt!', PL + r'\damage_effects\plasma_launcher_explosion', DM + r'\sticky_charge_burst', 'the burst (505)'),
@@ -322,12 +331,107 @@ PORT = {
             # 0.937, 0.294, 0.063); its grey wispy smoke = the frag smoke-trail effect (step 3)
             (FX + r'\sticky_charge.contrail', 'color lower bound', 'point states', 0, 0, [1.0, 0.937, 0.294, 0.063]),
             (FX + r'\sticky_charge.contrail', 'color upper bound', 'point states', 0, 0, [1.0, 0.937, 0.294, 0.063]),
+            # the STUCK glow decal (the plasma grenade's additive cyan glow, 0.50 / 0.95 / 1 .. 0.61 / 0.85 / 1) -> Halo 4's red
+            (FX + r'\sticky_charge_glow.decal', 'color lower bounds', '', 0, 0, [0.98, 0.0, 0.0]),
+            (FX + r'\sticky_charge_glow.decal', 'color upper bounds', '', 0, 0, [0.98, 0.0, 0.0]),
+            # THE HUD (step 7 -- run this step after a HUD rebuild): B4 RULE 4 from the start -- the magnum's `low clip
+            # cutoff` 3 would warn a 1-round magazine always -> 0 (an EMPTY magazine only: the reload); `low ammo cutoff`
+            # 12 of the magnum's 60 -> 1 of the port's 6 (12 x 6 / 60 = 1.2, rounded down; the Railgun's way)
+            (HUD, 'low clip cutoff', '', 0, 0, 0),
+            (HUD, 'low ammo cutoff', '', 0, 0, 1),
+            # the magnum HUD's HEADSHOT (widget 7, [Y] autoaim-headshot) and WEAK-SPOT (8, [Y] autoaim-vulnerable)
+            # indicators inside the crosshair: an explosive has neither -- each widget's [N] condition = its own [Y] one,
+            # never shown (the Mauler's / Flamethrower's rule; the same widget order)
+            (HUD, '[N] extra flags', 'bitmap widgets', 8, 0, 25),
+            (HUD, '[N] extra flags', 'bitmap widgets', 7, 0, 4, {'anchor': ('[Y] extra flags', 8)}),
         ],
         'skipped': [
             ("barrel rate (Halo 4's 30/s)", "the magnum's 0 kept: a latch fires one charge a press, the recovery is the pace"),
             ('reload time', "the FP animation drives it: the magnum's tag field is 0 already (h2_port_numbers cannot pin a zero)"),
             ("the dual-wield error (nth 0)", "dual wield cleared: never read"),
         ],
+    },
+
+    # step 5 -- h2_port_collision.py: the BATTLE RIFLE's authored hull (its .model is the port's, the Boltshot's) on the
+    # port's own world skeleton, FITTED to the pistol (the BR is ~3x its length: the 1.25 clamp would leave the hull far
+    # past the gun)
+    'collision': {
+        'donor': BR + r'\battle_rifle',
+        'port': SD + r'\sticky_detonator',
+        'src': r'battle_rifle\collision\battle_rifle_collision.jms',
+        'out': SD + r'\collision\sticky_detonator.jms',
+        'port_render_jms': SD + r'\render\sticky_detonator.jms',
+        'donor_render_jms': r'battle_rifle\render\battle_rifle_L5.jms',
+        'max_growth': 1.25,
+        'nodes_from_render': True,
+        'fit': True,
+    },
+
+    # step 7 -- the HUD: a clone of the MAGNUM's (the donor's; dual-shaped -- its dual widgets idle once dual wield is
+    # cleared, the Mauler's / Boltshot's). THE METER: Halo 4's own `ammo_sticky` (the CUI's charge icon, decodes 114 x 48,
+    # ink 108 x 42 -- C4 RULE: pip_w from the decoded sprite) as the ONE tick on the magnum meter's 198 x 28 canvas
+    # (Halo 1's C8: its own charge icon, the user's generic-meter audit). The plate from the port's mesh; Halo 4's crosshair
+    'meter': {
+        'donor_meter': NEW_HUD + r'\meters\magnum_meter',
+        'rel': NEW_HUD + r'\meters',
+        'name': 'sticky_detonator_meter',
+        'donor_hud': r'ui\hud\magnum',
+        'port_hud': r'ui\hud\sticky_detonator',
+        'weapon': WP,
+        'rounds': 1, 'rows': 1,
+        'canvas': (198, 28), 'tick_w': 67,
+        'tick_art': {'h3': (H4 + SDUI + 'ammo_sticky', 0), 'h': 26, 'pip_w': 108},
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\sticky_detonator_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': SD_JMS,
+        'preview': 'sticky_detonator_meter_preview.png',
+    },
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\magnum_bkd',
+        'other': NEW_HUD + r'\backgrounds\smg_bkd',        # the other dual plate: same 8 shapes (the Mauler's / Boltshot's)
+        'name': 'sticky_detonator_bkd',
+        'hud': r'ui\hud\sticky_detonator',
+        'model_3p': SD_JMS,
+        'fallback_box': (105, 191, 5, 34),
+        'stretch': 1.4,
+        'all_images': {'dim': {4: 0, 5: 1, 6: 2, 7: 3}},
+    },
+    # Halo 4's crosshair, read off its CUI (Halo 1's C8: sticky_launcher.cui_screen at rest, the user's idle screenshot):
+    # img_circle 64 x 64 units at (-32, -34) -- the open-bottomed ring, centre (0, -2) -- and sticky_lines 21 x 31 at
+    # (-11, -2) -- the bar + two brackets below the centre; both opacity 1. The armed look (a side bracket + the charge
+    # icon) is not reproduced: Halo 2's HUD inputs carry no charge state (B6 rule 6) and the charge bursts 0.5 s after it
+    # sticks. SIZE: C1's px_per_unit 1.343
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 8,                 # the magnum's fullscreen crosshair (the Mauler's / Boltshot's)
+        'name': 'sticky_detonator_reticle',
+        'hud': r'ui\hud\sticky_detonator',
+        'px_per_unit': 1.343,
+        'canvas': 96,
+        'h4_art': r'ui\hud\weapons\human\sticky\bitmap',
+        'layout': [('img_circle', -32, -34, 64, 64, False, False, 1.0),
+                   ('sticky_lines', -11, -2, 21, 31, False, False, 1.0)],
+        'preview': 'sticky_detonator_reticle_preview.png',
+    },
+
+    # step 8 -- the pickup icon at the reserved U+E151 by the H2 ICON RULE (untinted: white lines over a grey body), and the
+    # messages (the magnum's mp_* -> sd2_*; 'a Magnum' -> 'a Sticky Detonator'). The box hugs the gun (the Mauler's rule:
+    # 17.4 x 8.3 cm -> ~130 px wide at Bungie's 62 px height)
+    'glyph': {
+        'box': (136, 62),
+        'model_3p': SD_JMS,
+        'tif': 'sticky_detonator_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},   # the DMR's (a dense H4 mesh)
+    },
+    'messages': {
+        'donor_prefix': 'mp', 'donor_icon': '&magnum',
+        'donor_name': 'Magnum', 'port_name': 'Sticky Detonator',
+        'names': [('a Magnum', 'a Sticky Detonator'), ('Magnum', 'Sticky Detonator')],
+        'weapon': WP,
     },
 
     # step 9 -- h2_port_fp_anims.py kind 'h4' (C1-C7's route): Halo 4's OWN FP animations (the Foundry dump
@@ -369,6 +473,12 @@ PORT = {
                 ('first_person:melee_strike_1', 'first_person:melee_strike_1', {'cut': (28, 40)}),
                 ('first_person:melee_strike_2', 'first_person:melee_strike_2', {'cut': (28, 40)}),
                 ('first_person:throw_grenade', 'first_person:throw_grenade'),
+                # THE EMPTY GUN (user 2026-12-23, 'build the ammunition anim'): Halo 4's `ammunition` replacement (frame 0
+                # the loaded charge in place, frame 1 parked off-screen, + its closing duplicate) as Halo 2's
+                # first_person:ammunition (the Needler's mechanism: the frame picked by the rounds loaded) -- only the
+                # charge node varies. Halo 2 counts the round at the reload's primary keyframe (Halo 4's 24 of 58), so the
+                # charge returns mid-reload. Frame order Halo 4's (an observation to confirm in game: inverted = flip)
+                ('first_person:ammunition', 'first_person:ammunition', {'replacement': {'frames': 2, 'nodes': ['grenade']}}),
                 ('first_person:moving', 'first_person:moving'),
                 ('first_person:look', 'first_person:overlays'),
                 ('first_person:look', 'first_person:pitch_and_turn')],
@@ -449,7 +559,7 @@ PORT = {
             'sd_pose2': ['play_wea_sticky_det_idle_player_a', 'play_wea_sticky_det_idle_player_c~1.833333'],
             'sd_ammo': ['play_weapons_storm_sticky_detonator_player_pickup'],
             'sd_drop': ['play_wea_drop_pistol_sticky_det_nonplayer'],
-            'sd_flyby': ['play_weapons_storm_sticky_detonator_player_proj_in'],
+            'sd_flyby': ['play_weapons_storm_sticky_detonator_player_proj_in@proj_sticky_detonator'],
             'sd_stick': ['play_stick_det_proj_attach@proj_sticky_detonator'],
             'sd_explode': [SEXPL + ':0,1,2', SEXPL + ':6,7,8'],
             'sd_explode_far': [SEXPL + ':6,7,8']},
@@ -476,6 +586,7 @@ PORT = {
             (FX + r'\sticky_charge_burst.effect', r'sound\weapons\frag_grenade\frag_expl', 'sd_explode'),
             (FX + r'\sticky_charge_burst.effect', r'sound_remastered\weapons\frag_grenade\frag_expl_lod', 'sd_explode_far'),
             (FX + r'\sd_projectile.sound_looping', r'sound\weapons\plasma_launcher_port\pl_proj', 'sd_flyby'),
+            (FX + r'\sticky_charge_stuck.effect', r'sound\weapons\plasma_launcher_port\pl_stick', 'sd_stick'),
             (FX + r'\sticky_detonator.material_effects', r'sound\weapons\magnum\magnum_drop', 'sd_drop'),
             (FX + r'\sticky_detonator.material_effects', r'sound\weapons\magnum\magnum_drop_soft', 'sd_drop')],
         # the plasma pistol seed's 15 references (both species) onto the port's 8 FP sounds, each at least once (the
@@ -500,7 +611,16 @@ PORT = {
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
     'residency': {'levels': 'all', 'placements': False},
-    'firing_profile': {'note': 'NO ai\\generic entry in any Halo 4 map (re-checked 2026-10-20): pick a Halo 2 stand-in WITH the user',
+    # step 11 -- THE AI: NO Halo 4 entry under either name in any Halo 4 map (phase 0, re-checked by Halo 1's C8) -> a Halo 2
+    # STAND-IN (user, 2026-12-23, of three: this, the Rocket Launcher -- Halo 1's pick, max range 24 beyond the charge's 20
+    # wu --, the Plasma Pistol -- no arc aim): the BRUTE SHOT's ai\generic entry, Halo 2's own lobbed explosive -- ballistic
+    # aim 3..15 wu (fraction 0.7-0.9) for the charge's 0.25 gravity, max firing range 15 (the charge flies 20), bursts
+    # 0.1-1.5 s every 3-4 s, leading 0.25; the 1-round magazine + 2.5 s reload cap it at ~one charge per 3.5 s. B6 RULE 2
+    # from the start: minimum firing range 2 -> 0.5 (the charge's danger radius 0 in step 3's clone). No charge trigger: B6
+    # rule 1 does not arise (a latch, one press a charge)
+    'firing_profile': {'donor_weapon': r'objects\weapons\support_low\brute_shot\brute_shot',
+                       'note': "no Halo 4 entry: the Brute Shot's (user's stand-in pick)",
+                       'set': ['Minimum Firing Range=0.5'],
                        'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
 }
 
