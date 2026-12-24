@@ -76,7 +76,7 @@ PORT = {
     'wave': 'C8',
     'name': 'Sticky Detonator',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': SW + r'\storm_sticky_detonator_pve',
     'reservations': {
         'message_prefix': 'sd2',
@@ -715,7 +715,51 @@ PORT = {
                    'projectile': (PJ, r'objects\weapons\grenade\plasma_grenade\plasma_grenade.projectile'),
                    'damage_effect': (DM + r'\sticky_charge_burst.damage_effect',
                                      r'objects\weapons\grenade\plasma_grenade\damage_effects\plasma_grenade_explosion.damage_effect')},
-        'decisions': {},
+        # the close-out (2026-12-24; out\sd2_4b.txt, final re-run out\sd2_4b_final.txt): every row of lists 2 / 3 / 4 / 5 read
+        'decisions': {
+            "old message index 32 'by name' (list 2)": "the port's own sd2_* lines (step 8): not carried",
+            'magnification range 1 / 1 (list 2; Halo 4 no zoom)': "the magnum's 0 levels / 0 range kept: Halo 4's 1 / 1 is "
+                "no zoom either",
+            'active camo ding 0.75, illumination recovery 0.1, AI scariness 12 (lists 2 / 4)': "the ratio's / the target "
+                "donor's (the source pair agrees), written",
+            'bounding radius / sort order / first person weapon offset (list 4)': "the magnum clone's 0.2 / 2 kept (the "
+                "world .model is the BR's); FP offset 0 (the DMR's rule: model_offset carries the FP position)",
+            'trigger autofire / throw / secondary action / flags (list 4; the H2 rocket latch-rocketlauncher)': "the magnum's "
+                "plain latch kept: Halo 4's double-latch-tether has no Halo 2 twin (user: stick + fuse)",
+            'barrel prediction type instant (list 4)': "the magnum's kept (the H2 rocket's none: a launched charge, both "
+                "predict nothing visible at 24 wu/s)",
+            "the H2 rocket's second barrel, tracking, reload time 5, magazine rounds 2 (list 5)": "not carried: one barrel, "
+                "no lock-on (Halo 4 tracks nothing), the FP reload drives the reload (reload time 0)",
+            'pickup magazine rounds 24 (the magnum ammo pickup item; list 5)': "kept: the pistol_ammo item ships unused in "
+                "campaign (the Mauler's / Railgun's skipped nested field)",
+            'deviation angle 2 (list 3: a zero on one side)': "not written: no Halo 2 weapon sets it (the Boltshot's / DMR's / "
+                "Grenade Launcher's decision)",
+            'weapon flags / trigger behaviour / barrel flags / firing noise / weapon type / reporting type (list 3)': "the "
+                "magnum's Halo 2 values (the enums have no sticky detonator; firing noise loud = Halo 4's)",
+            'magnetism angle 8 / autoaim angle 4 (list 3)': "Halo 4's mode block, written (step 4); Balanced ranges 11.25 "
+                "(catalog)",
+            'minimum error 0.15 / error angle 0..0.4 (list 3)': "Halo 4's, written on the single-wield copy (step 4)",
+            'charge danger radius 1.125 (list 2)': "0 kept: B6 rule 2 (the wielding AI must not freeze)",
+            'charge timer 0..1e-6 after first bounce off any surface (list 2 / 3)': "the user's detonation pick: 0.5 s when at "
+                "rest (stuck); energy shields detonate by the material responses",
+            'charge boarding detonation time 0 (list 2)': "the bolt clone's 1.5 kept (Halo 4 has no boarding stick)",
+            'charge air / water gravity 0.278 / 0.333 (list 2)': "Halo 4's 0.25 kept in both boxes (the 4a holes: the "
+                "rocket has no gravity to ratio by)",
+            'charge air / water damage range 0..0 (list 2)': "the bolt clone's 0..180 / 0..10 kept: the impact is zero, no "
+                "range to fall off",
+            'charge targeted leading fraction 1 (list 4)': "the bolt clone's: nothing to lead without guidance",
+            "charge flags 'AI must use ballistic aiming' (list 5)": "on (written, step 4b): the Brute Shot AI's arc",
+            "material response flags 'only against units' (list 5)": "cleared (B6's: it sticks to walls)",
+            'charge sweetener / attachments / collision radius / reporting type / initial-final velocity / acceleration '
+            'range / maximum range (list 3)': "the bolt clone's Halo 2 enums and radius; Halo 4's flight 24 -> 10 over "
+                "10..15 wu and range 20 written (step 4; Balanced initial 19.2)",
+            'burst category grenade / flags / rider minimum transfer 1 (list 3)': "the frag explosion clone's Halo 2 values "
+                "(explosion_small: the 4a group); rider transfer the frag's 0.5",
+            "burst screen flash duration 1.0 / random translation 0.05 (list 5)": "the frag explosion's own (the human "
+                "fireball's hit flash: Halo 4's burst is one); the H2 plasma grenade's 0.8 / 0.04 not taken",
+            'burst AOE core 1.2 / AI stun radius 3.889 / shake radius 11.03 (list 2)': "the ratio's, written outright "
+                "(Halo 1's C7 close-out rule, the Railgun's)",
+        },
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
