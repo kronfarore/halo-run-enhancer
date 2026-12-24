@@ -9,7 +9,7 @@ PORT = {
     'wave': 'C9',
     'name': 'Incineration Cannon',
     'source': 'Halo 4',
-    'status': 'reserved',
+    'status': 'in progress',
     'source_tag': 'objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\storm_forerunner_incineration_launcher',
     'reservations': {
         'message_prefix': 'ic2',
