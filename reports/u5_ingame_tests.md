@@ -27,8 +27,9 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `walk` | Halo: Reach, Lone Wolf | mission start | 6, the player's side | played 2026-12-22: answered, the walking lane works; the user's map is back |
 | `camo2e` | Halo 2, Gravemind | mission start | B, fifth copy (a blank order with the camo bit beside no order; Infection Forms in the open) | played 2026-12-23: answered; the user's map is back |
 | `walk2` | Halo: Reach, Lone Wolf | mission start | 6 again (one lead time under three Deviation Angles, one rifle at 2.0) | played 2026-12-23: answered; the user's map is back |
-| `camo2f` | Halo 2, Gravemind | mission start | B, sixth copy (the fifth with the model flag on the Infection Form) | **live** since 2026-12-23, not played yet |
-| `burst` | Halo: Reach, Lone Wolf | mission start | Rate Of Fire on a burst weapon (four stations) | **live** since 2026-12-23, not played yet |
+| `camo2f` | Halo 2, Gravemind | mission start | B, sixth copy (the fifth with the model flag on the Infection Form) | played 2026-12-23: answered; the user's map is back |
+| `burst` | Halo: Reach, Lone Wolf | mission start | Rate Of Fire on a burst weapon (four stations) | played 2026-12-23: answered; the user's map is back |
+| `camo2g` | Halo 2, Gravemind | mission start | B, seventh copy (the sixth with the Brute model flagged too and the second camo look made stronger) | **live** since 2026-12-24, not played yet |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db), tests A and B the same day (commit 4dfd6459).
 
@@ -646,6 +647,37 @@ What each outcome means, against the boot before, in which both swarms were plai
 - **Left gone, right shimmering:** flag and bit together give the creature a cloak that can be seen; the blank order is the route after all, with the flag.
 - **Both shimmer:** the flag alone is a real cloak on a creature, unlike on a biped.
 
+**Seen** (user, 2026-12-23, boot `camo2f`). "Both groups are completely invisible. Check if there is another path for them to create the shimmer. If not, drop them from H2 only."
+
+**What it means.** In Halo 2 the model flag hides an Infection Form wholly, without a shimmer, exactly as it does a biped, and the order bit adds nothing on a creature. As the handler stands, `Assassins: Infection Form` makes the Infection Forms of Halo 2 impossible to see.
+
+**From data: is there another route?** Every field of Halo 2's tags and every script function with camo in its name:
+
+| Where | What | Reaches a creature? |
+|---|---|---|
+| scenario order flag `Active Camo`; scripts `ai_set_active_camo`, `unit_set_active_camo`; equipment powerup `Active Camouflage` | the unit's cloak: the one that shimmers, and gives way when the unit moves, fires or is hit (weapon `Active Camo Ding`, damage effect `Active Camouflage Damage`) | no: a creature is not a unit. Seen: the order bit did nothing on the swarms. |
+| model `Active Camo Always On` | always on, at full strength | yes, and it hides wholly (seen) |
+| model `Active Camo Always Merge` / `Never Merge`, model `Active Camo Shader`, shader flag `No Active Camo`, shader template flag `Force Active Camo` | how a cloaked model is drawn | they do not switch a cloak on; a lent shader changed nothing (boot `camo2b`) |
+| globals, Rasterizer Data | TWO looks side by side: `Refraction Amount` 11, `Distance Falloff` 22, `Tint Color` (0.843, 0.839, 0.914), and `Hyper-Stealth Refraction` 9, `Hyper-Stealth Distance Falloff` 9, `Hyper-Stealth Tint Color` (1, 1, 1) | global: every object |
+
+So no second switch exists for a creature. The one candidate is the look itself. The shader passes read two amounts from an object (`Object Active Camo Amount`, `Object Super Camo Amount`), and the globals hold two looks. If the always-on flag draws its object in the second look, its untinted refraction that fades within 9 wu is why nothing can be seen, and a stronger second look would be a cloak that shows, on a creature and on a biped alike. Map data cannot say which look the flag uses; that takes a boot.
+
+**Restaged** (boot `camo2g`): the copy before with two changes. The second look is made plainly stronger than the first: Hyper-Stealth Refraction 9 to 20, Distance Falloff 9 to 40, Tint Color white to (0.6, 0.65, 0.9), a bluish glass. And `Assassins: Brute` goes through the handler as well, so the Brute model is flagged: the left Brutes (no order) carry the flag alone, which made bipeds unseeable in every boot so far, and the right Brutes the flag and the bit.
+
+| Who | Cloaked by | In the boots before |
+|---|---|---|
+| left Infection Forms, left Brutes | the model flag alone | nothing to be seen |
+| right Infection Forms | the model flag (the bit does nothing for them) | nothing to be seen |
+| right Brutes | the model flag and the order bit | the usual shimmering cloak (boot `camo2d`) |
+
+What each outcome means:
+
+- **Bluish glassy shapes where the swarms sit and where the left Brutes stand:** the flag draws in the second look, and that look can be set. There is a route: a card value on the globals, which makes every always-on object show. The strength staged here is deliberately heavy; the first look's own numbers would make it match the ordinary cloak.
+- **Still nothing on the left and nothing where the swarms sit:** the second look is not what the flag uses. No route is left; by the user's word the card leaves Halo 2, and only Halo 2.
+- **The right Brutes look different from the usual cloak:** the second look also plays into a unit's cloak; worth a line in the report either way.
+
+A caution for the route, if it works: the setting is global. It changes whatever else the game draws in the second look, and map data does not say what that is.
+
 ## Do the Reach results need a boot in the other games? (from data, 2026-12-22)
 
 The user's question: "Do we need to test recharge, ramp, rate of fire and Target Leading in other games?" Recommendation: **no boot for any of the four**, for two different reasons.
@@ -771,9 +803,27 @@ How a burst weapon gains from a higher rate: if pulls beat the recovery as they 
 
 Only Reach is measured by this, on a weapon made a burst weapon by its tag; Halo 2, where the two 0 rows are, is not.
 
+**Seen** (user, 2026-12-23, boot `burst`). "White Ultra 3 x 3 bursts clearly distinct. Blue Minor 6 shots, 3 trails each. Gold General 10 shots, 3 trails each. Red Officer 25 shots, 3 trails each. The 3 trails means each shot was actually firing the 3 shots at once."
+
+| Station | Pulls a second | Seen in one 6 s volley | Rounds |
+|---|---|---|---|
+| white Ultra | 0 (held) | 3 bursts of 3, clearly distinct | 9 |
+| blue Minor | 1 | 6 pulls, three rounds at once each | 18 |
+| gold General | 2 | 10 pulls, three at once each | 30 |
+| red Officer | 5 | 25 pulls, three at once each | 75 |
+
+**What it means for the cards: burst weapons are settled, for Reach.**
+
+- **A pull is the whole burst.** Every pull fired all three rounds, and fired them at once ("3 trails each"): under a number the spacing inside the burst (`Rounds Per Second`) plays no part.
+- **Pulls are capped by nothing of the weapon's.** Not by `Fire Recovery Time` (1 pull a second fired 6 bursts where the held trigger managed 3) and not by the burst's own length (5 pulls a second fired 25). As on the weapons measured before, a number is simply that many pulls.
+- **So a burst weapon gains more from a number than any other weapon:** rounds a second = the number times `Shots Per Fire`. Five pulls made eight times the rounds of the held trigger here.
+- **A 0 on a burst weapon stands for its held cadence in bursts a second.** Held gave 3 bursts a volley where the formula above gave 4, so the true cadence is a little under the formula (about one burst every 2 s here, not every 1.5 s). For a helper the formula is near enough; it errs towards a slightly higher number.
+- **Read with this, the shipped rows are strong:** Halo 3's Battle Rifle rows of 3.0 and 5.5 pulls would be 9 and 16.5 rounds a second against 6 from a held trigger, and Halo 2's Armed Grunt with its 7.5 pulls would fire 22 rounds a second, three and a half times a held Battle Rifle. Both only if those games behave as Reach does; neither was measured there. The fix for the Grunt is right either way: half the held cadence is about one pull a second, which is a half rate whether or not the weapon caps pulls.
+- **For a rate card on a burst row:** the step multiplies whole bursts. A step sized for single rounds is three times as strong on a Battle Rifle.
+
 ## The answers, one line each
 
-Two copies are live since 2026-12-23 and not played yet: `camo2f` (Gravemind) and `burst` (Lone Wolf). Lines B and 11 say what they are to answer.
+One copy is live since 2026-12-24 and not played yet: `camo2g` (Gravemind). Line B says what it is to answer.
 
 1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
 2. **Rate Of Fire 0 (Reach, seen and counted):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic 0 fires the weapon's own rate with its ramp, and a number fires one shot a pull, capped neither by the weapon's Rounds Per Second nor by its Fire Recovery Time (5 pulls gave about 4 shots a second on weapons limited to 2). So 0 is slower than any number above the weapon's own rate, and it is not the top of the ladder.
@@ -785,12 +835,12 @@ Two copies are live since 2026-12-23 and not played yet: `camo2f` (Gravemind) an
 8. **Plasma Repeater heat (Reach, seen):** the function edit works; at a tenth of the heat the gun never slows.
 9. **Ramp Up (Reach, seen, found on the way):** the engine reads the runtime rate, not the time (the rate-only weapon ramped, the time-only one fired at full rate at once). The 13 cards that write only the times need a rate row.
 10. **The other games (from data):** no boot needed. Recharge and ramp: in all five later games the rate is exactly 1 / time on every shipped tag, so a card that writes both is right whichever one a game reads. Rate Of Fire and Target Leading: the definition text is word for word the same in all five, and Reach behaved as it says; only "a pull is not capped by the weapon's own rate" rests on Reach alone.
-11. **`zero_is` for enemy Rate Of Fire (from data):** nothing needs storing per enemy and weapon. A 0 is the weapon's own held rate, each firing row names its weapon, and the patcher can read the rate from that weapon's tag; at most one number per weapon (31 to 39 weapons a game ship a 0 row, 49 to 60 rows, most of them on `ai\generic`). The three rows with `zero_is` 1.0 meet a 0 only on the Elite's Assault Rifle and Spartan Laser rows, and 1.0 makes the Assault Rifle fire about an eighth as fast. The Reach Elite card reaches seven human-weapon rows and no Covenant weapon at all. Suggestion: read the rate when patching, through one helper shared by the cards and the Armed passes. Halo 2's Armed Grunt half rate does so already; Halo 1's leaves a 0 alone (decided 2026-11-06); Halo 3, ODST, Reach and Halo 4 have no Grunt half rate at all. Decided by the user 2026-12-23: the Halo 1 exception goes, the Armed Grunt half rate comes to Halo 3, ODST, Reach and Halo 4, charge and melee rows stay at 0. Burst weapons: their own rate is bursts a second = 1 / (Shots Per Fire / Rounds Per Second + Fire Recovery Time); whether a number above it fires more bursts is staged (boot `burst`). Halo 2's helper reads the Battle Rifle as 15, so an Armed Grunt's "half rate" there is 7.5 pulls a second today.
+11. **`zero_is` for enemy Rate Of Fire (from data):** nothing needs storing per enemy and weapon. A 0 is the weapon's own held rate, each firing row names its weapon, and the patcher can read the rate from that weapon's tag; at most one number per weapon (31 to 39 weapons a game ship a 0 row, 49 to 60 rows, most of them on `ai\generic`). The three rows with `zero_is` 1.0 meet a 0 only on the Elite's Assault Rifle and Spartan Laser rows, and 1.0 makes the Assault Rifle fire about an eighth as fast. The Reach Elite card reaches seven human-weapon rows and no Covenant weapon at all. Suggestion: read the rate when patching, through one helper shared by the cards and the Armed passes. Halo 2's Armed Grunt half rate does so already; Halo 1's leaves a 0 alone (decided 2026-11-06); Halo 3, ODST, Reach and Halo 4 have no Grunt half rate at all. Decided by the user 2026-12-23: the Halo 1 exception goes, the Armed Grunt half rate comes to Halo 3, ODST, Reach and Halo 4, charge and melee rows stay at 0. Burst weapons: their own rate is bursts a second = 1 / (Shots Per Fire / Rounds Per Second + Fire Recovery Time); whether a number above it fires more bursts is staged (boot `burst`). Halo 2's helper reads the Battle Rifle as 15, so an Armed Grunt's "half rate" there is 7.5 pulls a second today. Seen 2026-12-23 (boot `burst`, Reach): on a burst weapon a pull is the whole burst, fired at once, and pulls are capped neither by the recovery nor by the burst's length (6 s volleys: held 3 bursts; 1 / 2 / 5 pulls a second 6 / 10 / 25 bursts). So a 0 there stands for the held cadence in bursts a second, and a number is worth Shots Per Fire rounds a pull.
 A. **Assassins model flag, Halo 3 (seen twice):** a real cloak with the usual shimmer, on a biped (Combat Forms) and on the Infection Form creature; the creature route works. The character's own flag `has active camo` alone does nothing (Carrier Form).
-B. **Assassins in Halo 2 (seen):** the order bit is the cloak, shimmer included, on Grunt, Brute and Jackal. The model flag alone draws nothing, and the crosshair still turns red. The two together, which is what the handler writes: the shimmer stays, the cloak outlasts an order change (the enraged Brute kept it) and a Jackal's shield is hidden too. So the flag neither hurts nor is noise, and by the user's rule it stays. The user, 2026-12-23: a squad without an initial order (153 on the 13 levels; it carries the flag alone, invisible without a cloak) gets an order with the bit if that does not interfere with its behaviour, and the Infection Forms are staged in the open. Both are staged (boot `camo2e`): a blank order with the bit beside no order, on Brutes and on Infection Forms. The earlier swarms were not found because two of them sat in the closets behind the side doors. Seen 2026-12-23 (boot `camo2e`): a blank order with the bit cloaks the Brutes and behaves like no order (both groups stood and shot), so order-less squads can be given one; but the order bit does NOT cloak the Infection Form, which stayed plainly visible. What the model flag does to an Infection Form in the open is staged (boot `camo2f`).
+B. **Assassins in Halo 2 (seen):** the order bit is the cloak, shimmer included, on Grunt, Brute and Jackal. The model flag alone draws nothing, and the crosshair still turns red. The two together, which is what the handler writes: the shimmer stays, the cloak outlasts an order change (the enraged Brute kept it) and a Jackal's shield is hidden too. So the flag neither hurts nor is noise, and by the user's rule it stays. The user, 2026-12-23: a squad without an initial order (153 on the 13 levels; it carries the flag alone, invisible without a cloak) gets an order with the bit if that does not interfere with its behaviour, and the Infection Forms are staged in the open. Both are staged (boot `camo2e`): a blank order with the bit beside no order, on Brutes and on Infection Forms. The earlier swarms were not found because two of them sat in the closets behind the side doors. Seen 2026-12-23 (boot `camo2e`): a blank order with the bit cloaks the Brutes and behaves like no order (both groups stood and shot), so order-less squads can be given one; but the order bit does NOT cloak the Infection Form, which stayed plainly visible. What the model flag does to an Infection Form in the open is staged (boot `camo2f`). Seen 2026-12-23 (boot `camo2f`): under the model flag the Infection Forms are completely invisible, with or without the order bit. The user: look for another route to a shimmer; if there is none, the card leaves Halo 2 only. From data no second switch reaches a creature; the one candidate is the look of the always-on flag itself, the globals' Hyper-Stealth settings (staged stronger, boot `camo2g`).
 
 ## Restoring
 
-**Two test copies are live since 2026-12-23:** Gravemind (`camo2f`) and Lone Wolf (`burst`), each identical to its staged file by hash; the two maps that were there are saved and equal their baselines. The other levels carry their own maps. (The copies `camo2e` and `walk2` of the same day were played and restored before these two went in.)
+**One test copy is live since 2026-12-24:** Gravemind (`camo2g`), identical to its staged file by hash; the map that was there is saved and equals its baseline. Every other level carries its own map (Lone Wolf and Gravemind were restored after the boots `burst` and `camo2f`, hashes in the log).
 
 `sprint_toolkit\u5_ingame_test.cmd restore` puts back every map that was live before its test (saved under `E:\HaloBackups\u5_ingame_tests\live_before`); `... status` says which copies are live. The saved maps of ONI: Sword Base, The Package, Lone Wolf, Quarantine Zone, Cortana and Gravemind were identical to their baselines when they were saved (hashes in the log); Halo 4's Requiem was not (an older build of the user's), and goes back as it was.

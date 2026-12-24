@@ -18,6 +18,7 @@ rem   u5_ingame_test.cmd camo2c     Halo 2, Gravemind                   test B, 
 rem   u5_ingame_test.cmd camo2d     Halo 2, Gravemind                   test B, fourth copy (model flag and order bit together, as the handler writes)
 rem   u5_ingame_test.cmd camo2e     Halo 2, Gravemind                   test B, fifth copy (a blank order with the camo bit beside no order; Infection Forms staged visibly)
 rem   u5_ingame_test.cmd camo2f     Halo 2, Gravemind                   test B, sixth copy (the fifth with the model flag on the Infection Form)
+rem   u5_ingame_test.cmd camo2g     Halo 2, Gravemind                   test B, seventh copy (the sixth with the Brute model flagged and the second camo look made stronger)
 rem   u5_ingame_test.cmd camo3b     Halo 3, Cortana                     test A again (shimmer or nothing drawn; the character's own cloak flag beside it)
 rem   u5_ingame_test.cmd walk       Halo: Reach, Lone Wolf              test 6 on the player's side (four rifles, Elites that walk a line)
 rem   u5_ingame_test.cmd walk2      Halo: Reach, Lone Wolf              test 6 again (one lead time under three Deviation Angles, one rifle at 2.0)
@@ -40,7 +41,7 @@ if /i "%MODE%"=="restore" goto restore
 if /i "%MODE%"=="status"  goto status
 call :rel "%MODE%"
 if "%REL%"=="" (
-    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|walk^|walk2^|burst^|package^|h4^|h4b^|h2^|h3^|camo3^|camo3b^|camo2^|camo2b^|camo2c^|camo2d^|camo2e^|camo2f^|restore [kind]^|status
+    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|walk^|walk2^|burst^|package^|h4^|h4b^|h2^|h3^|camo3^|camo3b^|camo2^|camo2b^|camo2c^|camo2d^|camo2e^|camo2f^|camo2g^|restore [kind]^|status
     exit /b 1
 )
 
@@ -144,6 +145,7 @@ if /i "%~1"=="camo2c"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 if /i "%~1"=="camo2d"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 if /i "%~1"=="camo2e"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 if /i "%~1"=="camo2f"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
+if /i "%~1"=="camo2g"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 exit /b 0
 
 :locked

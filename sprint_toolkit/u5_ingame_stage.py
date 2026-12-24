@@ -3479,7 +3479,38 @@ def stage_camo2f(check=False):
     return stage_camo2e(check, 'camo2f', ('Assassins: Infection Form',))
 
 
-def stage_camo2e(check=False, kind='camo2e', skulls=()):
+#: KIND camo2g (user on camo2f, 2026-12-23: 'Both groups are completely invisible. Check if there is
+#: another path for them to create the shimmer. If not, drop them from H2 only.'). Every camo field
+#: of Halo 2's tags was listed. Unit camo (the order bit, ai_set_active_camo, unit_set_active_camo,
+#: the powerup) does not reach a creature. What is left is the LOOK of the always-on flag: the
+#: globals' Rasterizer Data holds two looks side by side,
+#:     Refraction Amount 11, Distance Falloff 22, Tint Color (0.843, 0.839, 0.914)
+#:     Hyper-Stealth Refraction 9, Hyper-Stealth Distance Falloff 9, Hyper-Stealth Tint Color (1, 1, 1)
+#: and the shader passes read two amounts from an object ('Object Active Camo Amount', 'Object
+#: Super Camo Amount'). If the model flag draws an object in the second look, its untinted, short
+#: ranged refraction is why nothing is seen -- and a stronger look there would be a cloak that shows,
+#: on a creature and on a biped alike. The copy: camo2f, the Brute model flagged too (left Brutes:
+#: flag alone; right Brutes: flag and bit), and the second look made plainly stronger than the first.
+C2G_SKULLS = ('Assassins: Infection Form', 'Assassins: Brute')
+C2G_HYPER = (20.0, 40.0, (0.6, 0.65, 0.9))       # Hyper-Stealth Refraction, Distance Falloff, Tint Color
+H2_GLOBALS = _p('globals', 'globals')
+H2_CAMO_LOOK = (('Refraction Amount', 0xD8), ('Distance Falloff', 0xDC), ('Tint Color', 0xE0),
+                ('Hyper-Stealth Refraction', 0xEC), ('Hyper-Stealth Distance Falloff', 0xF0), ('Hyper-Stealth Tint Color', 0xF4))
+
+
+def _h2_camo_look(m, reg):
+    """{field: value} of the globals' two active camo looks (matg Rasterizer Data)."""
+    f = reg.get('matg').find('Hyper-Stealth Refraction', 'Rasterizer Data', 0)
+    e = m.follow_all(tag(m, 'matg', H2_GLOBALS), f['block_offsets'], f['block_sizes'], 'all')[0]
+    return e, {n: ([round(v, 3) for v in struct.unpack_from('<3f', m.data, e + o)] if 'Tint' in n else round(_f32(m, e + o), 3))
+               for n, o in H2_CAMO_LOOK}
+
+
+def stage_camo2g(check=False):
+    return stage_camo2e(check, 'camo2g', C2G_SKULLS, C2G_HYPER)
+
+
+def stage_camo2e(check=False, kind='camo2e', skulls=(), hyper=None):
     import math
     src, dst, _live = paths(kind, C2_GAME, C2_LEVEL)
     if check:
@@ -3565,6 +3596,15 @@ def stage_camo2e(check=False, kind='camo2e', skulls=()):
                                                                if order < 0 else 'the blank order with the camo bit')})
     if skulls:
         _camo_skulls(m, C2_GAME, skulls, F.reg, rep)
+    if hyper:
+        e, was = _h2_camo_look(m, F.reg)
+        struct.pack_into('<ff', m.data, e + 0xEC, hyper[0], hyper[1])
+        struct.pack_into('<3f', m.data, e + 0xF4, *hyper[2])
+        rep.append({'tag': 'matg globals', 'field': 'Rasterizer Data: Hyper-Stealth Refraction, Distance Falloff, Tint Color',
+                    'old': [was['Hyper-Stealth Refraction'], was['Hyper-Stealth Distance Falloff'], was['Hyper-Stealth Tint Color']],
+                    'new': [hyper[0], hyper[1], list(hyper[2])],
+                    'note': 'TEST camo: the second camo look, stronger than the first (%s / %s / %s)' % (
+                        was['Refraction Amount'], was['Distance Falloff'], was['Tint Color'])})
     _h2_skip_wake(m, rep)
     # the level's berserk script hands the last unit of council_brute_ini (here: the RIGHT group) the
     # order council_floor_all and sets it berserk: both groups are to keep what they were given
@@ -3591,7 +3631,7 @@ def check_camo2e(dst):
     m = open_quiet(dst, C2_GAME, readonly=True)
     reg = registry(C2_GAME)
     base = hp._scnr_base(m)
-    out = {'models with Active Camo Always On': _camo_models(m, reg)}
+    out = {'models with Active Camo Always On': _camo_models(m, reg), 'camo looks (globals)': _h2_camo_look(m, reg)[1]}
     cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
     wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_WPAL[0]], [H2_WPAL[1]], 'all')]
     onames = _h2_names(m, base, H2_ORDERS)
@@ -3644,6 +3684,7 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'walk': (stage_walk, 'Halo: Reach, Lone Wolf, fifth copy: test 6 on the player\'s side, four rifles on Elites that walk a line'),
          'walk2': (stage_walk2, 'Halo: Reach, Lone Wolf, sixth copy: the same lead time under three Deviation Angles, and one rifle at 2.0'),
          'camo2f': (stage_camo2f, 'Halo 2, Gravemind, sixth copy: camo2e with the model flag on the Infection Form'),
+         'camo2g': (stage_camo2g, 'Halo 2, Gravemind, seventh copy: camo2f with the Brute model flagged too and the Hyper-Stealth look made stronger'),
          'burst': (stage_burst, 'Halo: Reach, Lone Wolf, seventh copy: Rate Of Fire on a burst weapon, four stations')}
 
 
