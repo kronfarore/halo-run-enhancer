@@ -207,6 +207,13 @@ PORT = {
                    # Railgun's) had no sound part for Halo 4's stick
                    (PLFX + r'\bolt_stuck.effect', FX + r'\sticky_charge_stuck.effect'),
                    (r'effects\decals\bullet_holes\plasma_grenade_glow.decal', FX + r'\sticky_charge_glow.decal'),
+                   # BOOT 1 (user: 'it does have plasma grenade effects left ... the red glow persists after detonation ...
+                   # plasma scorch marks'): the stuck effect's own light outlives the charge and its glow decal lasts 1.75 s
+                   # -> both made invisible (a black light, a black additive decal: step 4); its additive plasma wisp ->
+                   # the sniper hit's spark (the Railgun's physical stick); the charge's own red light dies with it
+                   # (a lens-less light: the plasma grenade's charge light carries its blue lens flare; the first build's red
+                   # stuck light had duration 0 -- it never died with the charge)
+                   (r'effects\generic_lights\muzzle_flash.light', FX + r'\sticky_charge_stuck.light'),
                    (r'effects\objects\weapons\grenade\frag_grenade\smoke_trail.effect', FX + r'\sticky_charge_trail.effect'),
                    (PLFX + r'\pl_projectile.sound_looping', FX + r'\sd_projectile.sound_looping'),
                    (PLFX + r'\bolt.contrail', FX + r'\sticky_charge.contrail')],
@@ -251,7 +258,9 @@ PORT = {
             (FX + r'\sticky_charge_stuck.effect', 'deca', r'effects\decals\bullet_holes\plasma_grenade_glow', FX + r'\sticky_charge_glow',
              "the stuck glow decal (recoloured red, step 4)"),
             (FX + r'\sticky_charge_stuck.effect', 'ligh', r'effects\objects\weapons\grenade\plasma_grenade\plasma_grenade_charge',
-             FX + r'\sticky_charge', "the stuck light: the charge's own red light"),
+             FX + r'\sticky_charge_stuck', "the stuck light: an own BLACK light (boot 1: it outlived the burst)"),
+            (FX + r'\sticky_charge_stuck.effect', 'prt3', r'effects\generic\smoke\smoke_wispy_small_additive',
+             r'effects\generic\sparks\flash_h_generic', "the plasma wisp -> the sniper hit's spark (boot 1)"),
             (PJ, 'effe', PLFX + r'\detonation_airborne', FX + r'\sticky_charge_burst', "the burst (airborne: the frag's)"),
             (PJ, 'effe', PLFX + r'\detonation', FX + r'\sticky_charge_burst', "the burst (ground: the same, as Halo 4)"),
             (PJ, 'jpt!', PL + r'\damage_effects\plasma_launcher_explosion', DM + r'\sticky_charge_burst', 'the burst (505)'),
@@ -293,8 +302,8 @@ PORT = {
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
             # THE SHOT START (C2 / C5 RULE, from the start): the barrel's first person offset at the TIP -- the posed
             # primary_trigger (h2_fp_marker_pose, model_offset 0, both species, idle / posing: the charge's front face after
-            # step 1's 6.24 cm move) = view 0.321 / -0.050 / -0.008 (the magnum's 0 / 0 / 0). Re-measure after every FP move
-            (WP, 'first person offset', 'barrels', 0, 0, [0.321, -0.05, -0.008],
+            # step 1's 6.24 cm move) = view 0.321 / -0.050 / -0.008 (the magnum's 0 / 0 / 0); BOOT 1's 3 units down -> -0.038
+            (WP, 'first person offset', 'barrels', 0, 0, [0.321, -0.05, -0.038],
              {'anchor': ('illumination recovery time', -52)}),   # a zero run: h2_field_anchor (the Suppressor's)
             # THE CHARGE (the Plasma Launcher bolt's clone): Halo 4's 24 -> 10 wu/s over 10..15 wu, gravity 0.25 (air and
             # water), range 20; THE FUSE (user's detonation pick): 0.5 s 'when at rest' (B6's, kept: stuck = at rest),
@@ -330,8 +339,12 @@ PORT = {
             (FX + r'\sticky_charge.contrail', 'color lower bound', 'point states', 0, 0, [1.0, 0.937, 0.294, 0.063]),
             (FX + r'\sticky_charge.contrail', 'color upper bound', 'point states', 0, 0, [1.0, 0.937, 0.294, 0.063]),
             # the STUCK glow decal (the plasma grenade's additive cyan glow, 0.50 / 0.95 / 1 .. 0.61 / 0.85 / 1) -> Halo 4's red
-            (FX + r'\sticky_charge_glow.decal', 'color lower bounds', '', 0, 0, [0.98, 0.0, 0.0]),
-            (FX + r'\sticky_charge_glow.decal', 'color upper bounds', '', 0, 0, [0.98, 0.0, 0.0]),
+            # BOOT 1 (user: the red glow persists after the burst, plasma scorch marks): the additive glow decal BLACK (adds
+            # nothing) and the stuck effect's light black (first build: both Halo 4's red)
+            (FX + r'\sticky_charge_glow.decal', 'color lower bounds', '', 0, 0, [0.0, 0.0, 0.0]),
+            (FX + r'\sticky_charge_glow.decal', 'color upper bounds', '', 0, 0, [0.0, 0.0, 0.0]),
+            (FX + r'\sticky_charge_stuck.light', 'diffuse upper bound', '', 0, 0, [0.0, 0.0, 0.0]),
+            (FX + r'\sticky_charge_stuck.light', 'specular upper bound', '', 0, 0, [0.0, 0.0, 0.0]),
             # step 4b (port_field_audit --port h2:sticky_detonator, 2026-12-24; out\sd2_4b.txt). List 2, the ratio Halo 4 sticky /
             # its Halo 4 yardstick x the Halo 2 one (fields no card covers: written outright, Halo 1's C7 close-out rule, the
             # Railgun's): weapon active camo ding 0.75 x 1/1, illumination recovery 0.1 x 0.2/0.2 = 0.1, AI scariness (list 4:
@@ -397,6 +410,9 @@ PORT = {
         'backpack': NEW_HUD + r'\backpack_weapons',
         'backpack_port': NEW_HUD + r'\sticky_detonator_backpack',
         'backpack_size': (62, 30),
+        # BOOT 1 (user: 'the backup icon is drawn too large', beside the carbine's): Bungie's icons sit inside the 62 x 30
+        # canvas (the magnum's ink 31 x 24) -> drawn at 42 x 20 and centred (NEW h2_port_meter opt-in, bde38d3b)
+        'backpack_ink': (42, 20),
         'model_3p': SD_JMS,
         'preview': 'sticky_detonator_meter_preview.png',
     },
@@ -459,7 +475,8 @@ PORT = {
     # ~ where a 24 wu/s charge sticks at 10 wu and bursts 0.5 s later -- the screen down). Not reproduced: idle_empty (Halo
     # 2 has no empty idle), ready_initial, sprint / jump / land / fall / acceleration_screens (no Halo 2 slot)
     'fp_anims': {
-        'model_offset': (0.0, 0.0, 0.0),
+        # BOOT 1 (user: 'lower the first person by 3 units') -> z -0.03; the shot start re-measured after it (C5)
+        'model_offset': (0.0, 0.0, -0.03),
         'kind': 'h4',
         'pin_base': True,                     # C2 RULE
         'retarget': {
@@ -490,8 +507,11 @@ PORT = {
                 # the loaded charge in place, frame 1 parked off-screen, + its closing duplicate) as Halo 2's
                 # first_person:ammunition (the Needler's mechanism: the frame picked by the rounds loaded) -- only the
                 # charge node varies. Halo 2 counts the round at the reload's primary keyframe (Halo 4's 24 of 58), so the
-                # charge returns mid-reload. Frame order Halo 4's (an observation to confirm in game: inverted = flip)
-                ('first_person:ammunition', 'first_person:ammunition', {'replacement': {'frames': 2, 'nodes': ['grenade']}}),
+                # charge returns mid-reload. BOOT 1 (user: 'the grenade at the front, that should only be gone when the gun
+                # is empty, is already gone'): Halo 2 reads the frames the other way round from Halo 4 -- frame 0 = EMPTY,
+                # the last = full (the rounds-loaded fraction) -> Halo 4's two frames reversed (`reverse`)
+                ('first_person:ammunition', 'first_person:ammunition',
+                 {'replacement': {'frames': 2, 'nodes': ['grenade']}, 'reverse': True, 'frames': 2}),
                 ('first_person:moving', 'first_person:moving'),
                 ('first_person:look', 'first_person:overlays'),
                 ('first_person:look', 'first_person:pitch_and_turn')],
