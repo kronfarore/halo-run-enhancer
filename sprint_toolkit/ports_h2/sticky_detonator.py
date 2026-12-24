@@ -503,15 +503,13 @@ PORT = {
                 ('first_person:melee_strike_1', 'first_person:melee_strike_1', {'cut': (28, 40)}),
                 ('first_person:melee_strike_2', 'first_person:melee_strike_2', {'cut': (28, 40)}),
                 ('first_person:throw_grenade', 'first_person:throw_grenade'),
-                # THE EMPTY GUN (user 2026-12-23, 'build the ammunition anim'): Halo 4's `ammunition` replacement (frame 0
-                # the loaded charge in place, frame 1 parked off-screen, + its closing duplicate) as Halo 2's
-                # first_person:ammunition (the Needler's mechanism: the frame picked by the rounds loaded) -- only the
-                # charge node varies. Halo 2 counts the round at the reload's primary keyframe (Halo 4's 24 of 58), so the
-                # charge returns mid-reload. BOOT 1 (user: 'the grenade at the front, that should only be gone when the gun
-                # is empty, is already gone'): Halo 2 reads the frames the other way round from Halo 4 -- frame 0 = EMPTY,
-                # the last = full (the rounds-loaded fraction) -> Halo 4's two frames reversed (`reverse`)
-                ('first_person:ammunition', 'first_person:ammunition',
-                 {'replacement': {'frames': 2, 'nodes': ['grenade']}, 'reverse': True, 'frames': 2}),
+                # THE EMPTY GUN (user 2026-12-23, 'build the ammunition anim'; boots 1 / 1b / 1c; user 2026-12-24: DROPPED):
+                # Halo 2's first_person:ammunition (the Needler's replacement) is picked by the TOTAL ammo against the
+                # magazine size -- with a 1-round magazine any charge left reads 'full' (diagnostic boot 1c: a 5-frame
+                # test showed the top frame at spawn, after a shot and at every reserve count, frame 0 only when fully
+                # out) -- and it REPLACES the fire / reload animations' own motion of the charge. Halo 4's fire_1 detaches
+                # the charge and the reload slides it back in; the one gap left: after the LAST charge with no reserve
+                # the idle shows it again (Halo 1's state). The opt-in `replacement` stays in h2_port_fp_anims (865f722c)
                 ('first_person:moving', 'first_person:moving'),
                 ('first_person:look', 'first_person:overlays'),
                 ('first_person:look', 'first_person:pitch_and_turn')],
