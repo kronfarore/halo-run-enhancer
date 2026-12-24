@@ -314,7 +314,18 @@ def bitmap_images(rel):
             break
     if start is None:                            # the old search, image 0 only
         w, h, f, n = specs[0]
-        return [h4_bitmap.decode(tag_path(rel), w, h, f, n)]
+        img = h4_bitmap.decode(tag_path(rel), w, h, f, n)
+        if len(specs) == 1 and f in h4_bitmap.FOURCC and not img.convert('RGB').getbbox():
+            # the 'quietest decode' picked a BLANK stretch (the Incineration Cannon's normal map, C9: its `adgt` chunk
+            # holds two PADDED copies, 2 x 2797312 bytes for a 2796240 chain, the second one blank): the top mip starts
+            # at the chunk's first byte. Reached only where the old search returned an all-zero image
+            need, i = h4_bitmap.chain_size(w, h, f, 1), blob.find(b'adgt')
+            while i != -1:
+                size = struct.unpack_from('<I', blob, i + 8)[0]
+                if need <= size <= len(blob) - i - 12:
+                    return [h4_bitmap._top(blob[i + 12:i + 12 + need], 0, w, h, f).convert('RGBA')]
+                i = blob.find(b'adgt', i + 1)
+        return [img]
     out, at = [], start
     for (w, h, f, n), size in zip(specs, sizes):
         top = blob[at:at + h4_bitmap.chain_size(w, h, f, 1)]
