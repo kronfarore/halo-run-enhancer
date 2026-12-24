@@ -871,7 +871,9 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
     {'hold': n} (the last frame held n frames: the Storm Rifle's overheated) |
     {'retime': (keep, n)} (the first keep frames as they are, the rest sampled into n frames in all:
     the Scattershot's fire_1 against its refire) |
-    {'cut': (end, n)} (source frames 0..end, frame end held to n frames: with `end_into`, a smooth return)])], weapon_nodes (H2
+    {'cut': (end, n)} (source frames 0..end, frame end held to n frames: with `end_into`, a smooth return) |
+    {'replacement': {'frames': n, 'nodes': [H2 nodes]}} (a .jmr: Halo 2's `ammunition`, the frame picked by the rounds
+    loaded -- only `nodes` vary)])], weapon_nodes (H2
     names), species {name: {'arms' (H2 arms JMS), 'source', 'seed', 'repose'}}, chief_arms (the
     masterchief JMS: the Chief's bind for the curl)."""
     cfg = dict(cfg_override or ports_h2.get(key, 'fp_anims'), _key=key)
@@ -914,6 +916,16 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
         if only and h2name not in only:
             continue
         nodes, frames, typ = _source_frames(cfg, h1name)
+        rep = opt.get('replacement')
+        if rep:
+            # {'replacement': {'frames': n, 'nodes': [Halo 2 node names]}} (opt-in; the Sticky Detonator, C8, user's pick:
+            # 'build the ammunition anim'): Halo 2 has no empty idle, but the Needler's `first_person:ammunition` is a
+            # REPLACEMENT animation whose frame Halo 2 picks by the rounds loaded. Halo 4's own `ammunition` (2 frames +
+            # its closing duplicate: the loaded charge in place, then parked off-screen) is written as a .jmr of its first
+            # n frames (+ the duplicate the tool drops); every node but `nodes` is held at frame 0's pose, so only those
+            # vary (the Needler's 55-node replacement moves its needles alone)
+            typ = 'replacement'
+            frames = list(frames[:rep['frames']]) + [frames[rep['frames'] - 1]]
         if opt.get('then'):
             _n2, more, _t = _source_frames(cfg, opt['then'])
             body, k = list(frames[:-1]), 0
@@ -992,6 +1004,9 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
             if sp.get('finger_turn') and species != 'masterchief':
                 fr = _finger_turn(fr, names_h2, sp['finger_turn'])
             rows.append(fr)
+        if rep and rep.get('nodes'):
+            keep = set(rep['nodes'])
+            rows = [[(fr[i] if nm in keep else rows[0][i]) for i, nm in enumerate(names_h2)] for fr in rows]
         _LAST_ROWS[h2name] = rows
         hold = sp.get('hold_fingers')
         if hold and h2name in hold['anims']:
@@ -1087,7 +1102,7 @@ def build_h1(key, species, only=None, write=True, cfg_override=None):
             else:
                 par = dict((h1_key(n), (h1_key(nodes[p][0]) if p >= 0 else None)) for n, p in nodes).get(nm)
                 parents[nm] = names_h2.index(par) if par else -1
-        ext = '.jmo' if typ == 'overlay' else '.jmm'
+        ext = '.jmr' if rep else ('.jmo' if typ == 'overlay' else '.jmm')
         path = os.path.join(src, file_name(h2name, {}) + ext)
         if write:
             jnodes = [(nm, parents[nm]) for nm in names_h2]
