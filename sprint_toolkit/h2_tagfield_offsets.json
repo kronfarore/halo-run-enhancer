@@ -56,6 +56,18 @@
   "point states[1].color lower bound": 634,
   "point states[1].color upper bound": 650
  },
+ "contrail@effects\\objects\\weapons\\support_high\\incineration_cannon\\ic_bomblet": {
+  "point states[0].color lower bound": 530,
+  "point states[0].color upper bound": 546,
+  "point states[1].color lower bound": 634,
+  "point states[1].color upper bound": 650
+ },
+ "contrail@effects\\objects\\weapons\\support_high\\incineration_cannon\\ic_shell": {
+  "point states[0].color lower bound": 530,
+  "point states[0].color upper bound": 546,
+  "point states[1].color lower bound": 634,
+  "point states[1].color upper bound": 650
+ },
  "contrail@effects\\objects\\weapons\\support_high\\railgun\\railgun_slug": {
   "point states[0].color lower bound": 530,
   "point states[0].color upper bound": 546
@@ -118,10 +130,14 @@
   "pushback": 212,
   "radius": 80,
   "random translation": 232,
+  "rider direct damage scale": 148,
   "rider maximum transfer damage scale": 164,
   "rider minimum transfer damage scale": 156,
   "rotation": 208,
   "shake radius": 180
+ },
+ "damage_effect@objects\\weapons\\grenade\\plasma_grenade\\damage_effects\\plasma_grenade_attached_explosion": {
+  "rider maximum transfer damage scale": 152
  },
  "damage_effect@objects\\weapons\\melee\\gravity_hammer_port\\damage_effects\\gravity_hammer_port_explosion": {
   "AI stun radius": 168,
@@ -213,6 +229,10 @@
  "damage_effect@objects\\weapons\\rifle\\plasma_repeater\\damage_effects\\plasma_repeater_bolt": {
   "instantaneous acceleration": 144
  },
+ "damage_effect@objects\\weapons\\rifle\\plasma_rifle\\damage_effects\\plasma_rifle_bolt": {
+  "rider direct damage scale": 148,
+  "rider maximum transfer damage scale": 152
+ },
  "damage_effect@objects\\weapons\\rifle\\scattershot\\damage_effects\\scattershot_shard_attached_super_detonation": {
   "AOE core radius": 104,
   "radius": 80
@@ -230,6 +250,14 @@
  "damage_effect@objects\\weapons\\rifle\\suppressor\\damage_effects\\suppressor_shard": {
   "duration": 200,
   "fade function": 204,
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_burst": {
+  "ai stun radius": 168,
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_burst": {
+  "ai stun radius": 168,
   "instantaneous acceleration": 144
  },
  "damage_effect@objects\\weapons\\support_high\\plasma_launcher\\damage_effects\\plasma_launcher_attached_explosion": {
@@ -264,12 +292,19 @@
  },
  "damage_effect@objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame": {
   "active camouflage damage": 128,
-  "flags#1": 100
+  "damage lower bound": 108,
+  "damage upper bound": 112,
+  "flags#1": 100,
+  "rider direct damage scale": 160,
+  "rider maximum transfer damage scale": 164
  },
  "damage_effect@objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame_burn": {
   "AOE core radius": 104,
   "flags#1": 100,
-  "radius": 80
+  "radius": 80,
+  "rider direct damage scale": 160,
+  "rider maximum transfer damage scale": 164,
+  "rider minimum transfer damage scale": 168
  },
  "decal": {
   "color lower bounds": 132,
@@ -440,6 +475,7 @@
   "sound references[12].flags": 2309,
   "sound references[13].flags": 2329,
   "sound references[14].flags": 2349,
+  "sound references[1].flags": 2029,
   "sound references[2].flags": 2460,
   "sound references[3].flags": 2358,
   "sound references[4].flags": 2378,
@@ -703,6 +739,17 @@
   "sound references[7].flags": 2393,
   "sound references[8].flags": 2413,
   "sound references[9].flags": 2433
+ },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_incineration_cannon\\fp_incineration_cannon": {
+  "animations[10].production flags": 4118,
+  "animations[11].production flags": 4242,
+  "animations[12].production flags": 4366,
+  "animations[2].production flags": 3126,
+  "animations[6].production flags": 3622,
+  "animations[7].production flags": 3746,
+  "animations[9].production flags": 3994,
+  "sound references[1].flags": 2467,
+  "sound references[2].flags": 2487
  },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
   "animations[11].production flags": 4883,
@@ -1020,6 +1067,17 @@
   "sound references[8].flags": 2677,
   "sound references[9].flags": 2697
  },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_incineration_cannon\\fp_incineration_cannon": {
+  "animations[10].production flags": 4370,
+  "animations[11].production flags": 4494,
+  "animations[12].production flags": 4618,
+  "animations[2].production flags": 3378,
+  "animations[6].production flags": 3874,
+  "animations[7].production flags": 3998,
+  "animations[9].production flags": 4246,
+  "sound references[2].flags": 2666,
+  "sound references[3].flags": 2686
+ },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_plasma_launcher\\fp_plasma_launcher": {
   "animations[11].production flags": 5147,
   "animations[14].production flags": 5519,
@@ -1064,6 +1122,9 @@
   "animations[8].production flags": 4376
  },
  "new_hud_definition": {
+  "bitmap widgets[0].[y] unit flags": 164,
+  "bitmap widgets[0].flags": 186,
+  "bitmap widgets[0].fullscreen registration point": 236,
   "bitmap widgets[0].halfscreen sequence index": 221,
   "bitmap widgets[0].quarterscreen sequence index": 222,
   "bitmap widgets[10].[n] unit flags": 1372,
@@ -1123,6 +1184,7 @@
   "bitmap widgets[5].fullscreen sequence index": 820,
   "bitmap widgets[5].halfscreen sequence index": 821,
   "bitmap widgets[5].quarterscreen sequence index": 822,
+  "bitmap widgets[6].[n] unit flags": 892,
   "bitmap widgets[6].fullscreen sequence index": 940,
   "bitmap widgets[6].halfscreen sequence index": 941,
   "bitmap widgets[6].quarterscreen sequence index": 942,
@@ -1230,6 +1292,13 @@
  },
  "new_hud_definition@ui\\hud\\grenade_launcher": {
   "low clip cutoff": 120
+ },
+ "new_hud_definition@ui\\hud\\incineration_cannon": {
+  "bitmap widgets[0].[y] unit flags": 164,
+  "bitmap widgets[0].flags": 186,
+  "bitmap widgets[0].fullscreen offset": 224,
+  "bitmap widgets[0].fullscreen registration point": 236,
+  "bitmap widgets[6].[n] unit flags": 892
  },
  "new_hud_definition@ui\\hud\\needle_rifle": {
   "bitmap widgets[4].fullscreen offset": 704,
@@ -1672,6 +1741,32 @@
  "projectile@objects\\weapons\\rifle\\suppressor\\projectiles\\suppressor_shard": {
   "acceleration range": 856
  },
+ "projectile@objects\\weapons\\support_high\\flak_cannon\\projectiles\\flak_bolt\\flak_bolt": {
+  "maximum range": 372
+ },
+ "projectile@objects\\weapons\\support_high\\incineration_cannon\\projectiles\\ic_bomblet": {
+  "final velocity": 644,
+  "flags#1": 336,
+  "initial velocity": 640,
+  "material responses[0].between": 1769,
+  "material responses[0].chance fraction": 1765,
+  "material responses[0].flags#1": 1763,
+  "material responses[0].parallel friction": 1837,
+  "material responses[0].perpendicular friction": 1837,
+  "material responses[0].response#1": 1761,
+  "maximum range": 372,
+  "minimum velocity": 368,
+  "timer": 360,
+  "water gravity scale": 628
+ },
+ "projectile@objects\\weapons\\support_high\\incineration_cannon\\projectiles\\ic_shell": {
+  "air damage range": 620,
+  "final velocity": 644,
+  "flags#1": 336,
+  "initial velocity": 640,
+  "maximum range": 372,
+  "water gravity scale": 628
+ },
  "projectile@objects\\weapons\\support_high\\plasma_launcher\\projectiles\\plasma_launcher_bolt": {
   "acceleration range": 656,
   "air damage range": 620,
@@ -1759,6 +1854,9 @@
   "parameters[4].const value": 501,
   "parameters[8].const value": 709
  },
+ "shader@objects\\weapons\\support_high\\incineration_cannon\\shaders\\incineration_cannon_glow": {
+  "parameters[2].const color": 401
+ },
  "shader@objects\\weapons\\support_high\\spartan_laser\\shaders\\spartan_laser_luminous": {
   "data[4].Value": 783,
   "data[5].Value": 784,
@@ -1794,6 +1892,7 @@
   "barrels[0].acceleration time#2": 3130,
   "barrels[0].age generated per round": 3211,
   "barrels[0].angle change per shot": 3595,
+  "barrels[0].damage effect reporting type": 3054,
   "barrels[0].deceleration time": 3419,
   "barrels[0].deceleration time#1": 3463,
   "barrels[0].deceleration time#2": 3134,
@@ -1884,13 +1983,17 @@
   "overheated threshold": 548
  },
  "weapon@objects\\weapons\\pistol\\boltshot\\boltshot": {
+  "barrels[0].damage effect reporting type": 3054,
   "barrels[0].deceleration time#1": 2978,
   "barrels[0].error angle#1": 3034,
   "barrels[0].fire recovery time": 2950,
   "barrels[0].firing noise": 2972,
   "barrels[0].first person offset": 3042,
+  "barrels[0].flags": 2918,
   "barrels[0].illumination recovery time": 3094,
   "barrels[0].prediction type": 2970,
+  "barrels[0].projectiles per shot": 3024,
+  "barrels[0].rounds per shot": 2960,
   "barrels[0].soft recovery fraction": 2954,
   "barrels[1].deceleration time#1": 3234,
   "barrels[1].error angle#1": 3290,
@@ -2211,6 +2314,18 @@
   "magazines[0].rounds total initial": 2622,
   "magazines[0].rounds total maximum": 2624
  },
+ "weapon@objects\\weapons\\support_high\\incineration_cannon\\incineration_cannon": {
+  "barrels[0].firing noise": 2960,
+  "barrels[0].first person offset": 3030,
+  "magazines[0].reload time": 2548,
+  "magazines[0].rounds loaded maximum": 2549,
+  "magazines[0].rounds reloaded": 2559,
+  "magazines[0].rounds total initial": 2545,
+  "magazines[0].rounds total maximum": 2547,
+  "new triggers[0].behavior": 2784,
+  "new triggers[0].secondary action": 2795,
+  "new triggers[0].secondary barrel": 2788
+ },
  "weapon@objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher": {
   "active camo ding": 996,
   "age misfire chance": 944,
@@ -2249,6 +2364,7 @@
   "barrels[0].firing noise": 3230,
   "barrels[0].first person offset": 3300,
   "barrels[0].illumination recovery time": 3352,
+  "barrels[0].projectiles per shot": 3282,
   "barrels[0].rounds per shot": 3219,
   "magazines[0].reload time": 2826,
   "magazines[0].rounds loaded maximum": 2819,

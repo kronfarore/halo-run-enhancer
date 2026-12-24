@@ -15735,6 +15735,219 @@
    "anims": {
     "reload": 1.25
    }
+  },
+  {
+   "weapon": "Incineration Cannon",
+   "source": "Halo 4",
+   "donor": "Rocket Launcher",
+   "default_on": true,
+   "desc": "Halo 4's Incineration Cannon carried into Halo 2 with its own model, textures, sounds, crosshair, scope and its own Halo 4 first-person animations for both species: one heavy shell a shot, whose burst throws five bouncing bomblets that burst in turn. Balanced through the Rocket Launcher.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\incineration_cannon",
+     "field": "Rounds Loaded Maximum",
+     "block": "Magazines",
+     "value": 1,
+     "card": "Ammo Loaded",
+     "original": 1,
+     "note": "1 x 2 / 2 = 1 (= Halo 4's; the total derives from it)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\incineration_cannon",
+     "field": "Rounds Inventory Maximum",
+     "block": "Magazines",
+     "value": 7,
+     "card": "Ammo Inventory",
+     "original": 5,
+     "note": "6 x 8 / 6 = 8 total, 1 loaded"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\incineration_cannon",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 45.0,
+     "card": "Autoaim",
+     "original": 60.0,
+     "note": "60 x 45 / 60 (the rockets)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_impact",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 150.0,
+     "card": "Projectile Damage",
+     "original": 200.0,
+     "note": "200 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_impact",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 150.0,
+     "card": "Projectile Damage",
+     "original": 200.0,
+     "note": "200 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_impact",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 150.0,
+     "card": "Projectile Damage",
+     "original": 200.0,
+     "note": "200 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_impact",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 150.0,
+     "card": "Projectile Damage",
+     "original": 200.0,
+     "note": "200 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_impact",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 150.0,
+     "card": "Projectile Damage",
+     "original": 200.0,
+     "note": "200 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_impact",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 150.0,
+     "card": "Projectile Damage",
+     "original": 200.0,
+     "note": "200 x 150 / 200 (the rockets' impacts)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_burst",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 33.333333,
+     "card": "Explosion Damage",
+     "original": 40.0,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_burst",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 200.0,
+     "card": "Explosion Damage",
+     "original": 240.0,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_burst",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 200.0,
+     "card": "Explosion Damage",
+     "original": 240.0,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_burst",
+     "field": "Radius",
+     "block": null,
+     "value": 0.833333,
+     "card": "Explosion Radius",
+     "original": 0.75,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_shell_burst",
+     "field": "Radius Max",
+     "block": null,
+     "value": 1.6,
+     "card": "Explosion Radius",
+     "original": 2.0,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_burst",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 25.0,
+     "card": "Explosion Damage",
+     "original": 30.0,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_burst",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 100.0,
+     "card": "Explosion Damage",
+     "original": 120.0,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_burst",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 100.0,
+     "card": "Explosion Damage",
+     "original": 120.0,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_burst",
+     "field": "Radius",
+     "block": null,
+     "value": 0.677778,
+     "card": "Explosion Radius",
+     "original": 0.61,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\damage_effects\\ic_bomblet_burst",
+     "field": "Radius Max",
+     "block": null,
+     "value": 1.0,
+     "card": "Explosion Radius",
+     "original": 1.25,
+     "note": "the rockets' explosions per part (4a)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\support_high\\incineration_cannon\\incineration_cannon",
+     "field": "Rounds Total Maximum",
+     "block": "Magazines",
+     "value": 8.0,
+     "card": "Magazine",
+     "original": null,
+     "note": "derived from Rounds Inventory Maximum + Rounds Loaded Maximum"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\support_high\\fp_incineration_cannon\\fp_incineration_cannon",
+   "anims": {
+    "reload": 1.293103
+   }
   }
  ],
  "Halo 3: ODST": [
