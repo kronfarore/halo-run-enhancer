@@ -13,6 +13,10 @@
   "point velocity": 88,
   "texture repeats u": 108
  },
+ "contrail@effects\\objects\\weapons\\pistol\\sticky_detonator\\sticky_charge": {
+  "point states[0].color lower bound": 530,
+  "point states[0].color upper bound": 546
+ },
  "contrail@effects\\objects\\weapons\\rifle\\binary_rifle\\binary_rifle_beam_core": {
   "point states[0].color lower bound": 537,
   "point states[0].color upper bound": 553,
@@ -154,6 +158,12 @@
   "outward velocity": 280
  },
  "damage_effect@objects\\weapons\\pistol\\excavator\\damage_effects\\excavator_shard": {
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\pistol\\sticky_detonator\\damage_effects\\sticky_charge_attached": {
+  "instantaneous acceleration": 144
+ },
+ "damage_effect@objects\\weapons\\pistol\\sticky_detonator\\damage_effects\\sticky_charge_burst": {
   "instantaneous acceleration": 144
  },
  "damage_effect@objects\\weapons\\rifle\\concussion_rifle\\damage_effects\\concussion_rifle_explosion": {
@@ -462,6 +472,28 @@
   "sound references[4].flags": 1957,
   "sound references[5].flags": 1977
  },
+ "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\pistol\\fp_sticky_detonator\\fp_sticky_detonator": {
+  "animations[0].production flags": 2922,
+  "animations[10].production flags": 4162,
+  "animations[11].production flags": 4286,
+  "animations[12].production flags": 4410,
+  "animations[13].production flags": 4534,
+  "animations[1].production flags": 3046,
+  "animations[2].production flags": 3170,
+  "animations[3].production flags": 3294,
+  "animations[4].production flags": 3418,
+  "animations[7].production flags": 3790,
+  "animations[8].production flags": 3914,
+  "animations[9].production flags": 4038,
+  "sound references[10].flags": 2041,
+  "sound references[11].flags": 2061,
+  "sound references[12].flags": 2081,
+  "sound references[13].flags": 2101,
+  "sound references[5].flags": 1941,
+  "sound references[6].flags": 1961,
+  "sound references[8].flags": 2001,
+  "sound references[9].flags": 2021
+ },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\rifle\\fp_binary_rifle\\fp_binary_rifle": {
   "animations[10].production flags": 4269,
   "animations[11].production flags": 4393,
@@ -744,6 +776,28 @@
   "sound references[6].flags": 2261,
   "sound references[8].flags": 2301,
   "sound references[9].flags": 2321
+ },
+ "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\pistol\\fp_sticky_detonator\\fp_sticky_detonator": {
+  "animations[0].production flags": 3286,
+  "animations[10].production flags": 4526,
+  "animations[11].production flags": 4550,
+  "animations[12].production flags": 4674,
+  "animations[13].production flags": 4798,
+  "animations[1].production flags": 3310,
+  "animations[2].production flags": 3534,
+  "animations[3].production flags": 3558,
+  "animations[4].production flags": 3682,
+  "animations[7].production flags": 4154,
+  "animations[8].production flags": 4178,
+  "animations[9].production flags": 4302,
+  "sound references[10].flags": 2305,
+  "sound references[11].flags": 2325,
+  "sound references[12].flags": 2345,
+  "sound references[13].flags": 2365,
+  "sound references[5].flags": 2205,
+  "sound references[6].flags": 2225,
+  "sound references[8].flags": 2265,
+  "sound references[9].flags": 2285
  },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\rifle\\fp_assault_rifle\\fp_assault_rifle": {
   "animations[10].weight": 3778,
@@ -1220,6 +1274,9 @@
   "bitmap widgets[8].input 1": 1120,
   "bitmap widgets[9].flags": 1266
  },
+ "new_hud_definition@ui\\hud\\sticky_detonator": {
+  "bitmap widgets[7].[N] extra flags": 1014
+ },
  "new_hud_definition@ui\\hud\\suppressor": {
   "bitmap widgets[12].[N] extra flags": 1614
  },
@@ -1351,6 +1408,13 @@
   "final velocity": 644,
   "initial velocity": 640,
   "maximum range": 372
+ },
+ "projectile@objects\\weapons\\pistol\\sticky_detonator\\projectiles\\sticky_charge": {
+  "final velocity": 644,
+  "flags#1": 336,
+  "initial velocity": 640,
+  "maximum range": 372,
+  "water gravity scale": 628
  },
  "projectile@objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet": {
   "material responses[9].maximum distance": 2752
@@ -1887,6 +1951,17 @@
   "barrels[1].heat generated per round": 3868,
   "barrels[1].illumination recovery time": 3864,
   "melee damage reporting type": 828
+ },
+ "weapon@objects\\weapons\\pistol\\sticky_detonator\\sticky_detonator": {
+  "barrels[0].error angle#1": 3222,
+  "barrels[0].fire recovery time": 3138,
+  "barrels[0].first person offset": 3230,
+  "barrels[0].illumination recovery time": 3282,
+  "barrels[0].minimum error#1": 3218,
+  "magazines[0].rounds loaded maximum": 2767,
+  "magazines[0].rounds reloaded": 2777,
+  "magazines[0].rounds total initial": 2763,
+  "magazines[0].rounds total maximum": 2765
  },
  "weapon@objects\\weapons\\rifle\\assault_rifle\\assault_rifle": {
   "acceleration scale": 100,
