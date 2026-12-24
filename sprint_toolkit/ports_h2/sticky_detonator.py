@@ -552,7 +552,12 @@ PORT = {
                 'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
                                  'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
                 # C6 RULE: the Chief's wrist (no offset), the Elite's l_pinky (a second thumb) along the index
-                'finger_from': {'l_pinky': 'l_index'}},
+                'finger_from': {'l_pinky': 'l_index'},
+                # BOOT 2 (user, The Arbiter: 'the left hand phases into the outstretched finger of the right hand at the
+                # bottom'): the Elite's bigger left hand at the Chief's wrist sat in the right hand's grip -- a wrist sweep
+                # (gun frame; left-hand vertices inside the right hand / inside the gun, idle): 0 -> 645 / 881, 0.75 cm down
+                # -> 180 / 432 (fire 448 -> 320); sideways or forward / back was worse
+                'retarget': {'hand_offset': {'l': (0.0, 0.0, -0.0075)}}},
         },
         'weapon_dir': SD + r'\fp_sticky_detonator',
     },
