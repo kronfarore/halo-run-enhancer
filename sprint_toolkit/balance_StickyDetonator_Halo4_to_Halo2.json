@@ -1,0 +1,9 @@
+{
+ "ported": "Sticky Detonator",
+ "source": "Halo 4",
+ "target": "Halo 2",
+ "donor": "Plasma Grenade",
+ "hops": [["Plasma Grenade", "Plasma Grenade", "Halo 4", "Halo 2"], ["Rocket Launcher", "Rocket Launcher", "Halo 4", "Halo 2"]],
+ "note": "Two ratios (user 4a 2026-12-23: the burst by the plasma grenade's free burst 120/250, the holes by the rocket launcher): every row lives in ports_h2/sticky_detonator.py catalog.extra_rows; this table only names the entry.",
+ "rows": []
+}

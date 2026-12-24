@@ -15611,6 +15611,130 @@
    "anims": {
     "reload": 1.293103
    }
+  },
+  {
+   "weapon": "Sticky Detonator",
+   "source": "Halo 4",
+   "donor": "Plasma Grenade",
+   "default_on": true,
+   "desc": "Halo 4's Sticky Detonator carried into Halo 2 with its own model, textures, sounds, crosshair and its own Halo 4 first-person animations for both species: a one-shot launcher whose charge sticks to whatever it hits -- walls, floors, enemies -- and explodes half a second later; on an energy shield it explodes at once. Halo 2 has no remote detonation: the fuse replaces the second trigger press. Balanced through the Plasma Grenade, the rest through the Rocket Launcher.",
+   "balance": [
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\sticky_detonator",
+     "field": "Rounds Loaded Maximum",
+     "block": "Magazines",
+     "value": 1,
+     "card": "Ammo Loaded",
+     "original": 1,
+     "note": "1 x 2 / 2 = 1 (= Halo 4's; the total derives from it)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\sticky_detonator",
+     "field": "Rounds Inventory Maximum",
+     "block": "Magazines",
+     "value": 7,
+     "card": "Ammo Inventory",
+     "original": 5,
+     "note": "6 x 8 / 6 = 8 total, 1 loaded"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\sticky_detonator",
+     "field": "Autoaim Range",
+     "block": null,
+     "value": 11.25,
+     "card": "Autoaim",
+     "original": 15.0,
+     "note": "Halo 4's mode-block 15 x 45 / 60 (the rockets)"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\sticky_detonator",
+     "field": "Magnetism Range",
+     "block": null,
+     "value": 11.25,
+     "card": "Autoaim",
+     "original": 15.0,
+     "nth": 1,
+     "note": "Halo 4's mode-block 15 x 45 / 60 (the rockets)"
+    },
+    {
+     "class": "proj",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\projectiles\\sticky_charge",
+     "field": "Initial Velocity",
+     "block": null,
+     "value": 19.2,
+     "card": "Projectile Velocity",
+     "original": 24.0,
+     "note": "24 x 8 / 10 (the rockets' initial speeds)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\damage_effects\\sticky_charge_burst",
+     "field": "Damage Lower Bound",
+     "block": null,
+     "value": 36.0,
+     "card": "Explosion Damage",
+     "original": 80.0,
+     "note": "75 x 120 / 250 (the plasma grenades' free bursts; the impact's 5 x 0)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\damage_effects\\sticky_charge_burst",
+     "field": "Damage Upper Bound",
+     "block": null,
+     "value": 240.0,
+     "card": "Explosion Damage",
+     "original": 505.0,
+     "note": "500 x 120 / 250 (the impact's 5 x 0 / 2)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\damage_effects\\sticky_charge_burst",
+     "field": "Damage Upper Bound Max",
+     "block": null,
+     "value": 240.0,
+     "card": "Explosion Damage",
+     "original": 505.0,
+     "note": "500 x 120 / 250"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\damage_effects\\sticky_charge_burst",
+     "field": "Radius",
+     "block": null,
+     "value": 1.0,
+     "card": "Explosion Radius",
+     "original": 0.4,
+     "note": "0.4 x 0.75 / 0.3 (the plasma grenades)"
+    },
+    {
+     "class": "jpt!",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\damage_effects\\sticky_charge_burst",
+     "field": "Radius Max",
+     "block": null,
+     "value": 2.586,
+     "card": "Explosion Radius",
+     "original": 2.5,
+     "note": "2.5 x 1.5 / 1.45"
+    },
+    {
+     "class": "weap",
+     "tag": "objects\\weapons\\pistol\\sticky_detonator\\sticky_detonator",
+     "field": "Rounds Total Maximum",
+     "block": "Magazines",
+     "value": 8.0,
+     "card": "Magazine",
+     "original": null,
+     "note": "derived from Rounds Inventory Maximum + Rounds Loaded Maximum"
+    }
+   ],
+   "fp_animations": "objects\\characters\\*\\fp\\weapons\\pistol\\fp_sticky_detonator\\fp_sticky_detonator",
+   "anims": {
+    "reload": 1.293103
+   }
   }
  ],
  "Halo 3: ODST": [

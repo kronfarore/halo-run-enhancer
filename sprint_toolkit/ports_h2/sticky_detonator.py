@@ -609,6 +609,48 @@ PORT = {
         'graph_backup': r'E:\HaloBackups\H2EK_sticky_detonator_graphs_before_sounds',
     },
 
+    # make_port_catalog_h2.py sticky_detonator: the BALANCED rows (user 4a 2026-12-23) over an EMPTY table
+    # (balance_StickyDetonator_Halo4_to_Halo2.json; C3-C7's way). THE BURST x H2 / H4 plasma grenade free burst (120 / 250):
+    # 500 -> 240 (the 5 impact x 0 / 2: the H2 grenade has none), lower 75 -> 36, radius 0.4 x 0.75 / 0.3 = 1.0, 2.5 x 1.5 /
+    # 1.45 = 2.586; the AOE core 0.4 kept (the H2 grenade has none: a zero on one side -> the source). THE HOLES x H2 / H4
+    # rocket: recovery 1.0 x 0.8 / 0.8 (no row), magazine 1 x 2 / 2 (no row), ammo 4 x 4 / 4 (no row) and 6 x 8 / 6 = 8 total
+    # (inventory 8 - 1 = 7; Original 5), flight initial 24 x 8 / 10 = 19.2 (final 10 x 20 / 20: no row), range 20 x 175 / 175
+    # (no row), autoaim / magnetism ranges 15 x 45 / 60 = 11.25 (the angles KEPT: Halo 1's rule, the H2 rocket's magnetism 0);
+    # reload: the H2 rocket's 5.0 s (its tag) / Halo 4's rocket reload 116 fr against the port's 58-frame reload = x1.293
+    'catalog': {
+        'table': 'balance_StickyDetonator_Halo4_to_Halo2.json',
+        'weapon_tag': SD + r'\sticky_detonator',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': SD + r'\sticky_detonator', 'field': f, 'block': blk, 'value': v, 'card': card,
+              'original': o, **({'nth': nth} if nth else {}), 'note': note}
+             for f, blk, nth, v, o, card, note in (
+                ('Rounds Loaded Maximum', 'Magazines', 0, 1, 1, 'Ammo Loaded', "1 x 2 / 2 = 1 (= Halo 4's; the total derives from it)"),
+                ('Rounds Inventory Maximum', 'Magazines', 0, 7, 5, 'Ammo Inventory', '6 x 8 / 6 = 8 total, 1 loaded'),
+                ('Autoaim Range', None, 0, 11.25, 15.0, 'Autoaim', "Halo 4's mode-block 15 x 45 / 60 (the rockets)"),
+                ('Magnetism Range', None, 1, 11.25, 15.0, 'Autoaim', "Halo 4's mode-block 15 x 45 / 60 (the rockets)"))]
+            + [{'class': 'proj', 'tag': PJ[:-len('.projectile')], 'field': 'Initial Velocity', 'block': None, 'value': 19.2,
+                'card': 'Projectile Velocity', 'original': 24.0, 'note': '24 x 8 / 10 (the rockets\' initial speeds)'}]
+            + [{'class': 'jpt!', 'tag': DM + r'\sticky_charge_burst', 'field': f, 'block': None, 'value': v,
+                'card': card, 'original': o, 'note': note}
+               for f, v, o, card, note in (
+                ('Damage Lower Bound', 36.0, 80.0, 'Explosion Damage', "75 x 120 / 250 (the plasma grenades' free bursts; the impact's 5 x 0)"),
+                ('Damage Upper Bound', 240.0, 505.0, 'Explosion Damage', "500 x 120 / 250 (the impact's 5 x 0 / 2)"),
+                ('Damage Upper Bound Max', 240.0, 505.0, 'Explosion Damage', '500 x 120 / 250'),
+                ('Radius', 1.0, 0.4, 'Explosion Radius', '0.4 x 0.75 / 0.3 (the plasma grenades)'),
+                ('Radius Max', 2.586, 2.5, 'Explosion Radius', '2.5 x 1.5 / 1.45'))]),
+        'fp_animations': r'objects\characters\*\fp\weapons\pistol\fp_sticky_detonator\fp_sticky_detonator',
+        # built at Halo 4's own 58 frames; the ratio's reload = the H2 rocket's 5.0 s x 58 / 116 = 2.50 s
+        'reload_mult': round(5.0 * 30 / 116.0, 6),
+        # FIRE RULE: one round a magazine (every shot reloads); the 1.0 s recovery = 30 ticks exactly -> k 1 (no row)
+        'desc': ("Halo 4's Sticky Detonator carried into Halo 2 with its own model, textures, sounds, crosshair and its own "
+                 "Halo 4 first-person animations for both species: a one-shot launcher whose charge sticks to whatever it "
+                 "hits -- walls, floors, enemies -- and explodes half a second later; on an energy shield it explodes at "
+                 "once. Halo 2 has no remote detonation: the fuse replaces the second trigger press. Balanced through the "
+                 "Plasma Grenade, the rest through the Rocket Launcher."),
+    },
+
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
     'residency': {'levels': 'all', 'placements': False},
     # step 11 -- THE AI: NO Halo 4 entry under either name in any Halo 4 map (phase 0, re-checked by Halo 1's C8) -> a Halo 2
