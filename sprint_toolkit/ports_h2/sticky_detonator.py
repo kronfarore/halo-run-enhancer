@@ -308,13 +308,11 @@ PORT = {
             (PJ, 'timer', '', 0, 0, [0.5, 0.5]),
             (PJ, 'arming time', '', 0, 0, 0.0),
             # THE BURST (the frag explosion's clone, explosion_small): Halo 4's 75..500 + the 5 impact folded in (Halo 1's
-            # user rule: all damage in the burst) = 80..505 over 0.4 -> 2.5, AOE core 0.4, acceleration 2, AI stun radius 4
+            # user rule: all damage in the burst) = 80..505 over 0.4 -> 2.5, acceleration 2 (AOE core / AI stun radius: 4b below)
             (DM + r'\sticky_charge_burst.damage_effect', 'damage lower bound', '', 0, 0, 80.0),
             (DM + r'\sticky_charge_burst.damage_effect', 'damage upper bound', '', 0, 0, [505.0, 505.0]),
             (DM + r'\sticky_charge_burst.damage_effect', 'radius', '', 0, 0, [0.4, 2.5]),
-            (DM + r'\sticky_charge_burst.damage_effect', 'AOE core radius', '', 0, 0, 0.4),
             (DM + r'\sticky_charge_burst.damage_effect', 'instantaneous acceleration', '', 0, 0, 2.0),
-            (DM + r'\sticky_charge_burst.damage_effect', 'AI stun radius', '', 0, 0, 4.0),
             # THE ATTACHED SLOT and THE IMPACT: zero (Halo 4's stuck victim gets the free burst's top; no impact damage)
             ] + [(DM + '\\' + t + '.damage_effect', f, '', 0, 0, v)
                  for t in ('sticky_charge_attached', 'sticky_charge_impact')
@@ -334,6 +332,21 @@ PORT = {
             # the STUCK glow decal (the plasma grenade's additive cyan glow, 0.50 / 0.95 / 1 .. 0.61 / 0.85 / 1) -> Halo 4's red
             (FX + r'\sticky_charge_glow.decal', 'color lower bounds', '', 0, 0, [0.98, 0.0, 0.0]),
             (FX + r'\sticky_charge_glow.decal', 'color upper bounds', '', 0, 0, [0.98, 0.0, 0.0]),
+            # step 4b (port_field_audit --port h2:sticky_detonator, 2026-12-24; out\sd2_4b.txt). List 2, the ratio Halo 4 sticky /
+            # its Halo 4 yardstick x the Halo 2 one (fields no card covers: written outright, Halo 1's C7 close-out rule, the
+            # Railgun's): weapon active camo ding 0.75 x 1/1, illumination recovery 0.1 x 0.2/0.2 = 0.1, AI scariness (list 4:
+            # the source pair agrees at 5) -> the H2 rocket's 12; the charge's material effect radius 0.35 x 0.1/0.1; the
+            # burst's AOE core 0.4 x 0.75/0.25 = 1.2, AI stun radius 4 x 3.5/3.6 = 3.889, shake radius 6 x 8/4.35 = 11.034.
+            # List 5: the H2 plasma grenade's 'AI must use ballistic aiming' (flags 2) -> on (the Brute Shot AI's arc needs
+            # it; the bolt clone has 'oriented along velocity' alone)
+            (WP, 'active camo ding', '', 0, 0, 0.75),
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 0.1),
+            (WP, 'AI scariness', '', 0, 0, 12.0),
+            (PJ, 'material effect radius', '', 0, 0, 0.35),
+            (PJ, 'flags', '', 0, 1, 3),                      # oriented along velocity + AI must use ballistic aiming
+            (DM + r'\sticky_charge_burst.damage_effect', 'AOE core radius', '', 0, 0, 1.2),
+            (DM + r'\sticky_charge_burst.damage_effect', 'AI stun radius', '', 0, 0, 3.888889),
+            (DM + r'\sticky_charge_burst.damage_effect', 'shake radius', '', 0, 0, 11.034483),
             # THE HUD (step 7 -- run this step after a HUD rebuild): B4 RULE 4 from the start -- the magnum's `low clip
             # cutoff` 3 would warn a 1-round magazine always -> 0 (an EMPTY magazine only: the reload); `low ammo cutoff`
             # 12 of the magnum's 60 -> 1 of the port's 6 (12 x 6 / 60 = 1.2, rounded down; the Railgun's way)
@@ -612,7 +625,7 @@ PORT = {
     # make_port_catalog_h2.py sticky_detonator: the BALANCED rows (user 4a 2026-12-23) over an EMPTY table
     # (balance_StickyDetonator_Halo4_to_Halo2.json; C3-C7's way). THE BURST x H2 / H4 plasma grenade free burst (120 / 250):
     # 500 -> 240 (the 5 impact x 0 / 2: the H2 grenade has none), lower 75 -> 36, radius 0.4 x 0.75 / 0.3 = 1.0, 2.5 x 1.5 /
-    # 1.45 = 2.586; the AOE core 0.4 kept (the H2 grenade has none: a zero on one side -> the source). THE HOLES x H2 / H4
+    # 1.45 = 2.586; the AOE core: 4b's ratio 1.2 in the tag (no card). THE HOLES x H2 / H4
     # rocket: recovery 1.0 x 0.8 / 0.8 (no row), magazine 1 x 2 / 2 (no row), ammo 4 x 4 / 4 (no row) and 6 x 8 / 6 = 8 total
     # (inventory 8 - 1 = 7; Original 5), flight initial 24 x 8 / 10 = 19.2 (final 10 x 20 / 20: no row), range 20 x 175 / 175
     # (no row), autoaim / magnetism ranges 15 x 45 / 60 = 11.25 (the angles KEPT: Halo 1's rule, the H2 rocket's magnetism 0);
@@ -649,6 +662,23 @@ PORT = {
                  "hits -- walls, floors, enemies -- and explodes half a second later; on an energy shield it explodes at "
                  "once. Halo 2 has no remote detonation: the fuse replaces the second trigger press. Balanced through the "
                  "Plasma Grenade, the rest through the Rocket Launcher."),
+    },
+
+    # step 4b -- port_field_audit.py --port h2:sticky_detonator: Halo 4's Sticky Detonator (_pve) against its yardsticks' Halo 4
+    # twins (the ROCKET LAUNCHER for the weapon -- the holes --, the PLASMA GRENADE for the charge and its burst), the port's
+    # tags against Halo 2's (the rocket, the plasma grenade's projectile, its free burst) -- Halo 1's C8 pairs
+    'field_audit': {
+        'source_kit': 'H4EK',
+        'source': {'weapon': (SW + r'\storm_sticky_detonator_pve.weapon', H4RL + r'\storm_rocket_launcher.weapon'),
+                   'projectile': (SW + r'\projectiles\storm_sticky_detonator_grenade_pve.projectile',
+                                  H4PG + r'\storm_plasma_grenade.projectile'),
+                   'damage_effect': (SW + r'\projectiles\damage_effects\storm_sticky_detonator_grenade_explosion_pve.damage_effect',
+                                     H4PG + r'\damage_effects\storm_plasma_grenade_explosion.damage_effect')},
+        'target': {'weapon': (WP, RL + r'\rocket_launcher.weapon'),
+                   'projectile': (PJ, r'objects\weapons\grenade\plasma_grenade\plasma_grenade.projectile'),
+                   'damage_effect': (DM + r'\sticky_charge_burst.damage_effect',
+                                     r'objects\weapons\grenade\plasma_grenade\damage_effects\plasma_grenade_explosion.damage_effect')},
+        'decisions': {},
     },
 
     'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
