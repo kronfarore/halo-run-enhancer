@@ -552,7 +552,13 @@ PORT = {
                 'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
                                  'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
                 # C6 RULE: the Chief's wrist (no offset), the Elite's l_pinky (a second thumb) along the index
-                'finger_from': {'l_pinky': 'l_index'},
+                # BOOT 2b (user: the finger is unchanged, 'not moving with any motion'): the outstretched digit is the
+                # Elite's RIGHT pinky -- its second thumb at the palm's base (C5's l_pinky finding, on the right) -- straight
+                # out to the left through the left hand (h2_fp_hand_check eye --hand r) -> along the curled r_ring
+                'finger_from': {'l_pinky': 'l_index', 'r_pinky': 'r_ring'},
+                # ...the ring's curl left it pointing out (3.6 cm left of the grip) -> turned 60 deg about the gun's UP axis
+                # (h2_fp_hand_check-style sweep at idle f0: reach 3.6 -> 2.2, in the left hand 56 -> 11, in the gun 0)
+                'finger_turn': {'r_pinky': ((-0.0401, 0.0883, 0.9953), 60.0)},
                 # BOOT 2 (user, The Arbiter: 'the left hand phases into the outstretched finger of the right hand at the
                 # bottom'): the Elite's bigger left hand at the Chief's wrist sat in the right hand's grip -- a wrist sweep
                 # (gun frame; left-hand vertices inside the right hand / inside the gun, idle): 0 -> 645 / 881, 0.75 cm down
