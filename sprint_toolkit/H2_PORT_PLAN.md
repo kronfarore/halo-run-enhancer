@@ -1440,6 +1440,77 @@ last.
 > START_SQUADS.
 > Then the COMMON DONE of "Step 16", "C8: what the Sticky Detonator taught" last.
 
+### Step 17: C9 Incineration Cannon ALONE -- the last Halo 2 port (prepared 2026-12-24)
+
+User, 2026-12-24: "The Sticky Detonator port is done, start the next one." ONE session, with no other port session on the
+H2 kit. Done before it: 22 ports (wave A, S1, the SAW rework, wave B, C1-C8). The 13-level rebuild has still NOT run and is
+NOT part of this port: it waits for the user's go after this one. The Incineration Cannon is the Halo 4 route's first
+CLUSTER weapon: a 1-round launcher whose flat shell bursts and throws 5 bomblets. In Halo 1 the bomblets were PROJECTILE
+parts of the burst effect; in Halo 2 B4 rule 1 (one port's observation) says a projectile spawned by an effect never runs
+its fuse and bursts only when destroyed. That is this port's open question.
+
+| session | weapon | test levels (`--level` on EVERY h2_port_test_map run) |
+|---|---|---|
+| 1 | C9 Incineration Cannon | 03a_oldmombasa, Outskirts (Chief, Marines; Armed Jackal / Brute / Drone) + 04a_gasgiant, The Arbiter |
+
+COMMON READING: as "Step 16", plus "C8: what the Sticky Detonator taught" (the RIGHT hand of the Arbiter checked too, a
+cloned effect's light duration / decal lifetime / lens flares read before calling it own, `backpack_ink`, reload_mult from
+the BUILT animation, `cut` at Halo 4's own allow-interruption frame), the shared notes' `c8_sticky_detonator_progress.md`,
+"C7: what the Railgun taught" (the last two-handed Halo 4 launcher: the ROCKET ratio per part, the Dervish wrist), "B4: what
+the Grenade Launcher taught" (rule 1: what a Halo 2 effect part can and cannot be), "C4: what the LightRifle taught" and
+"C6: what the Binary Rifle taught" (the polyart scope, the reticle pair by zoom), H1_PORT_PLAN "C9: what the Incineration
+Cannon taught" and PORTING "Halo 1: the Incineration Cannon, wave C9". COMMON DONE: as "Step 16", plus the CLOSE-OUT
+RE-CHECK below, "C9: what the Incineration Cannon taught" last.
+
+CLOSE-OUT RE-CHECK, before saying the port is done (the user had to ask for it after C7 AND C8, and both times it found
+gaps): (a) every pipeline step against the sections of railgun.py / sticky_detonator.py, the two writing steps re-run and
+reading 'already'; (b) step 4b's FINAL re-run read ROW BY ROW, lists 2 to 5, a decision recorded for every row -- for the
+shell AND the bomblet (Halo 1's template diff never saw the bomblet); (c) every tool or scratch script a record leans on
+committed, and nothing else of this port left uncommitted.
+
+### The Incineration Cannon (C9), filled in -- ALONE
+
+> [PREFACE: the "Running ports in parallel" rules (kit lock, shared records, one test level at a time), with no other
+> port session running; your levels = Outskirts (03a_oldmombasa, Chief) and The Arbiter (04a_gasgiant)]
+> Port the INCINERATION CANNON into Halo 2 (H2_PORT_PLAN.md wave C, #C9, "Step 17"). Source: Halo 4,
+> `objects\weapons\support_high\storm_forerunner_incineration_launcher\storm_forerunner_incineration_launcher` (H4EK; look
+> for `_pve` / `_knight` variants and diff them before 4a), on the Halo 4 route (`c1_halo4_route.md`, the RULES of C2 / C4 /
+> C5 / C6 / C7 / C8; copy `ports_h2/railgun.py` (two-handed launcher) and `lightrifle.py` / `binary_rifle.py` (the scope)
+> section by section).
+> Your config: ports_h2/incineration_cannon.py (a stub). Reserved: prefix `ic2`, glyph U+E152 (DECIMAL 57682),
+> `objects\weapons\support_high\incineration_cannon`, effects `effects\objects\weapons\support_high\incineration_cannon`,
+> FP graph `weapons\support_high\fp_incineration_cannon\fp_incineration_cannon`, HUD `ui\hud\incineration_cannon` +
+> `incineration_cannon_*`, sounds `sound\weapons\incineration_cannon_port`, catalog name `Incineration Cannon`,
+> port_volume 0.23.
+> STEP 4a WITH ME first: candidates in the config (provisional the ROCKET LAUNCHER, Halo 1's pick; alternative the Flak
+> Cannon (Fuel Rod); peers RL, Fuel Rod, the Railgun port). Show the shell's impact, its burst and ONE bomblet as separate
+> rows, then the whole cluster at 0 / 1 / 3 / 5 bomblets hitting, heads beside bodies. Halo 1's reading of Halo 4: shell
+> 200 impact + 40..240 over 0.75 -> 2.0; 5 bomblets at 5 wu/s, 0.2 s later, 30..120 over 0.61 -> 1.25 each; no burn
+> anywhere. Re-read it, do not copy it.
+> NEW for this port: (1) THE CLUSTER: read first, in the tags and H2EK, every Halo 2 way for a burst to release projectiles
+> (effect parts; stock weapons and objects that do it; the projectile's own fields; a barrel firing several projectiles)
+> and what B4 rule 1 leaves open: a bomblet that needs no fuse because it bursts on contact, at its maximum range, or below
+> its minimum velocity. Bring me the OPTIONS with what each loses BEFORE building, the merged single blast among them. Try
+> one candidate bomblet on boot 1 and MEASURE it: the units of an effect part's velocity (Halo 1's are per tick), who is
+> credited with the kill, whether all five burst every time. If it needs a halo2.dll patch or a script, STOP and ask me;
+> (2) THE SHELL: Halo 4's flat flight; C6's slow launch if it is fast; its trail from the muzzle (Halo 1's 'trail' was a
+> light volume, not the contrail: name the part before changing it); its own HIT FLASH (Halo 1: the user found the first
+> one 'underwhelming, fit the theme');
+> (3) THE LOOK: orange through the whole CHAIN (C3: material effects, response slots, burn decals; SAND and GLASS, a stock
+> twin first); the FIRING and the RELOAD glow (in Halo 1 the user called a glow that fades over the reload 'perfect'; read
+> which Halo 2 weapon functions can drive one before choosing); the muzzle flash CALIBRATED, not lifted (Halo 1's marker
+> sat 17 cm inside the barrel); the cloned muzzle light read by hand (C6);
+> (4) THE SCOPE, Halo 1's costliest item (4 boots lost to eyeballed fits): Halo 4's polyart scope by C4's / C6's recipe,
+> 1.8x zoom, MEASURED with h4_scope_bands.py against Halo 4 screenshots (the ones used for Halo 1 if they still exist,
+> otherwise ask me for them) before the first boot that shows it; the reticle pair by zoom if Halo 4 has two;
+> (5) HUD and SOUND: the ammo meter from Halo 4's own art, B4 rule 4 (a 1-round HUD's low clip cutoff 0), `backpack_ink`;
+> h4_bank with fire at gain -9, the projectile's own bank (`proj_forerunner_incinerator`), the pose events (one is empty),
+> the zoom sounds repointed, the seed graph's sound slots counted;
+> (6) THE AI: Halo 4's m020 entry beside Halo 2's Rocket Launcher users; B6 rule 2 from the start (danger radius 0 on the
+> shell AND the bomblet, minimum firing range 0.5); the `missile` class teach (A2 / C7), the 3P label read per species; the
+> Armed rules for a TWO-handed port (shieldless Jackals), every species at `--share 1`, START_SQUADS.
+> Then the COMMON DONE of "Step 17" with its CLOSE-OUT RE-CHECK, "C9: what the Incineration Cannon taught" last.
+
 ## Hand-off prompt for a weapon session
 
 > Port the <WEAPON> into Halo 2 (H2_PORT_PLAN.md, wave <X>, #<n>). Source: <game>, `<tag>`.
