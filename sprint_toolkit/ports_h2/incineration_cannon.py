@@ -313,6 +313,7 @@ PORT = {
             ] + [(pj + '.projectile', f, '', 0, 0, v) for pj in (SH, BO)
                  for f, v in (('collision radius', 0.1), ('targeted leading fraction', 0.0))] + [
             (SH + '.projectile', 'air damage range', '', 0, 0, [0.0, 50.0]),
+            (SH + '.projectile', 'air gravity scale', '', 0, 0, 0.0),            # flat (the fuel rod's 0.025)
             (SH + '.projectile', 'water gravity scale', '', 0, 0, 0.0),
             (DM + r'\ic_shell_burst.damage_effect', 'ai stun radius', '', 0, 0, 6.0),
             (DM + r'\ic_shell_burst.damage_effect', 'shake radius', '', 0, 0, 6.4),
