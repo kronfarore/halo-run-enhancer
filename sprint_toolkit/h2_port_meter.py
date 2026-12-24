@@ -15,6 +15,7 @@ the threshold field is laid over every pixel first, then the tick art without to
     sequences                     [{'rounds', 'tick_w'?}, ...] one meter a magazine size on one
                                   multi-sequence plate (seq 0 = Original; Balanced rows pick another)
     backpack, backpack_port, backpack_size, model_3p   the stowed icon drawn from the port's mesh
+    backpack_ink                  (opt-in) (w, h): the icon's own size, centred in backpack_size (the Sticky Detonator)
     model_skip                    a JMS mesh's materials left out of it (h3_weapon_glyph.mesh)
     column_major                  (opt-in; the LightRifle, C4) rounds counted DOWN EACH COLUMN, top row first:
                                   Halo 4's LightRifle meter is 12 columns of 3 segments, a column = one
@@ -216,6 +217,17 @@ def backpack(m):
     px = wg.stylise(cov)
     im = Image.new('RGBA', (w, h))
     im.putdata([(r * 17, g * 17, b * 17, a * 17) for a, r, g, b in px])
+    if m.get('backpack_ink'):
+        # opt-in `backpack_ink` (bw, bh) (the Sticky Detonator, C8 boot 1, user: 'the backup icon is drawn too large'):
+        # Bungie's backpack icons are 62 x 30 canvases with the weapon drawn smaller inside (the magnum's ink 31 x 24,
+        # the widest 59 x 9); the silhouette is drawn at bw x bh and centred in the canvas
+        bw, bh = m['backpack_ink']
+        cov = wg.close_gaps(wg.silhouette(verts, idx, bw, bh, margin=0), 3)
+        px = wg.stylise(cov)
+        small = Image.new('RGBA', (bw, bh))
+        small.putdata([(r * 17, g * 17, b * 17, a * 17) for a, r, g, b in px])
+        im = Image.new('RGBA', (w, h))
+        im.paste(small, ((w - bw) // 2, (h - bh) // 2))
     port = m['backpack_port']
     data = os.path.join(H2EK, 'data', os.path.dirname(port))
     os.makedirs(data, exist_ok=True)
