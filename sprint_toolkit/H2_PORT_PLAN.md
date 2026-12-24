@@ -2604,3 +2604,61 @@ glyph U+E150 captured; resident), check 10 (the FP flash mostly hidden by the ch
 F:\HaloPortBackups\2026-12-23_railgun-h2-final, enhancer hand-off in the shared notes. Also from this session (the user's
 decision, not built, an enhancer task; `crouch_flag_scan.py` reads every game's shipped flags): Jackals "Must Crouch To Shoot" -- Halo 2 with two-handed weapons, Halo 3 / ODST /
 Reach / Halo 4 with one-handed (Bungie's shielded-Jackal pattern); the shared notes' `jackal_must_crouch_handoff.md`.
+
+## C8: what the Sticky Detonator taught (2026-12-23 / 12-24, Step 16 alone, the Halo 4 route's first one-handed explosive, DONE) -- for the port after it
+
+Halo 4's Sticky Detonator is a complete Halo 2 port: `ports_h2/sticky_detonator.py`. Tested in game, CLASSIC, 7 boots: Outskirts
+(Original, boots 1-1c: the loaded charge, the backpack icon, FP position, the stick, the ammunition diagnostic, the beep; Marine
+trade, Marines fire it), The Arbiter (Balanced, boots 2-2c: Armed Elite / Grunt / Sentinel, then shielded Jackal / Brute / Drone /
+Flood at share 1; Elite trade; the Arbiter's hands). Every item confirmed by the user. Residency: palette entry in all 13; ships
+with the batched rebuild. PORTING "Halo 2: the Sticky Detonator, wave C8" is the recipe; the shared notes'
+`c8_sticky_detonator_progress.md` the log and the enhancer hand-off.
+
+**Step 4a (user):** the PLASMA GRENADE ratio on the burst (240, radius 1.0 -> 2.59, explosion_small), the attached slot EMPTY and no
+impact damage (all damage in the burst: Halo 1's user rule), the holes by the ROCKET ratio. Read the source's ATTACHED burst before
+pricing a stuck kill: Halo 4's attached top equals its free top (no stuck bonus), so the free burst at distance 0 is the stuck kill
+and Halo 2's attached slot stays empty (whether Halo 2 adds both slots to a stuck victim is still unmeasured: B6's 'probably').
+h2_sd_ttk_4a.py. h2_role_compare models the impact alone: an all-burst port's 5b needs hand-corrected lines (as C7's).
+
+**THE DETONATION (user):** Halo 1's stick + 0.5 s fuse 'when at rest'. Halo 2's whole trigger / fuse vocabulary was read first
+(h2_trigger_barrels --all; tool.exe's enum strings: no tether, no remote detonation); the charged pair (tap / trap) and a halo2.dll
+second press were offered and declined. **THE EMPTY GUN, MEASURED (an observation, one port):** Halo 2's `first_person:ammunition`
+(the Needler's REPLACEMENT) is picked by the TOTAL ammo against the magazine size, frame 0 = EMPTY (Halo 4's order reversed), and it
+REPLACES its nodes' motion in every base animation -- for a 1-round gun it only marks 'fully out'. Dropped (user); the opt-in
+`replacement` stays in h2_port_fp_anims for a gun whose magazine it fits. A 5-frame height ladder in one boot named the driver:
+cheaper than guessing twice (boots 1 / 1b had shown only one constant frame each).
+
+**Earlier rules, exercised here -- all HELD:** pin the FP base (0 deg); Halo 4 blends / Halo 2 cuts (6 seams: C6 `cut` at Halo 4's
+OWN allow-interruption frame -- a new, exact choice of the cut point -- and `end_tail` on the ready); h4_bank with fire at gain -9
+(the FIFTH port); C5's shot marker at the front (6.24 cm forward); count the seed's sound slots (the plasma pistol's 15); B6 rule 2
+from the start (no freeze reported); B4 rule 4 (low clip 0); the cloned lights read by hand (Halo 4's charge light is RED); C7's
+'a source's burst look may be another weapon's' (the frag again, confirmed second port -> RULE for Halo 4 human explosives); C6's
+Arbiter start (Chief's wrist, l_pinky along the index) -- plus boot 2's 0.75 cm lower left wrist on a two-handed PISTOL grip.
+
+**New observations (one port each):**
+- **The Elite's RIGHT pinky is a second thumb too** (C5 found the left): on a pistol grip it pointed straight out through the left
+  hand and never moved (it bends with the Chief's pinky curl). `finger_from` / `finger_turn` work on the right side unchanged
+  (r_pinky -> r_ring, 60 deg about the gun's up axis). `h2_fp_hand_check eye --hand r` shows it; check the RIGHT hand of every
+  Dervish pistol from the start.
+- **A cloned stuck effect can outlive its projectile:** the PL bolt's stuck effect carried a light of duration 0 (it never died:
+  'the red glow persists after detonation'), a 1.75 s additive glow decal ('plasma scorch marks') and a plasma wisp. Read a
+  cloned effect's parts (light duration, decal lifetime, lens flares on its light -- the plasma grenade charge light's blue flare)
+  before calling it 'own'.
+- **Halo 2's backpack icons sit INSIDE their 62 x 30 canvas** (the magnum's ink 31 x 24): a port's icon drawn to fill it reads
+  twice the size beside a stock one (boot 1). NEW opt-in h2_port_meter `backpack_ink`; the earlier ports' icons fill the canvas
+  -- none reported (the Boltshot's, the Mauler's on the same magnum HUD), left as they are.
+- **The FP reload's frame count moves the catalog's reload multiplier:** a `cut` that lengthens reload_empty (48 -> 60 frames)
+  changes the multiplier the ratio needs (x1.293 -> x1.25 for 2.50 s); the Railgun's 'built at Halo 4's own frames' assumed no
+  cut. Work reload_mult from the BUILT animation's length.
+- **Halo 4's stuck charge beeps** (its idle loop, ~0.65 s apart); with a 0.5 s fuse one beep fits: the attach + the loop's beep
+  take mixed and cut (`split`) at 0.55 s.
+
+**New to the kit (opt-in, proven by narrowed proofs):** h2_port_fp_anims map option `replacement` (865f722c; h2_fp_anims_proof
+294 / 294 byte-identical on nine ports); h2_port_meter `backpack_ink` (bde38d3b; proof sd1: only tool's bitmap header noise, kit
+restored 0); read-only h2_sd_ttk_4a.py; port_volume 'Sticky Detonator' 0.22 (the next port 0.23); port_backup's H2 list carries C8's.
+
+**Closed:** checks on the built The Arbiter (refs 0 problems; sounds all OWN; headroom 3.22 dB; glyph U+E151 captured; resident),
+check 10 (the Brute Shot launch: on-axis flash / fiery smoke / smoke, no casings; 'muzzle flash is good'), the world model ('good
+on the floor'), 4b decided row by row (24 decisions), 5b reports/h2_sticky_detonator_5b.txt (hand-corrected), the fire rule (does
+not bind: one charge a magazine, 30-tick recovery), catalog 11 rows, AI entry (the Brute Shot's), port_backup
+F:\HaloPortBackups\2026-12-24_sticky-detonator-h2-final, enhancer hand-off in the shared notes.

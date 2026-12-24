@@ -4736,6 +4736,58 @@ enhancer's call). Static reading of the current halo2.dll (rva at image base 0x1
   baked into a BUILT test map, no live flag): held through three reloads, each slug 2.25 s after the reload's end (0.75
   charge + 1.5 hold), none at the round's count (2.688 / 8.523 s); user: "Everything is correct."
 
+### Halo 2: the Sticky Detonator, wave C8 (2026-12-23 / 12-24) -- the Halo 4 route's first one-handed explosive: stick + fuse, the Needler's ammunition replacement measured (and dropped), the Elite's right pinky
+
+Halo 4's Sticky Detonator (`ports_h2/sticky_detonator.py`), alone, on the C1-C7 route. Weapon donor Halo 2's MAGNUM (one-handed,
+latch, one magazine 12 -> 1, one barrel, its HUD and messages; dual wield cleared; 3P pistol / hp -> pistol / pp, the
+Boltshot's label) with the BR's graph-less .model and fitted hull. The charge = the Plasma Launcher bolt's clone (B6) with its OWN
+model (Halo 4's grenade render model via JMS, `-m ports_h2.sticky_detonator --charge`); the burst the FRAG explosion's damage
+clone (explosion_small = Halo 4 _pve's group); attached slot and impact own ZERO clones (all damage in the burst). Halo 4's model,
+FP animations (both species, the PLASMA PISTOL seed), Wwise sounds, CUI crosshair / charge icon and numbers. 7 boots, CLASSIC:
+Outskirts (1-1c Original: loaded charge, backpack icon, FP position, the stick, the ammunition diagnostic, the beep; Marines at
+share 1 + trade), The Arbiter (2-2c Balanced: Armed Elite / Grunt / Sentinel, then Jackal / Brute / Drone / Flood at share 1;
+Elite trade; the Arbiter's hands). Every point confirmed by the user.
+
+* **Step 4a (user):** the PLASMA GRENADE ratio on the burst (500 x 120 / 250 = 240, radius x(0.75 / 0.3, 1.5 / 1.45) = 1.0 -> 2.59),
+  the attached slot empty (Halo 4's stuck victim takes the attached burst, whose top EQUALS the free one: sticking gives no bonus),
+  no impact damage; the holes by the ROCKET ratio (recovery 1.0, magazine 1, ammo 4 / 8, reload 2.50 s, flight 19.2 -> 10, range
+  20, aim ranges 11.25 with Halo 4's angles kept). Original = Halo 4's 505 (500 + the 5 impact folded in, Halo 1's user rule).
+  Legendary: Elite minor / Brute 2 charges Balanced (needs 255 / 250), 1 Original. `h2_sd_ttk_4a.py`, reports/h2_sticky_detonator_4a.md.
+  MP vs _pve: only the projectile differs (10 -> 15 / 24 -> 10; 240 explosion_large / 500 explosion_small; attached r2.5 / r2.0).
+* **THE DETONATION (user, of three):** Halo 2 has no tether (behaviours spew / latch / latch-autofire / charge / latch-zoom /
+  latch-rocketlauncher; fuse start immediately / after first bounce / when at rest / after first bounce off any surface) ->
+  Halo 1's STICK + 0.5 s FUSE 'when at rest' (stuck = at rest); energy shields detonate by the material responses (B6's table).
+  Rejected: the charged pair (tap / long-fuse trap), a halo2.dll second press.
+* **THE EMPTY GUN, measured:** Halo 2 has no empty idle; the NEEDLER's `first_person:ammunition` is a REPLACEMENT whose frame Halo 2
+  picks by the TOTAL ammo against the magazine size (a 5-frame diagnostic, boot 1c: the top frame at spawn, after a shot and at
+  every reserve count; frame 0 only when fully out), frame 0 = EMPTY (Halo 4's own order is the reverse), and it REPLACES the
+  base animations' motion of its nodes. For a 1-round magazine it only marks 'fully out' and kills the fire / reload motion of the
+  charge -> dropped (user): Halo 4's fire_1 detaches the charge, the reload slides it back; the fully-empty idle shows it (Halo 1's
+  state). NEW opt-in h2_port_fp_anims map option `replacement` (865f722c, proof 294 / 294 identical) stays for a port that needs it.
+* **The FP:** fire_1 = Halo 4's fire_1 + fire_2 (`then`: the shot, the screen up, the press at 1.0 s, the screen down); 6 seams
+  eased (C6 `cut` at Halo 4's allow-interruption frame for the melees / reload_empty, `end_tail` on the ready); shot marker 6.24 cm
+  forward to the charge's front (C5); boot 1 'FP 3 units down'. The ARBITER: the Chief's wrist + l_pinky along the index (C6), then
+  boot 2's left hand 0.75 cm down and boot 2b's RIGHT PINKY -- the Elite's second thumb at the palm's base, pointing straight out
+  through the left hand: `finger_from` r_pinky -> r_ring + `finger_turn` 60 deg about the gun's up axis (found with
+  `h2_fp_hand_check eye --hand r`).
+* **The look:** burst = frag airborne detonation (both slots), the charge's material effects the frag's, its light Halo 4's RED
+  (projectile_active cheap_light 00 00 fa), the trail Halo 4's flaming tracer orange + the frag smoke trail; the fire = the Brute
+  Shot's launch + muzzle light (Halo 4's sgl_firing colour). The STICK = the PL bolt's stuck effect stripped (boot 1: 'plasma
+  grenade effects left, the red glow persists after detonation, plasma scorch marks' -- its light had duration 0, its glow decal
+  1.75 s, an additive plasma wisp): a lens-less black light, a black decal, the sniper hit's spark; the sound = Halo 4's attach +
+  its stuck loop's first beep (boot 1b, user), cut at 0.55 s.
+* **The HUD:** magnum clone, one Halo 4 charge icon (ammo_sticky, pip_w from the decoded sprite), Halo 4's ring + lines crosshair at
+  1.343, low clip 0 / low ammo 1 (B4 rule 4), headshot / weak-spot widgets off; boot 1 'the backup icon is drawn too large' -> NEW
+  h2_port_meter opt-in `backpack_ink` (bde38d3b, proof sd1: bitmap header noise only): the silhouette 42 x 20 centred in the 62 x
+  30 canvas (Bungie's magnum ink 31 x 24).
+* **The AI (user):** no Halo 4 entry -> the BRUTE SHOT's ai\generic entry (ballistic arc 3-15 wu), minimum firing range 0.5 (B6
+  rule 2), the charge's 'AI must use ballistic aiming' on (4b). Elites, Grunts, Sentinels, shielded Jackals (one-handed: they keep
+  the shield), Brutes, Drones, Flood and Marines fire it.
+* **Closed:** refs 0 problems, sounds all OWN, headroom 3.22 dB, glyph U+E151 captured (35203c4a), resident in the built maps (all 13
+  palettes), 4b decided row by row (24 decisions), 5b reports/h2_sticky_detonator_5b.txt (hand-corrected: the impact is 0), fire
+  rule k 1 (does not bind), catalog 11 rows (reload x1.25: the reload plays 60 frames after the cut), AI entry, port_backup
+  F:\HaloPortBackups\2026-12-24_sticky-detonator-h2-final, port_volume 'Sticky Detonator' 0.22 (the next port 0.23).
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model
