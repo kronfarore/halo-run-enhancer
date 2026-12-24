@@ -2655,10 +2655,12 @@ Arbiter start (Chief's wrist, l_pinky along the index) -- plus boot 2's 0.75 cm 
 
 **New to the kit (opt-in, proven by narrowed proofs):** h2_port_fp_anims map option `replacement` (865f722c; h2_fp_anims_proof
 294 / 294 byte-identical on nine ports); h2_port_meter `backpack_ink` (bde38d3b; proof sd1: only tool's bitmap header noise, kit
-restored 0); read-only h2_sd_ttk_4a.py; port_volume 'Sticky Detonator' 0.22 (the next port 0.23); port_backup's H2 list carries C8's.
+restored 0); read-only h2_sd_ttk_4a.py and h2_fp_hand_overlap.py (promoted at the close-out re-check: hand INSIDE hand and a
+digit's turn against the gun AND the other hand -- the Arbiter's two fixes; reproduces the scratch measures); port_volume 'Sticky Detonator' 0.22 (the next port 0.23); port_backup's H2 list carries C8's.
 
 **Closed:** checks on the built The Arbiter (refs 0 problems; sounds all OWN; headroom 3.22 dB; glyph U+E151 captured; resident),
 check 10 (the Brute Shot launch: on-axis flash / fiery smoke / smoke, no casings; 'muzzle flash is good'), the world model ('good
-on the floor'), 4b decided row by row (24 decisions), 5b reports/h2_sticky_detonator_5b.txt (hand-corrected), the fire rule (does
+on the floor'), 4b decided row by row (30 decisions after the close-out re-check: the Halo 4-only fields, the magnum's physics
+scales, the zeroed attached slot and impact), 5b reports/h2_sticky_detonator_5b.txt (hand-corrected), the fire rule (does
 not bind: one charge a magazine, 30-tick recovery), catalog 11 rows, AI entry (the Brute Shot's), port_backup
 F:\HaloPortBackups\2026-12-24_sticky-detonator-h2-final, enhancer hand-off in the shared notes.

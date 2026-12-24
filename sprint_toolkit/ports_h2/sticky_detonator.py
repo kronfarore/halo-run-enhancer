@@ -759,6 +759,28 @@ PORT = {
                 "fireball's hit flash: Halo 4's burst is one); the H2 plasma grenade's 0.8 / 0.04 not taken",
             'burst AOE core 1.2 / AI stun radius 3.889 / shake radius 11.03 (list 2)': "the ratio's, written outright "
                 "(Halo 1's C7 close-out rule, the Railgun's)",
+            # the close-out RE-CHECK (2026-12-24, user: 'check if every ported step is done, especially 4b'): the final
+            # re-run's rows no decision above named
+            "weapon acceleration scale 1.25 / on-ground scales 1.5 (list 5)": "the magnum clone's (the dropped item's physics; "
+                "the H2 rocket's are a two-handed launcher's)",
+            "weapon list 3 'no such field in Halo 2' (aim assist modes + falloff / stick ranges, object functions, abandonment "
+            "countdown, multiplayer abandonment, low ammo threshold, target tracking, tether transition to / from linked, "
+            "ready-for-use time, zoom time, first person weapon offset override, secondary flags)": "not carried: Halo 4-only "
+                "fields; the aim mode block's values are in Halo 2's own aim fields (step 4), the HUD's low ammo cutoff "
+                "carries the warning, no tether (user), no zoom",
+            "weapon bounding offset 0 / attachments 1 (list 3)": "the magnum clone's 0 offset (a zero on one side: Halo 4's "
+                "is 0 too) and its one muzzle light",
+            "charge list 3 'no such field in Halo 2' (ai velocity scale normal / legendary 0.6 / 0.9, flyby response distance, "
+            "the material response table's frictions / responses / angular noise, old material responses, max latch time to "
+            "arm / detonate, object functions, vertical acceleration scale, water density, sound rtpcs, secondary flags)":
+                "not carried: Halo 4-only fields -- Halo 2 has no AI projectile-speed scale (the Brute Shot entry's own "
+                "leading), B6's Halo 2 response table kept (attach everywhere, shields detonate), the tether's latch times "
+                "replaced by the 0.5 s fuse",
+            "Halo 4's ATTACHED burst (50..500 over 0.4 -> 2.0, explosion_small; no audit row: Halo 2's attached slot is its own "
+            "tag)": "not carried: the port's attached slot is a ZERO clone (user 4a: Halo 4's attached top equals the free one "
+                "-- no stuck bonus; Halo 2 adds an attached slot to the free burst, B6)",
+            "Halo 4's IMPACT 5 collision (accel 0.5)": "folded into the burst (Original 505 / lower 80; Balanced x0 / 2): the "
+                "impact slot a ZERO clone (Halo 1's user rule: all damage in the burst)",
         },
     },
 

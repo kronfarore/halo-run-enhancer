@@ -541,7 +541,7 @@ H2_SCRIPTS += tuple(s for s in ('h2_field_anchor.py', 'h2_su_ttk_4a.py', 'h4_sta
                                 # the Railgun (C7): its 4a script and its (empty) table
                                 'h2_rg_ttk_4a.py', 'balance_Railgun_Halo4_to_Halo2.json', 'h2_fp_anims_proof.py',
                                 # the Sticky Detonator (C8): its 4a script and its (empty) table
-                                'h2_sd_ttk_4a.py', 'balance_StickyDetonator_Halo4_to_Halo2.json')
+                                'h2_sd_ttk_4a.py', 'balance_StickyDetonator_Halo4_to_Halo2.json', 'h2_fp_hand_overlap.py')
                     if s not in H2_SCRIPTS and os.path.exists(os.path.join(HERE, s)))
 H2_SCRIPTS += tuple('ports_h2/' + f for f in sorted(os.listdir(os.path.join(HERE, 'ports_h2')))
                     if f.endswith('.py'))
