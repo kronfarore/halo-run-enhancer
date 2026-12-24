@@ -26,7 +26,14 @@ PORT = {
     'donor': {'weapon': 'objects\\weapons\\support_high\\rocket_launcher\\rocket_launcher', 'message_prefix': 'rl',
               'why': 'rocket-launcher type, 1.8x zoom already, latch-rocketlauncher -> latch, magazine 2 -> 1'},
     'yardstick': {
-        'pick': None, 'reason': None,          # step 4a, WITH the user
+        'pick': 'Rocket Launcher',
+        'reason': ("user, step 4a 2026-12-24 (reports/h2_incineration_cannon_4a.md, h2_ic_ttk_4a.py): the ROCKET ratio per "
+                   "part, Halo 1's pick -- shell impact 200 x 150/200 = 150, burst 240 x 200/240 = 200 (350 a direct hit = "
+                   "Halo 2's own rocket), radius 0.75 x 1.0/0.9 = 0.833, 2.0 x 2.0/2.5 = 1.6; a bomblet 150 on touch + 100, "
+                   "0.678 -> 1.0; magazine 1 (4 / 8), recovery x1, reload x5.0 s / 116 fr = 3.88 s, speed x1 (final 20 / "
+                   "20), autoaim range 45. THE CLUSTER (user): B, bouncing bomblets thrown by the burst effect, bursting "
+                   "below a minimum speed or at 7 wu, at once on a unit; fallback A, burst on contact. The bomblet's touch "
+                   "impact kept (Halo 4's rule). Not taken: the Fuel Rod ratio (560 a hit), Halo 4's own as Balanced"),
         'candidates': {
             'provisional': 'Rocket Launcher',
             'alternatives': ['Flak Cannon'],
