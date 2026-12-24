@@ -593,7 +593,12 @@ PORT = {
             'sd_ammo': ['play_weapons_storm_sticky_detonator_player_pickup'],
             'sd_drop': ['play_wea_drop_pistol_sticky_det_nonplayer'],
             'sd_flyby': ['play_weapons_storm_sticky_detonator_player_proj_in@proj_sticky_detonator'],
-            'sd_stick': ['play_stick_det_proj_attach@proj_sticky_detonator'],
+            # BOOT 1b (user: 'was the sticky detonator the gun that had their grenades beep when they are stuck?' -- yes:
+            # Halo 4's stuck charge plays its idle loop, a beep every ~0.65 s, until the press; user: add the first beep):
+            # the attach + the idle loop's beep take (sound 1, 2.5 s: beeps at ~0 and ~0.65 s), cut at 0.55 s (`split`) so
+            # only the first beep plays before the 0.5 s burst
+            'sd_stick': ['play_stick_det_proj_attach@proj_sticky_detonator',
+                         'play_weapons_storm_sticky_detonator_player_proj_idle_in@proj_sticky_detonator:1'],
             'sd_explode': [SEXPL + ':0,1,2', SEXPL + ':6,7,8'],
             'sd_explode_far': [SEXPL + ':6,7,8']},
         'sounds': {'sd_fire': ('sd_fire', 'weapon_fire'), 'sd_fire_lod': ('sd_fire_lod', 'weapon_fire'),
@@ -606,9 +611,10 @@ PORT = {
                    'sd_ammo': ('sd_ammo', 'weapon_ready'),
                    'sd_drop': ('sd_drop', 'object_impacts'),
                    'sd_flyby': ('sd_flyby', 'projectile_flyby'),
-                   'sd_stick': ('sd_stick', 'projectile_impact'),
+                   'sd_stick': ('sd_stick_cut', 'projectile_impact'),
                    'sd_explode': ('sd_explode', 'projectile_detonation'),
                    'sd_explode_far': ('sd_explode_far', 'projectile_detonation')},
+        'split': {'sd_stick_cut': ('sd_stick', 0.0, 0.55)},
         'repoint_fx': [(r'sound\weapons\brute_shot\brute_shot_fire', 'sd_fire'),
                        (r'sound_remastered\weapons\brute_shot\brute_shot_lod', 'sd_fire_lod'),
                        (r'sound_remastered\weapons\brute_shot\brute_shot_fire_mech', 'sd_fire_lod'),
