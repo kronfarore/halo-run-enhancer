@@ -33,14 +33,26 @@ SSFX = r'effects\objects\weapons\rifle\scattershot'           # C5's Forerunner 
 SH = IC + r'\projectiles\ic_shell'                            # the shell: projectile, model, render model
 BO = IC + r'\projectiles\ic_bomblet'                          # the bomblet
 HUD = r'ui\hud\incineration_cannon.new_hud_definition'
+NEW_HUD = r'ui\hud\bitmaps\new_hud'
+ICUI = r'ui\hud\weapons\forerunner\forerunner_incineration_cannon\bitmap'   # Halo 4's CUI art
+IC_JMS = H2EK + r'\data' + '\\' + IC + r'\render\incineration_cannon.jms'   # the mesh the HUD art is drawn from
+NORMAL = '00200000%s000000000000000000%s00'                    # a widget_simple_flash colour function (C4's)
+H4RL = r'objects\weapons\support_high\storm_rocket_launcher'  # the yardstick's Halo 4 twin
 # Forerunner hardlight orange (the Binary Rifle's / Halo 1's approved value); Halo 4's own light colour (fx\parts\muzzle_flash_1p,
 # projectile .cheap_light `color` function BGRA 00 12 ff ff)
 ORANGE = (1.0, 0.45, 0.2)
 H4_LIGHT = (1.0, 0.071, 0.0)
+SFP = (r'objects\characters\storm_fp\weapons\support_high\fp_forerunner_incineration_launcher'
+       r'\storm_fp_forerunner_incineration_launcher')
 # the render model's 15 nodes (b_gun root) -> the port's JMS names (`tool render` strips a leading b_)
 GUN = ('gun', 'low_hinge', 'r_bk_knob', 'l_low_flap', 'l_fr_top_flap', 'cylinder_a', 'r_bk_top_flap', 'l_bk_top_flap',
        'cylinder_b', 'r_fr_top_flap', 'r_cylinder', 'l_cylinder', 'r_low_flap', 'cylinder_c', 'l_bk_knob')
 NODES_JMS = dict(('b_' + n, 'frame ' + n) for n in GUN)
+
+if __name__ == '__main__':          # `python ports_h2\incineration_cannon.py --cluster`: no parent package
+    import sys as _s
+    _s.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from ports_h2.binary_rifle import DROP     # the Halo 4 FP skeleton less what Halo 2's arms lack (every storm_fp graph's rig)
 
 
 PORT = {
@@ -150,7 +162,10 @@ PORT = {
                    (r'effects\generic_lights\muzzle_flash.light', FX + r'\incineration_cannon_muzzle_flash.light'),
                    (SSFX + r'\scattershot_fire.effect', FX + r'\incineration_cannon_fire.effect'),
                    (FC + r'\shaders\flak_bolt_luminous.shader', IC + r'\shaders\ic_bolt_luminous.shader'),
-                   (r'effects\design\mortar_emitter\mortar_emitter.effect', FX + r'\ic_cluster.effect')]
+                   (r'effects\design\mortar_emitter\mortar_emitter.effect', FX + r'\ic_cluster.effect'),
+                   (r'sound\weapons\flak_cannon\flak_projectile_loop\flak_projectile_loop.sound_looping',
+                    FX + r'\ic_projectile.sound_looping'),
+                   (r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\incineration_cannon_scope_art.shader')]
                   + [row for pj, n, imp, exp in ((SH, 'ic_shell', 'ic_shell_impact', 'ic_shell_burst'),
                                                  (BO, 'ic_bomblet', 'ic_bomblet_impact', 'ic_bomblet_burst')) for row in (
                       (FC + r'\projectiles\flak_bolt\flak_bolt.projectile', pj + '.projectile'),
@@ -169,7 +184,9 @@ PORT = {
         # `illumination`: at rest x (1, 0.29, 0.14) = Halo 4's RED (1, 0.21, 0.05), on a shot x1. BGR 24 4a ff
         'function_edits': [(IC + r'\shaders\incineration_cannon_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
-                            '02200300244affff0000000000000000ffffffff000000000000803f000000000000803f')],
+                            '02200300244affff0000000000000000ffffffff000000000000803f000000000000803f'),
+                           # the scope's orange 255 / 110 / 30 (Halo 1's C9; BGR 1e6eff), both species
+                           (r'ui\hud\incineration_cannon_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e6eff', '1e6eff'))],
         'string_id_fills': [(IC + r'\shaders\incineration_cannon_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination')],
         'wiring': [
@@ -211,13 +228,18 @@ PORT = {
             (pj + '.projectile', 'cont', FCFX + r'\flak_bolt', FX + '\\' + n, what + ': its trail'),
             (pj + '.projectile', 'effe', r'effects\impact\explosion_large\banshee_bomb\detonation', FX + '\\' + n + '_burst',
              what + ': the burst (air + ground)', {'every': True}),
+            # (Halo 4: no flight loop, one fly-by on shell and bomblet -> the fuel rod's two loops on ONE own loop, C1's way)
+            (pj + '.projectile', 'lsnd', r'sound\weapons\flak_cannon\flak_projectile_loop\flak_projectile_loop',
+             FX + r'\ic_projectile', what + ': the flight sound'),
+            (pj + '.projectile', 'lsnd', r'sound\weapons\flak_cannon\flak_projectlie_loop2\flak_projectlie_loop2',
+             FX + r'\ic_projectile', what + ': the second loop, the same'),
             (pj + '.projectile', 'jpt!', FC + r'\damage_effects\flak_explosion', DM + '\\' + exp, what + ': burst damage'),
             (pj + '.projectile', 'jpt!', FC + r'\damage_effects\flak_impact', DM + '\\' + imp, what + ': impact damage'),
             (FX + '\\' + n + '_armed.effect', 'MGS2', FCFX + r'\flak_bolt', FX + '\\' + n, what + ': its glow (light volume)'),
             (FX + '\\' + n + '_armed.effect', 'MGS2', FCFX + r'\flak_bolt_armed', FX + '\\' + n + '_armed', what + ': its armed glow'),
             (FX + '\\' + n + '_burst.effect', 'ligh', FCFX + r'\flak_cannon_explosion', FX + '\\' + n + '_burst', what + ': burst light'))] + [
             # THE CLUSTER, in the shell's EMPTY impact effect slot
-            (SH + '.projectile', 'effe', '', FX + r'\ic_cluster', 'the cluster: five bomblets 0.2 s after the burst', {'field': 'impact effect'}),
+            (SH + '.projectile', 'effe', '', FX + r'\ic_cluster', 'the cluster: five bomblets 0.2 s after the burst', {'field': 'impact effect', 'record_from': ('maximum range', '', 0, 0xB0)}),
         ],
         # THE 3P LABEL: the RL's missile / rl -> the SNIPER's rifle / sr (the Railgun's, C7 boot 2: Elites hold it as a rifle,
         # Grunts keep the fuel rod's shoulder set by TEACH_TYPE)
@@ -309,6 +331,22 @@ PORT = {
             # the gun's glow (C6): the fuel rod glow clone's green emissive -> red, power 8
             (IC + r'\shaders\incineration_cannon_glow.shader', 'const color', 'parameters', 2, 0, [1.0, 0.21, 0.05]),
             (IC + r'\shaders\incineration_cannon_glow.shader', 'const value', 'parameters', 4, 0, 8.0),
+            # THE HUD (step 7; after h2_port_meter / _scope). The scope's halves on the rocket HUD's two zoom-1 widgets:
+            # `scope_mask` (0: four-way mirrored, registered at its bottom-right corner) -> the LEFT half, unmirrored,
+            # registered top-left; `2x` (5) -> the RIGHT half. Offsets in bitmap px from the screen centre (C4's / C6's)
+            (HUD, 'flags', 'bitmap widgets', 0, 0, 0),
+            (HUD, 'fullscreen registration point', 'bitmap widgets', 0, 0, [0.0, 0.0]),
+            (HUD, 'fullscreen offset', 'bitmap widgets', 0, 0, [-859, -483], {'anchor': ('[y] unit flags', 60)}),
+            (HUD, 'fullscreen offset', 'bitmap widgets', 5, 0, [0, -483]),
+            ] + [(HUD, scr + ' sequence index', 'bitmap widgets', i, 0, 0) for i, scrs in (
+                    (0, ('halfscreen', 'quarterscreen')), (5, ('fullscreen', 'halfscreen', 'quarterscreen')),
+                    (6, ('fullscreen', 'halfscreen', 'quarterscreen'))) for scr in scrs] + [
+            # the strip meter at every zoom ([n] 416 -> 32: dual wielding only), the rocket's zoomed meter never (C6)
+            (HUD, '[n] unit flags', 'bitmap widgets', 2, 0, 32),
+            (HUD, '[n] unit flags', 'bitmap widgets', 6, 0, 112),
+            # C7 RULE: a 1-round magazine warns only when EMPTY; low ammo 2 of 8 -> 1 of 6
+            (HUD, 'low clip cutoff', '', 0, 0, 0),
+            (HUD, 'low ammo cutoff', '', 0, 0, 1),
         ],
         'skipped': [
             ("barrel rate (Halo 4's 30/s)", "the RL's 0 kept: a latch fires one shot a press, the recovery is the pace"),
@@ -317,8 +355,309 @@ PORT = {
         ],
     },
 
-    'firing_profile': {'from_game': 'Halo 4', 'from_map': 'halo4\\maps\\m020.map', 'from_weapon': 'objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\storm_forerunner_incineration_launcher', 'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
-    'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant'},
+    # step 5 -- the ROCKET LAUNCHER's authored hull FITTED to the port's render mesh (the Railgun's / Gravity Hammer's `fit`)
+    'collision': {
+        'donor': RL + r'\rocket_launcher',
+        'port': IC + r'\incineration_cannon',
+        'src': r'rocket_launcher\collision\rocket_launcher_collision.jms',
+        'out': IC + r'\collision\incineration_cannon.jms',
+        'port_render_jms': IC + r'\render\incineration_cannon.jms',
+        'donor_render_jms': r'rocket_launcher\render\L5_rocket_launcher.jms',
+        'max_growth': 1.25,
+        'fit': True,
+        'nodes_from_render': True,
+    },
+
+    # step 9 -- h2_port_fp_anims.py kind 'h4' (C1 - C8's route): Halo 4's OWN FP animations (the Foundry dump
+    # out\h4_fp\storm_fp_forerunner_incineration_launcher.json, Halo 1's C9), the arms RE-SOLVED; seeded from the FLAK CANNON
+    # (C6 RULE, the sound slots: Chief six, Dervish five; Halo 4 cues five here: ready, melee, reload, posing var1 / var2 --
+    # posing var3's event is empty). Halo 4: fire_1 19, idle 99, ready 31, put_away 5, melee_strike_1 47, reload_empty =
+    # reload_full 90, throw_grenade 44, posing 108 / 89 / 89
+    'fp_anims': {
+        'model_offset': (0.0, 0.0, -0.02),    # Halo 1's boot 1 (user: 2 units lower), from the start
+        'kind': 'h4',
+        'pin_base': True,                     # C2 RULE
+        'retarget': {
+            'graph': H4 + SFP + '.model_animation_graph',
+            'render_model': RM,
+            'nodes': dict((n, 'frame ' + n) for n in GUN),
+            'drop_nodes': tuple(DROP),
+        },
+        'chief_arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+        'weapon_nodes': list(GUN),
+        'clear_verify': True,
+        # (the targets of `end_into` first: idle)
+        'map': [('first_person:idle', 'first_person:idle', {'loop': True}),
+                ('first_person:posing:var1', 'first_person:posing:var1', {'loop': True}),
+                ('first_person:posing:var2', 'first_person:posing:var2', {'loop': True}),
+                ('first_person:ready', 'first_person:ready'),
+                ('first_person:put_away', 'first_person:put_away'),
+                ('first_person:fire_1:var1', 'first_person:fire_1'),
+                ('first_person:reload_empty', 'first_person:reload_empty'),
+                ('first_person:reload_full', 'first_person:reload_full'),
+                ('first_person:melee_strike_1', 'first_person:melee_strike_1'),
+                ('first_person:throw_grenade', 'first_person:throw_grenade'),
+                ('first_person:moving', 'first_person:moving'),
+                ('first_person:look', 'first_person:overlays'),
+                ('first_person:look', 'first_person:pitch_and_turn')],
+        'overlay_reference': 'first_person:idle',
+        'overlay_resolve': True,              # C7 RULE
+        # C2 RULE (Halo 4 blends, Halo 2 CUTS): the melee's end eased into idle (Halo 1's boot 2: 12 frames); the rest by
+        # h2_fp_anim_seams after the first write
+        'end_into': {'first_person:melee_strike_1': ('first_person:idle', 0, 12)},
+        # Halo 4's FRAME events (its .frame_event_list, read 2026-12-24): ready, melee, reload @0; posing var1 a @0 / b @33 /
+        # c @79, var2 a @0 / b @54 (each folded into one sound, step 10)
+        'source_events': {'cues': {
+            'first_person:ready': [('ic_ready', 0)],
+            'first_person:melee_strike_1': [('ic_melee', 0)],
+            'first_person:reload_empty': [('ic_reload', 0)],
+            'first_person:reload_full': [('ic_reload', 0)],
+            'first_person:posing:var1': [('ic_pose1', 0)],
+            'first_person:posing:var2': [('ic_pose2', 0)]}},
+        'drop_ik': ['masterchief'],
+        'clear_sound_ref_flags': True,
+        'weights': {'first_person:posing:var1': 0.5, 'first_person:posing:var2': 0.5},
+        'species': {
+            'masterchief': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_masterchief\fp_arms.jms',
+                'source': r'objects\characters\masterchief\fp\weapons\support_high\fp_incineration_cannon',
+                'seed': r'objects\characters\masterchief\fp\weapons\support_high\fp_flak_cannon\fp_flak_cannon'},
+            'dervish': {
+                'arms': H2EK + r'\data\!extracted\fp_arms_dervish\dervish_fp_arms.jms',
+                'source': r'objects\characters\dervish\fp\weapons\support_high\fp_incineration_cannon',
+                'seed': r'objects\characters\dervish\fp\weapons\support_high\fp_flak_cannon\fp_flak_cannon',
+                # the SAW's Dervish rules + C6's hand rule (l_pinky along the index, the thumb turned 15 deg about the gun's up)
+                'repose': 'direction',
+                'hold_fingers': {'side': 'l', 'pose': ('first_person:idle', 0),
+                                 'anims': ['first_person:posing:var1', 'first_person:posing:var2']},
+                'finger_from': {'l_pinky': 'l_index'}}},
+        'weapon_dir': IC + r'\fp_incineration_cannon',
+    },
+
+    # step 10 -- the sounds (Halo 4's Wwise banks; events read off the .sound tags, matched to the banks 2026-12-24). FIRE = four
+    # layers (three / two random takes, the 99 Hz thump, a tail). The drop's own event is in no bank -> the siblings' rifle drop.
+    # Folded cues: posing var1 a @0 / b @33 / c @79 frames, var2 a @0 / b @54
+    'sounds': {
+        'audio_key': 'Incineration Cannon',
+        'wwise_bank': 'forerunner_incineration_launcher_player',
+        'h4_bank': {
+            'ic_fire': ['obj_1fa9428d', 'obj_15264fa9', 'obj_022c41cf', 'obj_1375fba7'],
+            'ic_fire_lod': ['obj_1fa9428d'],
+            'ic_dryfire': ['play_wea_forerunner_incinerator_player_dry_fire'],
+            'ic_ready': ['play_weapons_incinerator_player_ready'],
+            'ic_melee': ['play_weapons_incinerator_player_melee_strike1'],
+            'ic_reload': ['play_weapons_incinerator_player_reload_empty'],
+            'ic_pose1': ['play_incinerator_first_person_posing_var1_player_a',
+                         'play_incinerator_first_person_posing_var1_player_b~1.1',
+                         'play_incinerator_first_person_posing_var1_player_c~2.633333'],
+            'ic_pose2': ['play_incinerator_first_person_posing_var2_player_a',
+                         'play_incinerator_first_person_posing_var2_player_b~1.8'],
+            'ic_zoom_in': ['play_wea_forerunner_incineration_launcher_player_zoom_in'],
+            'ic_zoom_out': ['play_wea_forerunner_incineration_launcher_player_zoom_out'],
+            'ic_ammo': ['play_weapon_ammo_pickup_fallback@weapon_sync'],
+            'ic_drop': ['play_wea_drop_rifle_shotgun_nonplayer@homing_rifle_player'],
+            'ic_flyby': ['play_wea_forerunner_incinerator_proj_whizby@proj_forerunner_incinerator'],
+            'ic_explode': ['play_wea_forerunner_incinerator_proj_explosion@proj_forerunner_incinerator'],
+            'ic_explode_far': ['play_wea_forerunner_incinerator_proj_explosion@proj_forerunner_incinerator'],
+            'ic_bomblet': ['play_wea_forerunner_incinerator_submunition_proj_explode@proj_forerunner_incinerator']},
+        'sounds': {'ic_fire': ('ic_fire', 'weapon_fire'), 'ic_fire_lod': ('ic_fire_lod', 'weapon_fire'),
+                   'ic_dryfire': ('ic_dryfire', 'weapon_empty'),
+                   'ic_ready': ('ic_ready', 'weapon_ready'), 'ic_melee': ('ic_melee', 'weapon_melee'),
+                   'ic_reload': ('ic_reload', 'weapon_reload'),
+                   'ic_pose1': ('ic_pose1', 'weapon_animation'), 'ic_pose2': ('ic_pose2', 'weapon_animation'),
+                   'ic_zoom_in': ('ic_zoom_in', 'weapon_ready'), 'ic_zoom_out': ('ic_zoom_out', 'weapon_ready'),
+                   'ic_ammo': ('ic_ammo', 'weapon_ready'), 'ic_drop': ('ic_drop', 'object_impacts'),
+                   'ic_flyby': ('ic_flyby', 'projectile_flyby'),
+                   'ic_explode': ('ic_explode', 'projectile_detonation'),
+                   'ic_explode_far': ('ic_explode_far', 'projectile_detonation'),
+                   'ic_bomblet': ('ic_bomblet', 'projectile_detonation')},
+        'repoint_fx': [(r'sound\weapons\scattershot_port\ss_fire', 'ic_fire'),
+                       (r'sound\weapons\scattershot_port\ss_fire_lod', 'ic_fire_lod')],
+        'repoint_weapon': [(r'sound\weapons\sniper_rifle\zoom_in', 'ic_zoom_in'),
+                           (r'sound\weapons\sniper_rifle\zoom_out', 'ic_zoom_out'),
+                           (r'sound\weapons\battle_rifle\dryfire', 'ic_dryfire'),
+                           (r'sound\weapons\rocket_launcher\rocket_ammo', 'ic_ammo')],
+        'repoint_tags': [
+            (FX + r'\ic_projectile.sound_looping', r'sound\weapons\flak_cannon\flak_projectile_loop\flak_proj\loop', 'ic_flyby'),
+            (FX + r'\incineration_cannon.material_effects', r'sound\weapons\rocket_launcher\rocket_launcher_drop', 'ic_drop'),
+            (FX + r'\incineration_cannon.material_effects', r'sound\weapons\rocket_launcher\rocket_launcher_drop_soft', 'ic_drop'),
+            (FX + r'\incineration_cannon.material_effects', r'sound\weapons\rocket_launcher\rocket_expl', 'ic_explode'),
+            (FX + r'\incineration_cannon.material_effects', r'sound_remastered\weapons\rocket_launcher\projectile_exp\lod',
+             'ic_explode_far')]
+            + [(FX + '\\' + n + '.material_effects', r'sound\weapons\flak_cannon' + '\\' + s, k)
+               for n, boom in (('ic_shell', 'ic_explode'), ('ic_bomblet', 'ic_bomblet'))
+               for s, k in (('flak_expl', boom), ('flak_cannon_drop', 'ic_drop'), ('flak_cannon_drop_soft', 'ic_drop'))],
+        # the Flak Cannon seed's 6 references (the Dervish's 5: no fire_animation) onto the port's FP sounds (the Railgun's)
+        'graph_sounds': (('flak_cannon_ready', 'ic_ready'), ('flak_cannon_reload', 'ic_reload'),
+                         ('flak_cannon_posing_var1', 'ic_pose1'), ('flak_cannon_posing_var2', 'ic_pose2'),
+                         ('flak_cannon_melee', 'ic_melee'), ('flak_cannon_fire_animation', 'ic_reload')),
+        'graph_sound_dir': r'sound\weapons\flak_cannon' + '\\',
+        'gain': {'ic_fire': -9.0, 'ic_fire_lod': -9.0},      # C6 RULE: Halo 4 fire sounds start at -9
+        'boost': {},
+        'backup': r'E:\HaloBackups\H2EK_incineration_cannon_before_sounds',
+        'graph_backup': r'E:\HaloBackups\H2EK_incineration_cannon_graphs_before_sounds',
+    },
+
+    # step 7 -- the HUD: a clone of the ROCKET LAUNCHER's (the Railgun's route). THE METER: Halo 4's `ammo_incinerator` (the
+    # CUI's silhouette of the gun, one a round; decodes 177 x 54, ink 2..174) as the ONE tick on the rocket strip's canvas
+    'meter': {
+        'donor_meter': NEW_HUD + r'\meters\rocket_meter',
+        'rel': NEW_HUD + r'\meters',
+        'name': 'incineration_cannon_meter',
+        'donor_hud': r'ui\hud\rocket_launcher',
+        'port_hud': r'ui\hud\incineration_cannon',
+        'weapon': WP,
+        'rounds': 1, 'rows': 1,
+        'canvas': (205, 24), 'tick_w': 79,
+        'tick_art': {'h3': (H4 + ICUI + r'\ammo_incinerator', 0), 'h': 24, 'pip_w': 177},
+        'backpack': NEW_HUD + r'\backpack_weapons',
+        'backpack_port': NEW_HUD + r'\incineration_cannon_backpack',
+        'backpack_size': (62, 30),
+        'model_3p': IC_JMS,
+        'preview': 'incineration_cannon_meter_preview.png',
+    },
+    # THE PLATE: the rocket's; its symbol's box by h2_plate_box (C6 RULE)
+    'hud_plate': {
+        'rel': NEW_HUD + r'\backgrounds',
+        'donor': NEW_HUD + r'\backgrounds\rocket_launcher_bkd',
+        'other': NEW_HUD + r'\backgrounds\sniper_rifle_bkd',
+        'name': 'incineration_cannon_bkd',
+        'hud': r'ui\hud\incineration_cannon',
+        'model_3p': IC_JMS,
+        'fallback_box': (95, 191, 5, 34),
+        'stretch': 1.4,
+    },
+    # THE CROSSHAIR: Halo 4's incinerationcannon.cui_screen at rest (Halo 1's C9 reading; box centres there, top-left corners
+    # here): four `incin_middle` 32 x 32, `incin_top` 64 x 16 above / below at 0.65, `incin_range` 64 x 16 at 0.3. The outer
+    # brackets (0.1) and ticks left out. The SAME reticle zoomed (the user's zoom-1 screenshot): no pair. C1's px_per_unit
+    'reticle': {
+        'rel': NEW_HUD + r'\crosshairs',
+        'donor': NEW_HUD + r'\crosshairs\hud_reticles',
+        'donor_sequence': 9,                  # the rocket HUD's crosshair
+        'name': 'incineration_cannon_reticle',
+        'hud': r'ui\hud\incineration_cannon',
+        'px_per_unit': 1.343,
+        'canvas': 128,
+        'h4_art': ICUI,
+        'layout': [('incin_middle', -41, -32, 32, 32, False, False, 1.0),
+                   ('incin_middle', 9, -32, 32, 32, True, False, 1.0),
+                   ('incin_middle', -41, 1, 32, 32, False, True, 1.0),
+                   ('incin_middle', 9, 1, 32, 32, True, True, 1.0),
+                   ('incin_top', -32, -36, 64, 16, False, False, 0.65),
+                   ('incin_top', -32, 20, 64, 16, False, True, 0.65),
+                   ('incin_range', -32, -20, 64, 16, False, False, 0.3),
+                   ('incin_range', -32, 4, 64, 16, False, True, 0.3)],
+        'preview': 'incineration_cannon_reticle_preview.png',
+    },
+    # THE SCOPE: Halo 4's POLYART frame, rasterized (h4_polyart_scope --xform 1.02,1.025,0,-105 --pad 200) and MEASURED against
+    # the user's zoom-1 screenshot (h4_zoom1.png, 2026-12-24): top band y 75-212 / port 81-218, bottom 836-996 / 859-971,
+    # left x 396-507 / 396-510, right 1413-1516 / 1404-1522. OPACITY measured too: Halo 4's frame 0.6 - 1.0 where the raster
+    # holds 0.29 - 0.42 -> alpha 2.1, no gamma. C4's / C6's route: the left and right halves on two zoom widgets
+    'scope': {
+        'rel': NEW_HUD + r'\scope_masks',
+        'donor': NEW_HUD + r'\scope_masks\battle_rifle_scope_mask',
+        'name': 'incineration_cannon_scope_blank',
+        'hud': HUD,
+        'widgets': ('scope_mask', '2x'),
+        'size': (8, 8),
+        'art': {'images': [
+                    {'widget': 'scope_mask', 'name': 'incineration_cannon_scope_l', 'png': SRC + r'scope\full.png',
+                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 2.1},
+                    {'widget': '2x', 'name': 'incineration_cannon_scope_r', 'png': SRC + r'scope\full.png',
+                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 2.1}],
+                'shaders': {'scope_mask': r'ui\hud\incineration_cannon_scope_art',
+                            '2x': r'ui\hud\incineration_cannon_scope_art'}},
+    },
+
+    # step 8 -- the pickup icon at the reserved U+E152 (H2 ICON RULE) and the messages (rl_* -> ic2_*)
+    'glyph': {
+        'box': (160, 62),
+        'model_3p': IC_JMS,
+        'tif': 'incineration_cannon_h2_glyph.tif',
+        'colour': (255, 255, 255),
+        'style': {'line': (255, 255, 255), 'body': (153, 153, 153), 'min_line': 14},
+    },
+    'messages': {
+        'donor_prefix': 'rl', 'donor_icon': '&rocket_launcher',
+        'donor_name': 'Rocket Launcher', 'port_name': 'Incineration Cannon',
+        'names': [('a rocket launcher', 'an Incineration Cannon'), ('rocket for rocket launcher', 'round for Incineration Cannon'),
+                  ('rounds for rocket launcher', 'rounds for Incineration Cannon')],
+        'weapon': WP,
+    },
+
+    # make_port_catalog_h2.py: the BALANCED rows (user 4a 2026-12-24: the ROCKET ratio per part), reports/h2_incineration_cannon_4a.md
+    'catalog': {
+        'table': 'balance_Incineration_Cannon_Halo4_to_Halo2.json',
+        'weapon_tag': IC + r'\incineration_cannon',
+        'port_tags': [],
+        'shared': [('jpt!', r'objects\weapons\damage_effects\strike_melee')],
+        'extra_rows': (
+            [{'class': 'weap', 'tag': IC + r'\incineration_cannon', 'field': f, 'block': blk, 'value': v, 'card': card,
+              'original': o, 'note': note}
+             for f, blk, v, o, card, note in (
+                ('Rounds Loaded Maximum', 'Magazines', 1, 1, 'Ammo Loaded', "1 x 2 / 2 = 1 (= Halo 4's; the total derives from it)"),
+                ('Rounds Inventory Maximum', 'Magazines', 7, 5, 'Ammo Inventory', '6 x 8 / 6 = 8 total, 1 loaded'),
+                ('Autoaim Range', None, 45.0, 60.0, 'Autoaim', '60 x 45 / 60 (the rockets)'))]
+            + [{'class': 'jpt!', 'tag': DM + '\\' + n, 'field': f, 'block': None, 'value': 150.0, 'card': 'Projectile Damage',
+                'original': 200.0, 'note': "200 x 150 / 200 (the rockets' impacts)"}
+               for n in ('ic_shell_impact', 'ic_bomblet_impact')
+               for f in ('Damage Lower Bound', 'Damage Upper Bound', 'Damage Upper Bound Max')]
+            + [{'class': 'jpt!', 'tag': DM + '\\' + n, 'field': f, 'block': None, 'value': v, 'card': card, 'original': o,
+                'note': "the rockets' explosions per part (4a)"}
+               for n, lo, up, r0, r1 in (('ic_shell_burst', (33.333333, 40.0), (200.0, 240.0), (0.833333, 0.75), (1.6, 2.0)),
+                                         ('ic_bomblet_burst', (25.0, 30.0), (100.0, 120.0), (0.677778, 0.61), (1.0, 1.25)))
+               for f, (v, o), card in (('Damage Lower Bound', lo, 'Explosion Damage'), ('Damage Upper Bound', up, 'Explosion Damage'),
+                                       ('Damage Upper Bound Max', up, 'Explosion Damage'), ('Radius', r0, 'Explosion Radius'),
+                                       ('Radius Max', r1, 'Explosion Radius'))]),
+        'fp_animations': r'objects\characters\*\fp\weapons\support_high\fp_incineration_cannon\fp_incineration_cannon',
+        # built at Halo 4's own 90 frames; the ratio's reload = the H2 rocket's 5.0 s x 90 / 116 = 3.88 s
+        'reload_mult': round(5.0 * 30 / 116.0, 6),
+        'desc': ("Halo 4's Incineration Cannon carried into Halo 2 with its own model, textures, sounds, crosshair, scope and its "
+                 "own Halo 4 first-person animations for both species: one heavy shell a shot, whose burst throws five bouncing "
+                 "bomblets that burst in turn. Balanced through the Rocket Launcher."),
+    },
+
+    # step 4b -- port_field_audit.py --port h2:incineration_cannon: the SHELL here, the BOMBLET in `field_audit_bomblet`
+    'field_audit': {
+        'source_kit': 'H4EK',
+        'source': {'weapon': (SW + r'\storm_forerunner_incineration_launcher.weapon', H4RL + r'\storm_rocket_launcher.weapon'),
+                   'projectile': (SW + r'\projectiles\storm_forerunner_incineration_launcher.projectile',
+                                  H4RL + r'\projectiles\storm_rocket_launcher_rocket.projectile'),
+                   'damage_effect': (SW + r'\projectiles\damage_effects\storm_forerunner_incineration_launcher_explosion.damage_effect',
+                                     H4RL + r'\projectiles\damage_effects\storm_rocket_launcher_rocket_explosion.damage_effect')},
+        'target': {'weapon': (WP, RL + r'\rocket_launcher.weapon'),
+                   'projectile': (SH + '.projectile', RL + r'\projectiles\rocket.projectile'),
+                   'damage_effect': (DM + r'\ic_shell_burst.damage_effect', RL + r'\damage_effects\rocket_launcher_explosion.damage_effect')},
+        'decisions': {},
+    },
+    'field_audit_impact': {
+        'source_kit': 'H4EK',
+        'source': {'damage_effect': (SW + r'\projectiles\damage_effects\storm_forerunner_incineration_launcher_impact.damage_effect',
+                                     H4RL + r'\projectiles\damage_effects\storm_rocket_launcher_rocket_impact.damage_effect')},
+        'target': {'damage_effect': (DM + r'\ic_shell_impact.damage_effect', RL + r'\damage_effects\rocket_launcher_impact.damage_effect')},
+        'decisions': {},
+    },
+    'field_audit_bomblet': {
+        'source_kit': 'H4EK',
+        'source': {'projectile': (SW + r'\projectiles\submunition.projectile', H4RL + r'\projectiles\storm_rocket_launcher_rocket.projectile'),
+                   'damage_effect': (SW + r'\projectiles\damage_effects\storm_forerunner_incineration_launcher_submunition.damage_effect',
+                                     H4RL + r'\projectiles\damage_effects\storm_rocket_launcher_rocket_explosion.damage_effect')},
+        'target': {'projectile': (BO + '.projectile', RL + r'\projectiles\rocket.projectile'),
+                   'damage_effect': (DM + r'\ic_bomblet_burst.damage_effect', RL + r'\damage_effects\rocket_launcher_explosion.damage_effect')},
+        'decisions': {},
+    },
+
+    'sound_keeps': {FX + r'\ic_projectile': "the port's own flight lsnd (ic_flyby), listed BORROW only because it sits in the "
+                                            "effects folder (the Railgun's case)"},
+
+    'test': {'level': '03a_oldmombasa', 'dervish_level': '04a_gasgiant', 'rounds': (1, 4)},
+    # step 11 -- THE AI: Halo 4's own ai\generic entry (m020 #30) over the Rocket Launcher's; B6 RULE 2 from the start: minimum
+    # firing range 0.5 (the projectiles' danger radius 0 in step 4). A latch: B6 rule 1 does not arise
+    'firing_profile': {'from_game': 'Halo 4', 'from_map': r'halo4\maps\m020.map',
+                       'from_weapon': SW + r'\storm_forerunner_incineration_launcher',
+                       'donor_weapon': RL + r'\rocket_launcher',
+                       'set': ['Minimum Firing Range=0.5'],
+                       'target': 'Halo 2 ai\\generic weapons properties + firing pattern properties (H2_PORT_PLAN 0.5)'},
     'residency': {'levels': 'all', 'placements': False},
 }
 
@@ -405,8 +744,45 @@ def look():
         h2_port_weapon.byte_edits({'byte_edits': cr.resize_rows(scale)})
 
 
+# ------------------------------------------------------------------------------------------------- the bounce
+# The fuel rod's one `material responses` element is ALL ZERO (potential response off): no non-zero neighbour to anchor a
+# `numbers` row on. Its 112 bytes are the Brute Shot grenade's (Bungie's bouncing element, read side by side): potential
+# response +28, its flags +30, chance +32, between +36 / +40, parallel / perpendicular friction +104 / +108. Written in one
+# go, then PROVED: tool's export may differ in exactly these fields. Run BEFORE h2_port_numbers (whose rows then only check).
+#     python ports_h2\incineration_cannon.py --bounce
+BOUNCE = (('<H', 28, 4), ('<H', 30, 2), ('<f', 32, 1.0), ('<f', 36, 0.0), ('<f', 40, 1.5707964),
+          ('<f', 104, 0.1), ('<f', 108, 0.1))
+
+
+def bounce():
+    import struct
+    import h2_tagfield as tf
+    import h2_tagref
+    path = _os.path.join(H2EK, 'tags', BO + '.projectile')
+    old = open(path, 'rb').read()
+    name = old.find(b'default_material')
+    s, e = [(s, e) for s, e in h2_tagref._arrays(old) if e <= name][-1]
+    if e - s != 112 or name < 0:
+        raise SystemExit('no single 112-byte material response element before its name')
+    before = tf.read_all(tf.export(path), indices=True)
+    new = bytearray(old)
+    for code, at, v in BOUNCE:
+        struct.pack_into(code, new, s + at, v)
+    open(path, 'wb').write(bytes(new))
+    after = tf.read_all(tf.export(path) or '', indices=True)
+    want = {('response', '4'), ('flags', '2'), ('chance fraction', '1.000000'), ('between', '0.000000,90.000000'),
+            ('parallel friction', '0.100000'), ('perpendicular friction', '0.100000')}
+    moved = [(a[2], b[4].splitlines()[0].split(',bounce')[0].strip()) for a, b in zip(before, after) if a[4] != b[4]]
+    if len(before) != len(after) or (bytes(new) != old and not set(moved) <= want):
+        open(path, 'wb').write(old)
+        raise SystemExit('the bounce moved something else, restored: %s' % moved)
+    print('   the bomblet bounces: %s' % (moved or 'already'))
+
+
 if __name__ == '__main__':
     import sys as _sys
+    if '--bounce' in _sys.argv:
+        bounce()
     if '--cluster' in _sys.argv:
         cluster()
     if '--look' in _sys.argv:
