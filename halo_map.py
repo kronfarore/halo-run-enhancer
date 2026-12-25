@@ -602,7 +602,7 @@ class HaloMap:
 
     def apply_field(self, cls, path, field, op, value, plugin, block=None, index=0, nth=0,
                     scale=1.0, offset=0.0, clamp_min=None, clamp_max=None,
-                    zero_is=None):
+                    zero_is=None, floor_share=None):
         """Apply an operator to a field across every tag matching (cls, path).
         Never raises for missing tags/fields — returns a list of result dicts
         (ok/old/new or ok=False/reason) so a summary can be shown at the end.
@@ -624,7 +624,15 @@ class HaloMap:
         Shots Per Fire is 0 on automatic weapons and 1 on the rest. Without this a
         multiply on either is a guaranteed no-op, and the number shown beside the
         field contradicts its Halo 3 counterpart for no reason. Only a value of
-        exactly 0 is substituted — a real reading is never touched."""
+        exactly 0 is substituted — a real reading is never touched.
+
+        `floor_share` is a floor that is a SHARE of what the operator found, for a
+        field where 0 is not "none" but a switch. An enemy's Rate Of Fire is pulls a
+        second and 0 is the HELD trigger, the weapon's own full rate (seen in game,
+        reports/u5_ingame_tests.md, test 2): a shrinking step must never land on it,
+        and an inverted x2 is x0, five inverted x1.2 are x0. With 0.1 the result
+        stops at a tenth of the value found. Only a value above 0 is floored: an
+        element that ships 0 stays what it is."""
         ref = f"{cls} {path}"
         tags = self.find_tags(cls, path)
         if not tags:
@@ -688,6 +696,8 @@ class HaloMap:
                         meaning = max(meaning, clamp_min)
                     if clamp_max is not None:
                         meaning = min(meaning, clamp_max)
+                    if floor_share is not None and scale * old + offset > 0:
+                        meaning = max(meaning, floor_share * (scale * old + offset))
                     new = (meaning - offset) / scale
                     new = float(new) if is_float else round_count(new, old, op, scale, offset, clamp_min, clamp_max)
                     new, was = clamp_to_type(ftype, new)

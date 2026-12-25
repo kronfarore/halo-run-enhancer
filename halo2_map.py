@@ -292,7 +292,7 @@ class Halo2Map:
 
     def apply_tag_field(self, tag_base, field, op, value, plugin, block=None, index=0, nth=0,
                         scale=1.0, offset=0.0, clamp_min=None, clamp_max=None,
-                        zero_is=None, seen=None):
+                        zero_is=None, seen=None, floor_share=None):
         """`seen` collects the byte offsets this logical edit has already written.
 
         Two tag paths can resolve to the SAME block, and writing both applies the
@@ -341,6 +341,10 @@ class Halo2Map:
                     meaning = max(meaning, clamp_min)
                 if clamp_max is not None:
                     meaning = min(meaning, clamp_max)
+                # a floor that is a share of the value found (HaloMap.apply_field: an
+                # enemy's Rate Of Fire must not land on 0, the held trigger)
+                if floor_share is not None and scale * old + offset > 0:
+                    meaning = max(meaning, floor_share * (scale * old + offset))
                 new = (meaning - offset) / scale
                 new = float(new) if is_float else hm.round_count(new, old, op, scale, offset, clamp_min, clamp_max)
                 new, was = hm.clamp_to_type(ftype, new)
@@ -596,7 +600,7 @@ class Halo2Map:
 
     def apply_field(self, cls, path, field, op, value, plugin, block=None, index=0, nth=0,
                     scale=1.0, offset=0.0, clamp_min=None, clamp_max=None,
-                    zero_is=None):
+                    zero_is=None, floor_share=None):
         ref = f"{cls} {path}"
         tags = self.find_tags(cls, path)
         if not tags:
@@ -617,7 +621,7 @@ class Halo2Map:
             if holder is None:
                 r = self.apply_tag_field(base, field, op, value, plugin, block, index, nth,
                                           scale, offset, clamp_min, clamp_max, zero_is,
-                                          seen=seen)
+                                          seen=seen, floor_share=floor_share)
                 if cls == 'char' and not r.get('ok') and r.get('reason') == 'empty block in this tag':
                     # variant inherits this block from outside its own tag set (e.g. the
                     # shared ai\generic base) — not a failure, just nothing to write here.
@@ -630,7 +634,7 @@ class Halo2Map:
                                                        block, index, nth,
                                                        scale, offset,
                                                        clamp_min, clamp_max, zero_is,
-                                                       seen=seen)
+                                                       seen=seen, floor_share=floor_share)
             hr = applied[holder]
             r = dict(hr)
             r['tag'] = f"{cls} {tpath}"

@@ -12419,7 +12419,9 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                                   scale=scale, offset=offset,
                                   clamp_min=None if cmin is None else float(cmin),
                                   clamp_max=None if cmax is None else float(cmax),
-                                  zero_is=op.get('zero_is')),
+                                  zero_is=op.get('zero_is'),
+                                  floor_share=None if op.get('floor_share') is None
+                                  else float(op['floor_share'])),
                     plugin.find(field, op.get('block'), op.get('nth', 0) or 0)):
                 r['effect'] = item['name']
                 if op.get('redirected_from'):

@@ -557,7 +557,7 @@ class Halo3Map:
 
     def apply_tag_field(self, tag_base, field, op, value, plugin, block=None, index=0, nth=0,
                         scale=1.0, offset=0.0, clamp_min=None, clamp_max=None,
-                        zero_is=None, seen=None):
+                        zero_is=None, seen=None, floor_share=None):
         """`seen` is a set of byte offsets already written by this logical edit.
 
         Two tag paths can resolve to the SAME block -- Halo 3's missile_pod and
@@ -604,6 +604,10 @@ class Halo3Map:
                     meaning = max(meaning, clamp_min)
                 if clamp_max is not None:
                     meaning = min(meaning, clamp_max)
+                # a floor that is a share of the value found (HaloMap.apply_field: an
+                # enemy's Rate Of Fire must not land on 0, the held trigger)
+                if floor_share is not None and scale * old + offset > 0:
+                    meaning = max(meaning, floor_share * (scale * old + offset))
                 new = (meaning - offset) / scale
                 new = float(new) if is_float else hm.round_count(new, old, op, scale, offset, clamp_min, clamp_max)
                 new, was = hm.clamp_to_type(ftype, new)
@@ -622,7 +626,7 @@ class Halo3Map:
 
     def apply_field(self, cls, path, field, op, value, plugin, block=None, index=0, nth=0,
                     scale=1.0, offset=0.0, clamp_min=None, clamp_max=None,
-                    zero_is=None):
+                    zero_is=None, floor_share=None):
         """Apply an operator to a field across every tag matching (cls, path).
         Plain per-tag (no char parent-inheritance walk yet — H3 AI mapping is TBD;
         add a _data_holder like halo2_map if H3 char variants need it)."""
@@ -635,7 +639,7 @@ class Halo3Map:
         for tpath, base in tags:
             r = self.apply_tag_field(base, field, op, value, plugin, block, index, nth,
                                           scale, offset, clamp_min, clamp_max, zero_is,
-                                          seen=seen)
+                                          seen=seen, floor_share=floor_share)
             if cls == 'char' and not r.get('ok') and r.get('reason') == 'empty block in this tag':
                 # char variant with an empty block inherits it from its base — not a
                 # failure; the base variant in this same set carries (and gets) the edit.

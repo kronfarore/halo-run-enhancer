@@ -12422,6 +12422,9 @@ class MagnitudeEditorDialog(QDialog):
                 # was typed)
                 'min': t.get('min'), 'max': t.get('max'),
                 'zero_is': t.get('zero_is'),
+                # a floor that is a share of the value found (enemy Rate Of Fire: a
+                # shrinking step must not land on 0, the held trigger)
+                'floor_share': t.get('floor_share'),
                 'tag': t.get('tag'),
                 'nth': t.get('nth', 0) or 0}
 

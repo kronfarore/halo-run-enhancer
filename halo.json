@@ -18014,7 +18014,7 @@
 				"desc": "Global enemy rate of fire scale",
 				"tag": "matg globals\\globals",
 				"targets": [
-					{ "step": "*1.1", "field": "Rate Of Fire", "block": "Difficulty", "difficulty": true, "min": "0", "harder_when": "increased" }
+					{ "step": "*1.1", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Difficulty", "difficulty": true, "min": "0", "harder_when": "increased" }
 				]
 			},
 			"General Projectile Error": {
@@ -18323,7 +18323,7 @@
 				"game": "Halo 3",
 				"tag": "char ai\\generic",
 				"targets": [
-					{ "step": "*1.1", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+					{ "step": "*1.1", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 				]
 			},
 			"General Accuracy Bounds": {
@@ -19298,16 +19298,16 @@
 					},
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Rate Of Fire", "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "harder_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 						],
 						"Halo 4": [
-							{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "harder_when": "increased" }
 						],
 						"Halo Reach": [
-							{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "harder_when": "increased" }
 						]
 					}
 				},
@@ -20327,7 +20327,7 @@
 						"Halo 3": "char objects\\characters\\hunter\\ai\\hunter*", "Halo 4": "char objects\\characters\\storm_hunter\\ai\\storm_hunter*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Distribution Function": {
@@ -20729,12 +20729,14 @@
 						"Halo 1": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
+								"floor_share": 0.1,
 								"harder_when": "increased"
 							}
 						],
 						"Halo 2": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
+								"floor_share": 0.1,
 								"block": "Firing Pattern Properties/Firing Patterns",
 								"index": "all",
 								"harder_when": "increased"
@@ -20743,6 +20745,7 @@
 						"Halo 3": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
+								"floor_share": 0.1,
 								"block": "Firing Pattern Properties/Firing Patterns",
 								"index": "all",
 								"harder_when": "increased"
@@ -20751,6 +20754,7 @@
 						"Halo Reach": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
+								"floor_share": 0.1,
 								"block": "Firing Pattern Properties/Firing Patterns",
 								"index": "all",
 								"min": 0,
@@ -21752,12 +21756,14 @@
 						"Halo 1": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
+								"floor_share": 0.1,
 								"harder_when": "increased"
 							}
 						],
 						"Halo 4": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
+								"floor_share": 0.1,
 								"block": "Firing Pattern Properties/Firing Patterns",
 								"index": "all",
 								"min": 0,
@@ -21767,6 +21773,7 @@
 						"Halo Reach": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
+								"floor_share": 0.1,
 								"block": "Firing Pattern Properties/Firing Patterns",
 								"index": "all",
 								"min": 0,
@@ -22387,10 +22394,10 @@
 					"harder_when": "increased",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*1.2", "field": "Rate Of Fire", "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "harder_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 						]
 					}
 				},
@@ -23618,7 +23625,7 @@
 						"Halo 3": "char objects\\characters\\flood*\\ai\\flood_pureform*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Evasion Properties": {
@@ -24002,7 +24009,7 @@
 						"Halo 4": "char objects\\characters\\storm_sentinel\\ai\\storm_sentinel*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Projectiles Per Shot": {
@@ -25188,7 +25195,7 @@
 						"Halo 2": "char objects\\characters\\brute\\ai\\brute*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Evasion Properties": {
@@ -27125,7 +27132,7 @@
 					"game": ["Halo 4"],
 					"tag": "char objects\\characters\\storm_bishop\\ai\\storm_bishop*",
 					"targets": [
-						{ "step": "*1.2","field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}
+						{ "step": "*1.2","field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}
 					]
 				},
 				"Projectile Range Range": {
@@ -27504,7 +27511,7 @@
 					"desc": "How fast they fire.",
 					"game": ["Halo 1", "Halo 3", "Halo 3: ODST"],
 					"tag": {"Halo 1": "actv characters\\marine* & characters\\crewman\\*", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*"},
-					"targets": {"Halo 1": [{"step": "*1.2", "field": "Rate Of Fire", "harder_when": "increased"}], "Halo 3": [{"step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}]},
+					"targets": {"Halo 1": [{"step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "harder_when": "increased"}], "Halo 3": [{"step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Rate Of Fire: marine assault rifle, marine assault rifle major, marine needler, marine shotgun +6 more 0..10; Halo 3 Rate Of Fire: marine 0..9; Halo 3: ODST Rate Of Fire: marine 0..9. Not in Halo Reach (review U5 EN2): there the troopers define none of these fields -- only spartan_generic carried values, the tag Noble Team inherits from, and Betrayal keeps Noble Team loyal."
 				},
 				"Projectile Error": {
@@ -28150,7 +28157,7 @@
 					"tag": "char objects\\characters\\heretic\\ai\\heretic_leader_hologram",
 					"harder_when": "increased",
 					"targets": [
-						{ "step": "*1.2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
 					]
 				},
 				"Hologram Accuracy": {
@@ -29707,7 +29714,7 @@
 			"enemy": "Jackal",
 			"game": ["Halo 1", "Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 			"tag": {"Halo 1": "actv characters\\grunt\\*", "Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt", "Halo 3": "char objects\\characters\\grunt\\ai\\grunt*", "Halo 3: ODST": "char objects\\characters\\grunt\\ai\\grunt*", "Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*", "Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"},
-			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}]}
+			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}]}
 		},
 		"Downpour: Skirmisher": {
 			"desc": "Every Skirmisher is demoted one tier, and the Grunts get tougher: shield, vitality and fire rate x2.",
@@ -29717,7 +29724,7 @@
 			"enemy": "Skirmisher",
 			"game": ["Halo Reach"],
 			"tag": {"Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*"},
-			"targets": {"Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
+			"targets": {"Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
 		},
 		"Downpour: Elite": {
 			"desc": "Every Elite is demoted one tier, and the Jackals get tougher: shield, vitality and fire rate x2.",
@@ -29727,7 +29734,7 @@
 			"enemy": "Elite",
 			"game": ["Halo 1", "Halo 2", "Halo Reach", "Halo 4"],
 			"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo Reach": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
-			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "zero_is": 5, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
+			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "zero_is": 5, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
 		},
 		"Downpour: Brute": {
 			"desc": "Every Brute is demoted one tier, and the Jackals get tougher: shield, vitality and fire rate x2.",
@@ -29737,7 +29744,7 @@
 			"enemy": "Brute",
 			"game": ["Halo 2", "Halo 3", "Halo Reach"],
 			"tag": {"Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3: ODST": "char objects\\characters\\jackal\\ai\\jackal*", "Halo Reach": "char objects\\characters\\jackal\\ai\\jackal*"},
-			"targets": {"Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
+			"targets": {"Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
 		},
 		"Downpour: Hunter": {
 			"desc": "Every Hunter is demoted one tier, and the lower speciess get tougher: shield, vitality and fire rate x2.",
@@ -29747,7 +29754,7 @@
 			"enemy": "Hunter",
 			"game": ["Halo 1", "Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 			"tag": {"Halo 1": "actv characters\\elite\\*", "Halo 2": "char objects\\characters\\elite\\ai\\elite* & objects\\characters\\heretic\\ai\\heretic & objects\\characters\\heretic\\ai\\heretic_leader & objects\\characters\\heretic\\ai\\heretic_major", "Halo 3": "char objects\\characters\\brute\\ai\\brute*", "Halo 3: ODST": "char objects\\characters\\brute\\ai\\brute*", "Halo Reach": "char objects\\characters\\elite\\ai\\elite*", "Halo 4": "char objects\\characters\\storm_elite\\ai\\storm_elite*"},
-			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "index": "all", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "index": "all", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}]}
+			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "index": "all", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "index": "all", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}]}
 		},
 		"Downpour: Carrier Form": {
 			"desc": "Every Carrier Form is demoted one tier, and the Infection Forms get tougher: shield, vitality and fire rate x2.",
@@ -29777,7 +29784,7 @@
 			"enemy": "Flood Pure Form",
 			"game": ["Halo 3"],
 			"tag": {"Halo 3": "char objects\\characters\\floodcombat*", "Halo 3: ODST": "char objects\\characters\\floodcombat*"},
-			"targets": {"Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}]}
+			"targets": {"Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}]}
 		}
 	},
 	"Friend modifiers": {
