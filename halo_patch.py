@@ -4139,16 +4139,37 @@ def _apply_famine(m, game, registry):
 #   ai\generic's). The crea tag is an object like the biped and carries its Model at the
 #   same offset, so the route is char -> Creature (crea) -> Model. 'Assassins: Infection
 #   Form' found no model at all without it and skipped on every Halo 3 Flood level
-#   (review U5 part 3, SK5). Whether the engine cloaks a creature by the model bit is
-#   NOT confirmed in game (the user's choice, 2026-12-22: try this route first).
+#   (review U5 part 3, SK5).
+#
+# SEEN IN GAME (the U5 test session, 2026-12-22 to 25; reports/u5_ingame_tests.md, tests A
+# and B):
+#   Halo 3  the model flag is a real cloak with the usual shimmer, on a biped and on the
+#           Infection Form creature. Halo 3 ships the flag itself, on four hologram models
+#           (Cortana twice, Truth's hologram, the gravity throne's); no other game ships it.
+#   Halo 2  the ORDER bit is the cloak, shimmer included (Grunt, Brute, Jackal). The model
+#           flag ALONE draws nothing at all -- the unit is invisible without a shimmer, and
+#           neither a lent camo shader nor the globals' camo look changes that. Both
+#           together: the shimmer stays and the cloak outlasts an order change, so the
+#           flag stays beside the bit (the user's rule). A squad WITHOUT an initial order
+#           would carry the flag alone: it is given a blank order that holds only the bit,
+#           which behaves like no order (seen on squads without a zone, 135 of the 153
+#           order-less squads of the 13 levels; a squad with a zone is left as it is, the
+#           user's condition being "if it doesn't interfere with their behavior").
+#           A CREATURE gets a visible cloak by neither route (the order bit does not reach
+#           it, the flag hides it wholly), so the creature route is not taken in Halo 2 and
+#           'Assassins: Infection Form' is not offered there (the user, 2026-12-23).
 _CAMO_H1_FLAGS, _CAMO_H1_BIT = 0x0, 4
 _CAMO_H2 = {'orders': (0x240, 0x7C), 'flags': 0x24, 'bit': 6, 'squads': (0x160, 0x74),
             'char': 0x36, 'locs': (0x48, 0x64), 'loc_char': 0x20, 'order': 0x42,
-            'palette': (0x178, 0x8), 'pal_id': 0x4}
+            'palette': (0x178, 0x8), 'pal_id': 0x4, 'zone': 0x38}
+#: the order an order-less squad of a cloaked species is given: no areas, no style, no
+#: forced combat status, no script, no squad to follow -- the Active Camo bit alone
+_CAMO_H2_BLANK = 'enhancer_camo'
 _CAMO_CHAR_UNIT, _CAMO_CHAR_PARENT = 0x14, 0x4          # H3+ char tagRefs (ident +0xC)
-# char Creature tagRef, where the game has swarm characters (Halo 2: 8-byte tagRefs, the
-# Unit at 0xC; Reach and Halo 4 field no creature enemies)
-_CAMO_CHAR_CREATURE = {'Halo 2': 0x14, 'Halo 3': 0x24, 'Halo 3: ODST': 0x24}
+# char Creature tagRef, where the creature route is taken. Halo 2's characters have one
+# too (0x14, 8-byte tagRefs), but the flag hides a creature wholly there: not followed.
+# Reach and Halo 4 field no creature enemies.
+_CAMO_CHAR_CREATURE = {'Halo 3': 0x24, 'Halo 3: ODST': 0x24}
 # bipd (object) Model tagRef; the plugin loader keeps no tagRef fields, so by game (MCC
 # plugins: Halo4MCC says 0x64 where the plain Halo4 plugin says 0x88).
 _CAMO_BIPD_MODEL = {'Halo 2': 0x34, 'Halo 3': 0x34, 'Halo 3: ODST': 0x34, 'Halo Reach': 0x64, 'Halo 4': 0x64}
@@ -4185,7 +4206,7 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
             names.append(_tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None)
         hit = {i for i, n in enumerate(names) if n in want}
         orders = m.follow_all(s, [L['orders'][0]], [L['orders'][1]], 'all')
-        done, squads, fielding = set(), 0, 0
+        done, squads, fielding, bare = set(), 0, 0, []
         for sq in m.follow_all(s, [L['squads'][0]], [L['squads'][1]], 'all'):
             chars = {struct.unpack_from('<h', m.data, sq + L['char'])[0]}
             chars |= {struct.unpack_from('<h', m.data, loc + L['loc_char'])[0]
@@ -4195,7 +4216,8 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
                 continue
             fielding += 1
             if not 0 <= o < len(orders):
-                continue                # no initial order to carry the flag: the model's
+                bare.append(sq)         # no initial order to carry the bit: below
+                continue
             squads += 1
             if o in done:
                 continue
@@ -4212,13 +4234,39 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
         # ...and the model flag too, as from Halo 3 on: the order bit drops whenever a
         # squad moves to another order (user's H2 test), the model bit would not. No
         # shipped H2 model sets it, so untested -- the order bit stays as the fallback.
-        # A squad WITHOUT an initial order has no order bit to take: Gravemind's and High
-        # Charity's Infection swarms and Sacred Icon's two Brute squads carry none, and
-        # the skull used to skip there as 'not in this map' (SK5's rule). For them the
-        # model flag is all there is.
-        h2_orders = ('camo order flag on %d order(s) (%d squad(s))' % (len(done), squads)
-                     if squads else None)
-        h2_bare = fielding - squads
+        # A squad WITHOUT an initial order has no order bit to take (Sacred Icon's two
+        # Brute squads), and under the model flag alone it is invisible without a shimmer
+        # (seen in game). It is given a BLANK order that carries only the bit -- one for
+        # the whole map, appended to the Orders -- which behaves like no order. Only a
+        # squad without a zone: that is the shape that was seen, and the user's condition
+        # is that the order must not change what the squad does.
+        free = [sq for sq in bare
+                if struct.unpack_from('<h', m.data, sq + L['zone'])[0] < 0]
+        blank_note = None
+        if free:
+            try:
+                idx = next((i for i, o in enumerate(orders)
+                            if bytes(m.data[o:o + 0x20]).split(bytes(1))[0]
+                            == _CAMO_H2_BLANK.encode('latin-1')), None)
+                if idx is None and not dry:
+                    blank = bytearray(L['orders'][1])
+                    blank[:len(_CAMO_H2_BLANK)] = _CAMO_H2_BLANK.encode('latin-1')
+                    struct.pack_into('<h', blank, 0x20, -1)             # Style Index: none
+                    struct.pack_into('<I', blank, L['flags'], 1 << L['bit'])
+                    struct.pack_into('<hh', blank, 0x4C, -1, -1)        # Script, Follow Squad
+                    idx = len(orders)
+                    m.grow_block(s, L['orders'][0], L['orders'][1], [bytes(blank)])
+                if not dry:
+                    for sq in free:
+                        struct.pack_into('<h', m.data, sq + L['order'], idx)
+                blank_note = 'blank camo order for %d squad(s) without an initial order' % len(free)
+            except Exception as e:                  # a map that cannot grow: say so, go on
+                blank_note = ('no blank camo order (%s: %s), %d squad(s) without an initial '
+                              'order keep the model flag only' % (type(e).__name__, e, len(free)))
+        h2_orders = '; '.join(x for x in (
+            'camo order flag on %d order(s) (%d squad(s))' % (len(done), squads)
+            if squads else None, blank_note) if x) or None
+        h2_bare = len(bare) - len(free)
     else:
         h2_orders, h2_bare = None, 0
     hp_ = registry.get('hlmt')
@@ -4283,10 +4331,10 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
             return {**ref, 'ok': True, 'skip': True,
                     'reason': 'fielded by %d squad(s), none has an initial order and no '
                               'model to flag' % h2_bare}
-        bare = ('; %d squad(s) have no initial order (the model flag only)' % h2_bare
-                if h2_bare else '')
+        left = ('; %d squad(s) with a zone and no initial order keep the model flag only '
+                '(invisible, no shimmer)' % h2_bare if h2_bare else '')
         return {**ref, 'ok': True, 'old': 'off',
-                'new': '; '.join(x for x in (h2_orders, hl) if x) + bare}
+                'new': '; '.join(x for x in (h2_orders, hl) if x) + left}
     if not models:
         return {**ref, 'ok': True, 'skip': True,
                 'reason': 'on this map, but no unit or creature model to flag' if matched
