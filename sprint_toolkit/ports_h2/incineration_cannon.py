@@ -29,6 +29,7 @@ DM = IC + r'\damage_effects'
 MAT = r'effects\materials\objects\weapons'
 FC = r'objects\weapons\support_high\flak_cannon'              # the shell / bomblet donor: the Fuel Rod's glowing bolt (B5's route)
 FCFX = r'effects\objects\weapons\support_high\flak_cannon'
+BRFX = r'effects\objects\weapons\rifle\beam_rifle'             # soft flares and streaks (boot 1)
 SSFX = r'effects\objects\weapons\rifle\scattershot'           # C5's Forerunner FP flash (local, one tick)
 SH = IC + r'\projectiles\ic_shell'                            # the shell: projectile, model, render model
 BO = IC + r'\projectiles\ic_bomblet'                          # the bomblet
@@ -161,6 +162,7 @@ PORT = {
                    (MAT + r'\rocket_launcher.material_effects', FX + r'\incineration_cannon.material_effects'),
                    (r'effects\generic_lights\muzzle_flash.light', FX + r'\incineration_cannon_muzzle_flash.light'),
                    (SSFX + r'\scattershot_fire.effect', FX + r'\incineration_cannon_fire.effect'),
+                   (r'effects\objects\weapons\pistol\plasma_pistol\charging_bolt.effect', FX + r'\incineration_cannon_reload.effect'),
                    (FC + r'\shaders\flak_bolt_luminous.shader', IC + r'\shaders\ic_bolt_luminous.shader'),
                    (r'effects\design\mortar_emitter\mortar_emitter.effect', FX + r'\ic_cluster.effect'),
                    (r'sound\weapons\flak_cannon\flak_projectile_loop\flak_projectile_loop.sound_looping',
@@ -181,14 +183,55 @@ PORT = {
                       (r'effects\impact\explosion_large\banshee_bomb\detonation.effect', FX + '\\' + n + '_burst.effect'),
                       (FCFX + r'\flak_cannon_explosion.light', FX + '\\' + n + '_burst.light'))],
         # THE GLOW (C6's recipe): the map is the FLASH colour (255 / 184 / 90); self_illum_color a TRANSITION on the weapon's
-        # `illumination`: at rest x (1, 0.29, 0.14) = Halo 4's RED (1, 0.21, 0.05), on a shot x1. BGR 24 4a ff
+        # `illumination`: at rest x (1, 0.46, 0.22) = 255 / 84 / 20, on a shot x1. BGR 38 75 ff. BOOT 1 (user: 'I can't see
+        # the red'): it was Halo 4's literal RED (1, 0.21, 0.05) = 255 / 53 / 13, darker than any glow approved so far
+        # (Binary Rifle 255 / 113 / 51, Scattershot 255 / 115 / 25), on 1.3 % of the gun's FP pixels (the Binary Rifle's
+        # 4.6 %); Halo 4 draws it x15 with bloom. The illumination now falls over the RELOAD (step 4), so the gun stays
+        # bright after the shot and fades to red: Halo 1's 'perfect' reload glow
         'function_edits': [(IC + r'\shaders\incineration_cannon_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
-                            '02200300244affff0000000000000000ffffffff000000000000803f000000000000803f'),
+                            '022003003875ffff0000000000000000ffffffff000000000000803f000000000000803f'),
                            # the scope's orange 255 / 110 / 30 (Halo 1's C9; BGR 1e6eff), both species
                            (r'ui\hud\incineration_cannon_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e6eff', '1e6eff'))],
         'string_id_fills': [(IC + r'\shaders\incineration_cannon_glow.shader', 'input name', 'animation properties', 0, 0,
-                             'illumination')],
+                             'illumination'),
+                            # the muzzle light follows the illumination (the Fuel Rod's own light; the RL's has no scale)
+                            (WP, 'primary scale', 'attachments', 0, 0, 'illumination',
+                             {'after': 'incineration_cannon_muzzle_flash\0primary_trigger'})],
+        # BOOT 1 (user: 'the muzzle flash seems too small'; h2_effect_build): fire_burst_center is BORN at 0.02 of its size
+        # and grows to 0.06 -- one tick shows only the small end -> size x2 (byte_edits; still one tick: C5's rule, this gun
+        # kicks 7 cm in one frame), and Halo 4's energy waves (0.1 - 0.4 s) on top: the ROCKET LAUNCHER's own FP fire puff
+        # (it grows and fades, 248 / 207 / 124 -> 237 / 81 / 14) and a soft flare for three ticks.
+        # THE RELOAD (user: 'a sucking in energy effect at the muzzle'): Halo 4's fr_incin_reload `energy_suck_1p`, 2 s
+        # while reloading: wisps 0.02 - 0.04 wu before the bore moving in at 0.1 wu/s, 8 + 7 a second, a glow 0.05 - 0.07.
+        # Halo 2 has the shape: `implode` (the Plasma Pistol's charge; sizes, radius and speed from the Hunter's
+        # particle_cannon_charge). Sprites GREY or white only (the pistol's tracer is cyan, plasma_flint blue)
+        'byte_edits': [(FX + r'\incineration_cannon_fire.effect',
+                        '010100000000c03f0000004000000000000000000000803f0000803f',
+                        '01010000000040400000804000000000000000000000803f0000803f'),
+                       (FX + r'\incineration_cannon_fire.effect',
+                        '010100000000803f0000c03f00000000000000000000803f0000803f',
+                        '01010000000000400000404000000000000000000000803f0000803f',
+                        {'after': '01010000000040400000804000000000000000000000803f0000803f', 'within': 900})],
+        'effect_builds': [
+            (FX + r'\incineration_cannon_fire.effect', {'keep': 4, 'systems': [
+                {'from': (RLFX + r'\rocket_fire.effect', 6), 'offset': (0.03, 0.0, 0.0),
+                 'set': {'rate': (4.0, 6.0), 'life': (0.2, 0.35), 'velocity': (0.1, 0.25), 'angle': (0.0, 30.0)}},
+                {'from': (BRFX + r'\beam_rifle_fire.effect', 0), 'offset': (0.02, 0.0, 0.0),
+                 'set': {'rate': (1.0, 1.0), 'life': (0.1, 0.1), 'size': (0.14, 0.2), 'tint': (1.0, 0.42, 0.12)}}]}),
+            (FX + r'\incineration_cannon_reload.effect', {'keep': 0, 'drop_parts': True, 'systems': [
+                # the streaks drawn into the bore
+                {'from': (BRFX + r'\beam_rifle_fire.effect', 2), 'shape': 'implode',
+                 'set': {'rate': (1.0, 1.5), 'life': (0.22, 0.32), 'velocity': (0.3, 0.4), 'size': (0.08, 0.15),
+                         'radius': (0.09, 0.14), 'tint': ((1.0, 0.3, 0.06), (1.0, 0.6, 0.25))}},
+                # the energy wisps
+                {'from': (RLFX + r'\rocket_fire.effect', 6), 'shape': 'implode', 'offset': (0.01, 0.0, 0.0),
+                 'set': {'rate': (0.4, 0.6), 'life': (0.25, 0.4), 'velocity': (0.1, 0.13), 'size': (0.04, 0.07),
+                         'radius': (0.02, 0.045), 'tint': ((1.0, 0.2, 0.04), (1.0, 0.45, 0.12))}},
+                # the glow in the bore
+                {'from': (BRFX + r'\beam_rifle_fire.effect', 0),
+                 'set': {'rate': (0.5, 0.5), 'life': (0.2, 0.2), 'size': (0.05, 0.08), 'tint': (1.0, 0.3, 0.07)}}]})],
+        'string_id_renames': [(FX + r'\incineration_cannon_reload.effect', {'secondary_trigger': 'primary_trigger'})],
         'wiring': [
             (WP, 'hlmt', RL + r'\rocket_launcher', IC + r'\incineration_cannon', 'world model'),
             (IC + r'\incineration_cannon.model', 'mode', RL + r'\rocket_launcher', IC + r'\incineration_cannon',
@@ -211,6 +254,8 @@ PORT = {
             (WP, 'proj', RL + r'\projectiles\rocket', SH, 'the shell (both barrels)', {'every': True}),
             (WP, 'effe', RLFX + r'\rocket_fire', FX + r'\incineration_cannon_fire',
              "firing effect (C5's Forerunner flash; both barrels)", {'every': True}),
+            (WP, 'effe', '', FX + r'\incineration_cannon_reload', "the reload's energy suck (the magazine's own slot, empty on the RL)",
+             {'field': 'reloading effect', 'record_from': ('rounds loaded maximum', 'magazines', 0, 42)}),   # SMG, Carbine: +42
             (WP, 'jpt!', RL + r'\damage_effects\rocket_launcher_trigger', DM + r'\incineration_cannon_trigger',
              'firing damage (both barrels)', {'every': True}),
             # Halo 4 swings strike_melee (the rocket smash_melee)
@@ -271,8 +316,13 @@ PORT = {
             (WP, 'magnetism angle', '', 0, 1, 10.0),
             (WP, 'magnetism range', '', 0, 1, 25.0),
             (WP, 'firing noise', 'barrels', 0, 0, 2),
+            # BOOT 1: the glow falls from the shot's flash to red over the reload (90 frames = 3.0 s), both barrels
+            (WP, 'illumination recovery time', 'barrels', 0, 0, 3.0),
+            (WP, 'illumination recovery time', 'barrels', 1, 0, 3.0),
+            # the reload effect runs Halo 4's 2 s
+            (FX + r'\incineration_cannon_reload.effect', 'duration bounds', 'events', 0, 0, [2.0, 2.0]),
             # the shell leaves the muzzle (h2_fp_marker_pose, idle, both species; again after every FP move)
-            (WP, 'first person offset', 'barrels', 0, 0, [0.366, -0.062, -0.007]),
+            (WP, 'first person offset', 'barrels', 0, 0, [0.366, -0.062, -0.017]),
             (WP, 'first person weapon offset', '', 0, 0, [0.0, 0.0, 0.0]),
             # THE SHELL: 21 wu/s flat, no gravity, range 175; no guidance (the fuel rod's 6 deg/s), radius 0.1, danger radius 0
             # (B6 rule 2); flags: the fuel rod's ROBOTRON STEERING off
@@ -389,7 +439,7 @@ PORT = {
     # posing var3's event is empty). Halo 4: fire_1 19, idle 99, ready 31, put_away 5, melee_strike_1 47, reload_empty =
     # reload_full 90, throw_grenade 44, posing 108 / 89 / 89
     'fp_anims': {
-        'model_offset': (0.0, 0.0, -0.02),    # Halo 1's boot 1 (user: 2 units lower), from the start
+        'model_offset': (0.0, 0.0, -0.03),    # Halo 1's boot 1 (user: 2 units lower); BOOT 1 (user: 1 unit lower)
         'kind': 'h4',
         'pin_base': True,                     # C2 RULE
         'retarget': {

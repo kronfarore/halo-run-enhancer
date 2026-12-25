@@ -276,6 +276,13 @@ def main(argv=None):
     if w.get('function_edits'):
         print('functions replaced in the clones:')
         function_edits(w)
+    if w.get('effect_builds'):
+        # particle systems from other effects appended to a clone (the Incineration Cannon's muzzle flash and reload
+        # suck, C9 boot 1): h2_effect_build, declarative and tool-verified
+        import h2_effect_build
+        print('particle systems built into the clones:')
+        for tag, spec in w['effect_builds']:
+            h2_effect_build.build(tag, spec)
     if w.get('string_id_renames') or w.get('string_id_fills'):
         print('string ids renamed in the clones:')
         marker_renames(w)
