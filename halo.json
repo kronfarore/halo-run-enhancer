@@ -2212,7 +2212,7 @@
 					"targets": [
 						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased", "skip_games": ["Halo Reach", "Halo 4"] },
 						{ "step": "*1.2", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased", "skip_games": ["Halo Reach", "Halo 4"] },
-						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
+						{ "step": "*1.2", "inverse_step": "=0.5", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] },
 						{ "step": "*1.2", "inverse_step": "+0.25", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased", "games": ["Halo Reach", "Halo 4"] }
 					]
 				},
@@ -13358,7 +13358,7 @@
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased" },
+						{ "step": "*1.2", "inverse_step": "=0.5", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased" },
 						{ "step": "*1.2", "inverse_step": "+0.25", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "increased" }
 					]
 				},
