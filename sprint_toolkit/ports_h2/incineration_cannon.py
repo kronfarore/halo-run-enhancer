@@ -710,6 +710,8 @@ PORT = {
             'rounds reloaded 2 (list 4)': "1: the port's magazine holds 1 (Halo 4 clamps its 2 to the magazine)",
             'firing noise shout (list 4)': "loud: Halo 2's rocket shouts; the Railgun's choice (C7)",
             'first person weapon offset 0 (list 4)': "written: the FP graph is Halo 4's own, no offset on top",
+            'illumination recovery time 3.0, both barrels (lists 4 and 5)': "deliberate (boot 1): the gun's glow fades from the shot "
+                "to red over the reload, as Halo 1's; boot 2, the user: 'Glowing is all good'",
             'tracking none / reload time 0 (list 5)': "written: Halo 4 tracks nothing without a lock; the animation drives the reload",
             "magnetism 10 deg / 25, autoaim 5 deg / 60 (list 3, Halo 4's second aim mode)": "written (nth 1, the live pair)",
             "autoaim falloff 50, magnetism falloff 12.5 / 1, stick fields, first time pickup type, low ammo threshold, object "
@@ -729,7 +731,7 @@ PORT = {
             'shell material responses, ai velocity scales, leading times (list 3)': "the fuel rod's one element (detonate on everything) = "
                 "Halo 4's default; its fizzle / overpenetrate rows name materials Halo 2 has not; the ai scales have no field",
             'shell attachments / sweetener / shadow mode (list 3)': "the fuel rod clone's",
-            'burst radius / damage (list 2 / 4)': "Original = Halo 4's (written); Balanced = the 4a rows",
+            'burst radius / core 0.75 / damage / acceleration 3 (list 2 / 4)': "Original = Halo 4's (written); Balanced = the 4a rows",
             'burst AI stun radius 6 / shake radius 6.4 (list 2)': "the ratio's, written",
             'burst flags / lower bound (list 3)': "the rocket explosion's flags (explosion_large, the 4a group); lower bound 40 written",
         },
@@ -758,7 +760,7 @@ PORT = {
             'initial velocity 5 (list 2 suggests 4)': "Halo 4's 5, written; the effect part throws it at 5 as well",
             'danger radius 3 / targeted leading 0 (list 4)': "0 (B6 rule 2) / 0 written",
             "flags' 0 (list 5)": "the fuel rod's robotron steering off, written",
-            'timer 0.6 - 1.0 (list 3)': "written, though B4 found an effect-spawned projectile runs no fuse (measured at boot 1)",
+            'timer 0.6 - 1.0 (list 3)': "written; whether it runs is NOT measured (B4: an effect-spawned projectile runs no fuse): boot 1, 'they move and explode quickly', and the minimum velocity ends a bomblet too",
             'minimum velocity 3 (list 3)': "0.5: a steep throw drops under 3 at the top of its arc and would burst there",
             'air gravity 5 / maximum range 7 (list 3)': 'written',
             'material responses (list 3)': "bounce off the world, never off units, friction 0.1 / 0.1 (--bounce)",
