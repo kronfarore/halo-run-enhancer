@@ -5968,7 +5968,7 @@ class ModifierDatabase:
         return random.choice(available) if available else None
 
     def get_skull_modifier_filtered(self, active_names, blacklist, game=None,
-                                    mission_id=None):
+                                    mission_id=None, added=()):
         """#7: draw a Skull to stand in for a normal negative. A skull is a whole-map
         rule, so the same one twice does nothing extra — already-active skulls are
         excluded. Whether skulls are offered at all is the Other slot's own switch.
@@ -5977,6 +5977,17 @@ class ModifierDatabase:
         on a level that fields that enemy, never once the enemy has vanished from the
         run (vanished_enemies), and Thunderstorm and Downpour exclude each other for the
         same enemy (user, 2026-10-05).
+
+        `added`: the enemy types an Incursion card or a faction skull brought into the
+        run (swapped_in_enemies). From the pick on they fight on every level, so the
+        level fields them whatever its list says, and an Assassins skull for one of them
+        is dealt there too -- as the family's own cards and its Armed cards already are
+        (get_enemy_modifiers, armed_cards), and like those also where a Thunderstorm /
+        Downpour emptied the level's own. The level lists name what a level places by
+        itself, so without this a brought-in enemy never got its skull (The Pillar of
+        Autumn with a Jackal Incursion: 23 Jackal cards, no 'Assassins: Jackal'). Not a
+        Thunderstorm / Downpour: those keep to the level's own list and to what the
+        ladder can move on its map, which is read before any card turns anybody.
 
         A Thunderstorm / Downpour is dealt only where the ladder can move its enemy on
         THIS level (ladder_can_move; review U5 part 3, SK4). "The level lists the enemy"
@@ -5991,6 +6002,7 @@ class ModifierDatabase:
         gone = self.vanished_enemies(active, game, mission_id)
         can = self.ladder_can_move(mission_id) if mission_id else None
         taken = {(self.skull_kind(n), self.skull_enemy(n)) for n in active}
+        brought = set(added or ())
 
         disabled = {str(x).lower() for x in (CONFIG.get('skull_disabled') or ())}
 
@@ -6002,10 +6014,11 @@ class ModifierDatabase:
             enemy = m.get('skull_enemy')
             if not enemy:
                 return True
-            if (here is not None and enemy not in here) or enemy in gone:
-                return False
             kind = str(m.get('skull') or '').lower()
             way = self.LADDER_WAY.get(kind)
+            if not (enemy in brought and not way) and (
+                    (here is not None and enemy not in here) or enemy in gone):
+                return False
             if way and can is not None and enemy not in can[way]:
                 return False
             other = {'thunderstorm': 'downpour', 'downpour': 'thunderstorm'}.get(kind)
@@ -20702,7 +20715,8 @@ class HaloGUI(QMainWindow):
         elif mod_type == 'skull':
             active = self.enhancer._active_negative_names()
             pair['skull_mod'] = self.db.get_skull_modifier_filtered(
-                active, bl, game, mission_id=self.run_state.mission_id)
+                active, bl, game, mission_id=self.run_state.mission_id,
+                added=self._swapped_in())
         show_p1 = self.run_state.current_turn == 'player1'
         show_p2 = self.run_state.current_turn == 'player2'
         self.display_pairs(self.run_state.pairs, show_p1, show_p2)
@@ -21913,7 +21927,8 @@ class RunEnhancer:
                 mod = self.db.get_exhaust_modifier_filtered(active_neg, bl, game)
             elif picked == 'skull':
                 mod = self.db.get_skull_modifier_filtered(active_neg, bl, game,
-                                                          mission_id=mid)
+                                                          mission_id=mid,
+                                                          added=self._swapped_in())
             elif picked == 'ally':
                 mod = self.db.get_wildcard_modifier_filtered(bl, game)
                 # Marine 'Armed' cards ride the Ally pool at the LOWEST priority (user,
@@ -22226,7 +22241,8 @@ class RunEnhancer:
         e = self.skull_round(game, mid)
         if not e or e.get('player') != for_player:
             return None
-        return self.db.get_skull_modifier_filtered(active_neg, bl, game, mission_id=mid)
+        return self.db.get_skull_modifier_filtered(active_neg, bl, game, mission_id=mid,
+                                                   added=self._swapped_in())
 
     def _active_negative_names(self):
         """Names of negatives already active this run — every enemy card, every SKULL still
