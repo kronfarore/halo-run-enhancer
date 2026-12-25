@@ -835,19 +835,41 @@ def species_skill_rule(m, slots, weapon, index):
     return ('species skill (' + '; '.join(notes) + ')') if notes else None
 
 
+H1_WEAP_TRIGGERS, H1_TRIGGER_RPS_UPPER = 0x4FC, 0x8      # weap Triggers; Rounds Per Second, upper
+
+
+def weapon_own_rate(m, weapon):
+    """A Halo 1 weapon's own held cadence in rounds a second -- its first trigger's Rounds
+    Per Second (upper) -- or None (no trigger, no rate). Halo 1 triggers have neither a
+    Shots Per Fire nor a Fire Recovery Time: the trigger's rate is the cadence."""
+    t = dict(m.find_tags('weap', weapon)).get(weapon)
+    if t is None:
+        return None
+    count, ptr = struct.unpack_from('<iI', m.data, t + H1_WEAP_TRIGGERS)
+    if count <= 0 or count > 8:
+        return None
+    rps = struct.unpack_from('<f', m.data, ptr - m.magic + H1_TRIGGER_RPS_UPPER)[0]
+    return rps if rps > 0 else None
+
+
 def grunt_rate_rule(m, bases, unit, weapon, game=GAME):
     """Halve the filled slots' Rate Of Fire for a Grunt with a two-handed weapon.
 
-    A stored 0 is NOT multiplied: it means what halo.json's `zero_is` says for the game
-    (halo_map.zero_is_for). Where the field has one (Reach / Halo 4: 1.0, the engine
-    default the 0 stands in for) the rule writes zero_is x 0.5, a finite rate; where it
-    has none (Halo 1: 'zero = continuously held down', the actv tooltip -- the Sniper
-    Rifle and Sentinel Beam donors) the 0 is literal, the rule does not apply and the
-    note says so. User decision 2026-11-06 (review U3 B5)."""
+    A stored 0 is the HELD trigger -- the weapon's own full rate (the actv tooltip: 'zero =
+    continuously held down'; seen in game, reports/u5_ingame_tests.md, test 2: on an
+    automatic a 0 fires the weapon's own rate, a number that many pulls a second). So a 0
+    is halved like any other rate: the slot gets HALF THE WEAPON'S OWN rate, read from its
+    first trigger. Until 2026-12-25 a 0 was left alone in Halo 1 ('the rule does not
+    apply': user decision 2026-11-06, review U3 B5), which gave exactly the Grunts with
+    the Sniper Rifle and Sentinel Beam donors the full rate; the user lifted that
+    exception on 2026-12-23 ("This might still be grounded on old information").
+    Where halo.json gives the field a `zero_is` for the game (halo_map.zero_is_for) that
+    stands, as before; Halo 1 has none."""
     if enemy_of_unit(unit) != 'Grunt' or hands(weapon) != 'two':
         return None
     import halo_map as hm
     default = hm.zero_is_for(game, 'Rate Of Fire')
+    own = None
     notes = []
     for b in bases:
         v = struct.unpack_from('<f', m.data, b + RATE_OF_FIRE)[0]
@@ -858,7 +880,14 @@ def grunt_rate_rule(m, bases, unit, weapon, game=GAME):
             struct.pack_into('<f', m.data, b + RATE_OF_FIRE, default * GRUNT_TWO_HANDED_RATE)
             notes.append('two-handed: Grunt rate default %g x%g' % (default, GRUNT_TWO_HANDED_RATE))
         else:
-            notes.append('continuous fire (rate 0): Grunt rate rule n/a')
+            own = own if own is not None else (weapon_own_rate(m, weapon) or 0.0)
+            if own:
+                struct.pack_into('<f', m.data, b + RATE_OF_FIRE, own * GRUNT_TWO_HANDED_RATE)
+                notes.append("two-handed: Grunt rate held (0) -> the weapon's own %g x%g"
+                             % (own, GRUNT_TWO_HANDED_RATE))
+            else:
+                notes.append('continuous fire (rate 0) and the weapon has no rate of its own: '
+                             'Grunt rate rule n/a')
     return '; '.join(sorted(set(notes)))
 
 
