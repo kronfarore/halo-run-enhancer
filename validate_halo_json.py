@@ -93,6 +93,11 @@ ladder_idle = []
 # level's list is wider than the level, the skull has nobody to reach. Counted, shown
 # with --all, not a problem.
 camo_idle = []
+# Rule 23's second list: a level of Halo 3 or a later game that lists an enemy none of its
+# squads names. In Halo 1 and Halo 2 that answer is a problem; in the later games a squad
+# is fire-teams and cells, and the same answer is listed here until it has been confirmed
+# level by level. Counted, shown with --all, not a problem.
+list_unfielded = []
 
 
 def report(msg, quiet=False):
@@ -1141,14 +1146,15 @@ def check_layout():
                         + (f' ({child}\'s label: [{there[0]}])' if there else f' ({child}\'s plugin names nothing there)'))
 
 
-_human_parts = {}
+_family_parts = {}
 
 
-def human_family_tags(game):
-    """[(class, path)] every char / actv tag part the Human family's cards name in `game`."""
-    if game not in _human_parts:
+def family_tags(game, family):
+    """[(class, path)] every char / actv tag part the cards of an enemy family name in `game`."""
+    key = (game, family)
+    if key not in _family_parts:
         out = {}
-        fam = ((DB.get('Enemy modifiers') or {}).get('Specific Enemy modifier') or {}).get('Human') or {}
+        fam = ((DB.get('Enemy modifiers') or {}).get('Specific Enemy modifier') or {}).get(family) or {}
         for eff in fam.values():
             if not isinstance(eff, dict) or card_ignored(eff) or game not in declared_games(eff):
                 continue
@@ -1156,8 +1162,26 @@ def human_family_tags(game):
             for cls, path in _tag_parts(tag):
                 if cls in ('char', 'actv'):
                     out[(cls, path)] = None
-        _human_parts[game] = list(out)
-    return _human_parts[game]
+        _family_parts[key] = list(out)
+    return _family_parts[key]
+
+
+def human_family_tags(game):
+    """[(class, path)] every char / actv tag part the Human family's cards name in `game`."""
+    return family_tags(game, 'Human')
+
+
+_squads_of = [None, None]
+
+
+def map_squads(m, game):
+    """enemy_count.squads of the map this pass has open -- the reader the Spawn Count cards
+    use -- read once for the rules that ask (15 and 23). Held by the map object itself, not
+    by its id: the pass opens one map after another and an id is handed out again."""
+    if _squads_of[0] is not m:
+        import enemy_count
+        _squads_of[:] = [m, enemy_count.squads(m, game) or ()]
+    return _squads_of[1]
 
 
 def check_humans(game, mid, m):
@@ -1179,8 +1203,7 @@ def check_humans(game, mid, m):
     using = []
     if names:
         try:
-            import enemy_count
-            for sq in enemy_count.squads(m, game) or ():
+            for sq in map_squads(m, game):
                 hit = [str(c) for c in sq.get('chars') or () if str(c).lower() in names]
                 if hit:
                     using.append(hit[0].rsplit(BS, 1)[-1])
@@ -1201,6 +1224,55 @@ def check_humans(game, mid, m):
                + (' -- under Betrayal the family is dealt there and every pick patches '
                   'nothing; say "humans": false' if not using else
                   ' -- under Betrayal the family is NOT dealt there'))
+
+
+#: Games whose squads name their characters directly (a squad and its starting locations
+#: each hold one palette index): there "no squad names one" is exact, and a problem.
+LIST_EXACT = ('Halo 1', 'Halo 2')
+
+
+def check_lists(game, mid, m):
+    """23. A level's `enemies` list decides which families' cards are dealt there
+    (ModifierDatabase.get_enemy_modifiers; the Armed cards and the per-enemy skulls read
+    it too). It is written by hand, and it has to agree with the level: some squad of its
+    scenario names a character one of the family's cards names in that game -- on any
+    side, placed or not. Where none does, the level never places that enemy and every
+    card dealt for it there changes nobody: Keyes listed Jackals (23 of the 216 cards of
+    its enemy pool) and Uprising Hunters (19 of 213), both with the character on the map
+    and not one squad using it. An enemy that only an Incursion card or a faction skull
+    puts on the level does not belong in the list: its cards come with the pick
+    (ModifierDatabase.swapped_in_enemies). The reader is enemy_count.squads, as for rule
+    15, on the map this pass has open. A problem in Halo 1 and Halo 2 (LIST_EXACT); the
+    same answer in a later game goes to the quiet list."""
+    mission = (DB['Missions'].get(game) or {}).get(mid)
+    if not isinstance(mission, dict):
+        return
+    fielded = None
+    for enemy in mission.get('enemies') or ():
+        parts = family_tags(game, enemy)
+        if not parts:
+            continue            # the family's cards name no character here: not judged by squads
+        names = set()
+        for cls, path in parts:
+            names |= {tp.lower() for tp, _b in m.find_tags(cls, path)}
+        if fielded is None:
+            try:
+                fielded = {str(c).lower() for sq in map_squads(m, game)
+                           for c in sq.get('chars') or ()}
+            except Exception as ex:
+                report(f'{game} {mid}: its squads could not be read ({type(ex).__name__}: {ex}) -- '
+                       f'its "enemies" list is not checked')
+                return
+        if names & fielded:
+            continue
+        line = (f'{game} {mid} ({mission.get("name")}): lists {enemy!r}, but none of its squads '
+                f'names a character of that family ('
+                + (f'{len(names)} such tag(s) on the map' if names else 'no such tag on the map')
+                + ') -- the level never places it and its cards are dealt there for nobody')
+        if game in LIST_EXACT:
+            report(line + f'; take {enemy!r} off the level\'s "enemies"')
+        else:
+            list_unfielded.append(line)
 
 
 _ladder_cards = {}
@@ -1711,6 +1783,7 @@ def check_resolution():
             check_ladder(game, mn, m)       # rule 19
             check_camo(game, mn, m)         # rule 20
             check_twins(game, mn, m)        # rule 21
+            check_lists(game, mn, m)        # rule 23
             hits = {}
 
             def tags_for(cls, path):
@@ -2244,6 +2317,15 @@ if __name__ == '__main__':
         else:
             print(f'({len(camo_idle)} Assassins skull(s) are dealt on a level that lists an '
                   f'enemy no squad fields; --all lists them)')
+    if list_unfielded:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(list_unfielded)} listed enemy(ies) of a Halo 3 or later level '
+                  f'that none of its squads names (not confirmed level by level) -----')
+            for pr in list_unfielded:
+                print(' ', pr)
+        else:
+            print(f'({len(list_unfielded)} listed enemy(ies) of a Halo 3 or later level are named '
+                  f'by none of its squads -- not confirmed level by level; --all lists them)')
     if inert:
         if '--all' in sys.argv:
             print(f'\n----- {len(inert)} inert card(s): the game does not field this '
