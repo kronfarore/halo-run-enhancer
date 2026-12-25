@@ -61,7 +61,7 @@
 			"d20": {
 				"name": "Keyes",
 				"humans": false,
-				"enemies": ["Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Hunter", "Jackal"],
+				"enemies": ["Elite", "Flood Carrier Form", "Flood Combat Form", "Flood Infection Form", "Grunt", "Hunter"],
 				"weapons": ["Pistol", "Assault Rifle", "Plasma Pistol", "Plasma Rifle", "Needler", "Rocket Launcher", "Shotgun", "Sniper Rifle", "Flamethrower"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
@@ -141,7 +141,7 @@
 			"08a": {
 				"name": "Uprising",
 				"humans": false,
-				"enemies": ["Brute", "Bugger", "Elite", "Grunt", "Hunter", "Jackal"],
+				"enemies": ["Brute", "Bugger", "Elite", "Grunt", "Jackal"],
 				"weapons": ["Energy Blade", "Needler", "Plasma Pistol", "Beam Rifle", "Brute Plasma Rifle", "Covenant Carbine", "Plasma Rifle", "Shotgun", "Flak Cannon", "Rocket Launcher", "Brute Shot"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"]
 			},
