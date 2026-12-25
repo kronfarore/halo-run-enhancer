@@ -2135,6 +2135,22 @@ B_SHOTS, B_INSIDE, B_RECOVERY = 3, 6.0, 1.0
 B_SQUAD = 'sq_top_01'
 B_UNWOKEN = ('sc_spawn_bottom', 'sc_spawn_left', 'sc_spawn_right')
 B_APART = 13.0                          # between two stations (they fire within 5 wu), as on the wolf copy
+#: Eighth copy (burst2). The user, 2026-12-25, after the burst copy (a pull is the whole burst; 1 / 2 /
+#: 5 pulls a second gave 6 / 10 / 25 pulls a 6 s volley, the held trigger 3 bursts): 'Can we try
+#: decimal values as well? Maybe they work and give more reasonable steps for Burst Weapons.'
+#: From data the field is a real and every game ships decimals in it, below 1 too: Halo 2 0.75
+#: (Sniper Rifle, Beam Rifle) and 0.5 (Energy Sword); Halo 3 1.5, 2.5, 3.34, 5.5 (the Battle Rifle's
+#: row); ODST 0.25 (Rocket Launcher), 0.5, 4.5; Reach 1.25, 1.5, 2.5, 3.5, 4.25, 4.5, 6.5, 8.5 (none
+#: below 1); Halo 4 0.12, 1.5 (its Battle Rifle), 2.5, 3.5, 4.25. Whether the game counts the
+#: fraction is what a boot says. The same weapon and stations, each colour on its spot of the burst
+#: copy, volleys of 12 s (3 s apart) so that the counts lie further apart:
+#:     blue Minor     1     the yardstick, as on the burst copy: about 12 pulls a volley
+#:     gold General   1.5   about 17 if the fraction counts; 12 like blue = cut off; about 21 = rounded up
+#:     red Officer    2.5   about 27 if it counts; about 21 = cut off; about 31 = rounded up
+#:     white Ultra    0.25  one pull every 4 s (3 a volley) if a number below 1 counts; held bursts
+#:                          (rounds one after another, about 6 a volley) = it is taken as 0
+B2_N = ((R_ELITE, 1.0), (R_GENERAL, 1.5), (R_OFFICER, 2.5), (R_ULTRA, 0.25))
+B2_VOLLEY = (12.0, 12.0, 3.0, 3.0)
 
 
 def _burst_scripts(m, report):
@@ -2160,12 +2176,17 @@ def _burst_scripts(m, report):
     return idx
 
 
-def stage_burst(check=False):
+def stage_burst2(check=False):
+    return stage_burst(check, 'burst2', B2_N, B2_VOLLEY)
+
+
+def stage_burst(check=False, kind='burst', rates=None, volley=None):
     import math
     ew, RT = _reach_modules()
-    src, dst, _live = paths('burst', R_GAME, A_LEVEL)
+    rates, volley = rates or A_N, volley or A_BURST
+    src, dst, _live = paths(kind, R_GAME, A_LEVEL)
     if check:
-        return dst, check_burst(dst)
+        return dst, check_burst(dst, rates)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copyfile(src, dst)
@@ -2190,8 +2211,8 @@ def stage_burst(check=False):
 
     # ---- the ranks: their rows, immortal, no promotion ----
     cplug = F.reg.get('char')
-    for c, rof in A_N:
-        _own_firing_rows(m, ew, c, (B_WEAPON,), rof, rep, burst=A_BURST, keep=(c == R_ELITE))
+    for c, rof in rates:
+        _own_firing_rows(m, ew, c, (B_WEAPON,), rof, rep, burst=volley, keep=(c == R_ELITE))
         for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
             F.put('char', c, f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
     for c in (R_ELITE, R_OFFICER):
@@ -2242,14 +2263,14 @@ def stage_burst(check=False):
     for q in sorted(cand, key=lambda q: math.dist(q[:2], pstart[:2])):
         if all(math.dist(q[:2], s2[:2]) >= B_APART for s2 in spots):
             spots.append(q)
-        if len(spots) == len(A_N):
+        if len(spots) == len(rates):
             break
-    if len(spots) < len(A_N):
+    if len(spots) < len(rates):
         raise SystemExit('only %d spots %g wu apart' % (len(spots), B_APART))
     spots.sort(key=lambda q: (math.atan2(q[1] - pstart[1], q[0] - pstart[0]) - face + math.pi) % (2 * math.pi))
     by_name = {m.resolve_stringid(m.u32(sp + 0xC)): sp for sp in m.follow_all(squads[B_SQUAD], [ew.SP], [ew.SP_ES], 'all')}
     stations = []
-    for j, ((c, rof), (x, y, z)) in enumerate(zip(A_N, spots)):
+    for j, ((c, rof), (x, y, z)) in enumerate(zip(rates, spots)):
         sp = by_name['esc0_%02d' % (j + 1)]
         struct.pack_into('<fff', m.data, sp + 0x14, x, y, z)
         struct.pack_into('<fff', m.data, sp + 0x24, math.atan2(pstart[1] - y, pstart[0] - x), 0.0, 0.0)
@@ -2277,13 +2298,13 @@ def stage_burst(check=False):
         print('   station ' + st)
     for a in aid:
         print('   aid: ' + a)
-    chk = check_burst(dst)
-    log({'event': 'staged', 'kind': 'burst', 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
+    chk = check_burst(dst, rates)
+    log({'event': 'staged', 'kind': kind, 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
          'writes': rep, 'stations': stations, 'emptied': emptied, 'aids': aid, 'read_back': chk})
     return dst, chk
 
 
-def check_burst(dst):
+def check_burst(dst, rates=None):
     import math
     import hud_titles as ht
     ew, RT = _reach_modules()
@@ -2324,7 +2345,7 @@ def check_burst(dst):
                     m.resolve_stringid(m.u32(sp + 0x5C)), _i16(m, sp + 0x60), math.dist(pos[:2], pstart[:2]) * 3.048,
                     abs(rel), 'left' if rel > 0 else 'right')
     out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
-    for c, _n in A_N:
+    for c, _n in rates or A_N:
         for e in m.follow_all(tag(m, 'char', c), [ew.GEN_FPP], [0x1C], 'all'):
             if _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC))) == _leaf(B_WEAPON):
                 els = m.follow_all(e, [0x10], [0x40], 'all')
@@ -3685,7 +3706,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'walk2': (stage_walk2, 'Halo: Reach, Lone Wolf, sixth copy: the same lead time under three Deviation Angles, and one rifle at 2.0'),
          'camo2f': (stage_camo2f, 'Halo 2, Gravemind, sixth copy: camo2e with the model flag on the Infection Form'),
          'camo2g': (stage_camo2g, 'Halo 2, Gravemind, seventh copy: camo2f with the Brute model flagged too and the Hyper-Stealth look made stronger'),
-         'burst': (stage_burst, 'Halo: Reach, Lone Wolf, seventh copy: Rate Of Fire on a burst weapon, four stations')}
+         'burst': (stage_burst, 'Halo: Reach, Lone Wolf, seventh copy: Rate Of Fire on a burst weapon, four stations'),
+         'burst2': (stage_burst2, 'Halo: Reach, Lone Wolf, eighth copy: decimal Rate Of Fire numbers (0.25, 1, 1.5, 2.5) on the burst weapon')}
 
 
 def observe(argv):
