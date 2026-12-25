@@ -5673,9 +5673,8 @@ class ModifierDatabase:
         how = ('a variant carrying the %s: an existing one, or an enhancer variant slot '
                'taught it (firing copied from the most similar enemy in the game that '
                'carries it). Grunts fire a two-handed weapon at half the donor\'s Rate Of '
-               'Fire; a donor rate of 0 is read through halo.json\'s zero_is per game -- '
-               'none in Halo 1 (0 = trigger held: Sniper Rifle, Sentinel Beam keep it, the '
-               'rule does not apply), 1.0 in Reach / Halo 4 (0 = the default -> 0.5)'
+               'Fire; a donor rate of 0 is the held trigger, the weapon\'s own rate, and '
+               'the Grunt gets half of that (Sniper Rifle: 2 a second -> 1)'
                % weapon_name) if game == 'Halo 1' else (
                'the %s: their squads\' units are handed it (every unit of the type, '
                'dropship and vehicle squads too), their animation graphs taught its class, '
