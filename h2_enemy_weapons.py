@@ -160,7 +160,14 @@ def palette(m, hp, base):
 
 def weapon_info(m, hp, weapon):
     """{'class', 'name', 'dual', 'rate', 'class_sid'} of a weapon tag in the map, or None. `rate` =
-    the first barrel's rounds per second (upper), else 1 / its fire recovery time."""
+    the weapon's own held cadence in TRIGGER PULLS a second, the unit an enemy's Rate Of Fire
+    counts in (seen in game, reports/u5_ingame_tests.md: a number is that many pulls, and on
+    a burst weapon each pull is the whole burst): the first barrel's rounds per second
+    (upper) on an automatic, 1 / its fire recovery time on a weapon that fires one round a
+    pull, and on a BURST weapon (Shots Per Fire above 1) the bursts a second,
+    1 / (Shots Per Fire / Rounds Per Second + Fire Recovery Time). Rounds Per Second on a
+    burst weapon is the spacing INSIDE the burst: the Battle Rifle read as 15, so the Armed
+    Grunt "half rate" was 7.5 pulls = about 22 rounds a second against 6.5 held."""
     t = dict(m.find_tags('weap', weapon)).get(weapon)
     if t is None:
         return None
@@ -170,7 +177,11 @@ def weapon_info(m, hp, weapon):
     if br:
         rps = struct.unpack_from('<f', m.data, br[0] + 0x8)[0]
         rec = struct.unpack_from('<f', m.data, br[0] + 0x20)[0]
-        rate = rps if rps > 0 else (1.0 / rec if rec > 0 else None)
+        spf = struct.unpack_from('<h', m.data, br[0] + 0x1E)[0]         # Shots Per Fire, upper
+        if spf > 1 and rps > 0:
+            rate = 1.0 / (spf / rps + max(rec, 0.0))
+        else:
+            rate = rps if rps > 0 else (1.0 / rec if rec > 0 else None)
     sid = m.u32(t + WEAP_CLASS)
     return {'class': m.resolve_stringid(sid), 'class_sid': sid,
             'name': m.resolve_stringid(m.u32(t + WEAP_CLASS + 4)),
