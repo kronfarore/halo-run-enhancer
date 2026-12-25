@@ -2078,7 +2078,8 @@
 					"tag": { "Halo 1": "proj weapons\\plasma pistol\\bolt", "Halo 2": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_bolt", "Halo 3": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_bolt", "Halo Reach": "proj objects\\weapons\\pistol\\plasma_pistol\\projectiles\\plasma_pistol_bolt", "Halo 4": "proj objects\\weapons\\pistol\\storm_plasma_pistol\\projectiles\\storm_plasma_pistol_bolt" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "inverse_step": "=0.322", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
+						{ "step": "+0.5", "inverse_step": "=0.334", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -2511,7 +2512,8 @@
 					"tag": {"Halo 1": "proj weapons\\plasma rifle\\bolt", "Halo 2": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "Halo 3": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt", "Halo Reach": "proj objects\\weapons\\rifle\\plasma_rifle\\projectiles\\plasma_rifle_bolt"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "inverse_step": "=0.24", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -3629,7 +3631,8 @@
 					"tag": {"Halo 1": "proj weapons\\rocket launcher\\rocket", "Halo 2": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "Halo 3": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket", "Halo Reach": "proj objects\\weapons\\support_high\\rocket_launcher\\projectiles\\rocket_launcher_rocket", "Halo 4": "proj objects\\weapons\\support_high\\storm_rocket_launcher\\projectiles\\storm_rocket_launcher_rocket"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1.562, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Radius": {
@@ -5141,7 +5144,7 @@
 					"game": ["Halo 3"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.938, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -6107,7 +6110,8 @@
 					"game": ["Halo 3", "Halo 4"],
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1.667, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1.282, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -7961,7 +7965,7 @@
 					"tag": "proj objects\\weapons\\rifle\\spike_rifle\\projectiles\\spike_shard\\spike_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "inverse_step": "=0.24", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -8844,7 +8848,7 @@
 					"tag": "proj objects\\weapons\\turret\\flamethrower\\projectiles\\flamethrower_stream",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.417, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -9532,7 +9536,8 @@
 					"tag": {"Halo 3": "proj objects\\weapons\\turret\\plasma_cannon\\projectiles\\plasma_cannon_bolt", "Halo Reach": "proj objects\\vehicles\\covenant\\turrets\\plasma_turret\\weapon\\plasma_turret\\projectiles\\plasma_turret_bolt", "Halo 4": "proj objects\\vehicles\\covenant\\turrets\\plasma_turret\\weapon\\plasma_turret_mounted\\projectiles\\plasma_turret_bolt"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.6, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.5, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -10261,7 +10266,8 @@
 					"tag": { "default": "proj objects\\weapons\\rifle\\concussion_rifle\\projectiles\\concussion_rifle_grenade", "Halo 4": "proj objects\\weapons\\rifle\\storm_concussion_rifle\\projectiles\\storm_concussion_rifle_grenade" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.938, "games": ["Halo Reach"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.857, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -11460,7 +11466,7 @@
 					"tag": "proj objects\\weapons\\rifle\\grenade_launcher\\projectiles\\grenade_launcher_grenade",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1.2, "games": ["Halo Reach"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -12758,7 +12764,7 @@
 					"tag": "proj objects\\weapons\\rifle\\plasma_repeater\\projectiles\\plasma_repeater_bolt",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "inverse_step": "=0.214", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo Reach"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -13278,7 +13284,7 @@
 					"tag": "proj objects\\weapons\\rifle\\storm_assault_carbine\\projectiles\\storm_assault_carbine_bolt",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "inverse_step": "=0.15", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Bullet Damage": {
@@ -14080,13 +14086,14 @@
 				},
 				"Projectile Lead Time": {
 					"requires_slow": {"Halo 4": 75.0},
+					"ignore": "yes",
 					"desc": "Autoaim Leading Maximum Lead Time",
-					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.",
+					"debug_desc": "`Maximum Range` and the velocity pair are the shot's reach and speed. The four damage-range fields are one row: Air and Water Damage Range are the same question asked of two media, and splitting them only invites setting them inconsistently.\n\nGRAVITY. A second row appears wherever the projectile sets `Air Gravity Scale`. That matters most for the weapons which set it and NO air damage range at all -- measured, exactly the arcing launchers: Brute Shot (Halo 2 and 3), and Reach's Concussion Rifle, Grenade Launcher and Plasma Launcher. Their shot is a lobbed grenade whose flight gravity governs rather than a range falloff, so a Damage Range row alone would have given them a card that does nothing. Some ordinary weapons set air gravity too (Halo 1's pistol and shotgun at 1.0, Reach's magnum at 0.005) and get the row as well. Lower gravity flattens the arc and throws further.\n\nHELD OUT 2026-12-25 (Projectile Lead Time): the field is the PLAYER's cap on the autoaim lead, and the shot leads by its flight time at most. This shard ships 0.2 and needs 0.093 s to the edge of the weapon's autoaim range (7 wu at 75 wu/s), so raising the cap changes nothing.",
 					"game": ["Halo 4"],
 					"tag": "proj objects\\weapons\\rifle\\storm_spread_gun\\projectiles\\storm_spread_gun_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -14735,7 +14742,7 @@
 					"tag": "proj objects\\weapons\\rifle\\storm_forerunner_smg\\projectiles\\storm_forerunner_smg_shard",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "inverse_step": "=0.125", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -15859,7 +15866,7 @@
 					"tag": "proj objects\\weapons\\pistol\\storm_sticky_detonator\\projectiles\\storm_sticky_detonator_grenade_pve",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.625, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {

@@ -2002,6 +2002,80 @@ def check_slow():
                    f'(halo_enhancer.SLOW_SPEED_STEP)')
 
 
+def check_lead():
+    """22. Projectile Lead Time against what the game reads (seen in game, U5 test 6): the
+    field is the PLAYER's cap on the autoaim lead, and an autoaimed shot leads by its
+    flight time at most. So nothing changes above the flight time to the edge of the
+    weapon's autoaim range -- Autoaim Range / the projectile's speed, both read on the
+    baselines. For every offered card that passes the speed gate:
+      * a card that steps the cap UP must ship below that flight time (else every pick
+        is dead), and its ceiling must not lie above it (else the last picks are);
+      * a card that is offered only as the inverted half must land BELOW it with its
+        `inverse_step` (else the one pick it gets changes nothing)."""
+    cards = [(label, eff, w) for label, eff, w in iter_effects()
+             if w and isinstance(eff, dict) and isinstance(eff.get('requires_slow'), dict)
+             and not card_ignored(eff)]
+    if not cards or _APP is None:
+        return
+    opened = {}
+
+    def first(g, cls, path):
+        if g not in opened:
+            opened[g] = []
+            for _mn, fn in map_paths(g):
+                try:
+                    opened[g].append(hp.open_map(fn, g, readonly=True))
+                except Exception:
+                    pass
+        for m in opened[g]:
+            for part in path.split(' & '):
+                hit = m.find_tags(cls, part.strip())
+                if hit:
+                    return m, hit[0][1]
+        return None, None
+    limits = he.SLOW_PROJECTILE_BELOW
+    for label, eff, w in cards:
+        for g in declared_games(eff):
+            speed = eff['requires_slow'].get(g)
+            if speed is None or g not in limits or speed >= limits[g] or g not in MAPS:
+                continue
+            tag = resolve_gamed(eff.get('tag'), g)
+            wtag = _APP.weap_tag_for(w, g)
+            if not (isinstance(tag, str) and isinstance(wtag, str)):
+                continue
+            pm, pb = first(g, *hm.split_tag(tag))
+            wm, wb = first(g, *hm.split_tag(wtag))
+            if pm is None or wm is None:
+                continue
+            lead = pm.read_tag_field(pb, 'Autoaim Leading Maximum Lead Time', plugin(g, 'proj'))
+            wp = plugin(g, 'weap')
+            rng = wm.read_tag_field(wb, 'Autoaim Range', wp)
+            if g == 'Halo 4':                   # the live copy is per aim-assist mode there
+                rng = wm.read_tag_field(wb, 'Autoaim Range', wp, 'Aim Assist Modes', 0) or rng
+            row = next((t for t in resolve_gamed(eff.get('targets'), g) or ()
+                        if isinstance(t, dict) and row_applies(t, g)
+                        and t.get('field') == 'Autoaim Leading Maximum Lead Time'), None)
+            if lead is None or not rng or row is None:
+                continue
+            flight = rng / speed
+            only_inv = g in (he.ModifierDatabase._parse_games(eff.get('inverted_only')) or ())
+            what = (f'{label} [{g}]: the shot needs {flight:.3f} s to the edge of the autoaim '
+                    f'range ({rng:g} wu at {speed:g} wu/s) and ships a lead cap of {lead:g}')
+            if only_inv:
+                inv = hm.parse_operator(str(row.get('inverse_step') or ''))
+                if not inv or inv[0] != 'set' or not inv[1] < flight:
+                    report(f'{what} -- the card is the inverted half only, and its inverse_step '
+                           f'{row.get("inverse_step")!r} does not set the cap below that: the '
+                           f'pick changes nothing')
+            elif lead >= flight - 1e-6:
+                report(f'{what} -- raising the cap changes nothing; gate the card out')
+            elif row.get('max') is not None and float(row['max']) > flight + 1e-3 \
+                    and float(row['max']) - 0.5 >= flight - 1e-3:
+                report(f'{what} -- the ceiling {row["max"]:g} lies a whole step above it: '
+                       f'the last pick is dead')
+    opened.clear()
+
+
 def check_functions():
     """18. A `function_output` row scales the output of one of the tag's own object
     functions (halo_patch.function_outputs), which no plugin field names. Reported: a
@@ -2094,6 +2168,7 @@ if __name__ == '__main__':
         print(f'inherited layout checks: {len(problems) - n_before} problem(s)')
         check_resolution()
         check_slow()
+        check_lead()
         check_functions()
     else:
         print(f'  (skipping resolution checks — plugins not found at {PLUGINS})')
