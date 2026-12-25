@@ -1325,6 +1325,30 @@ def check_camo(game, mid, m):
                 report(line)
 
 
+def check_twins(game, mid, m):
+    """21. A weapon's ramp and a character's recharge are stored as a time and as the
+    runtime rate the tools precompute from it, and the engine reads the rate (seen in game,
+    U5 tests 1 and 9). The patcher keeps the rate in step after the card ops by a fixed
+    relation (halo_patch._RUNTIME_TWINS: 1 / time, Halo 1's ramp per tick, one value where
+    the time is 0). That is only right while the relation is EXACT on what ships: on a
+    baseline where an element's rate is anything else, the pass would rewrite a value no
+    card touched. So every element of every baseline is read; a miss is a problem (a new
+    game build, a kit that does not compute the runtime fields, a wrong table row)."""
+    try:
+        off = hp.runtime_twins_off(m, game, lambda cls: plugin(game, cls))
+    except Exception as ex:
+        report(f'{game} {mid}: the runtime rates could not be read ({type(ex).__name__}: {ex})')
+        return
+    by = {}
+    for twin, name, _at, t, r, want in off:
+        by.setdefault((twin[0], twin[2], twin[3]), []).append((name.rsplit(BS, 1)[-1], t, r, want))
+    for (cls, tf, rf), hits in sorted(by.items()):
+        ex = '; '.join('%s: %s %g, rate %g, expected %g' % (n, tf, t, r, w) for n, t, r, w in hits[:3])
+        report(f'{game} {mid}: {len(hits)} {cls} element(s) ship a {rf!r} that is not what '
+               f'halo_patch._RUNTIME_TWINS gives for their {tf!r} -- the patcher would rewrite '
+               f'them on every patch ({ex})')
+
+
 def _check_placed(label, game, field, t, quiet):
     """A `placed` target (the inverted Stable Grenades, Halo 1 / 2) is a bit on the
     pickup's scnr Equipment PLACEMENTS, written by halo_patch._apply_placed_flag from
@@ -1686,6 +1710,7 @@ def check_resolution():
             check_humans(game, mn, m)       # rule 15
             check_ladder(game, mn, m)       # rule 19
             check_camo(game, mn, m)         # rule 20
+            check_twins(game, mn, m)        # rule 21
             hits = {}
 
             def tags_for(cls, path):

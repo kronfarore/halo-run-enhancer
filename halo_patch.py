@@ -1109,6 +1109,89 @@ def scale_function_output(m, game, cls, path, plugin, name, oper, val, cmin=None
     return out
 
 
+# RUNTIME TWINS. A weapon's fire-rate ramp and a character's recharge are stored twice: the
+# TIME the editor shows, and a RATE the tools precompute from it when the tag is built --
+# and the engine reads the rate. Seen in game (Reach, reports/u5_ingame_tests.md, tests 1
+# and 9): a weapon with only the rate changed ramped differently and one with only the
+# time changed did not; a shield with the time x100 recharged as before and one with the
+# velocity / 100 did not recharge. So a card that steps the time alone -- the thirteen
+# Ramp Up cards, the Shield and Body Recharge Time cards -- changed nothing.
+# The relation is exact on every shipped tag of every baseline (the validator's rule 21
+# reads them all): rate = 1 / time, Halo 1's ramp per tick (1 / (30 x time)), and one
+# fixed value where the time is 0. After the card ops the patcher therefore brings every
+# rate back in step with its time (sync_runtime_twins): whichever of the two a game
+# reads, both say the same, and no card needs a row for it. Halo 1's rows are here for
+# the validator; its patch-time pass is the older sync_h1_trigger_rates.
+#   class, block {game: name; None = every other game}, time field, rate field,
+#   the rate where the time is 0 {game: value}, ticks a second the rate counts in {game: n}
+_RUNTIME_TWINS = (
+    ('weap', {'Halo 1': 'Triggers', None: 'Barrels'}, 'Acceleration Time',
+     'Rate Of Fire Acceleration Rate', {'Halo 1': 1.0, 'Halo 2': 1000.0, None: 30.0}, {'Halo 1': 30.0}),
+    ('weap', {'Halo 1': 'Triggers', None: 'Barrels'}, 'Deceleration Time',
+     'Rate Of Fire Deceleration Rate', {'Halo 1': 1.0, 'Halo 2': 1000.0, None: 30.0}, {'Halo 1': 30.0}),
+    ('char', {None: 'Vitality Properties'}, 'Body Recharge Time',
+     'Runtime Body Recharge Velocity', {None: 0.0}, {}),
+    ('char', {None: 'Vitality Properties'}, 'Shield Recharge Time',
+     'Runtime Shield Recharge Velocity', {None: 1000.0}, {}),
+)
+
+
+def runtime_twin_rate(game, twin, t):
+    """The rate the tools store beside a time of `t` (one row of _RUNTIME_TWINS)."""
+    _cls, _blk, _tf, _rf, zero, ticks = twin
+    if t <= 0:
+        return float(zero.get(game, zero.get(None)))
+    return 1.0 / (float(ticks.get(game, 1.0)) * t)
+
+
+def runtime_twins_off(m, game, plugin_for):
+    """Every element whose runtime rate is NOT what its time gives: [(twin row, tag name,
+    address of the rate, time, stored rate, the rate it should be)]. Read-only.
+    `plugin_for(cls)` -> the class's plugin or None. On a shipped map the list is empty;
+    after the card ops it holds exactly the elements whose time a card has moved."""
+    game = str(game).strip()
+    out = []
+    for twin in _RUNTIME_TWINS:
+        cls, blk, tf, rf, _zero, _ticks = twin
+        plug = plugin_for(cls)
+        if plug is None:
+            continue
+        block = blk.get(game, blk.get(None))
+        ft, fr = plug.find(tf, block), plug.find(rf, block)
+        if not ft or not fr or ft['block_offsets'] != fr['block_offsets'] \
+                or ft['type'] not in hm.FLOAT_TYPES or fr['type'] not in hm.FLOAT_TYPES:
+            continue                    # this game's plugin has no such pair (Halo 1 char)
+        spec = ['all'] * len(ft['block_offsets'])
+        for name, base in m.find_tags(cls, '*'):
+            for leaf in m.follow_all(base, ft['block_offsets'], ft.get('block_sizes'), spec):
+                t = struct.unpack_from('<f', m.data, leaf + ft['offset'])[0]
+                r = struct.unpack_from('<f', m.data, leaf + fr['offset'])[0]
+                want = runtime_twin_rate(game, twin, t)
+                if abs(r - want) > 1e-3 * max(1.0, abs(want)):
+                    out.append((twin, name, leaf + fr['offset'], t, r, want))
+    return out
+
+
+def sync_runtime_twins(m, game, registry):
+    """After the card ops: write every runtime rate its time now gives (see _RUNTIME_TWINS).
+    One result row per tag and rate field."""
+    rows, seen = {}, set()
+    for twin, name, at, t, r, want in runtime_twins_off(m, game, registry.get):
+        if at in seen:                  # two tags can share one block
+            continue
+        seen.add(at)
+        struct.pack_into('<f', m.data, at, want)
+        key = (twin[0], name, twin[3])
+        row = rows.get(key)
+        if row is None:
+            rows[key] = {'effect': 'Runtime rate', 'tag': '%s %s' % (twin[0], name),
+                         'field': twin[3], 'ok': True, 'derived': True, 'old': r, 'new': want,
+                         'detail': 'follows %s %s' % (twin[2], _fmt_num(t))}
+        else:
+            row['elements'] = row.get('elements', 1) + 1
+    return list(rows.values())
+
+
 def _apply_derived(m, cls, path, effect_name, op, plugin):
     """Write a derived field (the sum of its source fields' CURRENT values) into every
     tag matching (cls, path), through the parser's own per-tag read and write: every
@@ -12515,6 +12598,12 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         results.extend(_fix_h2_fuel_rod_group(m, game))
     # The Halo 2 SAW port's bullet onto the AR's damage group (always; see the helper).
     results.extend(_fix_h2_saw_group(m, game))
+    # A ramp or recharge TIME a card (or a port's balance) has moved takes its runtime
+    # rate along: the engine reads the rate (see _RUNTIME_TWINS). After every value op.
+    # Halo 1 has had this for its triggers since the Plasma Repeater port
+    # (sync_h1_trigger_rates, below, which also covers the error ramp).
+    if str(game).strip() != 'Halo 1':
+        results.extend(sync_runtime_twins(m, game, registry))
     if 'famine' in _skull_names:
         # Famine's placed-weapon half: after the card ops (a Magazine card sets the
         # default it halves) and BEFORE the tool appends its own marker weapons below.
