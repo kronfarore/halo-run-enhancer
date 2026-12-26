@@ -21509,6 +21509,10 @@ class HaloGUI(QMainWindow):
                                     f"Selection saved to:\n{file_path}{mag_line}")
 
     # ---- Map patching (feature a) ----
+    #: what _resynth_for_game leaves on a card it rebuilds: the run-time marks (the
+    #: `_skull_*` ones pass by their underscore)
+    _RESYNTH_KEEPS = ('selected_by', 'count', 'bane')
+
     def _resynth_for_game(self, mod, game):
         """Rebuild a GENERATED card (Map Presence for a weapon or a piece of equipment,
         Armed) for `game`, in place. True when it was rebuilt.
@@ -21521,7 +21525,12 @@ class HaloGUI(QMainWindow):
         cards. Rebuilt only where the card means something: the game has the weapon /
         equipment, and for Armed its Armed cards are on and the species can hold
         weapons there. Otherwise the card keeps its old stamp and is dropped as
-        before. The pick count lives in the round, so it carries over unchanged."""
+        before. The run-time marks a card carries beside its definition are KEPT
+        (_RESYNTH_KEEPS): who picked it, its count, and that it is a Bane. `bane` was
+        not in that list, and on_patch_map calls this on every generated card, also in
+        the game the card was drafted in -- so a Bane that was an Armed card was patched
+        as ONE pick instead of three (a 10 % weapon share where the card said 30 %) and
+        was never offered for blacklisting, without a word (review R2b, B1)."""
         if not isinstance(mod, dict) or not mod.get('synth') or not game:
             return False
         ts = [t for t in (mod.get('targets') or []) if isinstance(t, dict)]
@@ -21551,8 +21560,7 @@ class HaloGUI(QMainWindow):
         if not fresh:
             return False
         for k in list(mod.keys()):
-            if k not in fresh and not k.startswith('_') and k not in (
-                    'selected_by', 'count'):
+            if k not in fresh and not k.startswith('_') and k not in self._RESYNTH_KEEPS:
                 mod.pop(k, None)
         mod.update(copy.deepcopy(fresh))
         mod.pop('_game_excluded', None)
