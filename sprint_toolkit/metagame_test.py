@@ -37,6 +37,7 @@ sys.path.insert(0, _TOOL)
 sys.path.insert(0, _HERE)
 
 import death_penalty as dp                                          # noqa: E402
+import mcc_textfile                                                 # noqa: E402
 import score_live                                                   # noqa: E402
 import scoredb_patch                                                # noqa: E402
 
@@ -73,8 +74,7 @@ def set_marines(path, score):
     if not os.path.exists(snap):
         import shutil
         shutil.copy2(path, snap)
-    with open(path, encoding='utf-8') as f:
-        cur = f.read()
+    cur = mcc_textfile.read_text(path)              # with its line endings, as it stands
     n = [0]
 
     def sub(m):
@@ -83,8 +83,10 @@ def set_marines(path, score):
 
     out = re.sub(r'(type="_campaign_metagame_bucket_type_marine"[^/]*?)score="[^"]*"',
                  sub, cur)
-    with open(path, 'w', encoding='utf-8', newline='') as f:
-        f.write(out)
+    # On record like every other write of this file (review U8, T2): the patcher takes a
+    # file that is neither its stock copy nor a recorded write for one replaced from outside,
+    # and these positive Marine rows are no stock file -- every later patch would refuse.
+    mcc_textfile.write_recorded(path, scoredb_patch.backup_path(path), out)
     return n[0]
 
 
@@ -93,8 +95,11 @@ def unset_marines(path):
     snap = path + SNAPSHOT_SUFFIX
     if not os.path.exists(snap):
         return False
-    import shutil
-    shutil.copy2(snap, path)
+    bak = scoredb_patch.backup_path(path)
+    if os.path.exists(bak):
+        mcc_textfile.copy_recorded(snap, path, bak)
+    else:
+        mcc_textfile.copy_atomic(snap, path)
     os.remove(snap)
     return True
 

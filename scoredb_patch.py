@@ -705,8 +705,7 @@ def apply(scoredb, multipliers, cap=None, dry_run=False, notes=None):
         base = read_baseline(scoredb, notes)
     patched, changed = scale_xml(base, multipliers, cap)
     if not dry_run:
-        mcc_textfile.write_text_atomic(scoredb, patched)
-        mcc_textfile.record_write(scoredb, backup_path(scoredb))
+        mcc_textfile.write_recorded(scoredb, backup_path(scoredb), patched)
     return changed, patched
 
 
@@ -719,8 +718,7 @@ def restore(scoredb):
         return False
     if mcc_textfile.guard(scoredb, bak, _skeleton, is_pristine, 'scoredb.xml') == 'refreshed':
         return 'refreshed'
-    mcc_textfile.copy_atomic(bak, scoredb)
-    mcc_textfile.record_write(scoredb, bak)
+    mcc_textfile.copy_recorded(bak, scoredb, bak)
     return 'restored'
 
 
@@ -781,7 +779,8 @@ def _set_sign(scoredb, row, positive, notes=None):
 
     out = row.sub(sub, text)
     if n[0]:
-        mcc_textfile.write_text_atomic(scoredb, out)
         if os.path.exists(backup_path(scoredb)):
-            mcc_textfile.record_write(scoredb, backup_path(scoredb))
+            mcc_textfile.write_recorded(scoredb, backup_path(scoredb), out)
+        else:
+            mcc_textfile.write_text_atomic(scoredb, out)      # no stock copy, so no record
     return n[0]

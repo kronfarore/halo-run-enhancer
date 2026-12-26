@@ -158,8 +158,8 @@ def apply(path, game, mission_name, factor, dry_run=False, notes=None):
     span = chapter_span(base, game, mission_name)
     if span is None:
         if not dry_run:
-            mcc_textfile.write_text_atomic(path, base)   # any earlier mission's edit goes away
-            mcc_textfile.record_write(path, backup_path(path))
+            # any earlier mission's edit goes away
+            mcc_textfile.write_recorded(path, backup_path(path), base)
         return None
     chunk = base[span[0]:span[1]]
     old, new = {}, {}
@@ -171,8 +171,8 @@ def apply(path, game, mission_name, factor, dry_run=False, notes=None):
         return '%s="%d"' % (m.group(1), new[m.group(1)])
     chunk = re.sub(r'\b(%s)="(\d+(?:\.\d+)?)"' % '|'.join(TIME_ATTRS), scale, chunk)
     if not dry_run:
-        mcc_textfile.write_text_atomic(path, base[:span[0]] + chunk + base[span[1]:])
-        mcc_textfile.record_write(path, backup_path(path))
+        mcc_textfile.write_recorded(path, backup_path(path),
+                                    base[:span[0]] + chunk + base[span[1]:])
         title = re.search(r'\btitle="([^"]+)"', chunk)
         if title and all(k in new for k in TIME_ATTRS):
             _remember(path, title.group(1), tuple(float(new[k]) for k in TIME_ATTRS))
@@ -188,6 +188,5 @@ def restore(path):
         return False
     if mcc_textfile.guard(path, bak, _skeleton, None, 'careerdb.xml') == 'refreshed':
         return 'refreshed'
-    mcc_textfile.copy_atomic(bak, path)
-    mcc_textfile.record_write(path, bak)
+    mcc_textfile.copy_recorded(bak, path, bak)
     return 'restored'

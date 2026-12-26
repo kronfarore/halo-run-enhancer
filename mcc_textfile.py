@@ -19,7 +19,7 @@ importable without the GUI.
 THE STOCK COPY IS NOT TRUSTED FOREVER (review U4 C1). Beside each `<file>.bak` sits
 `<file>.bak.meta`: the sha256 of the .bak and of the bytes this tool last wrote into the live
 file. `guard()` runs at the start of every write and restore: a live file equal to the .bak is
-stock, one equal to the last write (or, before the record existed, one that differs from the
+stock, one equal to the last write (or, without a reliable record, one that differs from the
 .bak in values only -- `skeleton`) is ours; anything else was replaced from outside -- an MCC
 update that shipped a new file, a Steam verify followed by an edit -- and is taken as the NEW
 stock file: the .bak is refreshed from it (only when it passes the caller's `pristine` test,
@@ -37,9 +37,25 @@ stays beside the new one as `<file>.bak.replaced-<date>`, and the new one is wri
 temp file. A stock copy that is itself no whole file is not written from: StockError until a
 Steam verify puts a good live file there, which then becomes the stock copy.
 
+THE RECORD IS WRITTEN BEFORE THE FILE (review U8, item T2). The hash used to go on record only
+AFTER a write, so a kill between the two left a file of ours that no record knew, and the
+values-only test had to run always to catch it. That test cannot tell an MCC update that changed
+nothing but values from an edit of ours: such an update was classed 'ours' and rolled back from
+the old .bak on every patch, without a word. Now every write goes through `write_recorded` /
+`copy_recorded`: the sha256 of the bytes ABOUT to be written goes on record first
+(`pending_sha256`, beside the last finished write's `written_sha256`), then the file is
+replaced, then the record is closed. Whichever of the two files a kill leaves is on record, so
+with such a record (`record` = 2 in the meta) the values-only test is no longer needed and no
+longer made: a file that is neither the .bak nor one of the two recorded writes was replaced
+from outside, whatever it differs in. A meta from before this protocol has no `record` mark and
+keeps the values-only test until the first write of this version closes its record; a writer
+that does not record (there is none left: sprint_toolkit/metagame_test.py records too) would be
+taken for an outside replacement.
+
     state = guard(live, bak, skeleton, pristine, 'scoredb.xml', notes)   # 'stock' | 'ours' | 'refreshed'
     record_bak(bak)                     # after seeding the .bak
-    record_write(live, bak)             # after every write into the live file
+    write_recorded(live, bak, text)     # every write into the live file: record, write, record
+    copy_recorded(src, live, bak)       # the same for a byte-for-byte copy (a restore)
 """
 import hashlib
 import json
@@ -124,21 +140,56 @@ def _write_meta(bak, meta):
     write_text_atomic(meta_path(bak), json.dumps(meta, indent=1, sort_keys=True))
 
 
+#: the `record` mark of a meta whose writes all went on record BEFORE they were made
+RECORD = 2
+
+
 def record_bak(bak):
-    """Called once the .bak was seeded: remember which bytes the stock copy has."""
+    """Called once the .bak was seeded: remember which bytes the stock copy has. The live file
+    IS the stock copy at this moment, so the record is reliable from here on."""
     meta = read_meta(bak)
     meta['bak_sha256'] = sha256(bak)
     meta.setdefault('taken', time.strftime('%Y-%m-%d'))
+    meta['record'] = RECORD
+    _write_meta(bak, meta)
+
+
+def record_intent(bak, sha):
+    """Called BEFORE a write into the live file, with the sha256 of the bytes about to be
+    written: `pending_sha256`. The last finished write stays on record beside it, so the live
+    file is on record whether or not the write happens."""
+    meta = read_meta(bak)
+    meta['pending_sha256'] = sha
+    meta['record'] = RECORD
+    if not meta.get('bak_sha256'):
+        meta['bak_sha256'] = sha256(bak)
     _write_meta(bak, meta)
 
 
 def record_write(live, bak):
-    """Called after every write into the live file: remember what this tool put there."""
+    """Called after every write into the live file: remember what this tool put there, and
+    close the intent that record_intent opened."""
     meta = read_meta(bak)
     meta['written_sha256'] = sha256(live)
+    meta.pop('pending_sha256', None)
     if not meta.get('bak_sha256'):
         meta['bak_sha256'] = sha256(bak)
     _write_meta(bak, meta)
+
+
+def write_recorded(live, bak, text):
+    """The live file = `text` (its own line endings), atomically, on record before and after."""
+    record_intent(bak, hashlib.sha256(text.encode('utf-8')).hexdigest())
+    write_text_atomic(live, text)
+    record_write(live, bak)
+
+
+def copy_recorded(src, live, bak):
+    """The live file = the bytes of `src` (the .bak put back, a snapshot), atomically, on
+    record before and after."""
+    record_intent(bak, sha256(src))
+    copy_atomic(src, live)
+    record_write(live, bak)
 
 
 def _xml_root(path):
@@ -192,8 +243,9 @@ def _keep_old(bak):
 
 def guard(live, bak, skeleton, pristine=None, label='the file', notes=None):
     """What the live file is, against its .bak: 'stock' (the .bak's bytes), 'ours' (this tool's
-    last write -- or, with no record yet, a file that differs from the .bak in values only, as
-    `skeleton(text)` sees it) or 'refreshed': another file underneath the stock copy, taken as
+    last write or the one it was about to make -- or, without a reliable record, a file that
+    differs from the .bak in values only, as `skeleton(text)` sees it) or 'refreshed': another
+    file underneath the stock copy, taken as
     the new stock file -- the .bak is replaced by it (the old one kept beside it), the meta
     reset, and a line appended to `notes`. A replaced file that is not whole (`damage`) or that
     fails `pristine(text)` raises StockError instead: the caller must not write over something
@@ -204,9 +256,9 @@ def guard(live, bak, skeleton, pristine=None, label='the file', notes=None):
         _whole_stock(bak, label)
         return 'stock'
     meta = read_meta(bak)
-    if meta.get('written_sha256') == live_h:
+    if live_h in (meta.get('written_sha256'), meta.get('pending_sha256')):
         _whole_stock(bak, label)
-        return 'ours'
+        return 'ours'                     # the last finished write, or the one a kill cut off
     try:
         live_t = read_text(live)
     except UnicodeError as e:
@@ -217,9 +269,13 @@ def guard(live, bak, skeleton, pristine=None, label='the file', notes=None):
         bak_t = read_text(bak)
     except UnicodeError:
         bak_t = None                      # a damaged stock copy: only a whole live file helps
-    if bak_t is not None and skeleton(live_t) == skeleton(bak_t):
+    if meta.get('record') != RECORD and bak_t is not None and skeleton(live_t) == skeleton(bak_t):
+        # No reliable record (a .bak older than the record, or a meta from before the hash
+        # went on record first): the same rows with other values are taken for an edit of
+        # ours. With a reliable record they are not -- every write of ours is on it, so this
+        # is a new stock file that differs in values only (review U8, T2).
         _whole_stock(bak, label)
-        return 'ours'                     # the same rows, other values: an edit of ours
+        return 'ours'
     why = damage(live, bak)
     if why:
         raise StockError('%s matches neither its stock copy nor this tool\'s last write, and '
@@ -232,7 +288,7 @@ def guard(live, bak, skeleton, pristine=None, label='the file', notes=None):
     taken = meta.get('taken') or time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(bak)))
     kept = _keep_old(bak)                 # the old stock copy stays, under another name
     copy_atomic(live, bak)
-    _write_meta(bak, {'bak_sha256': live_h, 'written_sha256': None,
+    _write_meta(bak, {'bak_sha256': live_h, 'written_sha256': None, 'record': RECORD,
                       'taken': time.strftime('%Y-%m-%d'), 'replaced_copy_of': taken,
                       'replaced_copy_kept_as': os.path.basename(kept)})
     if notes is not None:
