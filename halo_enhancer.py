@@ -5847,6 +5847,64 @@ class ModifierDatabase:
                     cards += [c] * self.armed_weight(e, w, held, offered, game)
         return cards
 
+    RESYNTH_KEEPS = ('selected_by', 'count', 'bane')
+
+    def resynth_for_game(self, mod, game):
+        """Rebuild a GENERATED card (Map Presence for a weapon or a piece of equipment,
+        Armed) for `game`, in place. True when it was rebuilt.
+
+        These cards are built in code at draft time and stamped with that game --
+        'games': [game] and that game's tag -- and _refresh_mod_definition skips them,
+        so every later game dropped them: the co-op run of 2026-11-13/14 lost its
+        Halo 2 'Map Presence: Sniper Rifle' (a Weapon Identity half) and all twelve
+        Armed cards from Halo 3 on, though every game has a sniper rifle and Armed
+        cards. Rebuilt only where the card means something: the game has the weapon /
+        equipment, and for Armed its Armed cards are on and the species can hold
+        weapons there. Otherwise the card keeps its old stamp and is dropped as
+        before. The run-time marks a card carries beside its definition are KEPT
+        (RESYNTH_KEEPS): who picked it, its count, and that it is a Bane. `bane` was
+        not in that list, and on_patch_map calls this on every generated card, also in
+        the game the card was drafted in -- so a Bane that was an Armed card was patched
+        as ONE pick instead of three (a 10 % weapon share where the card said 30 %) and
+        was never offered for blacklisting, without a word (review R2b, B1)."""
+        if not isinstance(mod, dict) or not mod.get('synth') or not game:
+            return False
+        ts = [t for t in (mod.get('targets') or []) if isinstance(t, dict)]
+        fresh = None
+        if any(t.get('map_swap') for t in ts) and mod.get('weapon'):
+            # Not map_swap_mod: that answers whether the card is OFFERED (Options ->
+            # weapon_swap_cards); a card already picked keeps working either way.
+            tag = self.weap_tag_for(mod['weapon'], game)
+            # ...which ends in another game's tag where this game has no such weapon:
+            # ask the fielded rule too (review R2b, W1)
+            if tag and self._weapon_fielded(mod, game):
+                mod['tag'], mod['games'] = tag, [game]
+                mod.pop('_game_excluded', None)
+                return True
+            return False
+        elif any(t.get('map_equip') for t in ts) and mod.get('equipment'):
+            fresh = self.map_equip_mod(mod['equipment'], game)
+        elif any(t.get('enemy_weapon') for t in ts):
+            t0 = next(t for t in ts if t.get('enemy_weapon'))
+            weapon, kind = t0['enemy_weapon'], t0.get('enemy_type')
+            ally = bool(mod.get('ally_enemy'))
+            opts = self.ARMED_OPTIONS.get(game)
+            who = self.ARMED_ENEMIES.get(game) or ()
+            if (opts and CONFIG.get(opts[0], True) and kind
+                    and (ally or kind in who)
+                    and self.weap_tag_for(weapon, game)
+                    and self.armed_weapon_fielded(weapon, game)):
+                fresh = self.armed_card(kind if not ally else 'Marine', weapon,
+                                           ally=ally, game=game)
+        if not fresh:
+            return False
+        for k in list(mod.keys()):
+            if k not in fresh and not k.startswith('_') and k not in self.RESYNTH_KEEPS:
+                mod.pop(k, None)
+        mod.update(copy.deepcopy(fresh))
+        mod.pop('_game_excluded', None)
+        return True
+
     def map_equip_mod(self, name, game):
         """The equipment counterpart of map_swap_mod, for a game whose equipment has
         no Map Presence card in halo.json (those exist for Halo 3's pieces only). The
@@ -21659,63 +21717,13 @@ class HaloGUI(QMainWindow):
     # ---- Map patching (feature a) ----
     #: what _resynth_for_game leaves on a card it rebuilds: the run-time marks (the
     #: `_skull_*` ones pass by their underscore)
-    _RESYNTH_KEEPS = ('selected_by', 'count', 'bane')
+    _RESYNTH_KEEPS = ModifierDatabase.RESYNTH_KEEPS
 
     def _resynth_for_game(self, mod, game):
-        """Rebuild a GENERATED card (Map Presence for a weapon or a piece of equipment,
-        Armed) for `game`, in place. True when it was rebuilt.
-
-        These cards are built in code at draft time and stamped with that game --
-        'games': [game] and that game's tag -- and _refresh_mod_definition skips them,
-        so every later game dropped them: the co-op run of 2026-11-13/14 lost its
-        Halo 2 'Map Presence: Sniper Rifle' (a Weapon Identity half) and all twelve
-        Armed cards from Halo 3 on, though every game has a sniper rifle and Armed
-        cards. Rebuilt only where the card means something: the game has the weapon /
-        equipment, and for Armed its Armed cards are on and the species can hold
-        weapons there. Otherwise the card keeps its old stamp and is dropped as
-        before. The run-time marks a card carries beside its definition are KEPT
-        (_RESYNTH_KEEPS): who picked it, its count, and that it is a Bane. `bane` was
-        not in that list, and on_patch_map calls this on every generated card, also in
-        the game the card was drafted in -- so a Bane that was an Armed card was patched
-        as ONE pick instead of three (a 10 % weapon share where the card said 30 %) and
-        was never offered for blacklisting, without a word (review R2b, B1)."""
-        if not isinstance(mod, dict) or not mod.get('synth') or not game:
-            return False
-        ts = [t for t in (mod.get('targets') or []) if isinstance(t, dict)]
-        fresh = None
-        if any(t.get('map_swap') for t in ts) and mod.get('weapon'):
-            # Not map_swap_mod: that answers whether the card is OFFERED (Options ->
-            # weapon_swap_cards); a card already picked keeps working either way.
-            tag = self.db.weap_tag_for(mod['weapon'], game)
-            # ...which ends in another game's tag where this game has no such weapon:
-            # ask the fielded rule too (review R2b, W1)
-            if tag and self.db._weapon_fielded(mod, game):
-                mod['tag'], mod['games'] = tag, [game]
-                mod.pop('_game_excluded', None)
-                return True
-            return False
-        elif any(t.get('map_equip') for t in ts) and mod.get('equipment'):
-            fresh = self.db.map_equip_mod(mod['equipment'], game)
-        elif any(t.get('enemy_weapon') for t in ts):
-            t0 = next(t for t in ts if t.get('enemy_weapon'))
-            weapon, kind = t0['enemy_weapon'], t0.get('enemy_type')
-            ally = bool(mod.get('ally_enemy'))
-            opts = self.db.ARMED_OPTIONS.get(game)
-            who = self.db.ARMED_ENEMIES.get(game) or ()
-            if (opts and CONFIG.get(opts[0], True) and kind
-                    and (ally or kind in who)
-                    and self.db.weap_tag_for(weapon, game)
-                    and self.db.armed_weapon_fielded(weapon, game)):
-                fresh = self.db.armed_card(kind if not ally else 'Marine', weapon,
-                                           ally=ally, game=game)
-        if not fresh:
-            return False
-        for k in list(mod.keys()):
-            if k not in fresh and not k.startswith('_') and k not in self._RESYNTH_KEEPS:
-                mod.pop(k, None)
-        mod.update(copy.deepcopy(fresh))
-        mod.pop('_game_excluded', None)
-        return True
+        """Rebuild a GENERATED card (Map Presence, Armed) for `game`, in place; True when
+        it was rebuilt. The work is ModifierDatabase.resynth_for_game: it needs nothing of
+        this window, and the draft's Weapon Identity round asks it too (review R2b, D1)."""
+        return self.db.resynth_for_game(mod, game)
 
     def _refresh_mod_definition(self, mod):
         """A saved/loaded run embeds a full snapshot of each mod's definition
@@ -22610,6 +22618,21 @@ class RunEnhancer:
         bl = list(self.run_state.blacklist or [])
         by_weapon = self._identity_pool(for_player)
         mine = self.identity_pairs(for_player)
+        # An owned pair is the card as it was drafted, stamped with THAT game. A generated
+        # half (Map Presence) is rebuilt for this game on a COPY first, as the patch and
+        # the magnitude editor do: the frozen stamp failed the test below in every later
+        # game, so a Sniper Rifle identity from Halo 2 (Map Presence / Magnetism) was never
+        # offered again in Halo 3, Reach or Halo 4, while its weapon could take no new
+        # identity and both cards stayed locked out of the ordinary draws (review R2b,
+        # D1). A half this game really lacks keeps its old stamp (resynth_for_game
+        # answers False) and the pair is passed over as before.
+        def here(m):
+            if isinstance(m, dict) and m.get('synth'):
+                c = copy.deepcopy(m)
+                if self.db.resynth_for_game(c, game):
+                    return c
+            return m
+        mine = {w: (here(u), here(d)) for w, (u, d) in mine.items()}
         # an identity is offered only where its cards still apply (this game, not blacklisted)
         def still_applies(u, d):
             if self.db.inverted_only(d, game):
