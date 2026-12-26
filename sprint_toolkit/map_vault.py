@@ -137,6 +137,19 @@ def pristine_source(game, map_path):
     return cand if os.path.exists(cand) else str(map_path)
 
 
+def set_root(path):
+    """Point the tool at the MCC install the enhancer patches. ROOT is the default Steam
+    folder, and nothing set it from the enhancer's own MCC folder: with MCC installed
+    elsewhere 'Delete .bak maps' answered "no .bak maps in C:\\..." while the backups lay
+    in the folder the patcher uses (or listed an old install left on C:), and the archive
+    and restore buttons looked there too (review R2b, C2). An empty `path` changes
+    nothing. Returns the root in force."""
+    global ROOT
+    if path:
+        ROOT = os.path.abspath(str(path))
+    return ROOT
+
+
 def map_dir(game):
     return os.path.join(ROOT, MAP_FOLDER[game].replace('/', os.sep))
 

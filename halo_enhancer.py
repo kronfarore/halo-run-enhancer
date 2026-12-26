@@ -17836,6 +17836,9 @@ class OptionsDialog(QDialog):
         sys.path.insert(0, str(Path(__file__).resolve().parent / 'sprint_toolkit'))
         try:
             import map_vault
+            # its map folders are under the MCC folder THIS install patches, not under the
+            # tool's own default Steam path (review R2b, C2)
+            map_vault.set_root(mcc_root())
             return map_vault
         except Exception as e:
             QMessageBox.warning(self, title, "Could not load the vault tool:\n%s" % e)
@@ -18183,6 +18186,7 @@ class OptionsDialog(QDialog):
             import halo_patch
             sys.path.insert(0, str(Path(__file__).resolve().parent / 'sprint_toolkit'))
             import map_vault
+            map_vault.set_root(mcc_root())
             if game not in map_vault.MAP_FOLDER:
                 return None                      # a game with no map folder at all
             subdirs = CONFIG.get('plugin_subdirs_by_game', {}).get(game, [])
@@ -18231,6 +18235,7 @@ class OptionsDialog(QDialog):
         sys.path.insert(0, str(Path(__file__).resolve().parent / 'sprint_toolkit'))
         try:
             import map_vault
+            map_vault.set_root(mcc_root())
         except Exception as e:
             QMessageBox.warning(self, "Archive vanilla maps",
                                 "Could not load the vault tool:\n%s" % e)
