@@ -28,17 +28,32 @@
 #      update_checksum XORs from HEADER_SIZE, so an inherited figure writes a wrong
 #      checksum into every patched map and nothing complains until the game does.
 #
-#   4. THE TAG-DATA REGION SITS 0x10000 EARLIER IN FILE THAN THE INDEX HEADER
-#      ANCHOR SAYS. Halo 3 and Reach both pin the six partitions to the file by the
-#      one address whose file offset is known outright -- the index header's, found
-#      by its magic -- and in those games tag-data space and index space agree at
-#      that point. Halo 4 offsets them by a flat 0x10000: measured identically on
-#      all ten campaign maps against the object-type word every object tag carries
-#      at +0x0 (bipd 0, vehi 1, weap 2, eqip 3, proj 5, scen 6, mach 7, ctrl 8 --
-#      note ssce is 10 here where Reach has 9, and the upper 16 bits are flags).
-#      Without the correction every tag base lands 0x10000 into the wrong data and
+#   4. THE TAG-DATA ADDRESS BIAS IS 0x4FFF_0000, 0x10000 below Reach's:
+#           realVA = (ptr << 2) + 0x4FFF_0000
+#      and the six partitions lie in the file where the cache header places them,
+#      file = tag_buffer_offset + (load address - virtual base) -- the formula that
+#      also places the index header, which is how Halo 3 and Reach anchor them.
+#      Measured on all ten campaign maps against the object-type word every object
+#      tag carries at +0x0 (bipd 0, vehi 1, weap 2, eqip 3, proj 5, scen 6, mach 7,
+#      ctrl 8 -- note ssce is 10 here where Reach has 9, and the upper 16 bits are
+#      flags): with Reach's bias every tag base lands 0x10000 into the wrong data and
 #      every reflexive reads a count of -1 or 0, which looks exactly like "this map
 #      does not have that field" rather than like a broken parser.
+#
+#      UNTIL 2026-12-26 this parser kept Reach's bias and moved every partition
+#      0x10000 DOWN in the file instead (`INDEX_GAP`). The partitions are contiguous,
+#      so for a pointer in the middle of the tag data the two readings give the same
+#      file offset, and that is how it passed. They differ at the ends:
+#        * the last 0x10000 bytes of the tag data could not be addressed: 1 to 21
+#          tags a campaign map had NO base (jmad tags and one pcaa; on Dawn one of
+#          the Grunt's animation graphs), so no card or pass ever reached them;
+#        * every partition's file range was 0x10000 too low, so its "end" lay in the
+#          middle of live data and no partition seemed to end in padding. That is
+#          why block growth in Halo 4 went looking for zero runs INSIDE the tag data
+#          -- and was handed live structures (review U8, item E1).
+#      Measured on all eight campaign baselines (2026-12-26): with the header's
+#      placement no tag base changes (20,152 to 26,227 a map), the tags without one
+#      gain it, and every data partition ends in 1,808 to 63,676 zero bytes.
 #
 #   5. THE NAME-BLOB SENTINEL IS A DIFFERENT LINE OF THE SAME SONG. Reach anchors
 #      its string-table bias recovery on "i've got a lovely bunch of coconuts";
@@ -46,9 +61,9 @@
 #      recovery method is otherwise identical and works identically — all four
 #      tables ship intact, displaced by one shared constant K.
 #
-# Everything else — the '343i'-guarded index header at +0x48, the 0x5000_0000
-# tag-data address bias, group entries, tag entries, reflexives, tagRefs,
-# apply_field, save() — is inherited from ReachMap unchanged.
+# Everything else — the '343i'-guarded index header at +0x48, the biased
+# (realVA - bias) >> 2 pointer model, group entries, tag entries, reflexives,
+# tagRefs, apply_field, save() — is inherited from ReachMap unchanged.
 #
 # Value edits only; no structural growth (same as Reach).
 
@@ -77,9 +92,10 @@ class Halo4Map(ReachMap):
     BUILD_OFF = 0x98            # Reach and Halo 3: 0xA0
     INTERNAL_NAME_OFF = 0xB8    # Reach and Halo 3: 0xC0
     SCENARIO_NAME_OFF = 0xD8    # Reach and Halo 3: 0xE0
-    # How far the tag-data space runs AHEAD of index space at the index header.
-    # Zero in Halo 3 and Reach; a flat 0x10000 on every Halo 4 campaign map.
-    INDEX_GAP = 0x10000
+    # realVA = (ptr << 2) + DATA_BIAS: 0x10000 below Reach's 0x5000_0000 on every Halo 4
+    # campaign map (divergence 4 in the module docstring; it used to be modelled as a
+    # shift of the partitions' file ranges, which cost the last 0x10000 bytes of tag data).
+    DATA_BIAS = ReachMap.DATA_BIAS - 0x10000
 
     _NAME_BLOB_SENTINEL = b"there they are all standing in a row\x00"
 
@@ -106,7 +122,9 @@ class Halo4Map(ReachMap):
 
         The body is Halo3Map's, not re-derived: only the two reads at the top --
         table base and size width -- change, and the anchoring off the partition
-        holding the index header is what makes the file bases fall out.
+        holding the index header is what makes the file bases fall out. They are
+        the header's own placement, tag_buffer_offset + (load - virtual base): the
+        index header's file offset obeys the same formula (_locate_index_header).
         """
         self.partitions = []
         for i in range(6):
@@ -120,7 +138,6 @@ class Halo4Map(ReachMap):
                                                - self.partitions[ap][0])
             pre = sum(self.partitions[j][1] for j in range(ap))
             cur = fbase_ap - pre
-            cur -= self.INDEX_GAP
             for i in range(6):
                 self.partitions[i][2] = cur
                 cur += self.partitions[i][1]
