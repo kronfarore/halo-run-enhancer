@@ -286,16 +286,76 @@ class ReachMap(Halo3Map):
     # boundary (0x4B2 'energy' resolves straight, 0x4CA 'material' with the offset).
     # The former 0x800 made every set-0 id in [0x4C9, 0x800) read a UI string (review
     # U3 F3, 2026-11-06: 39 of m10's 42 damage-table names).
+    #
+    # THE BITS, AND THE HEADER'S OWN TABLE (review U6, item S1, 2026-12-26). In the MCC builds
+    # a Reach / Halo 4 string id is index 19 bits, set 8 bits, length 5 bits (Assembly
+    # Formats/ReachMCC/ReachMCC_U13_Stub_StringIDs.xml, Halo4MCC/H4MCC_Stub_StringIDs.xml:
+    # indexBits 19, namespaceBits 8, lengthBits 5). This resolver masked 16 bits and ignored
+    # the set, so an id past 0xFFFF, and every id of another set, came back as a DIFFERENT,
+    # plausible string, not None: on Halo 4's Infinity 3,560 of 3,910 script names (id 0x193F9
+    # `f_load_phantom` read `cortana_rampancy_body_color`), which blinded the helper-script
+    # tracing there -- Thunderstorm turned Phantom-loaded Elites into Hunters and Spawn Count
+    # read 34 actors as never placed.
+    # The two numbers below are not constants of the game but entries of a table the cache
+    # header carries (int32 count at 0x40, offset at 0x44, displaced by the same K as the
+    # other string tables): how many strings each SET holds. The table's strings lie set by
+    # set -- set 0's first, then set 1's ... -- and the map's own (dynamic) strings behind
+    # them all, numbered on from set 0's count. So: set 0, index below ns[0] -> that slot;
+    # set 0, index from ns[0] on -> index + sum(ns[1:]); set s -> sum(ns[:s]) + index. On
+    # all 18 campaign baselines sum(ns[1:]) is 4747 (Reach) / 6841 (Halo 4) and ns[0] is 0x4CA
+    # (Reach) / 0x633 (Halo 4), the id of the first dynamic string, `material`. The constants
+    # stay as the fallback for a header without a plausible table.
     SID_DYNAMIC_OFFSET = 4747
     SID_DYNAMIC_FROM = 0x4C9
+    SID_INDEX_BITS, SID_SET_BITS = 19, 8
+
+    def _sid_sets(self):
+        """[strings in set 0, in set 1, ...] from the cache header's string namespace table,
+        or None when the header holds no plausible one (then the measured constants serve)."""
+        if hasattr(self, '_sid_ns'):
+            return self._sid_ns
+        self._sid_ns = None
+        try:
+            cnt, off = self.i32(0x40), self.u32(0x44)
+            if self.table_bias is None or not 0 < cnt <= 256:
+                return None
+            at = off - self.table_bias
+            if not (0 <= at and at + 4 * cnt <= len(self.data)):
+                return None
+            ns = list(struct.unpack_from('<%di' % cnt, self.data, at))
+        except Exception:
+            return None
+        if ns[0] <= 0 or min(ns) < 0 or sum(ns) > self.str_tbl_count:
+            return None
+        self._sid_ns = ns
+        self._sid_other = sum(ns[1:])
+        return ns
+
+    def stringid_range(self):
+        """One past the highest set-0 string id this map holds: what a reverse lookup that
+        walks the ids has to cover (set 0's own strings, then the map's dynamic ones)."""
+        if not self._locate_stringids():
+            return 0
+        ns = self._sid_sets()
+        return max(0, self.str_tbl_count - (self._sid_other if ns else self.SID_DYNAMIC_OFFSET))
 
     def resolve_stringid(self, sid):
-        """Reach keeps the whole stringID set: static ids are a straight index lookup,
-        dynamic ones (>= SID_DYNAMIC_FROM, set 0's `min`) sit SID_DYNAMIC_OFFSET further
-        on. Set 0 only (the damage tables, armour rows, squads, variants, labels)."""
+        """Reach keeps the whole stringID table. The id is index (19 bits) + set (8 bits);
+        which slot that is follows from the header's set table (_sid_sets, the comment
+        above). None for an index or a set the table does not hold -- never another string."""
         if not self._locate_stringids():
             return None
-        index = sid & 0xFFFF
-        if index >= self.SID_DYNAMIC_FROM:
-            index += self.SID_DYNAMIC_OFFSET
-        return self._string_at(index)
+        index = sid & ((1 << self.SID_INDEX_BITS) - 1)
+        sset = (sid >> self.SID_INDEX_BITS) & ((1 << self.SID_SET_BITS) - 1)
+        ns = self._sid_sets()
+        if ns is None:
+            # no table in the header: set 0 by the measured constants, other sets unknown
+            if sset:
+                return None
+            return self._string_at(index + self.SID_DYNAMIC_OFFSET
+                                   if index >= self.SID_DYNAMIC_FROM else index)
+        if sset == 0:
+            return self._string_at(index + self._sid_other if index >= ns[0] else index)
+        if sset < len(ns) and index < ns[sset]:
+            return self._string_at(sum(ns[:sset]) + index)
+        return None

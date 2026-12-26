@@ -431,6 +431,12 @@ class Halo3Map:
     _SID_DYNAMIC_FROM = 0x800
     _SID_STATIC_LAST = 0x489
 
+    def stringid_range(self):
+        """One past the highest set-0 string id a map of this game can hold: what a reverse
+        lookup that walks the ids has to cover. Halo 3 / ODST: the index is 16 bits (Reach
+        and Halo 4 answer from their own table, ReachMap.stringid_range)."""
+        return 0x10000
+
     def _sid_static_total(self):
         """The engine's static stringID count (see resolve_stringid), or None where it
         is not known -- subclasses (Reach) keep their own complete string table."""

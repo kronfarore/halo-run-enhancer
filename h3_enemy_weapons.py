@@ -858,8 +858,15 @@ def species_markers(m, hp, enemy, weapon):
     return rows
 
 
+def _sid_range(m):
+    """One past the highest set-0 string id of this map (review U6, S1: Reach and Halo 4 ids
+    run past 0xFFFF -- 0x1AED0 on Infinity -- so a walk to 0x10000 could miss a name)."""
+    f = getattr(m, 'stringid_range', None)
+    return f() if f else 0x10000
+
+
 def find_sid(m, hp, text):
-    for i in range(1, 0x10000):
+    for i in range(1, _sid_range(m)):
         if _name(m, hp, i) == text:
             return i
     return None
@@ -1174,7 +1181,7 @@ def find_variant(m, hp, text):
                 return v
     # no location uses it yet (010): Halo 3 string ids are plain indices (namespace 0), so
     # the first index that resolves to the text is its id
-    for i in range(1, 0x10000):
+    for i in range(1, _sid_range(m)):
         if _name(m, hp, i) == text:
             return i
     return None

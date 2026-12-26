@@ -6573,7 +6573,7 @@ def h4_designer_zone(m, name=H4_ENHANCER_ZONE):
     voted = _h4_sid_offset(m, want) if None not in want else None
     if voted is not None:
         hit = next((k for k, sid in enumerate(sids)
-                    if not sid >> 17 and (sid & 0xFFFFFF) + voted == target), None)
+                    if not sid >> 19 and (sid & 0xFFFFFF) + voted == target), None)
         if hit is not None:
             return hit
     name_at = {i: s for s, i in rows.items()}
@@ -6583,16 +6583,16 @@ def h4_designer_zone(m, name=H4_ENHANCER_ZONE):
         return bool(s) and s.split('_')[0] in _H4_ZONE_PREFIXES
     best, score = None, -1
     for sid in sids:
-        if sid >> 17:
+        if sid >> 19:           # another set (the index is 19 bits: review U6, S1)
             continue
         d = target - sid
-        sc = sum(zoneish(x + d) for x in sids if not x >> 17)
+        sc = sum(zoneish(x + d) for x in sids if not x >> 19)
         if sc > score:
             best, score = d, sc
     if best is None or score < max(1, n // 2):
         return None
     return next((k for k, sid in enumerate(sids)
-                 if not sid >> 17 and sid + best == target), None)
+                 if not sid >> 19 and sid + best == target), None)
 
 
 #: Levels whose flight-skip option starts the players in a later zone set. With
@@ -9438,7 +9438,7 @@ def _h4_sid_offset(m, want):
             continue
         seen.add(hud[1])
         names = {U(r)[1] for r in _h4_rows(m, hud[1], *C['components'])
-                 if not U(r)[1] >> 17}
+                 if not U(r)[1] >> 19}
         for d in {want[0] - s for s in names
                   if all((w - (want[0] - s)) in names for w in want[1:])}:
             votes[d] += 1
@@ -9452,7 +9452,7 @@ def _h4_scope_plan(m, tgt, don):
     C, U = _H4_CUSC, _H4_COMP.unpack
     dcomp = _h4_rows(m, don, *C['components'])
     tcomp = _h4_rows(m, tgt, *C['components'])
-    sid = _h4_scope_sids(m, {U(r)[1] for r in dcomp if not U(r)[1] >> 17})
+    sid = _h4_scope_sids(m, {U(r)[1] for r in dcomp if not U(r)[1] >> 19})
     if not sid:
         return 'the donor HUD carries no zoom wiring'
     tnames = {U(r)[1] for r in tcomp}
@@ -10837,7 +10837,7 @@ def scoped_weapons(m, game):
             if not hud:
                 continue
             comps = _h4_rows(m, hud[1], *C['components'])
-            sid = _h4_scope_sids(m, {U(r)[1] for r in comps if not U(r)[1] >> 17})
+            sid = _h4_scope_sids(m, {U(r)[1] for r in comps if not U(r)[1] >> 19})
             if not (sid and sid['zoom_decision'] in {U(r)[1] for r in comps}):
                 continue
             # Only a screen _h4_scope_plan can copy from: ONE component under the
