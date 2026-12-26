@@ -38,6 +38,7 @@ import time
 
 PROCESS_QUERY_INFORMATION = 0x0400
 PROCESS_VM_READ = 0x0010
+STILL_ACTIVE = 259                  # GetExitCodeProcess: the process has not ended
 MEM_COMMIT = 0x1000
 PAGE_RW = (0x04, 0x40)              # PAGE_READWRITE, PAGE_EXECUTE_READWRITE
 
@@ -131,12 +132,32 @@ class PositionHunt:
         self.lock = threading.Lock()
 
     # ---- process ----
+    def _alive(self):
+        """True while the process behind the handle runs. A handle outlives its process: every
+        read through it fails then, which looked like "0 candidates" (review U8, P3)."""
+        code = w.DWORD(0)
+        return bool(self.h and k32.GetExitCodeProcess(self.h, ctypes.byref(code))
+                    and code.value == STILL_ACTIVE)
+
+    def _lost(self):
+        """MCC ended: drop the handle and every candidate -- they belong to a process that is
+        gone (a restarted MCC is another process, with its memory somewhere else). The
+        caller holds the lock."""
+        self.close()
+        self.addrs, self.vals, self.steps = [], {}, 0
+        self.status = ('MCC is gone (closed or restarted). Start the level again, then walk '
+                       'and press F8.')
+
     def attach(self):
         if self.h:
-            return True
+            if self._alive():
+                return True
+            with self.lock:
+                self._lost()
         pid = find_pid()
         if not pid:
-            self.status = 'MCC is not running.'
+            if not self.status.startswith('MCC is gone'):
+                self.status = 'MCC is not running.'
             return False
         h = k32.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, False, pid)
         if not h:
@@ -153,6 +174,9 @@ class PositionHunt:
 
     def reset(self):
         with self.lock:
+            # the handle too: after MCC was restarted the old one is dead, and starting
+            # over is what the dialog tells the user to do then
+            self.close()
             self.addrs, self.vals, self.steps = [], {}, 0
             self.status = 'Started over: walk and press F8.'
 
@@ -277,7 +301,8 @@ class PositionHunt:
             return
         with self.lock:
             if not self.addrs:
-                self.status = 'Nothing to filter yet: walk and press F8 first.'
+                if not self.status.startswith('MCC is gone'):
+                    self.status = 'Nothing to filter yet: walk and press F8 first.'
                 return
             one = self._read_many(self.addrs)
             time.sleep(STILL_GAP)
@@ -338,6 +363,9 @@ class PositionHunt:
             return None, 0, len(self.addrs)
         with self.lock:
             cur = self._read_many(self.addrs)
+            if not cur and not self._alive():
+                self._lost()                    # nothing can be read: MCC has ended
+                return None, 0, 0
         vals = {a: v for a, v in cur.items() if _plausible(v)}
         return self._estimate(vals)
 
