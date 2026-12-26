@@ -138,7 +138,10 @@ LAYOUTS = {
                        JM_TYPE_SUB=0x8, JM_TYPE_ES=0x14, JM_SET_SUB=0x8, JM_SET_ES=0x48,
                        JM_ACT_SUB=0xC, JM_ACT_ES=0xC, JM_WL=0x140, SP_ES=0x7C, CELL_ES=0x6C,
                        CHAR_ROOT=0x270, CHAR_VARIANT_ES=0x18, HLMT_VARIANTS=0x84,
-                       HLMT_VARIANT_ES=0x38, HLMT_VARIANT_OBJECTS=0x20, CHAR_RETREAT=0x150),
+                       HLMT_VARIANT_ES=0x38, HLMT_VARIANT_OBJECTS=0x20, CHAR_RETREAT=0x150,
+                       # the render model's marker is 0x30 as in Halo 4, not Halo 3's 0x24: its last
+                       # 12 bytes are the Direction (ReachMCC mode.xml; review U8, item E4)
+                       MARKER_ES=0x30),
     # Halo 4 (2026-11-20; armed_scope/h4 + the Halo4MCC plugins for scnr / weap / bipd / hlmt / mode,
     # the Halo4 set for char / jmad / styl -- read back right on m80): squads 0x6C with spawn points
     # 0x7C and designer (read: engine test U1) / templated cells 0x64 (unit arrays 0x8: index +0x4,
