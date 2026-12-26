@@ -952,6 +952,14 @@ def apply(m, hp, spec, registry=None, salt=None):
     for enemy in sorted(TEACH):
         if done.get(enemy):
             rows += teach(m, hp, enemy, sorted(done[enemy]))
+    # MARINES have no TEACH entry: their graph gets `support` and `sword` (Brute Shot, Energy
+    # Blade) only from the ally teach below, which is an OPTION ('Allies can hold every weapon').
+    # With it off, the Ally card handed them a weapon no mode of their graph holds, under an ok
+    # row. So what the card handed out is taught here whatever the option says -- those weapons
+    # only: the option's own teach covers the whole palette, which is the trading feature and
+    # stays the user's switch (review U8, B2).
+    if done.get('Marine') and not (spec or {}).get('allies'):
+        rows += teach(m, hp, 'Marine', sorted(done['Marine']), entry=ALLY_TEACH['Marine'])
     for enemy in sorted(TEACH_TYPE):
         if done.get(enemy):
             rows += teach_type(m, hp, enemy, sorted(done[enemy]))
