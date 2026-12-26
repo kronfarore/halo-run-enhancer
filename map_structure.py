@@ -96,6 +96,8 @@ class Walk(object):
 
     def __init__(self, m, game=None, plugins=None, folders=None):
         self.m, self.d = m, m.data
+        if not hasattr(m, 'partitions'):
+            raise ValueError('a %s has no partition table' % type(m).__name__)
         self.game = game or game_of(m)
         if self.game not in FOLDERS and not folders:
             raise ValueError('no plugin folders known for %r' % (self.game,))
@@ -477,7 +479,10 @@ def tails(m, game=None, plugins=None, margin=MARGIN, w=None):
                 t.ok, t.why = False, ('a tag without a plugin has its root at %#x, at or behind the last '
                                       'known structure' % unknown[k])
         if t.ok and t.hi - t.lo < 16:
-            t.ok, t.why = False, 'shorter than the two margins'
+            # a block handed out at an end stops at most 16 bytes short of `hi`: a structure that
+            # ends there is a grown block of an earlier patch, not the game's own data
+            t.ok, t.why = False, ('grown blocks already lie at its end (this map was patched before)'
+                                  if t.last >= t.hi - 16 else 'shorter than the two margins')
         if t.ok:
             for x in (t.lo, t.hi - 4):
                 p = m.off2data(x)

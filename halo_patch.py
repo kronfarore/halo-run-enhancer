@@ -12,10 +12,12 @@ import os
 import re
 import shutil
 import struct
+import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import halo_map as hm
+import map_structure
 
 
 # Games that use the second-generation (Halo 2 MCC) cache format.
@@ -63,21 +65,28 @@ def open_map(map_path, game=None, readonly=False):
     `HaloMap`.
 
     `readonly` maps the file instead of loading it (hm.load_map_bytes): for a caller
-    that only looks things up. Such a map cannot be edited or saved."""
+    that only looks things up. Such a map cannot be edited or saved.
+
+    The game is noted on the map object (`m.game`): Halo 3 and ODST share one parser
+    class, and the structure walk behind _h3_reserve has to read ODST's tags with
+    ODST's plugins."""
     g = str(game).strip()
     if g in SECOND_GEN_GAMES:
         import halo2_map
-        return halo2_map.Halo2Map(map_path, readonly=readonly)
-    if g in THIRD_GEN_GAMES:
+        m = halo2_map.Halo2Map(map_path, readonly=readonly)
+    elif g in THIRD_GEN_GAMES:
         import halo3_map
-        return halo3_map.Halo3Map(map_path, readonly=readonly)
-    if g in FOURTH_GEN_GAMES:
+        m = halo3_map.Halo3Map(map_path, readonly=readonly)
+    elif g in FOURTH_GEN_GAMES:
         import reach_map
-        return reach_map.ReachMap(map_path, readonly=readonly)
-    if g in FIFTH_GEN_GAMES:
+        m = reach_map.ReachMap(map_path, readonly=readonly)
+    elif g in FIFTH_GEN_GAMES:
         import halo4_map
-        return halo4_map.Halo4Map(map_path, readonly=readonly)
-    return hm.HaloMap(map_path, readonly=readonly)
+        m = halo4_map.Halo4Map(map_path, readonly=readonly)
+    else:
+        m = hm.HaloMap(map_path, readonly=readonly)
+    m.game = g if game is not None else None
+    return m
 
 
 class PluginRegistry:
@@ -1335,15 +1344,10 @@ def _apply_constraints(m, cls, path, effect_name, constraints, plugin, broken_be
 # a WRONG parent and seeds from garbage, which is exactly what it did before this was
 # pinned down, so it is derived from the parser rather than guessed.
 _PARENT_REF = 0x4
-# Only carve from a zero run far larger than the request, and stay clear of the very
-# end of the partition, so a short run that is really data is never touched.
-_SLACK_MARGIN = 0x40
-_SLACK_MIN_RUN = 0x400
-# An interior run must be MUCH larger than the request before it is believable as
-# padding rather than a live zeroed structure. 0x1000 is comfortably above any
-# element these cards seed (the largest is 184 bytes) and still leaves thousands of
-# candidates on every Halo 4 map.
-_SLACK_INTERIOR_MIN = 0x1000
+# Space for a grown block comes from the padding at the END of a data partition and
+# from nowhere else (see _h3_reserve). This many bytes stay untouched behind the
+# partition's last structure and in front of the partition's end.
+_SLACK_MARGIN = map_structure.MARGIN
 
 
 def _tagref_datum(m):
@@ -1383,100 +1387,39 @@ def _partition_of(m, off):
     return None
 
 
-def _addressable(m, off, size, lo, hi):
-    """16-align `off` and confirm the result still round-trips through the pointer
-    model and stays inside [lo, hi). A pointer that does not survive
-    off2data -> data2off would be written into the reflexive as a plausible-looking
-    address that resolves somewhere else entirely."""
-    cand = (off + 0xF) & ~0xF
-    if cand < lo or cand + size > hi:
-        return None
-    d = m.off2data(cand)
-    if d is None or m.data2off(d) != cand:
-        return None
-    return cand
-
-
 def find_slack(m, size, prefer=None):
-    """Carve `size` bytes out of a zero run in a tag partition.
+    """`size` bytes for ONE new element: (file offset, bytes then left at that partition's
+    end, partition index), or None when the map has no room.
 
-    TWO passes, deliberately ordered.
+    The space is _h3_reserve's and is handed out THROUGH it, so the region is recorded in
+    m._h3_reserved like every other grown block. Until 2026-12-26 this was a second
+    allocator with rules of its own -- the end of a partition, entered at end - 0x40 -
+    size, and failing that the longest zero run of 0x1000 bytes or more INSIDE one --
+    that kept no record. _h3_reserve knew nothing of an element seeded here and handed its
+    trailing zero bytes out again (measured on Tip of the Spear, heaviest patch: a scope
+    graft overwrote the last 12 bytes of the Charge Properties seeded for elite_story,
+    whose Difficulty Limits block then read count 525,876), and the interior rule took
+    live data for slack on the strength of its length (review U8, item E1).
 
-    1. The TAIL of each partition, which is what this only ever looked at. It is the
-       conservative choice -- trailing zeroes are padding by construction -- and is
-       the variant confirmed in game on Reach m10.
-    2. Failing that, the longest zero run INSIDE a partition. Halo 4 needs this: its
-       partitions end with 0-3 zero bytes where Reach's carry 17k-43k, so pass 1
-       finds nothing at all and block growth was impossible there. Measured on
-       m70_liftoff, the interior holds 7375 addressable runs of at least 184 bytes,
-       the longest 41560.
+    What is CONFIRMED IN GAME of the old routes: an element at the end of a partition
+    (Reach m10: elite_story given his own Vitality Properties made every Elite
+    unkillable) -- which is where the space still comes from. The interior route's Halo 4
+    confirmation (Shutdown, 2026-09-09: storm_pawn_sniper grown and set to 1 body, every
+    Crawler then died to one shot) showed that the engine honours a block placed there,
+    not that those bytes were free.
 
-    Interior runs are used only when far larger than the request (_SLACK_INTERIOR_MIN
-    and a margin at BOTH ends), because a short run of zeroes is as likely to be a
-    live zeroed structure as it is to be padding, whereas a multi-kilobyte one inside
-    a packed cache is inter-tag slack. Map data alone could not settle that, so it was
-    CONFIRMED IN GAME on 2026-09-09: `storm_pawn_sniper` owns no Vitality Properties,
-    so it was grown into interior slack on Shutdown, set to 1 body, and every Crawler
-    on the level then died to a single shot while storm_pawn_prime (which owns its own
-    vitality) did not. Both pass 1 (Reach m10, tail) and pass 2 (Halo 4 m70, interior)
-    are now verified in the engine, not just in the file.
-
-    `prefer` (the partition holding the tag) wins outright within a pass, so the new
-    element lands beside the tag it belongs to.
+    `prefer` (the partition holding the element's tag) no longer steers anything: a block
+    may lie in any partition -- the tools themselves spread a tag's blocks over several --
+    and a second ordering beside _h3_reserve's would only cost room.
     """
-    best = None
-    for i, (la, sz, fb) in enumerate(m.partitions):
-        if not sz or fb is None:
-            continue
-        end = fb + sz
-        run = 0
-        while run < sz and m.data[end - 1 - run] == 0:
-            run += 1
-            if run > 0x40000:
-                break
-        if run < _SLACK_MIN_RUN or run < size + _SLACK_MARGIN:
-            continue
-        off = (end - _SLACK_MARGIN - size) & ~0xF
-        if m.off2data(off) is None or m.data2off(m.off2data(off)) != off:
-            continue
-        cand = (off, run, i)
-        if i == prefer:
-            return cand
-        if best is None or run > best[1]:
-            best = cand
-    if best is not None:
-        return best
-    return _find_interior_slack(m, size, prefer)
-
-
-def _find_interior_slack(m, size, prefer=None):
-    """Longest zero run strictly inside a partition, with margin at both ends."""
-    need = max(size + 2 * _SLACK_MARGIN, _SLACK_INTERIOR_MIN)
-    best = None
-    for i, (la, sz, fb) in enumerate(m.partitions):
-        if not sz or fb is None:
-            continue
-        lo, hi = fb, fb + sz
-        data = m.data
-        j = lo
-        while j < hi:
-            if data[j]:
-                j += 1
-                continue
-            k = j
-            while k < hi and not data[k]:
-                k += 1
-            if k - j >= need:
-                off = _addressable(m, j + _SLACK_MARGIN, size, lo, hi)
-                if off is not None and (off + size + _SLACK_MARGIN) <= k:
-                    cand = (off, k - j, i)
-                    if i == prefer and (best is None or best[2] != prefer
-                                        or cand[1] > best[1]):
-                        best = cand
-                    elif best is None or (best[2] != prefer and cand[1] > best[1]):
-                        best = cand
-            j = k
-    return best
+    got = _h3_reserve(m, [size])
+    if not got:
+        return None
+    part, left = _partition_of(m, got[0]), 0
+    for t in _slack_tails(m):
+        if t.ok and t.part == part:
+            left = _tail_free_top(m, t, getattr(m, '_h3_reserved', None) or ()) - t.lo
+    return got[0], left, part
 
 
 def insert_block_element(m, base, blk_off, esize, seed):
@@ -5556,26 +5499,131 @@ def _spawn_clusters(spawns, radius=8.0):
     return out
 
 
-def _h3_reserve(m, sizes):
-    """Reserve one 16-byte-aligned region per entry in `sizes`, all inside a SINGLE
-    partition zero-run, each mapping back to a tag pointer. Returns the list of file
-    offsets, or None if no run fits them all.
+# --- room for a grown block ---------------------------------------------------------------
+#
+# A third-generation cache stores every block pointer as an address resolved through the
+# partition table, so a block can only live where a partition maps it: appending at EOF is
+# unusable, and a block that grows has to MOVE into bytes the game does not use. The only
+# such bytes are the padding at the END of each data partition (header entries 1, 2, 3 and
+# 5; partition sizes are multiples of 0x10000, so each ends in up to 64 KiB of fill).
+#
+# THE RULE (review U8, item E1; measured 2026-12-25 on baselines of Halo 3, ODST, Reach and
+# Halo 4 by two checkers each, in memory):
+#   * Space comes ONLY from those ends. No zero run INSIDE a partition is ever used,
+#     whatever its length: every interior run of 4 KB or more that was looked at lies in
+#     live data -- the zone tag's per-zone-set pools (a 0 means "not loaded here"), entries
+#     of the sound gestalt, unused slots of a resource definition, compiled shader data
+#     (Kizingo Boulevard 51 of 51, Tsavo Highway 17 of 17, ONI Sword Base 1 of 1; Dawn
+#     1,912 of 1,915, Midnight 2,078 of 2,081). Until 2026-12-26 this helper took the FIRST
+#     zero run of request + 16 bytes (in Halo 4: of 4 KB or more), and nearly every block
+#     the patcher grew was written into such fields (Kizingo Boulevard, heaviest patch: 249
+#     of 250 regions; Midnight: one Zoom on the Concussion Rifle set thousands of tag bits
+#     in five zone sets). It also left the nine ODST baselines of 2026-12-17 with their
+#     Weapon Palette inside a live sound array (sprint_toolkit/odst_prepare_baselines.py).
+#   * An end is free only BEHIND THE END of the partition's last structure, which a walk of
+#     the tags finds (map_structure.tails): the zero run itself begins up to 20 bytes
+#     INSIDE that structure. _SLACK_MARGIN bytes stay untouched behind it and in front of
+#     the partition's end.
+#   * The ends are measured ONCE per map object, at the first request and so before any
+#     grown block is written: an end measured again after a block went into it reads as
+#     gone. Nothing but this helper's callers writes there.
+#   * Space is handed out from a partition's END downwards, so the bytes next to the last
+#     structure go last.
+#   * The end behind the tag index header (partition 1) is used LAST, only for a request
+#     no other end holds: that header's true length is not settled. It cannot be left
+#     out: on both Reach levels measured the ordinary lists do not fit without it. Among
+#     the other ends, the smallest that holds the request -- the large ones are kept for
+#     the large one-run requests (the placement blocks, the player's armour rows).
+#   * ONE bookkeeping: every region handed out is entered in m._h3_reserved, find_slack's
+#     included, and the free part of an end is derived from that list.
+#   * What the ends do not hold is REFUSED (None) -- never taken from anywhere else. The
+#     caller says so in its rows, and slack_rows() adds one row for the whole patch.
+#
+# A map that is LOADED with grown blocks already at its ends (a patch that does not start
+# from the baseline, a tool run twice on one file) finds next to nothing there: the old
+# blocks are then the last structures. That is safe, and it is why a BASELINE must never
+# carry a grown block: every later patch would find that end short.
+#
+# NOT settled by any map data, only by a boot: that the game accepts a block at the very
+# end of a partition, behind the index header, or in partitions 2 and 3 at all. Until this
+# rule most blocks went to partition 1's interior, so those ends have little boot history
+# (an element at an end - 0x40 is confirmed in game on Reach, see find_slack).
 
-    H3 stores tagblock pointers as realVA>>2 resolved through the partition table, so
-    a block may only live where a partition maps it: appending at EOF is unusable, and
-    the partition holding the scenario can't be extended because the tail tables sit
-    immediately behind it. Relocating into an existing zero run is the way in. Every
-    playable H3 map has 31-62 KB of such slack; only the intro and epilogue cinematics
-    have none, and those carry no equipment at all. Placing several grown blocks in one
-    run keeps them from clobbering each other."""
+
+def _slack_tails(m):
+    """[map_structure.Tail] of the map: measured on first use, kept on the map object.
+    Empty when the map cannot be walked (not a partition-table cache, no plugin folder):
+    every request is then refused and m._slack_error says why."""
+    tails = getattr(m, '_slack_tails', None)
+    if tails is None:
+        tails, why = [], None
+        try:
+            tails = map_structure.tails(m, plugins=getattr(m, '_plugins_root', None))
+        except Exception as e:
+            why = '%s: %s' % (type(e).__name__, e)
+        try:
+            m._slack_tails, m._slack_error = tails, why
+        except AttributeError:
+            pass
+    return tails
+
+
+def _tail_free_top(m, t, taken):
+    """Where the free part of tail `t` ends now: below every region of `taken` that lies
+    in it. Its free part is [t.lo, the answer)."""
+    top = t.hi
+    for a, b in taken:
+        if a < top and b > t.lo and a < t.hi:
+            top = a
+    top &= ~15
+    if top > t.lo:
+        # Every byte of the free part is still zero -- unless something wrote into the
+        # tail without asking. Then stay below what it wrote rather than hand it out.
+        blob = bytes(m.data[t.lo:top])
+        zeros = len(blob) - len(blob.lstrip(bytes(1)))
+        if zeros < len(blob):
+            top = (t.lo + zeros) & ~15
+    return max(top, t.lo)
+
+
+_SLACK_OWN = frozenset(('_slack_caller', '_note_refusal', '_h3_place', '_h3_reserve',
+                        '_h3_free_run', '_h3_reserve_most', 'probe', 'find_slack',
+                        'insert_block_element'))
+
+
+def _slack_caller():
+    """'module.function' of whoever asked for the space, for the refusal row."""
+    f = sys._getframe(1)
+    while f is not None:
+        if not (f.f_globals.get('__name__') == __name__ and f.f_code.co_name in _SLACK_OWN):
+            return '%s.%s' % (f.f_globals.get('__name__') or '?', f.f_code.co_name)
+        f = f.f_back
+    return '?'
+
+
+def _note_refusal(m, sizes, total, cut=None):
+    """Remember a request the map had no room for (slack_rows reports them). `cut` =
+    (elements that fitted, elements wanted) for a request _h3_reserve_most shortened."""
+    ref = getattr(m, '_h3_refused', None)
+    if ref is None:
+        ref = []
+        try:
+            m._h3_refused = ref
+        except AttributeError:
+            return
+    ref.append({'who': _slack_caller(), 'sizes': list(sizes), 'bytes': total, 'cut': cut})
+
+
+def _h3_place(m, sizes, note):
+    sizes = list(sizes)
+    if not sizes:
+        return []
     total = 0
     for sz in sizes:
         total = ((total + 15) & ~15) + sz
-    # Regions handed out earlier on this map. A block written by an earlier call can
-    # END in zero bytes (a trailing 0 flag or index), and those merge with the free run
-    # behind it -- so without this a later call could start inside the earlier block
-    # and overwrite its tail. The Halo 4 scope graft grows up to eight blocks per HUD
-    # across several HUDs in one run, which is what made it likely.
+    # Regions handed out earlier on this map: the one record of what is taken. Created at
+    # the FIRST request, granted or refused, so "no such list" means nobody ever asked
+    # (sprint_toolkit/odst_prepare_baselines.py holds a level back on that).
     taken = getattr(m, '_h3_reserved', None)
     if taken is None:
         taken = []
@@ -5583,49 +5631,49 @@ def _h3_reserve(m, sizes):
             m._h3_reserved = taken
         except AttributeError:
             pass
-
-    def _clear(cur, sz):
-        moved = True
-        while moved:
-            moved = False
-            for a, b in taken:
-                if cur < b and a < cur + sz:
-                    cur, moved = (b + 15) & ~15, True
-        return cur
-
-    # HALO 4: a SHORT zero run is often live data -- a zeroed field, or the zone tag's
-    # residency bit arrays, where 0 means "not loaded here". Taking any run just big
-    # enough put the scope graft's blocks 32 bytes into the zone tag (Shutdown), and
-    # picking up the grafted Concussion Rifle crashed Composer. Use find_slack's rule,
-    # confirmed in game: runs of _SLACK_INTERIOR_MIN or more, entered only after
-    # _SLACK_MARGIN and leaving it free at the end. Other games are unchanged.
-    h4 = type(m).__name__ == 'Halo4Map'
-    run_min = max(total + 2 * _SLACK_MARGIN, _SLACK_INTERIOR_MIN) if h4 else total + 16
-    for la, psz, fb in m.partitions:
-        if fb is None or not psz or fb + psz > len(m.data):
+    best = None
+    for t in _slack_tails(m):
+        if not t.ok:
             continue
-        for mo in re.finditer(rb'\x00{%d,}' % run_min, bytes(m.data[fb:fb + psz])):
-            offs, cur, ok = [], fb + mo.start() + (_SLACK_MARGIN if h4 else 0), True
-            run_end = fb + mo.end() - (_SLACK_MARGIN if h4 else 0)
-            for sz in sizes:
-                cur = _clear((cur + 15) & ~15, sz)
-                # The same round trip find_slack and _addressable demand, not just "is
-                # there a pointer": nearly every block-growing writer reserves through
-                # here, and each writes m.off2data(offset) straight into a reflexive.
-                # A pointer that does not map back to `cur` would be stored as a
-                # plausible address that resolves somewhere else. ReachMap.off2data used
-                # to return exactly that -- a wrapped u32 rather than None -- for any
-                # address below its bias, and a None-only check let it through.
-                d = None if cur + sz > run_end else m.off2data(cur)
-                if d is None or m.data2off(d) != cur:
-                    ok = False
-                    break
-                offs.append(cur)
-                cur += sz
-            if ok:
-                taken.extend((o, o + s) for o, s in zip(offs, sizes))
-                return offs
-    return None
+        top = _tail_free_top(m, t, taken)
+        base = (top - total) & ~15
+        if base < t.lo:
+            continue
+        # the end behind the tag index last; else the smallest free end that holds it
+        key = (bool(t.index), top - t.lo, t.part)
+        if best is None or key < best[0]:
+            best = (key, base)
+    offs = []
+    if best is not None:
+        cur = best[1]
+        for sz in sizes:
+            cur = (cur + 15) & ~15
+            # The full round trip, not just "is there a pointer": every caller writes
+            # m.off2data(offset) straight into a reflexive, and a pointer that does not
+            # map back would be stored as a plausible address that resolves somewhere
+            # else (ReachMap.off2data once returned a wrapped u32 for such an address).
+            d = m.off2data(cur)
+            if d is None or m.data2off(d) != cur:
+                offs = None
+                break
+            offs.append(cur)
+            cur += sz
+    if not offs:
+        if note:
+            _note_refusal(m, sizes, total)
+        return None
+    taken.extend((o, o + s) for o, s in zip(offs, sizes))
+    return offs
+
+
+def _h3_reserve(m, sizes):
+    """Reserve one 16-byte-aligned region per entry in `sizes`, all at the END of ONE data
+    partition, each mapping back to a tag pointer. Returns the list of file offsets, or
+    None when no end holds them all -- the caller must then say so and write nothing.
+
+    The regions are zero bytes and are entered in m._h3_reserved. Where the space comes
+    from, and why from nowhere else: the comment block above."""
+    return _h3_place(m, sizes, True)
 
 
 def _h3_free_run(m, need):
@@ -5644,23 +5692,32 @@ def _h3_reserve_most(m, head, unit, n, extra=()):
     no run, while 32 would have fitted (marker_placement_audit, 2026-11-27). A caller
     orders its plan most-important first and keeps the first k.
 
-    Fits are monotonic (k fitting means k-1 fits in the same run), so this bisects.
-    _h3_reserve records every SUCCESS in m._h3_reserved, so a probe that succeeds is
-    released again and only the final reservation stays taken."""
+    Fits are monotonic (k fitting means k-1 fits in the same end), so this bisects.
+    _h3_place records every SUCCESS in m._h3_reserved, and the free space is derived from
+    that list: a probe that succeeds is released again by taking its entries back off,
+    and only the final reservation stays taken."""
     regions = 1 + len(extra)
+    extra = list(extra)
 
     def probe(k, keep):
-        got = _h3_reserve(m, [head + k * unit] + list(extra))
+        got = _h3_place(m, [head + k * unit] + extra, False)
         if got is not None and not keep:
             taken = getattr(m, '_h3_reserved', None)
             if taken is not None and len(taken) >= regions:
                 del taken[-regions:]
         return got
 
+    def wanted(k):
+        total = 0
+        for sz in [head + k * unit] + extra:
+            total = ((total + 15) & ~15) + sz
+        return total
+
     got = probe(n, True)
     if got is not None:
         return n, got
     if n <= 1 or probe(1, False) is None:
+        _note_refusal(m, [head + n * unit] + extra, wanted(n), (0, n))
         return 0, None
     lo, hi = 1, n - 1                   # lo fits; find the largest that does
     while lo < hi:
@@ -5670,7 +5727,63 @@ def _h3_reserve_most(m, head, unit, n, extra=()):
         else:
             hi = mid - 1
     got = probe(lo, True)
-    return (lo, got) if got is not None else (0, None)
+    if got is None:
+        _note_refusal(m, [head + n * unit] + extra, wanted(n), (0, n))
+        return 0, None
+    _note_refusal(m, [head + n * unit] + extra, wanted(n) - wanted(lo), (lo, n))
+    return lo, got
+
+
+# who asked, in the words of the results dialog (anything else is named by its function)
+_SLACK_WHO = {
+    'halo_patch._ts_unshare_cells': 'private copies of shared squad cells (Thunderstorm / Downpour)',
+    'halo_patch._append_equipment_palette': 'the equipment palette',
+    'halo_patch._apply_spawn_weapons_h3': 'placed starting weapons',
+    'halo_patch._apply_spawn_weapons': 'placed starting weapons',
+    'halo_patch._apply_spawn_equipment': 'placed starting equipment / grenades',
+    'halo_patch._h4_ground_fx': 'the ability ground glow',
+    'halo_patch._h3_copy_scope': 'a scope overlay (Zoom UI)',
+    'halo_patch._h4_scope_commit': 'a scope overlay (Zoom UI)',
+    'halo_patch._unshare_chain': 'a private copy of shared HUD data',
+    'halo_patch._unshare_top_block': 'a private copy of a shared block',
+    'halo_patch._apply_init_defaults': 'a block seeded for a card',
+    'player_armour.apply': 'the player\'s own armour rows',
+    'enemy_colors._append_perms': 'enemy colours',
+    'hunter_drop._grow': 'the Hunter fuel rod drop',
+}
+
+
+def slack_rows(m):
+    """One failed row for the whole patch when a block could not be grown because the
+    map's free space ran out (or could not be measured), naming who went without. []
+    when every request was served. The callers' own rows say what each refusal cost."""
+    ref = getattr(m, '_h3_refused', None)
+    if not ref:
+        return []
+    who = {}
+    for r in ref:
+        label = _SLACK_WHO.get(r['who'])
+        if label is None:
+            label = 'Armed cards' if r['who'].startswith('h3_enemy_weapons.') else r['who']
+        who[label] = who.get(label, 0) + 1
+    names = ', '.join('%s%s' % (k, ' (x%d)' % c if c > 1 else '') for k, c in who.items())
+    err = getattr(m, '_slack_error', None)
+    tails = getattr(m, '_slack_tails', None) or []
+    if err or not tails:
+        return [{'effect': 'free space', 'ok': False,
+                 'reason': 'the free space of this map could not be measured (%s), so no '
+                           'block was grown. Went without: %s' % (err or 'no data partition', names)}]
+    taken = getattr(m, '_h3_reserved', None) or ()
+    usable = sum(t.usable for t in tails)
+    left = sum(_tail_free_top(m, t, taken) - t.lo for t in tails if t.ok)
+    bad = ['partition %d (%s)' % (t.part, t.why) for t in tails if not t.ok]
+    return [{'effect': 'free space', 'ok': False,
+             'reason': '%d request(s) for room to grow a block were refused or cut short. '
+                       'A grown block can only go into the padding at the ends of the '
+                       'map\'s data partitions: {:,} bytes on this map, {:,} left, and a '
+                       'request needs one end to itself. Went without: %s.%s'.format(usable, left)
+                       % (len(ref), names,
+                          (' Not used: ' + '; '.join(bad) + '.') if bad else '')}]
 
 
 def _h3_tag_datum(m, cls, path):
@@ -11914,6 +12027,8 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
     bak = Path(found or baseline_path(map_path, baseline_root, map_subdir))
     baseline = str(bak) if (from_baseline and found) else map_path
     m = open_map(baseline, game)
+    # the structure walk behind _h3_reserve reads the same plugin folder as the patch
+    m._plugins_root = str(registry.root) if getattr(registry, 'root', None) else None
     results = []
     # "Effective" / "Hardened" cards (damage_rows.py) scale the armour rows of the matg
     # Damage Table, which the player shares with Elites / Brutes / AI Spartans from Halo 2
@@ -12924,6 +13039,9 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         # with, so anything that moves it -- a card, a skull, a port's balance -- is
         # already accounted for.
         results.extend(apply_ammo_display(m, game, registry, mags_before))
+    # A block that could not be grown because the map's free space ran out: one row for
+    # the whole patch, whoever was refused (some passes have no row of their own for it).
+    results.extend(slack_rows(m))
 
     backup_path = None
     if any(r.get('ok') and not r.get('skip') for r in results):
