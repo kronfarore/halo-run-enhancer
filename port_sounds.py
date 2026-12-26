@@ -273,21 +273,35 @@ def remove(path, ids):
         if len(new_head) != old_end + delta:
             raise ValueError('header arithmetic is off')
         tmp = path + '.port_sounds_tmp'
-        with open(tmp, 'wb') as o:
-            o.write(new_head)
-            if tail_cut:
-                f.seek(old_end)
-                left = cut - old_end
-                while left > 0:
-                    c = f.read(min(CHUNK, left))
-                    o.write(c)
-                    left -= len(c)
-            else:
-                for e in sorted(keep, key=lambda e: e[3] * e[1]):
-                    o.write(_bank_at(f, e))
-            o.flush()
-            os.fsync(o.fileno())
-    os.replace(tmp, path)
+        # The two clean-ups install() has (N10): this half of Revert lacked them, so a
+        # package MCC holds open for reading (the swap is refused) or a full disk left a
+        # 414 MB sfxbank.pck.port_sounds_tmp behind, and the row said nothing of it
+        # (review R2c-u4, P1).
+        try:
+            with open(tmp, 'wb') as o:
+                o.write(new_head)
+                if tail_cut:
+                    f.seek(old_end)
+                    left = cut - old_end
+                    while left > 0:
+                        c = f.read(min(CHUNK, left))
+                        o.write(c)
+                        left -= len(c)
+                else:
+                    for e in sorted(keep, key=lambda e: e[3] * e[1]):
+                        o.write(_bank_at(f, e))
+                o.flush()
+                os.fsync(o.fileno())
+        except BaseException:
+            with contextlib.suppress(OSError):
+                os.remove(tmp)
+            raise
+    try:
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.remove(tmp)
+        raise
     return len(drop)
 
 
@@ -457,8 +471,13 @@ def fmod_ensure(game, mcc_root, write=True):
             continue
         try:
             for s, d in stale:                    # temp + replace: never a half-written bank
-                shutil.copyfile(s, d + '.tmp')
-                os.replace(d + '.tmp', d)
+                try:
+                    shutil.copyfile(s, d + '.tmp')
+                    os.replace(d + '.tmp', d)
+                except BaseException:
+                    with contextlib.suppress(OSError):
+                        os.remove(d + '.tmp')     # ...and no temp left beside it (R2c-u4, P1)
+                    raise
         except PermissionError:
             rows.append(dict(row, ok=False, reason='%s is in use -- MCC holds it while a %s map '
                              'is loaded; leave the map and patch again' % (name, game)))
