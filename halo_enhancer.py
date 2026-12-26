@@ -11917,23 +11917,60 @@ class MagnitudeEditorDialog(QDialog):
             except Exception:
                 pass        # never let the hand-over block the patch itself
 
+        def shared():
+            """WHAT THE MISSION AND MOMBASA STREETS BOTH GET (review R2a M4, R2b H1).
+
+            The hub is patched right after an ODST mission, from the same run. Its call
+            used to list its keywords by hand and fell behind the mission's: the Armed
+            cards (h3_enemy_weapons), the whole-game enemy dials (difficulty_baseline),
+            the scope graft (zoom_ui / zoom_donor / turret_first_person) and keep-reticle
+            never reached it -- as hunter_drop had not before 3d28d983 -- so the level the
+            player crosses between every mission was rebuilt with Bungie's vitality and
+            without the run's Armed weapons, under a row that said "patched with this
+            run". Both calls take this one dict now, so the next keyword cannot be
+            forgotten for one of them. ONLY what the hub is meant to share belongs here:
+            starting weapons, Map Presence swaps, placed weapons and equipment, cutscenes,
+            the kept HUD and the par time stay the mission's own (whether any of them
+            should reach the hub is the user's to say). Built once per call: each call
+            gets its own objects, as before."""
+            return dict(
+                zoom_ui=zoom_ui, zoom_donor=self._zoom_donor_spec(plan),
+                turret_first_person=turret_fp,
+                keep_reticle=bool(CONFIG.get('keep_reticle_zoomed', True)),
+                enemy_colors=self._enemy_colors_for_patch(),
+                weapon_ports=self._weapon_ports_for_patch(),
+                port_volume=self._port_volume_for_patch(),
+                ammo_display=bool(CONFIG.get('ammo_display_follows_magazine', True)),
+                h3_enemy_weapons=self._h3_enemy_weapons_spec(armed_picks),
+                hunter_drop=bool(CONFIG.get('hunter_drop')),
+                no_level_prepare=bool(CONFIG.get(
+                    {'Halo 3': PRELOAD_KEYS['h3'],
+                     'Halo 3: ODST': PRELOAD_KEYS['odst']}.get(self.game, ''))),
+                skulls=skulls,
+                camo_after_ladder=bool(CONFIG.get('skull_camo_after_ladder')),
+                fix_h2_fuel_rod=bool(CONFIG.get('bugfix_h2_fuel_rod')),
+                player_armour=bool(CONFIG.get('player_armour_rows')),
+                no_immunities=bool(CONFIG.get('no_immunities')),
+                difficulty_baseline=self._baseline_spec(),
+                red_plasma=(CONFIG.get('odst_brute_plasma_tuning')
+                            if (CONFIG.get('odst_red_plasma_as_brute')
+                                and self.game == 'Halo 3: ODST') else None),
+                odst_downgrade=self._odst_downgrade_keep(),
+                equipment_ai_drops=bool(CONFIG.get('odst_ai_equipment_drops'))
+                and self.game == 'Halo 3: ODST',
+                odst_skip_tutorial=bool(CONFIG.get('odst_skip_tutorial')),
+                odst_body_recharge=self._odst_body_recharge_spec())
+
         try:
             results, backup = self._run_busy(lambda: self._hp.apply_run(
                 map_path, plan, self.registry,
                 self.target_difficulty, game=self.game,
                 **baseline_args(self.game),
                 starting=starting, weapon_swaps=weapon_swaps,
-                zoom_ui=zoom_ui, zoom_donor=self._zoom_donor_spec(plan),
-                turret_first_person=turret_fp,
-                keep_reticle=bool(CONFIG.get('keep_reticle_zoomed', True)),
                 equipment_drop=bool(CONFIG.get(
                     {'Halo Reach': 'reach_equipment_drop',
                      'Halo 4': 'h4_equipment_drop'}.get(self.game, ''))),
                 par_time_scale=float(CONFIG.get('par_time_scale') or 1.0),
-                enemy_colors=self._enemy_colors_for_patch(),
-                weapon_ports=self._weapon_ports_for_patch(),
-                port_volume=self._port_volume_for_patch(),
-                ammo_display=bool(CONFIG.get('ammo_display_follows_magazine', True)),
                 keep_loadout=bool(CONFIG.get('reach_keep_loadout')),
                 skip_space=bool(CONFIG.get('reach_skip_space')),
                 skip_flight=bool(CONFIG.get('h4_skip_flight')),
@@ -11945,47 +11982,29 @@ class MagnitudeEditorDialog(QDialog):
                 h4_ability_visibility=CONFIG.get('h4_ability_visibility') or None,
                 h1_enemy_weapons=self._h1_enemy_weapons_spec(armed_picks),
                 h2_enemy_weapons=self._h2_enemy_weapons_spec(armed_picks),
-                h3_enemy_weapons=self._h3_enemy_weapons_spec(armed_picks),
                 h2_arbiter_flashlight=(bool(CONFIG.get('h2_arbiter_flashlight'))
                                        if self.game == 'Halo 2' else None),
                 h1_covenant_avoid_ff=bool(CONFIG.get('h1_covenant_avoid_ff')),
-                hunter_drop=bool(CONFIG.get('hunter_drop')),
                 h1_levels=(self.parent_gui.db.h1_level_maps()
                            if self.game == 'Halo 1' and getattr(self.parent_gui, 'db', None)
                            else None),
                 hostile_sentinels=bool(CONFIG.get('h4_hostile_sentinels')),
                 remove_cutscenes=remove_cutscenes,
-                no_level_prepare=bool(CONFIG.get(
-                    {'Halo 3': PRELOAD_KEYS['h3'],
-                     'Halo 3: ODST': PRELOAD_KEYS['odst']}.get(self.game, ''))),
                 keep_title_hud=bool(CONFIG.get('keep_title_hud')),
-                skulls=skulls,
-                camo_after_ladder=bool(CONFIG.get('skull_camo_after_ladder')),
-                fix_h2_fuel_rod=bool(CONFIG.get('bugfix_h2_fuel_rod')),
                 fix_h4_dead_grenades=(bool(CONFIG.get('bugfix_h4_dead_grenades'))
                                       and self.game == 'Halo 4'),
                 softlock_l300=bool(CONFIG.get('softlock_l300_hunter_waves', True)),
                 softlock_m20=bool(CONFIG.get('softlock_m20_target_locator', True)),
-                player_armour=bool(CONFIG.get('player_armour_rows')),
-                no_immunities=bool(CONFIG.get('no_immunities')),
                 equipment_swaps=equip_swaps or None,
                 spawn_equipment=spawn_equipment,
                 spawn_weapons=spawn_weapons,
                 sprint=sprint,
                 h4_sprint=({'mode': h4_sprint_mode()}
                            if self.game == 'Halo 4' else None),
-                difficulty_baseline=self._baseline_spec(),
-                red_plasma=(CONFIG.get('odst_brute_plasma_tuning')
-                            if (CONFIG.get('odst_red_plasma_as_brute')
-                                and self.game == 'Halo 3: ODST') else None),
-                odst_downgrade=self._odst_downgrade_keep(),
                 add_respawn_profile=bool(CONFIG.get('h2_add_respawn_profile', True)),
                 extra_squads=(CONFIG.get('h2_extra_squads') or {}).get(self.mission_id),
                 tartarus=(CONFIG.get('h2_tartarus') if self.mission_id == '08b' else None),
-                equipment_ai_drops=bool(CONFIG.get('odst_ai_equipment_drops'))
-                and self.game == 'Halo 3: ODST',
-                odst_skip_tutorial=bool(CONFIG.get('odst_skip_tutorial')),
-                odst_body_recharge=self._odst_body_recharge_spec()))
+                **shared()))
         except Exception as e:
             QMessageBox.critical(self, "Patch failed", _patch_error_text(e))
             return
@@ -12012,29 +12031,26 @@ class MagnitudeEditorDialog(QDialog):
                     hub, plan, self.registry,
                     self.target_difficulty, game=self.game,
                     **baseline_args(self.game),
-                    skulls=skulls,
-                camo_after_ladder=bool(CONFIG.get('skull_camo_after_ladder')),
-                fix_h2_fuel_rod=bool(CONFIG.get('bugfix_h2_fuel_rod')),
-                player_armour=bool(CONFIG.get('player_armour_rows')),
-                no_immunities=bool(CONFIG.get('no_immunities')),
-                hunter_drop=bool(CONFIG.get('hunter_drop')),
-                    enemy_colors=self._enemy_colors_for_patch(),
-                weapon_ports=self._weapon_ports_for_patch(),
-                port_volume=self._port_volume_for_patch(),
-                ammo_display=bool(CONFIG.get('ammo_display_follows_magazine', True)),
-                    red_plasma=(CONFIG.get('odst_brute_plasma_tuning')
-                                if CONFIG.get('odst_red_plasma_as_brute') else None),
-                    odst_downgrade=self._odst_downgrade_keep(),
-                    no_level_prepare=bool(CONFIG.get(PRELOAD_KEYS['odst'])),
-                equipment_ai_drops=bool(CONFIG.get('odst_ai_equipment_drops'))
-                and self.game == 'Halo 3: ODST',
-                odst_skip_tutorial=bool(CONFIG.get('odst_skip_tutorial')),
-                odst_body_recharge=self._odst_body_recharge_spec()))
+                    **shared()))
                 ok = sum(1 for r in hub_results if r.get('ok') and not r.get('skip'))
                 results.append({'effect': 'Mombasa Streets (hub)',
                                 'tag': Path(hub).name, 'ok': True,
                                 'field': '%d edit(s)' % ok,
                                 'old': 'vanilla', 'new': 'patched with this run'})
+                # what failed INSIDE the hub patch is said: the row above used to read
+                # "patched with this run" whatever hub_results held
+                bad = [r for r in hub_results if not r.get('ok')]
+                if bad:
+                    said = '; '.join(
+                        '%s%s: %s' % (r.get('effect') or r.get('tag') or '?',
+                                      (' ' + str(r.get('field'))) if r.get('field') else '',
+                                      str(r.get('reason') or 'failed')[:140])
+                        for r in bad[:4])
+                    results.append({'effect': 'Mombasa Streets (hub)',
+                                    'tag': Path(hub).name, 'ok': False,
+                                    'field': '%d failed row(s) inside the hub patch' % len(bad),
+                                    'reason': said + (' ... and %d more' % (len(bad) - 4)
+                                                      if len(bad) > 4 else '')})
             except Exception as e:
                 results.append({'effect': 'Mombasa Streets (hub)', 'field': 'patch',
                                 'ok': False, 'reason': str(e)})
