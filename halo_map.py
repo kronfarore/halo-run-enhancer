@@ -40,28 +40,45 @@ def load_map_bytes(path, readonly=False):
 
 _GAME_NAMES = ('Halo 1', 'Halo 2', 'Halo 3', 'Halo 3: ODST', 'Halo Reach', 'Halo 4')
 _ZERO_IS = {}
+_ZERO_IS_DB = []                    # halo.json, read once; a failed read is not remembered
 
 
-def zero_is_for(game, field, cls=None):
-    """What a stored 0 in `field` stands for in `game`, by halo.json: a target's `zero_is`
-    (the engine default the 0 is a placeholder for -- Reach / Halo 4 tags define Rate Of
-    Fire as 0 and the 0 overrides what ai\\generic would supply, so the cards carry
-    zero_is 1.0 there), or None where no target of that field in that game carries one,
-    i.e. the 0 is literal (Halo 1's actv Rate Of Fire: 'zero = continuously held down').
-    Hand-written rules consult this instead of multiplying a 0 (review U3 B5). `cls`
-    narrows to targets on that tag class. Read once per process."""
-    key = (str(game).strip(), field, cls)
+def zero_is_for(game, field):
+    """What a stored 0 in `field` stands for in `game`, where a halo.json target row of that
+    field says so in the PLAIN form: a `zero_is` on a row that has the game as a key above
+    it or as its own single-game `game` / `games` (Halo 1's Rounds Per Shot: zero_is 1).
+    None otherwise. Hand-written rules consult this instead of multiplying a 0 (review U3
+    B5); the one caller is h1_enemy_weapons' Grunt rate rule, Halo 1 Rate Of Fire, which
+    gets None -- right: no Rate Of Fire row carries a zero_is (the three that did went
+    with 831bc84c; an enemy's 0 is the held trigger, the weapon's own rate).
+
+    WHAT IT DOES NOT SEE (review U6, Z1). This is not the patcher's resolution: the card's
+    game gate with ODST inheriting Halo 3, `skip_games`, `default`, the nearest-earlier-
+    game fallback and a per-game value are all ignored. Measured against a mirror of the
+    app's resolution: of the 78 (game, field) pairs for which the patcher passes a
+    zero_is, this answers None for 28 (Dual Wield Damage Scale, Special Damage Modifier,
+    Dive Grenade Chance, Radius, Weapon Damage Modifier, Halo 2 Projectiles Per Shot ...).
+    So None means "no row says so in the plain form", NOT "the 0 is literal": before a new
+    rule relies on it for another field, check that field against the patcher's own
+    resolution (validate_halo_json has it). The former `cls` argument compared the class
+    with the ROW's own tag, which no zero_is row carries -- it answered None for every
+    game and field -- and is gone.
+
+    halo.json is read once per process. A read that fails is not remembered and its
+    answers are not cached: the next call reads again."""
+    key = (str(game).strip(), field)
     if key in _ZERO_IS:
         return _ZERO_IS[key]
-    import json
-    import os
+    if not _ZERO_IS_DB:
+        import json
+        import os
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'halo.json'),
+                      encoding='utf-8') as f:
+                _ZERO_IS_DB.append(json.load(f))
+        except Exception:
+            return None                 # nothing learned: nothing cached
     found = []
-    try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'halo.json'),
-                  encoding='utf-8') as f:
-            db = json.load(f)
-    except Exception:
-        db = {}
 
     def walk(o, hint):
         if isinstance(o, dict):
@@ -71,15 +88,13 @@ def zero_is_for(game, field, cls=None):
             here = hint if not (isinstance(games, list) and len(games) == 1) else games[0]
             if o.get('field') == field and 'zero_is' in o and (
                     key[0] in (games or ()) if isinstance(games, list) else here == key[0]):
-                tag = str(o.get('tag') or '')
-                if cls is None or tag.split(' ', 1)[0] == cls:
-                    found.append(o['zero_is'])
+                found.append(o['zero_is'])
             for k, v in o.items():
                 walk(v, k if k in _GAME_NAMES else here)
         elif isinstance(o, list):
             for v in o:
                 walk(v, hint)
-    walk(db, None)
+    walk(_ZERO_IS_DB[0], None)
     _ZERO_IS[key] = found[0] if found else None
     return _ZERO_IS[key]
 
