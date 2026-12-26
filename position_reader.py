@@ -158,20 +158,41 @@ class PositionHunt:
 
     # ---- reads ----
     def _read_many(self, addrs, n=3, page=0x10000):
-        """{address: n floats} with one read per 64 KB page."""
+        """{address: n floats} with one read per 64 KB page -- where that page can be read.
+
+        A region does not begin or end on a 64 KB boundary, and ReadProcessMemory fails as a
+        whole when any byte of the range is not readable: the read of a region's LAST 64 KB
+        page (+ 64 bytes) runs past its end, and the page a region BEGINS in starts before
+        it. Every candidate there, found by the scan's exact-size reads, was dropped at the
+        next step as "no longer tracking" (review U8, P2). Such a page is now read in its 4 KB
+        pieces, and a value no piece gives whole (it crosses into the next piece, or its
+        piece is not readable) is read alone, 4 * n bytes."""
         import struct
-        out, cache, fmt = {}, {}, '<%df' % n
+        out, cache, small, fmt, size = {}, {}, {}, '<%df' % n, 4 * n
         for a in sorted(addrs):
             base = a & ~(page - 1)
             blob = cache.get(base)
             if blob is None:
                 if len(cache) > 256:
                     cache.clear()
+                    small.clear()
                 blob = _read(self.h, base, page + 64) or b''
                 cache[base] = blob
             off = a - base
-            if off + 4 * n <= len(blob):
+            if off + size <= len(blob):
                 out[a] = struct.unpack_from(fmt, blob, off)
+                continue
+            sb = a & ~0xFFF                         # the 64 KB read failed: 4 KB at a time
+            piece = small.get(sb)
+            if piece is None:
+                piece = _read(self.h, sb, 0x1000) or b''
+                small[sb] = piece
+            if a - sb + size <= len(piece):
+                out[a] = struct.unpack_from(fmt, piece, a - sb)
+                continue
+            one = _read(self.h, a, size)            # across two pieces, or an unreadable one
+            if one is not None and len(one) == size:
+                out[a] = struct.unpack(fmt, one)
         return out
 
     def _scan_moving(self):
