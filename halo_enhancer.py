@@ -12831,9 +12831,20 @@ class PositionReaderDialog(QDialog):
                 self.pos_lbl.setText("Position: —" if not total
                                      else "Position: — (%d candidates, keep narrowing)" % total)
 
-    def closeEvent(self, ev):
+    def _release(self):
+        """Stop the hotkey timer and let go of MCC. Safe to call twice."""
         self._timer.stop()
         self.hunt.close()
+
+    def done(self, r):
+        # Esc ends here (reject -> done) WITHOUT a close event: the window was hidden with
+        # its timer still polling F7-F10 and its handle open, and with a second window
+        # open F9 wrote two rows, one under the old level name (review R2b, P1).
+        self._release()
+        super().done(r)
+
+    def closeEvent(self, ev):
+        self._release()
         super().closeEvent(ev)
 
 
