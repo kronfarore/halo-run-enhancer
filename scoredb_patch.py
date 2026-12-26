@@ -773,6 +773,21 @@ def set_vehicle_sign(scoredb, positive, notes=None):
 
 
 def _set_sign(scoredb, row, positive, notes=None):
+    if not os.path.exists(backup_path(scoredb)):
+        # Count first. The vehicle step runs on every patch, and on a stock file it has
+        # nothing to flip -- but it seeded scoredb.xml.bak (+ .meta) all the same, and the
+        # score step reads that .bak as "an earlier run scaled this file": from the second
+        # patch on the file was rewritten with stock content and, with MCC running, stock
+        # values were pushed live, on an install that never switched score scaling on
+        # (review R2c-u4, D3, first half). With no stock copy and no row to change there
+        # is nothing to do and nothing to seed. With a .bak the guard below still runs (it
+        # notices a replaced file), and a real flip still seeds the .bak before its write.
+        def stock_sign(m):
+            cur = float(m.group(2))
+            return cur == (abs(cur) if positive else -abs(cur))
+
+        if all(stock_sign(m) for m in row.finditer(mcc_textfile.read_text(scoredb))):
+            return 0
     try:
         ensure_baseline(scoredb, notes)     # the pristine copy BEFORE the first flip
     except BaselineError:
