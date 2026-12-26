@@ -459,7 +459,16 @@ class Halo3Map:
         Halo1/2 find_tags. matg/scnr resolve via their (unique) tag-group magic
         so they work even on retail maps whose names are stripped. Other classes
         match by name: exact, trailing/'*'-anywhere wildcard, or ' & '-joined —
-        which requires the map to retain tag names (all toolset rebuilds do)."""
+        which requires the map to retain tag names (all toolset rebuilds do).
+
+        `char_alias` (set by h3_enemy_weapons for its shieldless Jackal clones; review U8,
+        item E3): {a character tag's own path, lower case: the path of the character whose
+        data it now holds}. Such a tag is that OTHER character, so it answers to its
+        alias: a wildcard is matched against the alias and never against the tag's own
+        name, and an exact lookup of the alias returns the real character first and its
+        clones behind it. It is always returned under its OWN path -- the one the
+        scenario's Character Palette holds, which is what a caller compares with -- and an
+        exact lookup of that own path still finds it (how a palette entry is resolved)."""
         if cls == 'matg':
             t = self.globals_tag()
             return [(path, t['base'])] if t else []
@@ -474,15 +483,29 @@ class Halo3Map:
                         seen.add(p)
                         out.append((p, o))
             return out
+        alias = getattr(self, 'char_alias', None) if cls == 'char' else None
         if '*' in path:
             match = hm._wildcard_matcher(path)
+            if alias:
+                # the real characters first, their clones behind them: a write to a block the two
+                # share then reports under the character's own name, the clone as sharing it
+                return sorted(((t['name'], t['base']) for t in self.tags
+                               if t['class'] == cls and t['name'] and t['base'] is not None
+                               and match(alias.get(t['name'].lower(), t['name']))),
+                              key=lambda x: (x[0].lower() in alias, x[0]))
             return sorted((t['name'], t['base']) for t in self.tags
                           if t['class'] == cls and t['name'] and t['base'] is not None
                           and match(t['name']))
+        out = []
         for t in self.tags:
             if t['class'] == cls and t['name'] == path and t['base'] is not None:
-                return [(t['name'], t['base'])]
-        return []
+                out = [(t['name'], t['base'])]
+                break
+        if alias:
+            out += sorted((t['name'], t['base']) for t in self.tags
+                          if t['class'] == cls and t['name'] and t['base'] is not None
+                          and t['name'] != path and alias.get(t['name'].lower()) == path)
+        return out
 
     # --- reflexive walk (mirrors halo_map.follow / follow_all; ptr via data2off) ---
     def follow(self, base, block_offsets, block_sizes=None, index=0):

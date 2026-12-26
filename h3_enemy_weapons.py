@@ -1281,6 +1281,18 @@ def arm(m, hp, cards, salt=None):
     if GAME in CELL_GAMES:
         _arm_cells(m, hp, base, widx, info, graphs, type_of, draw, count, jackal_shield, char_team,
                    stats)
+        # A SHIELDLESS CLONE IS ITS SOURCE CHARACTER (review U8, item E3). Its root was copied over
+        # a spare character's tag and its blocks are the Jackal's own, shared by pointer -- but
+        # every later step of the patch finds characters by tag PATH: Spawn Count stopped counting
+        # the cloned Jackals (Tip of the Spear, Armed: DMR: 71 actors -> 28), and a card whose
+        # pattern matches the SPARE's path wrote through the clone into the Jackal's blocks
+        # (ODST's Human cards on civilian_police*). From here on the clone answers to the path of
+        # the character it holds (Halo3Map.find_tags, `char_alias`). Set only now: _Shieldless
+        # picks its spares by their own names while the pass runs.
+        for clone, src in (stats.get('clones') or {}).items():
+            if getattr(m, 'char_alias', None) is None:
+                m.char_alias = {}
+            m.char_alias[clone.lower()] = src
     for sq in m.follow_all(base, [SQUADS], [SQ_ES], 'all') if GAME == 'Halo 3' else ():
         squad_team = _i16(m, sq + SQ_TEAM)
         for ft in m.follow_all(sq, [FT], [FT_ES], 'all'):
@@ -1785,6 +1797,9 @@ def _arm_cells(m, hp, base, widx, info, graphs, type_of, draw, count, jackal_shi
             if ci is not None:
                 struct.pack_into('<h', m.data, sp + SP_CHAR, ci)
         stats['clone_rows'] = sl.rows
+        # {the clone's own tag path: its source character's}, for arm() (review U8, item E3)
+        stats['clones'] = {sl.cnames[si]: sl.cnames[ci] for ci, si in sl.made.items()
+                           if si is not None and si != ci}
 
 
 def apply(m, hp, spec, registry=None, salt=None, game='Halo 3'):
