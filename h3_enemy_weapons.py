@@ -464,6 +464,9 @@ def species_firing(m, hp, pairs):
             n = max(0, m.i32(blk))
             got = hp._h3_reserve(m, [n * es + len(extra)])
             if not got:
+                rows.append({'tag': 'char ' + c.rsplit(BS, 1)[-1], 'field': 'firing rows (+0x%X)' % off,
+                             'ok': False, 'reason': "%s for ai/generic's rows (%s): the species may "
+                             'hold the weapon without firing it' % (NO_ROOM, ', '.join(added))})
                 continue
             old = hp._block_base(m, blk)
             m.data[got[0]:got[0] + n * es] = m.data[old:old + n * es]
@@ -518,7 +521,7 @@ def borrow_firing(m, hp, weapons):
             got = hp._h3_reserve(m, [n * es + len(extra)])
             if not got:
                 rows.append({'tag': 'char ' + p, 'field': 'firing data', 'ok': False,
-                             'reason': 'no partition slack to grow the block'})
+                             'reason': '%s to grow the block (%s)' % (NO_ROOM, ', '.join(added))})
                 continue
             dst, old = got[0], hp._block_base(m, blk)
             m.data[dst:dst + n * es] = m.data[old:old + n * es]
@@ -834,17 +837,21 @@ def species_markers(m, hp, enemy, weapon):
         mk[2] = 0
         struct.pack_into('<3f', mk, 4, *t)
         struct.pack_into('<4f', mk, 0x10, *_norm(q))
+        field = '%s: %s' % (weapon.rsplit(BS, 1)[-1], name)
         got = hp._h3_reserve(m, [MARKER_ES])
-        if not got:
-            continue
-        m.data[got[0]:got[0] + MARKER_ES] = mk
         grp = bytearray(MODE_GROUP_ES)
-        struct.pack_into('<IiI', grp, 0, sid, 1, m.off2data(got[0]))
-        if _grow_sorted(m, hp, mt + MODE_GROUPS, MODE_GROUP_ES, {sid: bytes(grp)}):
+        if got:
+            m.data[got[0]:got[0] + MARKER_ES] = mk
+            struct.pack_into('<IiI', grp, 0, sid, 1, m.off2data(got[0]))
+        if got and _grow_sorted(m, hp, mt + MODE_GROUPS, MODE_GROUP_ES, {sid: bytes(grp)}):
             have.add(name)
-            rows.append({'tag': 'mode ' + enemy, 'field': '%s: %s' % (weapon.rsplit(BS, 1)[-1], name),
+            rows.append({'tag': 'mode ' + enemy, 'field': field,
                          'ok': True, 'new': 'from its %s, offset as on the %s'
                          % (generic, ref[2].rsplit(BS, 1)[-1])})
+        else:
+            # a refused reservation is SAID (review U8, item E5): the weapon keeps its generic marker
+            rows.append({'tag': 'mode ' + enemy, 'field': field, 'ok': False,
+                         'reason': '%s for the hand marker: held by the generic %s' % (NO_ROOM, generic)})
     return rows
 
 
@@ -879,6 +886,10 @@ def grip_name(m, hp, enemy):
         if n and n not in taken and find_sid(m, hp, n) is not None:
             return n
     return None
+
+
+#: the reason of a row whose block the map had no room for (halo_patch._h3_reserve answered None)
+NO_ROOM = 'no free space in the map'
 
 
 def grip(m, hp, enemy, weapon, donor, style=None, replace=False):
@@ -922,26 +933,41 @@ def grip(m, hp, enemy, weapon, donor, style=None, replace=False):
     struct.pack_into('<f', mk, 0x20, 1.0)
     got = hp._h3_reserve(m, [MARKER_ES])
     if not got:
-        return dict(row, reason='no partition slack')
+        return dict(row, reason=NO_ROOM)
     m.data[got[0]:got[0] + MARKER_ES] = mk
     grp = bytearray(MODE_GROUP_ES)
     struct.pack_into('<IiI', grp, 0, sid, 1, m.off2data(got[0]))
     if not _grow_sorted(m, hp, mt + MODE_GROUPS, MODE_GROUP_ES, {sid: bytes(grp)}):
-        return dict(row, reason='no partition slack')
+        return dict(row, reason=NO_ROOM)
     for p, b in m.find_tags('bipd', '*'):
         if p.lower().rsplit(BS, 1)[-1] in GRIP_BIPEDS.get(enemy, ()):
             struct.pack_into('<I', m.data, b + BIPD_PREFERRED, sid)
     return dict(row, ok=True, new='%s %s' % (name, how))
 
 
-def teach(m, hp, graphs, wanted):
+def teach(m, hp, graphs, wanted, lost=None):
     """TEACHING (user 2026-11-03): `wanted` = {enemy: [weapon path]} the gate refused. Each weapon
     gets a Weapon List row (its NAME -> a donor weapon's class, TEACH_DONORS by kind) in every
     graph of the species, where that class has an 'any' type with an 'idle' action -- the same
     lookup the gate replays, so the unit holds it with the donor's animations. NOT_TAUGHT are
     never taught. Rows go in once per graph (block relocated into partition slack). Returns
-    (taught {enemy: set(weapon)}, rows)."""
+    (taught {enemy: set(weapon)}, rows).
+
+    A WRITE THE MAP HAS NO ROOM FOR IS CARRIED BACK (review U8, item E5): the teaching is planned
+    first and written at the end, and a pair whose Weapon List row, animation type or grip marker
+    was refused is taken out of `taught` again -- its "taught" row becomes a failed row naming
+    species and weapon, and `lost` (a dict, if given) gets {(enemy, weapon): what was refused} so
+    the caller can say why it is not handed out. It used to stay taught and was handed to units
+    whose graph lacks the class: they spawn unarmed."""
     adds, taught, rows, types, grips = {}, {}, [], {}, []
+    needs, said_rows = {}, {}            # (enemy, weapon) -> the block writes it rests on / its row
+
+    def need(enemy, w, key):
+        needs.setdefault((enemy, w), set()).add(key)
+
+    def said(enemy, w, row):
+        said_rows[(enemy, w)] = row
+        rows.append(row)
     tags = {p.lower(): p for p, _b in m.find_tags('weap', '*')}
     by_base = {}
     for p in sorted(tags):
@@ -968,9 +994,10 @@ def teach(m, hp, graphs, wanted):
                 for g, cl in named:
                     g['wl'][info['name']] = cl
                     adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
+                    need(enemy, w, ('wl', id(g)))
                 if all(graphs.holds(g, info['class'], info['name']) for g, _c in named):
                     taught.setdefault(enemy, set()).add(w)
-                    rows.append({'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
+                    said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
                                  'new': "through the graph's own '%s' animations (%d graphs)"
                                  % (base, len(gs))})
                     continue
@@ -986,21 +1013,23 @@ def teach(m, hp, graphs, wanted):
                     if cl != info['class']:
                         g['wl'][info['name']] = cl
                         adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
+                        need(enemy, w, ('wl', id(g)))
                     for mo, src in copies:
                         el = bytearray(m.data[src:src + JM_TYPE_ES])
                         struct.pack_into('<I', el, 0, info['name'])
                         types.setdefault(g['where'][(mo, cl)], {})[info['name']] = bytes(el)
+                        need(enemy, w, ('type', g['where'][(mo, cl)]))
                         g['modes'][mo][cl][info['name']] = set(g['modes'][mo][cl][m.u32(src)])
                 if all(graphs.holds(g, info['class'], info['name']) for g, _c, _x in plan):
                     taught.setdefault(enemy, set()).add(w)
-                    rows.append({'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
+                    said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
                                  'new': 'in the %s pose (%d graphs)' % (dname, len(gs))})
                     dp = by_base.get(dname)
                     mt = _render_model(m, hp, tags.get(w.lower(), w))
                     md = _render_model(m, hp, tags[dp]) if dp else None
                     if base in GRIP_FIX and mt is not None and md is not None and _angle(
                             _root(m, mt)[1], _root(m, md)[1]) > POSE_GRIP_DEG:
-                        grips.append((enemy, tags.get(w.lower(), w), dp, 'body'))
+                        grips.append((enemy, tags.get(w.lower(), w), dp, 'body', w))
                     continue
             for d in TEACH_DONORS[_kind(m, hp, info)]:
                 dp = by_base.get(d)
@@ -1022,12 +1051,13 @@ def teach(m, hp, graphs, wanted):
                     for g, cl in plan:
                         g['wl'][info['name']] = cl
                         adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
+                        need(enemy, w, ('wl', id(g)))
                     taught.setdefault(enemy, set()).add(w)
-                    rows.append({'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
+                    said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
                                  'new': 'held as the %s (%d graphs)' % (d, len(gs))})
                     if base in GRIP_FIX:
                         grips.append((enemy, tags.get(w.lower(), w), dp,
-                                      'repose' if base in REPOSE.get(enemy, ()) else None))
+                                      'repose' if base in REPOSE.get(enemy, ()) else None, w))
                     break
             if w in taught.get(enemy, ()) or base not in GRIP_FIX or GAME not in POSE_PREFER_GAMES:
                 continue
@@ -1061,31 +1091,36 @@ def teach(m, hp, graphs, wanted):
                 if cl != info['class']:
                     g['wl'][info['name']] = cl
                     adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
+                    need(enemy, w, ('wl', id(g)))
                 for mo, src in copies:
                     el = bytearray(m.data[src:src + JM_TYPE_ES])
                     struct.pack_into('<I', el, 0, info['name'])
                     types.setdefault(g['where'][(mo, cl)], {})[info['name']] = bytes(el)
+                    need(enemy, w, ('type', g['where'][(mo, cl)]))
                     g['modes'][mo][cl][info['name']] = set(g['modes'][mo][cl][m.u32(src)])
             if all(graphs.holds(g, info['class'], info['name']) for g, _c, _x in plan):
                 taught.setdefault(enemy, set()).add(w)
-                rows.append({'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
+                said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
                              'new': 'in the %s pose + grip (%d graphs)' % (dname, len(gs))})
                 dp = by_base.get(dname)
                 if dp:
-                    grips.append((enemy, tags.get(w.lower(), w), dp, 'body'))
+                    grips.append((enemy, tags.get(w.lower(), w), dp, 'body', w))
     # SORTED (boot 3, 2026-11-04): every stock Weapon List is sorted by the weapon-name string
     # id and the game binary-searches it -- rows appended at the end were found only where the
     # search happened to land on them (Brute Shot yes, Rocket Launcher / turrets no). The whole
     # list is rewritten sorted.
-    for enemy, w, dp, style in grips:
+    refused, gone = set(), {}
+    for enemy, path, dp, style, w in grips:
         if style == 'repose':
-            rows.append(grip(m, hp, enemy, w, tags[dp], 'body', replace=True))
+            r = grip(m, hp, enemy, path, tags[dp], 'body', replace=True)
         else:
-            rows.append(grip(m, hp, enemy, w, tags[dp], style))
+            r = grip(m, hp, enemy, path, tags[dp], style)
+        rows.append(r)
+        if not r.get('ok') and r.get('reason') == NO_ROOM:
+            gone[(enemy, w)] = 'its grip marker'
     for cls_el, new in types.items():
         if not _grow_sorted(m, hp, cls_el + JM_TYPE_SUB, JM_TYPE_ES, new):
-            rows.append({'tag': 'jmad', 'field': 'animation types', 'ok': False,
-                         'reason': 'no partition slack to grow the block'})
+            refused.add(('type', cls_el))
     for g, new in adds.values():
         blk = g['base'] + JM_WL
         n = max(0, m.i32(blk))
@@ -1095,13 +1130,28 @@ def teach(m, hp, graphs, wanted):
         data = b''.join(struct.pack('<II', k, c) for k, c in sorted(allrows.items()))
         got = hp._h3_reserve(m, [len(data)])
         if not got:
-            rows.append({'tag': 'jmad', 'field': 'Weapon List', 'ok': False,
-                         'reason': 'no partition slack to grow the block'})
+            refused.add(('wl', id(g)))
             continue
         dst = got[0]
         m.data[dst:dst + len(data)] = data
         struct.pack_into('<i', m.data, blk, len(allrows))
         struct.pack_into('<I', m.data, blk + 4, m.off2data(dst))
+    # the refusals, carried back to the pairs that rest on them (the docstring)
+    for pair, keys in needs.items():
+        hit = keys & refused
+        if hit:
+            gone.setdefault(pair, 'its Weapon List row' if any(k[0] == 'wl' for k in hit)
+                            else 'its animation type')
+    for (enemy, w), what in sorted(gone.items()):
+        if w not in taught.get(enemy, ()):
+            continue
+        taught[enemy].discard(w)
+        row = said_rows.get((enemy, w))
+        if row is not None:
+            row.pop('new', None)
+            row.update(ok=False, reason='%s for %s: not taught' % (NO_ROOM, what))
+        if lost is not None:
+            lost[(enemy, w)] = what
     return taught, rows
 
 
@@ -1166,9 +1216,10 @@ def arm(m, hp, cards, salt=None):
     # TEACH what the gate refused (not the melee weapons), then drop what is still refused
     forced = {e: set(wnames[widx[w]] for w in ws if _leaf(w) in REPOSE.get(e, ()))
               for e, ws in usable.items()}
+    lost = {}
     taught, trows = teach(m, hp, graphs, {e: sorted(refused.get(e, set()) | forced.get(e, set()))
                                           for e in set(refused) | set(forced)
-                                          if refused.get(e) or forced.get(e)})
+                                          if refused.get(e) or forced.get(e)}, lost)
     rows += trows
     for enemy in list(refused):
         refused[enemy] -= taught.get(enemy, set())
@@ -1281,6 +1332,8 @@ def arm(m, hp, cards, salt=None):
             rows.append({'tag': tag + enemy, 'field': 'Armed: ' + w.split(BS)[-1], 'ok': True,
                          'skip': True, 'reason': ('melee weapons are not taught'
                                                   if _leaf(w) in NOT_TAUGHT
+                                                  else 'the map has no room to teach it'
+                                                  if (enemy, w) in lost
                                                   else 'no donor class fits its graphs')
                          + ' (it would spawn unarmed); not handed out'})
     for w in sorted(nofire):
@@ -1299,6 +1352,10 @@ def arm(m, hp, cards, salt=None):
                      'an element; %d two-handed Jackal cells on shieldless clones'
                      % (stats['cells'], stats['unshared'], stats['filled'], stats.get('cloned', 0))})
         rows.extend(stats.get('clone_rows') or [])
+    if stats.get('no_room'):
+        rows.append({'tag': tag.rstrip(BS), 'field': 'cells', 'ok': False,
+                     'reason': '%d cell(s) keep the weapon they had: %s for a weapon array of their '
+                     'own' % (stats['no_room'], NO_ROOM)})
     if stats['shieldless'] or stats['reshielded'] or stats['no_variant'] or stats['ft_jackals']:
         rows.append({'tag': tag + 'Jackal', 'field': 'Jackal shields', 'ok': not stats['no_variant'],
                      'new': '%d locations shieldless (two-handed), %d given the shield back; %d '
@@ -1405,8 +1462,13 @@ class _Shieldless:
         blk = self.base + CPAL
         n = max(0, m.i32(blk))
         datum = hp._h3_tag_datum(m, 'char', path)
-        got = hp._h3_reserve(m, [(n + 1) * CPAL_ES]) if datum is not None and n else None
+        if datum is None or not n:
+            return
+        got = hp._h3_reserve(m, [(n + 1) * CPAL_ES])
         if not got:
+            self.rows.append({'tag': 'scnr character palette', 'field': 'spare', 'ok': False,
+                              'reason': '%s to append %s: no shieldless clone can be made of it'
+                              % (NO_ROOM, path.rsplit(BS, 1)[-1])})
             return
         old = hp._block_base(m, blk)
         m.data[got[0]:got[0] + n * CPAL_ES] = m.data[old:old + n * CPAL_ES]
@@ -1487,8 +1549,27 @@ class _Shieldless:
         dst = dict(m.find_tags('char', self.cnames[si])).get(self.cnames[si])
         if src is None or dst is None:
             return None
-        got = hp._h3_reserve(m, [CHAR_VARIANT_ES])
+        # The Retreat block the clone needs (RETREAT_FIX games): this character's, else the parent
+        # chain's (jackal_major inherits the Jackal's -- an empty block would keep the 0.001)
+        own, n = None, 0
+        if GAME in RETREAT_FIX:
+            own, seen = src, set()
+            while own is not None and m.i32(own + CHAR_RETREAT) <= 0 and own not in seen:
+                seen.add(own)
+                pn = hp._tag_name_by_id(m, m.u32(own + 0x4 + 0xC))
+                own = dict(m.find_tags('char', pn)).get(pn) if pn else None
+            n = max(0, m.i32(own + CHAR_RETREAT)) if own is not None else 0
+        # EVERYTHING the clone needs is reserved before its root is written (review U8, item E5).
+        # The Retreat block used to be asked for after the root was copied, and a refusal left a
+        # clone with the threshold that makes it never fire. Now a map without room for both
+        # makes no clone: the spare stays a spare and these Jackals keep their shield.
+        got = hp._h3_reserve(m, [CHAR_VARIANT_ES] + ([n * CHAR_RETREAT_ES] if n else []))
         if not got:
+            self.spares.insert(0, si)
+            self.rows.append({'tag': 'char ' + self.cnames[ci], 'field': 'shieldless Jackal',
+                              'ok': False, 'reason': '%s for a shieldless clone (its variant%s): '
+                              'these Jackals keep their shield'
+                              % (NO_ROOM, ' and Retreat blocks' if n else ' block')})
             return None
         root = src
         leaf = self.cnames[ci].lower().rsplit(BS, 1)[-1]
@@ -1501,23 +1582,13 @@ class _Shieldless:
                         if p.lower().rsplit(BS, 1)[-1] == alt), None)
             root = hit if hit is not None else src
         m.data[dst:dst + CHAR_ROOT] = m.data[root:root + CHAR_ROOT]
-        if GAME in RETREAT_FIX:
-            blk = dst + CHAR_RETREAT
-            # the block to copy: this character's, else the parent chain's (jackal_major inherits
-            # the Jackal's -- an empty block would keep the 0.001)
-            own, seen = src, set()
-            while own is not None and m.i32(own + CHAR_RETREAT) <= 0 and own not in seen:
-                seen.add(own)
-                pn = hp._tag_name_by_id(m, m.u32(own + 0x4 + 0xC))
-                own = dict(m.find_tags('char', pn)).get(pn) if pn else None
-            n = max(0, m.i32(own + CHAR_RETREAT)) if own is not None else 0
-            rg = hp._h3_reserve(m, [n * CHAR_RETREAT_ES]) if n else None
-            if rg:
-                old = hp._block_base(m, own + CHAR_RETREAT)
-                m.data[rg[0]:rg[0] + n * CHAR_RETREAT_ES] = m.data[old:old + n * CHAR_RETREAT_ES]
-                for i in range(n):
-                    struct.pack_into('<f', m.data, rg[0] + i * CHAR_RETREAT_ES + 0x4, RETREAT_FIX[GAME])
-                struct.pack_into('<iI', m.data, blk, n, m.off2data(rg[0]))
+        if n:
+            rg = got[1]
+            old = hp._block_base(m, own + CHAR_RETREAT)
+            m.data[rg:rg + n * CHAR_RETREAT_ES] = m.data[old:old + n * CHAR_RETREAT_ES]
+            for i in range(n):
+                struct.pack_into('<f', m.data, rg + i * CHAR_RETREAT_ES + 0x4, RETREAT_FIX[GAME])
+            struct.pack_into('<iI', m.data, dst + CHAR_RETREAT, n, m.off2data(rg))
         el = bytearray(CHAR_VARIANT_ES)
         v = m.follow_all(src, [CHAR_VARIANTS], [CHAR_VARIANT_ES], 'all')
         if v:
@@ -1555,7 +1626,7 @@ def _arm_cells(m, hp, base, widx, info, graphs, type_of, draw, count, jackal_shi
     def shield_names():
         return [hp._tag_name_by_id(m, m.u32(e + CPAL_ID))
                 for e in m.follow_all(base, [CPAL], [CPAL_ES], 'all')]
-    stats.update(cells=0, unshared=0, filled=0, cloned=0)
+    stats.update(cells=0, unshared=0, filled=0, cloned=0, no_room=0)
     squads = m.follow_all(base, [SQUADS], [SQ_ES], 'all')
     refs = {}
     for sq in squads:
@@ -1575,6 +1646,7 @@ def _arm_cells(m, hp, base, widx, info, graphs, type_of, draw, count, jackal_shi
         if n <= 0:
             got = hp._h3_reserve(m, [CELL_ARR_ES])
             if not got:
+                stats['no_room'] += 1
                 return False
             el = bytearray(CELL_ARR_ES)
             struct.pack_into('<h', el, CELL_CHANCE, 1)
@@ -1585,6 +1657,7 @@ def _arm_cells(m, hp, base, widx, info, graphs, type_of, draw, count, jackal_shi
         elif refs.get(p, 0) > 1:
             got = hp._h3_reserve(m, [n * CELL_ARR_ES])
             if not got:
+                stats['no_room'] += 1
                 return False
             src = hp._block_base(m, blk)
             m.data[got[0]:got[0] + n * CELL_ARR_ES] = m.data[src:src + n * CELL_ARR_ES]
