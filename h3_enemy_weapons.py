@@ -1717,7 +1717,10 @@ def _arm_cells(m, hp, base, widx, info, graphs, type_of, draw, count, jackal_shi
             # naming its own character and NO weapon (-1: the character's default) in an empty cell:
             # such a point is drawn for as well, or it keeps the default weapon
             default_sp = own_w < 0 and own_c >= 0 and w is None and GAME in SP_DEFAULT_GAMES
-            if (own_w >= 0 or default_sp) and None not in types:
+            # `types` is EMPTY for a point with a weapon of its own and no character of its own in a
+            # cell whose Character Type array is empty (Infinity, Reclaimer): nobody to draw for.
+            # Without the test the next line raised StopIteration and took the whole patch with it.
+            if (own_w >= 0 or default_sp) and types and None not in types:
                 enemy = sorted(types)[0]         # not next(iter(types)): a set's order is the process's
                 c0 = own_c if own_c >= 0 else -1
                 team = squad_team if squad_team > 0 else (char_team[c0] if 0 <= c0 < len(char_team) else None)
