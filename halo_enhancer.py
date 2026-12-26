@@ -11058,7 +11058,13 @@ class MagnitudeEditorDialog(QDialog):
             p = t.get('sprint')
             if p not in vals:
                 continue
-            parsed = self._hp.hm.parse_operator(le.text())
+            # The op for the card's PICK COUNT and Invert switch, as every other row gets
+            # it (_stacked_op). This fold read the raw box text: a card picked three times,
+            # or by both players, was applied once, and Invert did nothing for it -- Sprint
+            # Duration *1.2 picked 3x wrote 3.6 s on the 3 s base while the hint beside
+            # the box said *1.6 (review R2b, A1; the plan loop, which does stack, skips
+            # these rows). A net count of 0 gives '' and so no step.
+            parsed = self._hp.hm.parse_operator(self._stacked_op(_eff, t, le.text()) or '')
             if not parsed:
                 continue
             op, v = parsed
