@@ -7951,8 +7951,10 @@ class MagnitudeEditorDialog(QDialog):
         if t.get('field') == 'Magnification Range Max' and int(round(float(levels))) == 1:
             first = self._vanilla_num(target_tag(eff, t), 'Magnification Range', t.get('block'),
                                       t.get('nth', 0) or 0)
-        return self._hp.zoom_stage_op(t.get('field'), n, levels, txt or t.get('step') or '',
-                                      first)
+        # the box's own text, not "the text or the step": an emptied box has to arrive
+        # empty (review R2a, M2); the card's step travels beside it
+        return self._hp.zoom_stage_op(t.get('field'), n, levels, txt or '', first,
+                                      default_step=t.get('step'))
 
     def _stacked_op(self, eff, t, txt):
         """The op this row applies for the card's pick count (halo_patch.stack_op).

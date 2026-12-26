@@ -530,7 +530,7 @@ def stack_op(text, count, vanilla=None, from_zero=None, steps=None):
 ZOOM_STAGE_FIELDS = ('Magnification Range', 'Magnification Range Max')
 
 
-def zoom_stage_op(field, count, levels, step_text='', first_stage=None):
+def zoom_stage_op(field, count, levels, step_text='', first_stage=None, default_step=None):
     """The op a Zoom card's magnification row applies for `count` picks (user, 2026-11-03).
 
     A weapon zooms through up to two stages: `Magnification Range` is the first,
@@ -546,6 +546,15 @@ def zoom_stage_op(field, count, levels, step_text='', first_stage=None):
     one-stage weapon; without it the second stage is set from its own value (on a
     one-stage weapon the two are equal). Returns the op text ('' for no edit), or None
     when this rule does not apply (not a magnification row, levels unknown).
+
+    `step_text` is what the BOX holds, as it is; `default_step` the card's own step for a
+    box that holds no multiplier. WITH BOTH STAGES PRESENT there is nothing to build, so
+    the box means what every box means (review R2a, M2): an emptied box leaves the field
+    alone, a typed =n or +n / -n goes through stack_op like any other row, a multiplier
+    grows the stage. Since 92fb45cc the box was read as a multiplier only -- '=8', '+1'
+    and an EMPTY box all wrote *1.5 on a two-stage weapon, against the box's own
+    placeholder ("-n / +n / *n / =n"). While a stage is missing the build rule stands,
+    whatever the box holds.
     """
     if field not in ZOOM_STAGE_FIELDS or levels is None:
         return None
@@ -553,7 +562,15 @@ def zoom_stage_op(field, count, levels, step_text='', first_stage=None):
     lv = max(0, int(round(float(levels))))
     build = 2 if lv == 0 else (1 if lv == 1 else 0)
     extra = max(0, n - build)
-    parsed = hm.parse_operator(step_text) if step_text else None
+    text = (step_text or '').strip()
+    parsed = hm.parse_operator(text) if text else None
+    if build == 0:
+        if not text:
+            return ''
+        if not parsed or parsed[0] != 'mul':
+            return stack_op(text, n)
+    if not (parsed and parsed[0] == 'mul'):
+        parsed = hm.parse_operator(default_step) if default_step else None
     grow = parsed[1] if parsed and parsed[0] == 'mul' else 1.5
     m = max(0.0, 1.0 + (grow - 1.0) * extra)
     second = field == 'Magnification Range Max'
