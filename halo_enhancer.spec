@@ -19,7 +19,14 @@ a = Analysis(
     hiddenimports=['h3_font_repack', 'port_glyphs', 'port_sounds', 'port_volume',
                    'h1_fsb', 'numpy',
                    # imported inside functions after a sys.path insert (halo3_reload)
-                   'h3_move_speed', 'h3_anim_lengthen', 'h3_raw_residency', 'h3_zone_pools'],
+                   'h3_move_speed', 'h3_anim_lengthen', 'h3_raw_residency', 'h3_zone_pools',
+                   # loaded by NAME (importlib.import_module / __import__ with a string), so
+                   # the analysis never sees them: an exe showed failed rows for the drop /
+                   # flashlight values on every patch, and lacked the Halo 2 dll patches,
+                   # the Halo 2 tuning, Revert's ODST half and Compare (review R2b, X1)
+                   'h1_drops_flashlight', 'h2_drops_flashlight', 'dll_tunables',
+                   'h2_dll_patch', 'odst_dll_patch', 'patch_diff', 'h2_tune',
+                   'h1_keep_hud', 'h2_keep_hud'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
