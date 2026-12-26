@@ -12616,7 +12616,13 @@ class PositionReaderDialog(QDialog):
         import position_reader
         self._pr = position_reader
         self.hunt = position_reader.PositionHunt()
-        self.log_path = str(Path(__file__).resolve().parent / 'reports' / 'live_positions.jsonl')
+        # In the released .exe __file__ lies in PyInstaller's temporary folder, which is
+        # deleted when the program ends -- the recorded points went with it, while the
+        # dialog said "Recorded" and named reports\live_positions.jsonl (review U8, P1). So
+        # beside the .exe there; from source the tool's own reports folder, as before
+        # (app_data_dir() is the working directory there, not the script's folder).
+        base = app_data_dir() if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
+        self.log_path = str(base / 'reports' / 'live_positions.jsonl')
         self.setWindowTitle("📍 Position reader (debug)")
         self.setModal(False)
         self.setMinimumWidth(560)
@@ -12662,7 +12668,9 @@ class PositionReaderDialog(QDialog):
             b.clicked.connect(lambda _=False, a=act: self._act(a))
             row.addWidget(b)
         v.addLayout(row)
-        v.addWidget(QLabel("Recorded (also in reports\\live_positions.jsonl):"))
+        rec_lbl = QLabel("Recorded (also in %s):" % self.log_path)
+        rec_lbl.setWordWrap(True)
+        v.addWidget(rec_lbl)
         self.rec_list = QListWidget()
         v.addWidget(self.rec_list, 1)
         bot = QHBoxLayout()
@@ -17562,7 +17570,8 @@ class OptionsDialog(QDialog):
                     lines.append("scoredb.xml: not found under the MCC root")
                 elif (done := scoredb_patch.restore(path)) == 'refreshed':
                     # the live file was replaced underneath the stock copy (an MCC
-                    # update): it IS the stock file now, the old copy is gone (U4 C1)
+                    # update): it IS the stock file now; the old copy is kept beside it as
+                    # <file>.bak.replaced-<date> (U4 C1, U8 T1)
                     lines.append("scoredb.xml: a newer stock file than the .bak (an MCC "
                                  "update?) -- kept as the new stock copy, nothing to restore")
                 elif done:
