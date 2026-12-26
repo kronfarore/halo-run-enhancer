@@ -10949,6 +10949,8 @@ class MagnitudeEditorDialog(QDialog):
             # grenades and equipment aren't a valid Primary/Secondary starting weapon
             # (weap_tag_for would already return None for either — this just documents
             # why, and skips the lookup)
+            fielded = db._fielded_weapons(self.game)
+
             def _startable(w):
                 if not (bool(w) and not is_sprint_item(w)
                         and not db.is_grenade(w) and not db.is_equipment(w)):
@@ -10960,6 +10962,21 @@ class MagnitudeEditorDialog(QDialog):
                         'effect': 'starting weapons', 'field': w, 'ok': True, 'skip': True,
                         'reason': '%s: a ported weapon, and its port is off (Options -> '
                                   'Weapon ports) -- the map\'s vanilla loadout stays' % w})
+                    return False
+                # A weapon this game does not field at all. weap_tag_for ends in ANOTHER
+                # game's tag for it, so _first stopped at a Railgun carried into ODST, the
+                # patcher said "weapon not in this map", and the Rocket Launcher the player
+                # also held never arrived (review R2b, W2). By the rule of _weapon_fielded,
+                # NOT the bare level lists: `w` comes here after _upgraded(), and an upgrade
+                # (Halo 2's Sentinel Eliminator Beam, ODST's Silenced SMG as an upgrade) is
+                # on no level list.
+                base = w[5:] if str(w).startswith('Dual ') else w
+                if base not in fielded and db.resolve_weapon(base) not in fielded:
+                    if not any(s.get('field') == w for s in self._starting_skips):
+                        self._starting_skips.append({
+                            'effect': 'starting weapons', 'field': w, 'ok': True, 'skip': True,
+                            'reason': '%s: %s has no such weapon -- not a starting weapon '
+                                      'here' % (w, self.game)})
                     return False
                 return True
 
