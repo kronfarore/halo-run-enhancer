@@ -958,14 +958,21 @@ def import_old_install(info, do_settings=True, do_presets=True):
 
     Merge rule: an imported value wins; a setting the older file lacks (one this version
     added) keeps its current value here, and keys the older file has that this version
-    no longer persists are dropped exactly as save_settings would. Magnitudes are merged
+    no longer persists are dropped exactly as save_settings would. ONE EXCEPTION (review
+    R2b, I1): a FOLDER this install has set (SETTINGS_FOLDER_KEYS) is not blanked by an
+    older file that never set it -- save_settings writes every key, so any install that
+    never chose a Baselines folder carries "baseline_root": "", and importing that here
+    made the next patch take the live, already patched map for the original and keep it
+    as the new baseline, without a warning. Only a blank loses; a folder the older file
+    names still wins, and a null elsewhere is a value like any other (the dll options
+    store None for "stock"). Magnitudes are merged
     the same way: imported entries win, local entries the old file lacks are kept.
     Each current file is backed up first (see _backup_before_import); if that fails the
     file is not touched. Returns a report dict.
     """
     import halo_patch
     rep = {'settings_imported': None, 'settings_kept': [], 'settings_ignored': [],
-           'settings_spawn_default': [],
+           'settings_spawn_default': [], 'settings_folders_kept': [],
            'settings_backup': None, 'settings_error': None,
            'presets_written': None, 'presets_backup': None, 'presets_error': None,
            'presets_local_unreadable': None}
@@ -987,6 +994,11 @@ def import_old_install(info, do_settings=True, do_presets=True):
                 k for k in imported
                 if k.endswith(('_spawn_starting_weapons', '_spawn_all_weapons')) and old[k] is False]
             imported = [k for k in imported if k not in rep['settings_spawn_default']]
+            # a folder set here is not blanked by a file that never set it (docstring)
+            rep['settings_folders_kept'] = [
+                k for k in imported if k in SETTINGS_FOLDER_KEYS
+                and not str(old[k] or '').strip() and str(CONFIG.get(k) or '').strip()]
+            imported = [k for k in imported if k not in rep['settings_folders_kept']]
             for k in imported:
                 merged[k] = copy.deepcopy(old[k])
             try:
@@ -7384,6 +7396,10 @@ class StartDialog(QDialog):
                     lines.append("   Starting-weapon placement was off in the older file (the old "
                                  "default); it stays on here. Switch it off in Options if you "
                                  "want it off.")
+                if rep.get('settings_folders_kept'):
+                    lines.append("   Kept as set here (the older install had none): "
+                                 + ", ".join("%s = %s" % (k, CONFIG.get(k))
+                                             for k in rep['settings_folders_kept']))
                 if rep['settings_ignored']:
                     lines.append("   Not used by this version, dropped: "
                                  + ", ".join(rep['settings_ignored']))
