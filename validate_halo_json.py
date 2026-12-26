@@ -112,6 +112,19 @@ def report(msg, quiet=False):
     (inert if quiet else problems).append(msg)
 
 
+_UNREAD = set()
+
+
+def unread(game, mid, why):
+    """A mission that could not be read is a PROBLEM -- once a run, whichever walk meets it
+    first. The rules that give one verdict per mission (15 humans, 19 ladder, 20 camo, 21
+    twins) do not run for it and no other map can stand in, so a printed note left the run
+    at "0 problem(s)", exit 0, with a level unjudged (review R2c-val, V2 and V3)."""
+    if (game, mid) not in _UNREAD:
+        _UNREAD.add((game, mid))
+        report(f'{game} {mid}: {why}')
+
+
 # ---------------------------------------------------------------- load
 with open(os.path.join(TOOL, 'halo.json'), encoding='utf-8') as f:
     DB = json.load(f)
@@ -944,10 +957,12 @@ def map_paths(game):
     left there, or by an older build than the baseline (after 2026-11-13 every Halo 3
     and ODST live map was the previous build), and a map that was not there was dropped
     without a word (review U5 V7). What was read is printed; a mission with no baseline
-    is read from its live map and SAID so; a mission with no file at all is named."""
+    is read from its live map and SAID so; a mission with no file at all is named -- and
+    reported as a problem where the game's other maps are read (review R2c-val, V2; a
+    game of which NO map is read stays the one report check_resolution makes)."""
     subdir, missions = MAPS[game]
     root = map_vault.baseline_root()
-    out, notes = [], []
+    out, notes, missing = [], [], []
     for mid in missions:
         live = hp.default_map_path(MCC, subdir, mid)
         try:
@@ -962,11 +977,15 @@ def map_paths(game):
             notes.append(f'{mid}: no baseline, the LIVE (patched) map was read')
         else:
             notes.append(f'{mid}: MISSING (no baseline, no live map) -- not read')
+            missing.append(mid)
     where = os.path.join(root, *subdir.split('/')) if root else 'the .bak beside each map'
     print(f'  {game}: {len(out)} of {len(missions)} map(s) to read ({where}): '
           f'{", ".join(m for m, _f in out) or "none"}')
     for n in notes:
         print(f'      {n}')
+    if out:
+        for mid in missing:
+            unread(game, mid, 'no baseline and no live map -- NOT read')
     return out
 
 
