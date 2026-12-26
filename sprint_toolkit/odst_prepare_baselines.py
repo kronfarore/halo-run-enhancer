@@ -12,13 +12,33 @@ The prepared map is saved to a temp folder and checked (prepare_map.report +
 equipment_report) BEFORE anything is copied, so a map that is not READY never replaces
 a baseline. `--write` backs the current baselines up first (E:\HaloBackups).
 
+A BASELINE MUST NOT CARRY A GROWN BLOCK (review U8, item E1). The nine baselines of
+2026-12-17 each did: the palette step grew the Weapon Palette for assault_bomb, ball and
+flag, and the old halo_patch._h3_reserve put the grown palette INSIDE a live array of the
+sound gestalt (the Sound Dialogue Info of sound\dsp_effects\radio_static\radio_loop\in),
+where every map patched from those baselines then started. So, since 2026-12-26:
+
+  * the three multiplayer objects are left out of the palette step (the user's decision,
+    2026-12-25: "prepare them again from the kit builds with the three multiplayer objects
+    left out"). The enhancer never offers them and nothing indexes them. They stay in the
+    residency and HUD steps, as in every baseline so far: those write in place.
+  * a level on which the preparation asked for space at all is HELD: it stays in the temp
+    folder and replaces no baseline. With the corrected helper such a block lies at the
+    end of a partition, which is safe -- but a baseline that carries one costs every later
+    patch that partition's free space (the patcher measures the free ends on the map as
+    loaded). `--allow-reserve` ships it anyway, once that has been weighed.
+  * the prepared map must pass the structure check (map_overlap_check: no two structures
+    on the same bytes) before it replaces anything, and the copies are compared with it.
+
     python odst_prepare_baselines.py --compare h100 sc100      old baseline vs kit build
-    python odst_prepare_baselines.py --write h100 sc100 ...    prepare, back up, ship
+    python odst_prepare_baselines.py --prepare h100 sc100      prepare + check, ship NOTHING
+    python odst_prepare_baselines.py --write h100 sc100 ...    prepare, check, back up, ship
     python odst_prepare_baselines.py --write --all
 """
 import argparse
 import contextlib
 import datetime
+import hashlib
 import io
 import os
 import shutil
@@ -37,6 +57,9 @@ F_DIR = r'F:\HaloBaselines\halo3odst\maps'
 OUT = r'F:\_odst_prepared_tmp'
 BACKUP_ROOT = r'E:\HaloBackups'
 LEVELS = ('h100', 'sc100', 'sc110', 'sc120', 'sc130', 'sc140', 'sc150', 'l200', 'l300')
+# Not given a Weapon Palette entry (see the module docstring): multiplayer objects the kit
+# builds carry with a first-person model, which is all `prepare_map.present` asks for.
+NOT_PLACEABLE = ('assault_bomb', 'ball', 'flag')
 
 
 def kit(name):
@@ -65,8 +88,19 @@ def summary(path):
     return m, zb, sorted(ok), sorted(missing)
 
 
-def prepare(name):
-    """prepare_map.prepare()'s steps on the kit build -> (temp path, READY?)."""
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 24), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def prepare(name, allow_reserve=False):
+    """prepare_map.prepare()'s steps on the kit build -> (temp path, READY?).
+
+    READY also needs: no space was asked of halo_patch._h3_reserve (unless
+    `allow_reserve`), and the saved map holds no two structures on the same bytes."""
     m, zb, ok, missing = summary(kit(name))
     print('  kit build: %d weapons with geometry, %d without %s'
           % (len(ok), len(missing), missing))
@@ -98,7 +132,13 @@ def prepare(name):
     print('  residency: %d weapon(s), %d equipment, %d tag bit(s) added'
           % (len(wanted), len(set(eqip)), added))
     P.fix_huds(m, ok, None)
-    P.make_placeable(m, ok)
+    left_out = [w for w in ok if w.lower() in NOT_PLACEABLE]
+    P.make_placeable(m, [w for w in ok if w.lower() not in NOT_PLACEABLE])
+    if left_out:
+        print('    palette: left out on purpose: %s' % ', '.join(left_out))
+    # _h3_reserve creates this list at its FIRST call, granted or refused: None means that
+    # neither reserving path of the preparation (clone_chud, grow_palette) asked for space
+    reserved = getattr(m, '_h3_reserved', None)
     os.makedirs(OUT, exist_ok=True)
     out = os.path.join(OUT, name + '.map')
     m.save(out)
@@ -112,6 +152,23 @@ def prepare(name):
     good = P.report(m2, zb2, ok2)
     eq_ok, _ = P.equipment_report(m2, zb2)
     good = good and eq_ok and not miss2
+    if reserved is not None:
+        print('  !! the preparation asked for space to grow a block (%d region(s) handed out: '
+              '%s): %s' % (len(reserved), ', '.join('%#x..%#x' % r for r in reserved) or 'none',
+                           'shipped all the same (--allow-reserve)' if allow_reserve else
+                           'HELD, see the module docstring'))
+        good = good and allow_reserve
+    import map_overlap_check as OC
+    chk = OC.check(out, P.GAME)
+    w = chk['walk']
+    print('  structure check: %d walked structures, %d sharing bytes with another'
+          % (len(w.S), len(chk['pairs'])))
+    for i, j in chk['pairs'][:8]:
+        lo = max(w.S[i], w.S[j])
+        print('    !! %s' % w.describe(i, lo))
+        print('       %s' % w.describe(j, lo))
+    good = good and not chk['pairs']
+    del chk, w
     print('  %s: %s' % (name, 'READY' if good else 'NEEDS ATTENTION'))
     return out, good
 
@@ -120,9 +177,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument('--compare', action='store_true')
+    g.add_argument('--prepare', action='store_true',
+                   help='prepare and check into %s; ship nothing' % OUT)
     g.add_argument('--write', action='store_true')
     ap.add_argument('maps', nargs='*')
     ap.add_argument('--all', action='store_true', help='all nine levels')
+    ap.add_argument('--allow-reserve', action='store_true',
+                    help='ship a level although its preparation grew a block (it then '
+                         'carries that block at the end of a partition for good)')
     a = ap.parse_args(argv)
     names = list(LEVELS) if a.all else a.maps
     if not names:
@@ -142,10 +204,13 @@ def main(argv=None):
             print('  missing geometry (old / kit):', miss_old, miss_new)
             results[n] = True
             continue
-        out, good = prepare(n)
+        out, good = prepare(n, a.allow_reserve)
         results[n] = good
         if not good:
             print('  NOT written to the baselines (left at %s)' % out)
+            continue
+        if a.prepare:
+            print('  prepared and checked; left at %s' % out)
             continue
         dst, fdst = baseline(n), f_copy(n)
         for src, sub in ((dst, 'E'), (fdst, 'F')):
@@ -157,6 +222,14 @@ def main(argv=None):
         os.makedirs(F_DIR, exist_ok=True)
         shutil.copy2(out, fdst)
         print('  F: copy  ->', fdst)
+        want = sha256(out)
+        wrong = [p for p in (dst, fdst) if sha256(p) != want]
+        if wrong:
+            print('  !! NOT the prepared map after the copy: %s (the prepared map stays at %s, '
+                  'the old files are in %s)' % (', '.join(wrong), out, bdir))
+            results[n] = False
+            continue
+        print('  both copies are the prepared map (sha256 %s)' % want[:16])
         os.remove(out)
     if a.write:
         print('\nold baselines backed up to %s' % bdir)
