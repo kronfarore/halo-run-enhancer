@@ -762,18 +762,44 @@ def save_presets(path, presets):
     os.replace(tmp, str(path))
 
 
+#: Mission id -> map file name, for the two games whose ids are only the START of the file
+#: name. The names are fixed (they are the levels' own); every other game's id IS its file.
+MISSION_MAP_FILES = {
+    # Halo 2
+    '01b': '01b_spacestation', '03a': '03a_oldmombasa', '03b': '03b_newmombasa',
+    '04a': '04a_gasgiant', '04b': '04b_floodlab', '05a': '05a_deltaapproach',
+    '05b': '05b_deltatowers', '06a': '06a_sentinelwalls', '06b': '06b_floodzone',
+    '07a': '07a_highcharity', '07b': '07b_forerunnership', '08a': '08a_deltacliffs',
+    '08b': '08b_deltacontrol',
+    # Halo 3
+    '010': '010_jungle', '020': '020_base', '030': '030_outskirts', '040': '040_voi',
+    '050': '050_floodvoi', '070': '070_waste', '100': '100_citadel', '110': '110_hc',
+    '120': '120_halo',
+}
+
+
 def default_map_path(mcc_root, map_subdir, mission_id):
-    """<mcc_root>/<map_subdir>/<mission>.map. Falls back to a prefix match
-    (<mission>*.map) so a mission id like '01b' resolves to Halo 2's
-    '01b_spacestation.map'."""
+    """<mcc_root>/<map_subdir>/<the mission's map file>: `<mission>.map`, or for Halo 2 and
+    Halo 3 the level's own name (MISSION_MAP_FILES: '01b' is '01b_spacestation.map').
+    The path is returned whether or not the file is there; the caller's is_file() test
+    then gives its "map not found" stop.
+
+    Until 2026-12-26 a missing exact file fell back to the FIRST file whose name begins
+    with the id (review R2c-val, V6). Nothing between that lookup and m.save compared the
+    file with the mission, so a patch could be written to a namesake: with Reach's
+    m70.map gone (a Steam update deletes modded maps) the plan went into m70_a.map or
+    Lone Wolf's m70_bonus.map; in Halo 2 and Halo 3, whose ids never match a file name,
+    a copy that sorts before the real map ('010_jungle - Copy.map', '01b_backup.map') was
+    patched instead of it, and the pool reads, the port checks and the patch log followed
+    the copy. A stand-in was also copied into the Baselines folder as "pristine"."""
     if not map_subdir or not mcc_root:
         return ''
     d = Path(mcc_root).resolve() / map_subdir
     exact = d / f'{mission_id}.map'
     if exact.is_file():
         return str(exact)
-    matches = sorted(d.glob(f'{mission_id}*.map'))
-    return str(matches[0]) if matches else str(exact)
+    named = MISSION_MAP_FILES.get(str(mission_id))
+    return str(d / f'{named}.map') if named else str(exact)
 
 
 def baseline_path(map_path, baseline_root=None, map_subdir=None):
