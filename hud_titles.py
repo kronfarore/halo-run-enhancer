@@ -137,22 +137,53 @@ def _title_owned(t):
                 name = (sid_name(m, t.game, m.u32(e)) if sid_name else '') or ''
             except Exception:
                 name = ''
-        root = m.u32(e + ro)
-        body, stack = set(), ([root & 0xFFFF] if root != TERMINATOR else [])
-        while stack:
-            i = stack.pop()
-            if i in body or not (0 <= i < t.n):
-                continue
-            body.add(i)
-            r = t.at(i)
-            if r['next'] != TERMINATOR:
-                stack.append(r['next'] & 0xFFFF)
-            if r['vtype'] != T_FUNCNAME and not t.primitive(i) and r['value'] != TERMINATOR:
-                stack.append(r['value'] & 0xFFFF)
+        body = _script_body(t, m.u32(e + ro))
         titled = any(w in name.lower() for w in TITLE_WORDS) or any(
             t.at(i)['vtype'] == T_FUNCNAME and t.at(i)['string'] == 'cinematic_set_title'
             for i in body)
         if titled:
+            out |= body
+    return out
+
+
+def _script_body(t, root):
+    """Every expression index a script reaches from its root datum."""
+    body, stack = set(), ([root & 0xFFFF] if root != TERMINATOR else [])
+    while stack:
+        i = stack.pop()
+        if i in body or not (0 <= i < t.n):
+            continue
+        body.add(i)
+        r = t.at(i)
+        if r['next'] != TERMINATOR:
+            stack.append(r['next'] & 0xFFFF)
+        if r['vtype'] != T_FUNCNAME and not t.primitive(i) and r['value'] != TERMINATOR:
+            stack.append(r['value'] & 0xFFFF)
+    return body
+
+
+# HALO 4 HAD NO SCOPE (review R2c-U3, K1). Its scripts are not in the scenario (SCRIPTS has
+# no row for it; do NOT add one -- _title_owned would answer an empty set for a tree
+# without a scenario and every hide would be kept) but in the `hsdt` containers, so the
+# rule above was never applied there: every chud_cinematic_fade 0, cinematic_show_letterbox
+# 1 and screen_fade_out / _in play in every script tag counted as a title's hide. On Dawn
+# that took the only HUD fade out of cinematic_enter_pre -- the script every cutscene of
+# every mission enters through -- and four more cutscene hides, under a row that said
+# "hide call(s) removed" for the titles. A script shows a title when it calls one of
+# these two verbs: f_chapter_title and storyblurb_display call cinematic_set_title,
+# f_hud_chapter calls chud_show_screen_chapter_title (the kit's script sources). By the
+# VERBS, which are plain strings of the tag's own blob, not by the script's name.
+H4_TITLE_VERBS = ('cinematic_set_title', 'chud_show_screen_chapter_title')
+
+
+def _title_owned_container(t):
+    """Halo 4: expression indices reachable from a script of this hsdt container that
+    shows a title. Each Scripts element enters its body from its root datum (t.roots)."""
+    out = set()
+    for o in getattr(t, 'roots', ()):
+        body = _script_body(t, t.m.u32(o))
+        if any(t.at(i)['vtype'] == T_FUNCNAME and t.at(i)['string'] in H4_TITLE_VERBS
+               for i in body):
             out |= body
     return out
 
@@ -315,9 +346,11 @@ class Tree:
 # HALO 4 hides the HUD for a chapter title with a HUD ANIMATION, not a fade verb:
 # f_chapter_title opens with  if(<param>, hud_play_global_animtion('screen_fade_out'))
 # and, after the title, plays 'screen_fade_in'. Both are removed, as a pair -- playing
-# the fade-in on a HUD that never faded out would blink it away and back -- and both
-# occur only in f_chapter_title. Each call is the lone branch of an `if`, so the IF is
-# the statement skipped (cutting the branch out would leave an if with no body).
+# the fade-in on a HUD that never faded out would blink it away and back. They do NOT
+# occur only in f_chapter_title (Dawn's ins_cine and f_cryo_init play them around a
+# cutscene): the title scope (_title_owned_container) decides, as for the fade verbs.
+# Each call is the lone branch of an `if`, so the IF is the statement skipped (cutting
+# the branch out would leave an if with no body).
 HIDE_STRINGS = {'hud_play_global_animtion': ('screen_fade_out', 'screen_fade_in')}
 
 
@@ -402,9 +435,12 @@ def survey(t):
     # Halo 2's scope is decided ONCE, on the untouched tree: skipping a statement
     # changes who precedes whom, so a chain head read in a later pass can be wrong.
     old = t.game in ('Halo 1', 'Halo 2')
-    gen3 = t.game in SCRIPTS
+    h4 = t.game == 'Halo 4'
+    gen3 = t.game in SCRIPTS or h4               # a hide counts only in a title's script
     if gen3 and not hasattr(t, 'title_scope'):
-        t.title_scope = _title_owned(t)          # once, on the untouched tree
+        # once, on the untouched tree (_skip moves a script's root on when its first
+        # statement goes)
+        t.title_scope = _title_owned_container(t) if h4 else _title_owned(t)
     first = old and not hasattr(t, 'h2_scope')
     if first:
         t.h2_scope, titled = set(), _title_chains(t, pred, child_of)
