@@ -12382,9 +12382,17 @@ class MagnitudeEditorDialog(QDialog):
             if not fields:
                 continue
             ok = True
+            # A fixed `set` row is written the same at every pick: it cannot move, and it
+            # has no min or max to reach, so it used to keep its whole card "able to move"
+            # for good -- Stable Grenades (a flag plus Maximum Vitality = 1,000,000) was never
+            # offered for blacklisting from Halo 3 on, and so were the cards that mix
+            # bounded rows with a set row (review R2b, D6). Such a row is passed over; a
+            # card of NOTHING but set rows stays undecided, as before.
+            if all(t.get('set') is not None for t in fields):
+                continue
             for t in fields:
-                if t.get('flag'):
-                    continue                     # a bit: one pick says it all
+                if t.get('flag') or t.get('set') is not None:
+                    continue                     # a bit: one pick says it all; a fixed value
                 if t.get('ladder'):
                     # tier ladder: saturated once the picks reach the far tier; a name
                     # picked by hand never saturates
