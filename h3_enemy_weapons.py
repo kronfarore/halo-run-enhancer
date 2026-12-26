@@ -1217,8 +1217,11 @@ def arm(m, hp, cards, salt=None):
     forced = {e: set(wnames[widx[w]] for w in ws if _leaf(w) in REPOSE.get(e, ()))
               for e, ws in usable.items()}
     lost = {}
+    # SORTED (review U8, item E2): teach() reserves blocks and picks donors in the order of this
+    # dict, and a set of strings iterates in the order of the PROCESS's hash seed -- six processes
+    # made five different Halo 3 maps from one run, and two co-op partners must get the same bytes
     taught, trows = teach(m, hp, graphs, {e: sorted(refused.get(e, set()) | forced.get(e, set()))
-                                          for e in set(refused) | set(forced)
+                                          for e in sorted(set(refused) | set(forced))
                                           if refused.get(e) or forced.get(e)}, lost)
     rows += trows
     for enemy in list(refused):
@@ -1715,7 +1718,7 @@ def _arm_cells(m, hp, base, widx, info, graphs, type_of, draw, count, jackal_shi
             # such a point is drawn for as well, or it keeps the default weapon
             default_sp = own_w < 0 and own_c >= 0 and w is None and GAME in SP_DEFAULT_GAMES
             if (own_w >= 0 or default_sp) and None not in types:
-                enemy = next(iter(types))
+                enemy = sorted(types)[0]         # not next(iter(types)): a set's order is the process's
                 c0 = own_c if own_c >= 0 else -1
                 team = squad_team if squad_team > 0 else (char_team[c0] if 0 <= c0 < len(char_team) else None)
                 w2 = draw(enemy, team, sp + SP_WEAP)
