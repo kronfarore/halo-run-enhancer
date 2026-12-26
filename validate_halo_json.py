@@ -2014,6 +2014,11 @@ def check_slow():
         if not (fi and ff):
             continue
         todo = [it for it in items if hm.split_tag(it[3])[0] == 'proj']
+        # EVERY map of the game: the slowest projectile a card's tag names may exist on
+        # one level only. The walk used to stop at the first map that had any of the
+        # card's tags, so Halo 3's Sentinel Beam was recorded at 4000 (sentinel_gun_beam,
+        # nine maps) while sentinel_aggressor_welder flies at 1200 on The Ark alone
+        # (review R2c-val, V5).
         for _mn, fn in map_paths(g):
             if not todo:
                 break
@@ -2021,12 +2026,10 @@ def check_slow():
                 m = hp.open_map(fn, g, readonly=True)
             except Exception:
                 continue
-            for it in list(todo):
+            for it in todo:
                 hits = []
                 for part in hm.split_tag(it[3])[1].split(' & '):
                     hits += m.find_tags('proj', part.strip())
-                if not hits:
-                    continue
                 speeds = []
                 for _tp, b in hits:
                     a, z = (m.read_tag_field(b, 'Initial Velocity', tp),
@@ -2034,8 +2037,8 @@ def check_slow():
                     if a is not None and z is not None:
                         speeds.append(max(a, z))
                 if speeds:
-                    measured[(it[0], g)] = min(speeds)
-                todo.remove(it)
+                    k = (it[0], g)
+                    measured[k] = min(measured.get(k, speeds[0]), min(speeds))
             del m
     for label, eff, w in cards:
         rec = eff['requires_slow'] if isinstance(eff['requires_slow'], dict) else {}
