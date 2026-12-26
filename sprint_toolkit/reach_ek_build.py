@@ -151,16 +151,41 @@ def install(name):
     return True
 
 
+def fit_for_baseline(path, name):
+    """False (and says why) when this map file must not become the patcher's baseline."""
+    import map_overlap_check as OV
+    why = OV.baseline_objections(path, 'Halo Reach')
+    if not why:
+        return True
+    if OV.allowed():
+        print('  publishing %s although (%s is set):' % (name, OV.ALLOW_ENV))
+        for s in why:
+            print('    - %s' % s)
+        return True
+    print('  baseline NOT published: the installed %s.map is not a map as the kit builds it' % name)
+    OV.explain(why)
+    print('  Install the kit build again (--install %s) and publish that.' % name)
+    return False
+
+
 def publish_baseline(name):
     """Make the FINISHED live map the patcher's baseline. Always the last step.
 
     Publishing from the live map rather than from the build output is the whole point:
     whatever the map is when the recipe ends is what the next patch rebuilds from, so
     residency (and anything else written after the install) can never be dropped.
+
+    The other side of that (review U8, item E1): this copies WHATEVER the live map holds,
+    and --residency and --finish call it without installing the kit build first. A live
+    map the enhancer has patched, or one a tool grew a block in, must not become the
+    baseline -- map_overlap_check says why and what it can see. Such a map is held back
+    unless HALO_ALLOW_GROWN_BASELINE=1 is set.
     """
     dst = os.path.join(GAME, name + '.map')
     if not os.path.exists(dst):
         print('  no installed map at %s' % dst)
+        return False
+    if not fit_for_baseline(dst, name):
         return False
     bak = HP.baseline_path(dst, baseline_root(), MAP_SUBDIR)
     try:

@@ -59,7 +59,8 @@ BACKUP_ROOT = r'E:\HaloBackups'
 LEVELS = ('h100', 'sc100', 'sc110', 'sc120', 'sc130', 'sc140', 'sc150', 'l200', 'l300')
 # Not given a Weapon Palette entry (see the module docstring): multiplayer objects the kit
 # builds carry with a first-person model, which is all `prepare_map.present` asks for.
-NOT_PLACEABLE = ('assault_bomb', 'ball', 'flag')
+# One list for both preparing tools.
+NOT_PLACEABLE = P.NOT_PLACEABLE
 
 
 def kit(name):

@@ -21,10 +21,27 @@ It prints, per map:
               plugin for); the copy a relocated block leaves behind looks like this too. On Reach
               and Halo 4 the list runs to hundreds and thousands and is no sign of anything.
 
+  AS A BASELINE   whether anything speaks against making this file the patcher's baseline: a pair,
+              or a partition end that is not as tool builds it (baseline_objections).
+
 What it can and cannot say (map_structure.py): a pair is proof of a write into live data; no pair is
 not proof of none -- a block that landed in bytes no plugin describes, or exactly on another block's
 byte range, makes no pair. Run it on every map that becomes a BASELINE after any tool grew a block
-in it. Exit code 1 when any map has a pair.
+in it. Exit code 1 when any map has a pair or is unfit as a baseline.
+
+THE GUARD FOR TOOLS THAT WRITE A BASELINE (review U8, item E1, step 5)
+A baseline is what every patch starts from. Two things must never get into one:
+  * a GROWN block. halo_patch._h3_reserve hands out the padding at the ends of the data partitions
+    and measures it on the map as loaded: a baseline that already holds a block there leaves every
+    later patch of that level short of room -- for good, since the patch starts from it each time;
+  * a PATCH. The live map is the baseline plus the run's cards; copied back over the baseline, the
+    cards never go away.
+`grown(m)` answers the first for a map object a tool has just changed; `baseline_objections(path)`
+answers both for a file, as far as map data can: it sees a grown block (its partition end is no
+longer as tool builds it, or two structures share bytes) and NOT a patch that only changed values in
+place. odst_ek_build / reach_ek_build `publish_baseline`, prepare_map.prepare, odst_dualwield and
+odst_prepare_baselines hold back on them; HALO_ALLOW_GROWN_BASELINE=1 in the environment lets one
+command write the baseline all the same.
 """
 import argparse
 import contextlib
@@ -53,6 +70,56 @@ def check(path, game, plugins=None):
             'stat': (st.st_size, st.st_mtime_ns)}
 
 
+ALLOW_ENV = 'HALO_ALLOW_GROWN_BASELINE'
+
+
+def allowed():
+    """True when the environment says a grown or patched map may become a baseline all the same."""
+    return os.environ.get(ALLOW_ENV, '').strip() not in ('', '0')
+
+
+def grown(m):
+    """(regions, bytes) halo_patch._h3_reserve handed out on this map object since it was opened."""
+    took = getattr(m, '_h3_reserved', None) or ()
+    return len(took), sum(b - a for a, b in took)
+
+
+def objections(r):
+    """What speaks against making the map of this check() result a baseline: [sentence], [] = nothing.
+
+    A map as tool builds it has no two structures on the same bytes and every data partition ends in
+    its own last structure and then zeros; all 36 baselines read so (2026-12-26). A block that was
+    grown in the map shows as one of: a pair; a structure that ends where _h3_reserve hands space
+    out; bytes behind the last known structure. A patch that grew nothing is not seen."""
+    w, out = r['walk'], []
+    if r['pairs']:
+        i, j = r['pairs'][0]
+        at = max(w.S[i], w.S[j])
+        out.append('%d pair(s) of its structures share bytes, so a block was written into live data '
+                   '(the first: %s  /  %s)' % (len(r['pairs']), w.describe(i, at)[:160], w.describe(j, at)[:160]))
+    for t in r['tails']:
+        if not t.ok:
+            out.append('the end of data partition %d is not as tool builds it: %s' % (t.part, t.why))
+    return out
+
+
+def baseline_objections(path, game, plugins=None):
+    """objections() for a map FILE, opened read-only. A file that cannot be checked is an objection."""
+    try:
+        return objections(check(path, game, plugins))
+    except Exception as e:
+        return ['it could not be checked (%s: %s)' % (type(e).__name__, e)]
+
+
+def explain(why, out=print, indent='  '):
+    """Print the objections and the way round them: one wording for every tool that holds back."""
+    for s in why:
+        out('%s  - %s' % (indent, s))
+    out('%sA baseline is what every patch starts from: a block grown into it takes that room from '
+        'every later patch of the level, and a patch copied into it never goes away.' % indent)
+    out('%sTo write it all the same, set %s=1 for this one command.' % (indent, ALLOW_ENV))
+
+
 def report(path, game, orphans=False, limit=20, out=print):
     r = check(path, game)
     w, m = r['walk'], r['m']
@@ -79,6 +146,10 @@ def report(path, game, orphans=False, limit=20, out=print):
         for pi, a, e, nz in orph[:limit]:
             out('      partition %d [%#x..%#x) %d bytes, %d non-zero; first 16: %s'
                 % (pi, a, e, e - a, nz, bytes(m.data[a:a + 16]).hex(' ', 4)))
+    r['objections'] = objections(r)
+    out('   AS A BASELINE: %s' % ('nothing speaks against it' if not r['objections'] else 'NO'))
+    for s in r['objections']:
+        out('      - %s' % s)
     st = os.stat(path)
     out('   file unchanged: %s' % ((st.st_size, st.st_mtime_ns) == r['stat']))
     return r
@@ -102,12 +173,13 @@ def main(argv=None):
         jobs = [(a.game, p) for p in a.maps]
     if not jobs:
         ap.error('name at least one map, or pass --baselines')
-    bad = 0
+    bad = unfit = 0
     for g, p in jobs:
         r = report(p, g, a.orphans)
         bad += bool(r['pairs'])
-    print('%d map(s), %d with a pair' % (len(jobs), bad))
-    return 1 if bad else 0
+        unfit += bool(r['objections'])
+    print('%d map(s), %d with a pair, %d unfit as a baseline' % (len(jobs), bad, unfit))
+    return 1 if bad or unfit else 0
 
 
 if __name__ == '__main__':

@@ -600,6 +600,25 @@ def targets_for(path):
     return out
 
 
+def keeps_baseline_clean(m, t, live):
+    """False (and says so) when `t` is the BASELINE and this tool has just grown a block
+    in it. The dual classes and the inheritance list are new arrays from
+    halo_patch._h3_reserve, and a baseline must not carry a grown block: every later
+    patch of the level would find that partition end short (review U8, item E1;
+    map_overlap_check.py). The live map still gets them, for the test; the next patch
+    from the enhancer takes them away again."""
+    import map_overlap_check as OV
+    regions, size = OV.grown(m)
+    if os.path.normcase(os.path.abspath(t)) == os.path.normcase(os.path.abspath(live)) \
+            or not regions or OV.allowed():
+        return True
+    print('   %s: NOT written to the baseline -- this grew %d block(s) (%d bytes) in it.'
+          % (os.path.basename(t), regions, size))
+    OV.explain([], indent='   ')
+    print('   The live map has the change until the next patch from the enhancer.')
+    return False
+
+
 def patch_one(path, weapon):
     """Set Can Be Dual Wielded on one weapon, in place. Returns a report string."""
     import shutil
@@ -692,6 +711,8 @@ def main(argv=None):
                 continue
             print('   %s: %s' % (os.path.basename(t),
                                  add_unit_dual_inherited(m, PLAYER_GRAPH, idx)))
+            if not keeps_baseline_clean(m, t, a.wire_player):
+                continue
             bak = t + BAK_SUFFIX
             if not os.path.exists(bak):
                 shutil.copyfile(t, bak)
@@ -727,6 +748,8 @@ def main(argv=None):
             if all(r.startswith('no ') for r in reps):
                 print('   %s -> %s' % (os.path.basename(t), '; '.join(reps)))
                 continue
+            if not keeps_baseline_clean(m, t, p):
+                continue
             bak = t + BAK_SUFFIX
             if not os.path.exists(bak):
                 shutil.copyfile(t, bak)
@@ -752,6 +775,8 @@ def main(argv=None):
             rep = add_dual_class(m, tail, acts)
             if rep.startswith('no ') or 'already' in rep or 'has no' in rep:
                 print('   %s -> %s' % (os.path.basename(t), rep))
+                continue
+            if not keeps_baseline_clean(m, t, p):
                 continue
             bak = t + BAK_SUFFIX
             if not os.path.exists(bak):

@@ -132,9 +132,29 @@ def install(name, baseline=True):
     if src != dst:
         shutil.copy2(src, dst)
     print('  installed the EK build (%d bytes)' % os.path.getsize(dst))
-    if baseline and src != bak:
-        publish_baseline(name)
+    if baseline and src != bak and not publish_baseline(name):
+        # prune() deletes the kit's build output because "the map and the baseline both
+        # hold it" -- not true of a baseline that was held back.
+        print('  not pruning: the baseline was not published')
+        return
     prune(name)
+
+
+def fit_for_baseline(path, name):
+    """False (and says why) when this map file must not become the patcher's baseline."""
+    import map_overlap_check as OV
+    why = OV.baseline_objections(path, 'Halo 3: ODST')
+    if not why:
+        return True
+    if OV.allowed():
+        print('  publishing %s although (%s is set):' % (name, OV.ALLOW_ENV))
+        for s in why:
+            print('    - %s' % s)
+        return True
+    print('  baseline NOT published: the installed %s.map is not a map as the kit builds it' % name)
+    OV.explain(why)
+    print('  Install the kit build again (--install %s) and publish that.' % name)
+    return False
 
 
 def publish_baseline(name):
@@ -145,10 +165,17 @@ def publish_baseline(name):
     plumbing, prepare_map. apply_run rebuilds every run from the baseline and saves
     over the live map, so a baseline captured before those edits undoes them on the
     next patch, silently.
+
+    The other side of that (review U8, item E1): this copies WHATEVER the live map holds.
+    A live map the enhancer has patched, or one a tool grew a block in, must not become
+    the baseline -- map_overlap_check says why and what it can see. Such a map is held
+    back unless HALO_ALLOW_GROWN_BASELINE=1 is set.
     """
     dst = os.path.join(GAME, name + '.map')
     if not os.path.exists(dst):
         print('  no installed map at %s' % dst)
+        return False
+    if not fit_for_baseline(dst, name):
         return False
     bak = baseline_of(dst)
     try:

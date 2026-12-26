@@ -40,7 +40,10 @@ Run inside the portable Blender (Foundry's ManagedBlam, H4EK bound first):
 end of the merged palette after the one before it.
 
 Then rebuild each changed map (tool build-cache-file environments\solo\<m>\<m> pc) and
-install the build as the patch baseline, E:\HaloBaselines\halo4\maps\<m>.map.
+install the build as the patch baseline, E:\HaloBaselines\halo4\maps\<m>.map. Copy the BUILD,
+never the installed map (it may hold a patch), and check the file first:
+`python sprint_toolkit\map_overlap_check.py "Halo 4" <map file>` must answer
+"AS A BASELINE: nothing speaks against it" (review U8, item E1).
 Refuses to write while Sapien / Foundation / tool / Guerilla run (they hold the tags).
 Output goes to sprint_toolkit/reports/h4_dz_add.txt as well as stdout.
 """

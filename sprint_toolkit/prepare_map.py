@@ -13,6 +13,15 @@ map through the same open/save cycle. So none of this belongs in the patcher:
      chud ODST never shipped            they come back with a NULL HUD Interface)
   4. optional palette slots            (placements index the palette; grants do not)
 
+A BASELINE MUST NOT CARRY A GROWN BLOCK (review U8, item E1; sprint_toolkit/
+map_overlap_check.py has the reasons). Step 4 is the one step here that can grow one, so:
+the three multiplayer objects of NOT_PLACEABLE get no palette slot unless --placeable
+names them; an installed map that is not as the kit builds it is not prepared at all (it
+would be copied over the baseline, a patch included); and when the preparation did ask
+the map for room, NOTHING is written -- neither the live map nor the baseline. Set
+HALO_ALLOW_GROWN_BASELINE=1 to write both all the same. odst_prepare_baselines.py is the
+tool that prepares the kit builds straight into the baseline store, with the same rules.
+
 WHAT YOU MUST DO FIRST, ONCE PER LEVEL, IN GUERILLA
 Open `tags\levels\atlas\<map>\<map>.scenario` and give each cut weapon a Player
 Starting Profile whose Primary Weapon is that weapon. A placeholder row the level never
@@ -70,6 +79,14 @@ HUD_DONORS = ('assault_rifle', 'smg_silenced', 'automag', 'battle_rifle',
 # out of ui\chud\automag would take it off the real auto magnum too.
 # Override per weapon with --hud NAME=CHUD.
 HUD_PREFERRED = {'magnum': 'automag', 'smg': 'smg_silenced'}
+
+# Not given a Weapon Palette slot by default: multiplayer objects the kit builds carry
+# with a first-person model, which is all `present` asks for. The enhancer never offers
+# them and nothing indexes them, and their three slots were what made the palette GROW on
+# every level (the nine baselines of 2026-12-17 carried the grown palette inside a live
+# sound array; the user's decision of 2026-12-25 leaves them out). They stay in the
+# residency and HUD steps: those write in place.
+NOT_PLACEABLE = ('assault_bomb', 'ball', 'flag')
 
 
 # chud_definition (ODSTMCC plugin): HUD Widgets 0x0/0x50, each with Bitmap Widgets
@@ -868,6 +885,18 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
         eq_ok, _absent = equipment_report(m, zb)
         return w_ok and eq_ok and not missing
 
+    # What is prepared here is copied over the baseline below. With --skip-build that is
+    # the installed map AS IT IS: one the enhancer has patched, or one a tool grew a block
+    # in, would take that into every later patch.
+    import map_overlap_check as OV
+    why = OV.baseline_objections(path, GAME)
+    if why and not OV.allowed():
+        print('  !! NOT prepared: the installed %s.map is not a map as the kit builds it, '
+              'and it would become the baseline' % name)
+        OV.explain(why)
+        print('  Run this without --skip-build (it installs the kit build first).')
+        return False
+
     # Residency: every palette weapon, plus the restored ones (which are not in the
     # palette). --only-resolved is what keeps a tag with a dead chunk out of the pool.
     lay = HP._MAP_WEAPONS[GAME]
@@ -905,7 +934,20 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
     # Every weapon should be placeable, not just grantable: a starting profile
     # uses a tagRef but a placement indexes the palette, so a weapon missing from
     # it can be handed to the player but never left on the ground.
-    make_placeable(m, [w for w in (placeable or ok) if w in ok])
+    left_out = [] if placeable else [w for w in ok if w.lower() in NOT_PLACEABLE]
+    make_placeable(m, [w for w in (placeable or ok) if w in ok and w not in left_out])
+    if left_out:
+        print('    palette: left out on purpose: %s (name them with --placeable to add '
+              'them)' % ', '.join(left_out))
+
+    # Did any step ask the map for room (grow_palette, clone_chud)? Then the map now
+    # holds a grown block, and the baseline below would carry it for good.
+    regions, size = OV.grown(m)
+    if regions and not OV.allowed():
+        print('  !! NOTHING WRITTEN: the preparation grew %d block(s) (%d bytes) at the end '
+              'of a data partition, and the baseline would carry them' % (regions, size))
+        OV.explain(['%d block(s), %d bytes, grown by this preparation' % (regions, size)])
+        return False
 
     m.save(path)
     # The baseline must carry the same preparation, or the first patch rebuilds

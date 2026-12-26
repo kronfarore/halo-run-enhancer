@@ -6577,7 +6577,11 @@ lacks is the user's spreadsheet (`Halo Weapons Spreadsheet (CE - Infinite).ods`,
   `objects\characters\storm_fp\weapons\<cat>\fp_<name>\storm_fp_<name>`.
 * **Residency is designer zones**: a port must be in the map's `dz_enhancer`, ticked in
   every zone set (Foundation), and an EK rebuild must be copied into
-  `E:\HaloBaselines\halo4\maps` or the next enhancer patch discards it.
+  `E:\HaloBaselines\halo4\maps` or the next enhancer patch discards it. Copy the BUILD, never
+  the installed map (it may hold a patch), and check it first:
+  `python sprint_toolkit\map_overlap_check.py "Halo 4" <map file>` must answer
+  `AS A BASELINE: nothing speaks against it` (a baseline must not carry a grown block or a patch;
+  the ODST and Reach kit tools run the same check in `publish_baseline`).
 
 ### The donors (first pass)
 
