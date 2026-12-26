@@ -9583,7 +9583,11 @@ class MagnitudeEditorDialog(QDialog):
                       flashlight_recharge_seconds=CONFIG.get('h1_flashlight_recharge_seconds'))),
                 ('h2_drops_flashlight', 'halo2.dll',
                  dict(drop_limit=CONFIG.get('h2_drop_limit'),
-                      drop_grace_seconds=CONFIG.get('h2_drop_grace_seconds'),
+                      # 0 s is no value the dll takes (the box started at 0 until review
+                      # R2b O1, and one press up from stock stored it: every patch then
+                      # showed a failed row): a stored 0 counts as 1, what the box shows
+                      drop_grace_seconds=(None if CONFIG.get('h2_drop_grace_seconds') is None
+                                          else max(1, int(CONFIG.get('h2_drop_grace_seconds')))),
                       flashlight_seconds=CONFIG.get('h2_flashlight_seconds'),
                       # the Arbiter's key otherwise goes to camo and never lights the
                       # lights h2_arbiter_flashlight puts on him (2026-10-27)
@@ -16011,7 +16015,7 @@ class OptionsDialog(QDialog):
             "the unseen ones. halo2.dll, live and in the file; applied on every patch.")
         h2form.addRow("Dropped items:", self.h2_drop_limit_sp)
         self.h2_drop_grace_sp = self._dll_spin(
-            'h2_drop_grace_seconds', 3600, "stock (30 s)", " s", 0, None,
+            'h2_drop_grace_seconds', 3600, "stock (30 s)", " s", 1, None,
             "Seconds a freshly dropped item is protected from that clean-up. halo2.dll.")
         h2form.addRow("Drop protection:", self.h2_drop_grace_sp)
         self.h2_flash_sp = self._dll_spin(
