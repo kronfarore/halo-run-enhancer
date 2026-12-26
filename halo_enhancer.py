@@ -90,9 +90,11 @@ def run_magnitudes(rounds, mission_id, presets=None):
                 prefixes.append('%s||%s||' % (one, e.get('name')))
                 # a card that shares tag and name with another owner's keeps its numbers
                 # under 'name [owner]' (halo_patch.preset_key, review U5 K4)
+                # (members: weapon, enemy, equipment, boss, name -- an enemy or boss card can
+                # be a namesake too since review R2a M3)
                 for who in e.get('members') or ():
-                    if who[0] or who[2]:
-                        prefixes.append('%s||%s [%s]||' % (one, e.get('name'), who[0] or who[2]))
+                    for owner in dict.fromkeys(x for x in who[:4] if x):
+                        prefixes.append('%s||%s [%s]||' % (one, e.get('name'), owner))
     # the Halo 1 enemy-weapon DONOR choices travel with every run: they are what makes
     # two machines' clones identical (h1_enemy_weapons, saved by the patcher)
     prefixes.append(DONOR_KEY_PREFIX)
@@ -3742,8 +3744,8 @@ class ModifierDatabase:
                 self.generic_enemy_tags.setdefault(g, set()).add(tag)
 
     def _index_namesakes(self):
-        """Weapon / equipment cards that share (tag, name) with ANOTHER owner's card of
-        OTHER rows, per game: {game: {(tag, name): {rows id: owner}}}.
+        """Weapon / equipment / enemy / boss cards that share (tag, name) with ANOTHER
+        owner's card of OTHER rows, per game: {game: {(tag, name): {rows id: owner}}}.
 
         'Frag Grenade: Maximum Count' and 'Plasma Grenade: Maximum Count' are both
         `matg globals\\globals` / 'Maximum Count' and write different elements; the nine
@@ -3751,12 +3753,21 @@ class ModifierDatabase:
         cards are separate effects (halo_patch.effect_key) and keep their remembered
         magnitudes apart, by owner (namesake_owner). Cards that share tag, name AND rows
         -- the 'Melee Damage' of every weapon on one melee damage tag -- are one edit
-        and are not listed. Review U5 K4."""
+        and are not listed. Review U5 K4.
+
+        ENEMY AND BOSS CARDS TOO (review R2a M3). K4 split such cards into separate
+        effects with separate boxes but gave only weapon and equipment cards an owner in
+        the key, so two enemy cards on `char ai\\generic` -- Halo 2's Projectile Error
+        (Brute / Bugger) and Maximum Firing Distance (Flood Combat Form / Brute), Melee
+        Timing (Flood Infection Form / Bugger) -- showed two boxes that saved under ONE
+        key: an edited first box followed by a default second box lost the edit, and the
+        next patch and a co-op partner used other numbers than the patch in hand."""
         import halo_patch
         self.namesakes = {}
         for g in self.games:
             groups = {}
-            for pool in (self.weapon_mods, self.equipment_mods):
+            for pool in (self.weapon_mods, self.equipment_mods, self.enemy_mods,
+                         self.boss_mods):
                 for owner, mods in pool.items():
                     for m in mods:
                         if not self._game_ok(m, g):
@@ -3771,10 +3782,12 @@ class ModifierDatabase:
                                  for k, v in groups.items() if len(v) > 1}
 
     def namesake_owner(self, mod, game):
-        """For a weapon / equipment mod ALREADY resolved for `game` (on_patch_map): the
-        owner its remembered magnitudes are kept under when it is a namesake (see
-        _index_namesakes), else None."""
-        if not isinstance(mod, dict) or not (mod.get('weapon') or mod.get('equipment')):
+        """For a weapon / equipment / enemy / boss mod ALREADY resolved for `game`
+        (on_patch_map): the owner its remembered magnitudes are kept under when it is a
+        namesake (see _index_namesakes), else None."""
+        own = isinstance(mod, dict) and (mod.get('weapon') or mod.get('equipment')
+                                         or mod.get('enemy') or mod.get('boss'))
+        if not own:
             return None
         tag = mod.get('tag')
         group = (getattr(self, 'namesakes', {}).get(game, {}).get((tag, mod.get('name')))
@@ -3782,8 +3795,7 @@ class ModifierDatabase:
         if not group:
             return None
         import halo_patch
-        return (group.get(halo_patch.effect_rows_id(mod.get('targets')))
-                or mod.get('weapon') or mod.get('equipment'))
+        return group.get(halo_patch.effect_rows_id(mod.get('targets'))) or own
 
     def is_generic_enemy_mod(self, mod, game):
         """True if this enemy effect's tag is shared with other enemies in `game`."""
@@ -8598,18 +8610,36 @@ class MagnitudeEditorDialog(QDialog):
         return self._hp.preset_key(tag or eff['tag'], eff['name'], field,
                                    game or self.game, owner=self._preset_owner(eff))
 
+    def _shared_pkey(self, eff, field, game=None, tag=None):
+        """The key this effect's row had before it got an owner (U5 K4, R2a M3): the one
+        every card of its tag and name used to share."""
+        return self._hp.preset_key(tag or eff['tag'], eff['name'], field, game or self.game)
+
     def _preset_get(self, eff, field, game=None, tag=None):
         """The remembered value of this effect's row, or None. A namesake card that has
         none of its own yet still reads the value both cards used to share (the key had
         no owner before K4); it is written under its own key from its next patch on,
-        and the shared entry stays in the file."""
+        and the shared entry stays in the file. An own entry of None is the card AT ITS
+        DEFAULT (_preset_default): it answers None and keeps the shared entry out."""
         k = self._pkey(eff, field, game, tag)
         if k in self.presets:
             return self.presets[k]
         if self._preset_owner(eff):
-            return self.presets.get(self._hp.preset_key(
-                tag or eff['tag'], eff['name'], field, game or self.game))
+            return self.presets.get(self._shared_pkey(eff, field, game, tag))
         return None
+
+    def _preset_default(self, eff, field, key):
+        """This row shows its halo.json default: remember nothing, so the Options step
+        strength keeps applying to it. For a namesake card whose pre-split SHARED entry
+        is still in the file, "nothing" has to be written down: deleting the card's own
+        key was the very condition for reading the shared entry, so a card put back to
+        its default got the old shared number again at the next open, and the next patch
+        wrote it (review R2b K1). The own key then holds None -- no value, so the default
+        still follows the step strength, and the shared entry stays masked."""
+        if self._preset_owner(eff) and self._shared_pkey(eff, field) in self.presets:
+            self.presets[key] = None
+        else:
+            self.presets.pop(key, None)
 
     def _namesake_label(self, eff):
         """'   [Frag Grenade]' for the box title when another effect of this patch has
@@ -9012,14 +9042,17 @@ class MagnitudeEditorDialog(QDialog):
             if txt and self._is_default_step(t, txt):
                 # still showing the halo.json default: remember nothing, so the Options
                 # step strength keeps applying to it
-                self.presets.pop(key, None)
+                self._preset_default(eff, t['field'], key)
             elif txt:
                 if self.presets.get(key) != txt:
                     written += 1
                 self.presets[key] = txt
-            elif isinstance(self.presets.get(key), str) and self.presets[key]:
+            elif (isinstance(self.presets.get(key), str) and self.presets[key]) or (
+                    key not in self.presets and self._preset_get(eff, t['field'])):
                 # An emptied field is a deliberate "leave this alone" — mirror it, so
                 # reopening (or a partner loading the run) doesn't resurrect the number.
+                # (The second half: a namesake card that still reads the shared entry
+                # has no own key to blank yet -- review R2b K1.)
                 self.presets[key] = ''
                 cleared += 1
         self._hp.save_presets(self.presets_path, self.presets)
@@ -11619,7 +11652,7 @@ class MagnitudeEditorDialog(QDialog):
                 txt = row_value(le).strip()
                 _k = self._pkey(eff, t['field'])
                 if txt and self._is_default_step(t, txt):
-                    self.presets.pop(_k, None)
+                    self._preset_default(eff, t['field'], _k)
                 else:
                     self.presets[_k] = txt
                 # the share as a fraction, >1 in total = weights (_share_op)
@@ -11634,7 +11667,7 @@ class MagnitudeEditorDialog(QDialog):
             txt = row_value(le).strip()
             _k = self._pkey(eff, t['field'])
             if txt and self._is_default_step(t, txt):
-                self.presets.pop(_k, None)
+                self._preset_default(eff, t['field'], _k)
             else:
                 self.presets[_k] = txt
             # card-stacking: the step is a SHARE of the level's placements per pick
@@ -11679,7 +11712,7 @@ class MagnitudeEditorDialog(QDialog):
             # U5 K2). A box that only the first member's key fills is unaffected.
             own = self._hp.invert_step(txt) if (t.get('inverse') and txt) else txt
             if own and self._is_default_step(t, own):
-                self.presets.pop(_k, None)    # the default: re-derived next time
+                self._preset_default(eff, t['field'], _k)    # the default: re-derived next time
             else:
                 self.presets[_k] = own
             if not txt and not t.get('from_zero'):
@@ -21744,9 +21777,9 @@ class HaloGUI(QMainWindow):
                 # this game's rows: per-game values resolved, rows of other games and
                 # non-dict rows dropped (resolve_targets_for_game)
                 mod['targets'] = resolve_targets_for_game(mod.get('targets'), game, games)
-                # another weapon's / equipment's card with this tag and name but other
-                # rows (the grenades' 'Maximum Count'): its remembered magnitudes go by
-                # owner (halo_patch.preset_key)
+                # another weapon's / equipment's / enemy's / boss's card with this tag and
+                # name but other rows (the grenades' 'Maximum Count'): its remembered
+                # magnitudes go by owner (halo_patch.preset_key)
                 _owner = self.db.namesake_owner(mod, game)
                 if _owner:
                     mod['_namesake'] = _owner
