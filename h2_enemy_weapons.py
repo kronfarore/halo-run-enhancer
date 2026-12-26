@@ -109,6 +109,16 @@ TEACH = {'Grunt': (_G + 'grunt' + chr(92) + 'grunt', ('missile', 'pistol')),
 #: the Brute Shot's set. Modes without the donor (the Jackal's flee) fall to the next one.
 CLASS_DONORS = {('Jackal', 'missile'): ('rifle', 'pistol'), ('Jackal', 'support'): ('rifle', 'pistol'),
                 ('Brute', 'missile'): ('support', 'rifle')}
+#: NOT HELD (review U8, B1): pairs whose class the type's graph has in no mode and for which the
+#: teach has no donor, so nothing can be taught and the unit refuses the weapon -- a Brute handed
+#: the Energy Blade spawns unarmed (the Brute biped's own Weapons block is empty). holdable() is
+#: the patch-side test, on the map; this list is the same answer for the card offer, which reads
+#: no map. Read on all 13 baselines (2026-12-26): the Brute graph has any / pistol / rifle /
+#: support / unarmed (+ melee on two levels) and no `sword` on any of the nine levels that carry
+#: it; no other pair of a taught type fails. Teaching Brutes the blade (a donor for `sword` in
+#: CLASS_DONORS, one boot) is the user's to decide: then take the pair out here.
+NOT_HELD = {'Brute': ('objects' + chr(92) + 'weapons' + chr(92) + 'melee' + chr(92) + 'energy_blade'
+                      + chr(92) + 'energy_blade',)}
 #: THE TYPE TEACH (user, 2026-10-21): a BRUTE holds a two-handed weapon like the Brute Shot. The
 #: Brute graph has the classes (rifle: any / pr / sg; support: any / bs) but its rifle 'any' set
 #: is the one-handed carry, so every mode holding both gets, in the weapon's class, a weapon TYPE
@@ -223,6 +233,26 @@ def find_stringid(m, text):
     return None
 
 
+def holdable(m, hp, enemy, info):
+    """False when a unit of `enemy` cannot hold the weapon `info` describes (weapon_info) and the
+    class teach cannot change that: the type's graph (TEACH) has the weapon's class in NO mode
+    and no mode has a donor class for it. True for a type without a TEACH entry (Elites and the
+    Flood have the classes, a Sentinel's graph is `any` in every mode, Marines are the ally
+    teach's), for the classes every graph serves, and when the graph is not in this map."""
+    gname, donors = TEACH.get(enemy, (None, ()))
+    if not gname or not info or info['class'] in ('unarmed', 'any'):
+        return True
+    t = dict(m.find_tags('jmad', gname)).get(gname)
+    if t is None:
+        return True
+    serve = (info['class'],) + tuple(CLASS_DONORS.get((enemy, info['class']), donors))
+    for md in m.follow_all(t, [JMAD_MODES], [JMAD_MODE_ES], 'all'):
+        for c in m.follow_all(md, [MODE_CLASSES], [CLASS_ES], 'all'):
+            if m.resolve_stringid(m.u32(c)) in serve:
+                return True
+    return False
+
+
 def arm(m, hp, cards, salt=None):
     """Rewrite squad weapons by share. A JACKAL given a two-handed weapon spawns shieldless (its
     starting location's Actor Variant Name = 'shieldless'); one given a ONE-handed weapon spawns
@@ -242,14 +272,17 @@ def arm(m, hp, cards, salt=None):
     # (2026-10-24 co-op logs: 04a 22 -> 24 units, 06a rocket launcher -> fuel rod, new code)
     salt = salt or os.path.basename(str(getattr(m, 'path', '') or '')).split('.')[0]
     rows, missing, done = [], set(), {}
-    usable, info = {}, {}
+    usable, info, unheld = {}, {}, []
     for enemy, ws in (cards or {}).items():
         ok = {}
         for w, s in ws.items():
             if w and w.lower() in widx and s > 0:
-                ok[w.lower()] = s
                 if w.lower() not in info:
                     info[w.lower()] = weapon_info(m, hp, wnames[widx[w.lower()]])
+                if not holdable(m, hp, enemy, info[w.lower()]):
+                    unheld.append((enemy, w.lower()))    # nobody is handed it (review U8, B1)
+                    continue
+                ok[w.lower()] = s
             elif w:
                 missing.add(w)
         if ok:
@@ -380,6 +413,12 @@ def arm(m, hp, cards, salt=None):
     for w in sorted(missing):
         rows.append({'tag': 'scnr enemy weapons', 'field': 'Armed: ' + w.split('\\')[-1], 'ok': True,
                      'skip': True, 'reason': 'not in this level\'s weapon palette'})
+    for enemy, w in sorted(unheld):
+        rows.append({'tag': 'scnr enemy weapons\\' + enemy, 'field': 'Armed: ' + w.split('\\')[-1],
+                     'ok': True, 'skip': True,
+                     'reason': 'not handed out: the %s animation graph has no \'%s\' class in any mode '
+                               'and none to copy it from, so they could not hold it'
+                               % (enemy, (info.get(w) or {}).get('class'))})
     return rows, done
 
 
@@ -417,6 +456,7 @@ def teach(m, hp, enemy, weapons, entry=None):
             continue
         modes = m.follow_all(t, [JMAD_MODES], [JMAD_MODE_ES], 'all')
         jobs, wl_new = [], []
+        got, held = {}, set()           # class -> [modes that got it, donors used]; classes some mode has
         for md in modes:
             cls = m.follow_all(md, [MODE_CLASSES], [CLASS_ES], 'all')
             labels = [m.u32(c) for c in cls]
@@ -424,10 +464,16 @@ def teach(m, hp, enemy, weapons, entry=None):
             new = []
             for sid in want:
                 if sid in labels:
+                    held.add(want[sid])
                     continue
-                donor = next((by[d] for d in CLASS_DONORS.get((enemy, want[sid]), donors) if d in by), None)
-                if donor is None:
+                dname = next((d for d in CLASS_DONORS.get((enemy, want[sid]), donors) if d in by), None)
+                if dname is None:
                     continue
+                donor = by[dname]
+                g = got.setdefault(want[sid], [0, []])
+                g[0] += 1
+                if dname not in g[1]:
+                    g[1].append(dname)
                 types = [m.u32(x) for x in m.follow_all(donor, [CLASS_TYPES], [TYPE_ES], 'all')]
                 e = bytearray(m.data[donor:donor + CLASS_ES])
                 struct.pack_into('<I', e, 0, sid)
@@ -437,6 +483,15 @@ def teach(m, hp, enemy, weapons, entry=None):
                         wl_new.append((ty, sid))
             if new:
                 jobs.append((md, MODE_CLASSES, CLASS_ES, new))
+        # A class no mode has and no mode could be given: a unit holding such a weapon refuses it
+        # (an Armed card is not handed out then -- holdable(); this is a unit that INHERITS the
+        # weapon of another type's squad). Said, where it used to be passed over (review U8, B1).
+        lost = sorted(c for c in want.values() if c not in got and c not in held)
+        if lost:
+            rows.append({'tag': 'jmad ' + gname, 'field': '%s teach: %s' % (enemy, '/'.join(lost)),
+                         'ok': False,
+                         'reason': 'no mode of this graph has the class and there is none to copy it '
+                                   'from: a unit handed such a weapon cannot hold it'})
         if not jobs:
             continue
         wl = m.follow_all(t, [JMAD_WEAPON_LIST], [WL_ES], 'all')
@@ -449,10 +504,12 @@ def teach(m, hp, enemy, weapons, entry=None):
             _sorted_block(m, off, m.i32(tb + bo), es,
                           (lambda b: struct.unpack_from('<II', b, 0)) if bo == JMAD_WEAPON_LIST
                           else (lambda b: struct.unpack_from('<I', b, 0)[0]))
-        rows.append({'tag': 'jmad ' + gname, 'field': '%s teach: %s' % (enemy, '/'.join(sorted(want.values()))),
-                     'ok': True, 'reason': '%d modes got the class (copy of %s), weapon list +%d'
-                     % (len([j for j in jobs if j[1] == MODE_CLASSES]),
-                        ' / '.join(CLASS_DONORS.get((enemy, sorted(want.values())[0]), donors)), len(wl_add))})
+        # the classes ADDED and what each is a copy of -- it used to list the classes WANTED,
+        # with the donors of the first of them
+        rows.append({'tag': 'jmad ' + gname, 'field': '%s teach: %s' % (enemy, '/'.join(sorted(got))),
+                     'ok': True, 'reason': '%s, weapon list +%d'
+                     % ('; '.join('\'%s\' in %d modes (copy of %s)' % (c, n, ' / '.join(ds))
+                                  for c, (n, ds) in sorted(got.items())), len(wl_add))})
     return rows
 
 

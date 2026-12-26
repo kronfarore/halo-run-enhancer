@@ -5748,6 +5748,12 @@ class ModifierDatabase:
                 # melee-only weapon; the patch would refuse the pair (U3 B4)
                 import h1_enemy_weapons as _ew1
                 return e in _ew1.NO_MELEE_ENEMIES and _ew1.melee_only(path)
+            if game == 'Halo 2':
+                # a type whose animation graph has no class for the weapon and nothing to copy
+                # one from (Brutes and the Energy Blade): the patch does not hand it out
+                # (h2_enemy_weapons.holdable / NOT_HELD, review U8 B1)
+                import h2_enemy_weapons as _ew2
+                return path.lower() in _ew2.NOT_HELD.get(e, ())
             # (Halo 4: the 'storm_' prefix dropped -- h3_enemy_weapons._leaf)
             return leaf(path) in melee and e not in ('Elite', 'Brute')
         names = []
