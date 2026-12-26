@@ -19502,7 +19502,7 @@ class HaloGUI(QMainWindow):
         self._manual_queue = ['player1', 'player2']
         self._manual_results = {}
         self._manual_empty = {}
-        self._ensure_port_levels()     # ports in the pool need the level check first
+        self._ready_level_for_draw()   # ports in the pool need the level check first
         self._next_manual_weapon()
 
     def on_new_equipment_button(self):
@@ -19514,7 +19514,7 @@ class HaloGUI(QMainWindow):
         self._manual_queue = ['player1', 'player2']
         self._manual_results = {}
         self._manual_empty = {}
-        self._ensure_port_levels()     # free when nothing is pending; every offer path
+        self._ready_level_for_draw()   # free when nothing is pending; every offer path
         self._next_manual_weapon()
 
     def _grant_weapon(self, player, weapon):
@@ -19538,7 +19538,7 @@ class HaloGUI(QMainWindow):
         # Change pick) can be the FIRST offer, and ports_on_level without a scan
         # answers 'none' for an unchecked level, so the ported weapons were silently
         # missing from it (review U1, 2026-10-28). Same run_busy prewarm here.
-        self._ensure_port_levels()
+        self._ready_level_for_draw()
         self._next_manual_weapon()
 
     def _next_manual_weapon(self):
@@ -20186,6 +20186,17 @@ class HaloGUI(QMainWindow):
         except Exception as e:
             print(f"game pool warm-up failed: {e}")
 
+    def _ready_level_for_draw(self):
+        """The level checks a draw wants first, in GENERATE's order: the port levels, the
+        game's pools, and which enemies a Thunderstorm / Downpour can move on this level.
+        The manual NEW WEAPON / NEW EQUIPMENT / NEW ANYTHING buttons ran only the first: on
+        a level not read yet a carried species skull then counted by its name, and its
+        enemy's cards were missing from the tied negatives even where it moves nobody
+        (review R2b, D5). Each check is free once its answer is remembered."""
+        self._ensure_port_levels()
+        self._ensure_game_pools()
+        self._ensure_ladder_level()
+
     def _ensure_ladder_level(self):
         """Before a draw: which enemies a Thunderstorm / Downpour can move on this level is
         read from its map (db.ladder_can_move; review U5 part 3, SK4). Once per map,
@@ -20563,9 +20574,7 @@ class HaloGUI(QMainWindow):
         if not self.run_state.player1_weapon or not self.run_state.player2_weapon:
             self.update_status("Please select weapons for both players first")
             return
-        self._ensure_port_levels()
-        self._ensure_game_pools()
-        self._ensure_ladder_level()
+        self._ready_level_for_draw()
 
         if self.run_state.phase == 'player1_turn':
             player = 'player1'
