@@ -6258,6 +6258,9 @@ class RunState:
         self.player2_weapons = []
         self.selected_pairs = {'player1': None, 'player2': None}
         self.options = {}            # per-run gameplay options snapshot (see OPTION_KEYS)
+        # the map-weapon slider rates, {item name: percent}: a field of the run, saved and
+        # shared with it (review R2b, S1 -- see MagnitudeEditorDialog._weapon_swaps_spec)
+        self.weapon_swap_rates = {}
         self.current_turn = 'player1'
         self.phase = 'weapon_selection'
         self.pairs = []
@@ -6387,6 +6390,9 @@ class RunState:
             "last_patch": self.last_patch,
             "levels": list(getattr(self, 'levels', []) or []),
             "armed_offered": dict(getattr(self, 'armed_offered', {}) or {}),
+            # what the "Replace map weapons with picks" sliders stood at: they change what
+            # is written to the map, so a partner or a reload must open them the same
+            "weapon_swap_rates": dict(getattr(self, 'weapon_swap_rates', None) or {}),
             "line_log": [dict(e) for e in getattr(self, 'line_log', None) or []],
             "pending_refinement": {p: [dict(e) for e in v] for p, v in
                                    (getattr(self, 'pending_refinement', None) or {}).items()},
@@ -6423,6 +6429,10 @@ class RunState:
                 g: {w: float(d or 0) for w, d in v.items()}
                 for g, v in pv.items() if isinstance(v, dict)}
             state.port_volume_synced = True
+        wr = data.get('weapon_swap_rates')
+        if isinstance(wr, dict):
+            state.weapon_swap_rates = {str(k): v for k, v in wr.items()
+                                       if isinstance(v, (int, float)) and v > 0}
         # The run's scope donors win over this machine's, game by game (see to_dict).
         zd = data.get('zoom_donor')
         if isinstance(zd, dict) and zd:
@@ -10774,7 +10784,7 @@ class MagnitudeEditorDialog(QDialog):
                 pass
         if not arsenal:
             return None
-        saved = (getattr(rs, 'options', {}) or {}).get('weapon_swap_rates', {})
+        saved = getattr(rs, 'weapon_swap_rates', None) or {}
         self._swap_spins = {}
         box = QGroupBox("Replace map weapons with picks (scattered across the level)")
         box.setStyleSheet(
@@ -10874,14 +10884,19 @@ class MagnitudeEditorDialog(QDialog):
                 if tag:
                     swaps[tag] = swaps.get(tag, 0.0) + sl.value() / 100.0
         rs = getattr(self.parent_gui, 'run_state', None)
-        if rs is not None and rates:
-            opts = getattr(rs, 'options', None)
-            if isinstance(opts, dict):
-                # a held weapon with no slider in this game keeps its rate for the next
-                # game that fields it (_build_weapon_swap_group)
-                kept = {k: v for k, v in (opts.get('weapon_swap_rates') or {}).items()
-                        if k not in self._swap_sliders}
-                opts['weapon_swap_rates'] = {**kept, **rates}
+        if rs is not None:
+            # Kept as a field of the RUN. They used to sit in rs.options, which every
+            # save, share, Options OK and settings import rebuilds from OPTION_KEYS alone:
+            # a co-op partner or a reload opened the sliders at 0 and swapped nothing --
+            # different maps on the two machines. And only non-empty rates were stored, so
+            # moving every slider to 0 was forgotten: that patch was right, the next dialog
+            # opened at the old rates again (review R2b, S1). A slider at 0 is simply
+            # absent from the dict, which reads as 0.
+            # a held weapon with no slider in this game keeps its rate for the next
+            # game that fields it (_build_weapon_swap_group)
+            kept = {k: v for k, v in (getattr(rs, 'weapon_swap_rates', None) or {}).items()
+                    if k not in self._swap_sliders}
+            rs.weapon_swap_rates = {**kept, **rates}
         return swaps, eswaps
 
     def _swap_family(self, name):
