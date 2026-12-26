@@ -595,8 +595,14 @@ class HaloMap:
         off = self.tags.get((cls, path))
         out = [(path, off)] if off is not None else []
         if alias:
+            # ... and so does a slot that holds a PLAIN copy of the variant: the species swap
+            # / Incursion pass registers such a slot under the variant's own name
+            # (h1_species_swap). Only the weapon clones matched here, so rows that name
+            # variants exactly -- every Halo 1 colour row, the Grenade Supply lists --
+            # wrote the stock tag and left the copy the units spawn from (review U6, A1).
             out += sorted((sp, self.tags[('actv', sp)]) for sp, al in alias.items()
-                          if al.startswith(path + ' with ') and ('actv', sp) in self.tags)
+                          if (al == path or al.startswith(path + ' with '))
+                          and sp != path and ('actv', sp) in self.tags)
         if cls == 'actv' and aliases:
             # A weapon CLONE of a variant ('<path> with <weapon>', sprint_toolkit/
             # h1_variants.py) is that same character, so an exact lookup -- the enemy
