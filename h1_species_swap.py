@@ -597,6 +597,26 @@ def _convert_squad(m, lv, sw, rng, s, choose):
     return changed
 
 
+def _squad_actors(m, lv, s):
+    """The variant names _convert_squad looks at in one squad: its own actor type and each
+    starting-location override. The same walk, read only."""
+    def name_at(i):
+        n = lv.pal_names[i] if 0 <= i < len(lv.pal_names) else None
+        return lv.alias.get(n, n)
+
+    sq = s['off']
+    out = []
+    src = name_at(_i16(m, sq + hv.SQ_TYPE))
+    if src:
+        out.append(src)
+    for sl in hv._elems(m, sq + hv.SL, hv.SL_SZ):
+        o = _i16(m, sl + hv.SL_TYPE)
+        osrc = name_at(o) if o >= 0 else None
+        if osrc:
+            out.append(osrc)
+    return out
+
+
 def _pick(m, lv, sw, rng, src, entries):
     """One of `entries` for replaced variant `src`: its weapon carried over when an entry
     carries it, else a seeded draw; entries that cannot be resolved are skipped."""
@@ -767,6 +787,27 @@ def apply_factions(m, hp, factions, levels=None):
             old = '%d %s encounter(s), %d on Insane' % (
                 len(got[f]), 'enemy' if side == 'enemy' else 'allied', load[f])
             if not changed:
+                # "Nothing needed converting" is not "could not convert" (review R2c-u3,
+                # F1). faction_entries keeps an actor that is already of the faction or is
+                # no character species; where that is EVERY actor of this share, the side
+                # already is what the skull asks for: The Great Journey on a Covenant level,
+                # Insurrection where the allies are Marines. That used to be the failed row
+                # below, with a reason that was not true (no variant lookup had failed). A
+                # skip row now, and it names its side: the reason is all a skipped or failed
+                # row shows. An actor of ANOTHER faction that was left as it was (no resident
+                # variant, no rung for its rank) keeps the failure.
+                actors = [c for e in got[f] for s in e['squads']
+                          for c in _squad_actors(m, lv, s)]
+                if all(faction_of(c) in (None, f) for c in actors):
+                    rows.append({'effect': FACTION_NAMES[f], 'tag': 'scnr', 'field': 'Faction',
+                                 'ok': True, 'skip': True, 'old': old,
+                                 'reason': 'nothing to convert: the %s of these %d encounter(s) '
+                                           'are already %s -- teams unchanged' % (
+                                               'enemies' if side == 'enemy' else 'allies',
+                                               len(got[f]),
+                                               {'covenant': 'Covenant', 'flood': 'Flood',
+                                                'sentinel': 'Sentinels'}.get(f, f))})
+                    continue
                 rows.append({'effect': FACTION_NAMES[f], 'tag': 'scnr', 'field': 'Faction',
                              'ok': False, 'old': old,
                              'reason': 'no squad converted to %s: no resident variant to '
