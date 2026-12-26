@@ -12300,6 +12300,11 @@ class MagnitudeEditorDialog(QDialog):
                 # reserve under *100, say), so it was held at the limit instead of the
                 # edit raising part-way through. Say so, or "old -> 32767" reads odd.
                 hint += "   (held at the field's limit)"
+            elif (isinstance(r.get('bounds'), (tuple, list)) and len(r['bounds']) == 2
+                    and isinstance(r.get('new'), (int, float))
+                    and self._at_bound(r['new'], r['bounds'][0], r['bounds'][1])):
+                # the card's OWN min / max (halo.json), not the field's storage limit
+                hint += "   (at the card's limit)"
             tag = f"   [{r['tag']}]" if r.get('tag') else ""
             lines.append(f"  OK    {r.get('effect', '?')}: {r.get('field', '')}  "
                          f"{_val(r, 'old')} -> {_val(r, 'new')}{tag}{hint}")

@@ -12688,7 +12688,13 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 if ((cmin is not None or cmax is not None)
                         and isinstance(r.get('new'), (int, float))
                         and r.get('ok')):
-                    r['clamped'] = (cmin, cmax)
+                    # The card's own bounds, under a key of their own. They used to go
+                    # under 'clamped', the key the parsers use for their COUNT of values
+                    # that hit the field's storage limit: a non-empty tuple is always
+                    # truthy, so the summary printed "(held at the field's limit)" on
+                    # every ok row of a bounded target, and the real count was
+                    # overwritten (review R2a, M6).
+                    r['bounds'] = (cmin, cmax)
                 results.append(r)
 
         # Relations between two of this effect's own fields, held after every op of
