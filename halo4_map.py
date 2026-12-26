@@ -80,7 +80,10 @@ class Halo4Map(ReachMap):
     # set 0's `min` in Assembly's H4MCC set table (Formats/Halo4MCC/H4MCC_StringIDs.xml;
     # the U3 build's table says 0x632): the m10_crash damage tables bracket it the same
     # way (0x592 'energy' straight, 0x633 'material' with the offset). Was 0x800.
-    SID_DYNAMIC_FROM = 0x631
+    # (review U6, S2: the header's own table says 0x633 on all eight campaign maps -- the
+    # first dynamic string, `material`; 0x631 was two ids short. The table is what
+    # resolve_stringid reads; this is only the fallback for a header without one.)
+    SID_DYNAMIC_FROM = 0x633
     HEADER_SIZE = 0x1E000       # 'foot' at 0x1DFFC; Reach 0xA000, Halo 3 0x4000
     CHECKSUM_OFF = 0x358        # Reach and Halo 3 both use 0x360
 

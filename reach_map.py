@@ -306,7 +306,7 @@ class ReachMap(Halo3Map):
     # (Reach) / 0x633 (Halo 4), the id of the first dynamic string, `material`. The constants
     # stay as the fallback for a header without a plausible table.
     SID_DYNAMIC_OFFSET = 4747
-    SID_DYNAMIC_FROM = 0x4C9
+    SID_DYNAMIC_FROM = 0x4CA            # the table's ns[0]: was 0x4C9, one id short (U6 S2)
     SID_INDEX_BITS, SID_SET_BITS = 19, 8
 
     def _sid_sets(self):

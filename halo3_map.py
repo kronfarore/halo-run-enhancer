@@ -404,6 +404,22 @@ class Halo3Map:
         static_total = self._sid_static_total()
         dynamic = (lambda: self._string_at(
             index + static_total - (self.str_tbl_count - self._sid_strip)))
+        ns = self._sid_sets() if static_total else None
+        if ns:
+            # THE HEADER'S OWN BOUNDARY (review U6, S2). Set 0's static strings are the ids
+            # below ns[0] -- 0x499 in Halo 3, 0x52A in ODST -- and the map's dynamic strings
+            # follow. The constants further down (static up to 0x489, dynamic from 0x800)
+            # were measured, and short: 15 ids in Halo 3 and 160 in ODST took the wrong rule
+            # and answered a string from the end of the other sets (ODST sc150: the
+            # Engineer's mode 0x4F6 `detonating` read `key_n`). One rule now; the designer
+            # zones of 050_floodvoi (dynamic ids 0x7C0..0x7C6) need no special case.
+            if index >= ns[0]:
+                return dynamic()
+            tail = self.str_tbl_count - self._sid_strip
+            if index >= tail:
+                return self._string_at(index - tail)
+            return self._string_at(self._sid_strip + index - 1)
+        # no table in this header: the measured constants, as before the table was read
         if static_total and index >= self._SID_DYNAMIC_FROM:
             return dynamic()
         # A STATIC id at or past this map's stripped tail sits at slot index - tail
@@ -415,7 +431,8 @@ class Halo3Map:
         # past the tail came back None: 'combat' (140) and 'any' (211) on Kikowani, so the
         # Armed gate refused every card there in the 2026-11-28 run, and on Mombasa
         # Streets). Ids below the tail, and every id that resolved before, are unchanged.
-        if static_total and index <= self._SID_STATIC_LAST:
+        last = self._sid_static_last()
+        if static_total and index <= last:
             tail = self.str_tbl_count - self._sid_strip
             if index >= tail:
                 return self._string_at(index - tail)
@@ -424,12 +441,18 @@ class Halo3Map:
         # dz_pureforms .. dz_enhancer, 2026-11-07): the tail rule has nothing there and
         # returned None. Only an id past the static range that the tail rule cannot
         # name falls back, so nothing that resolved before changes.
-        if s is None and static_total and index > self._SID_STATIC_LAST:
+        if s is None and static_total and index > last:
             return dynamic()
         return s
 
     _SID_DYNAMIC_FROM = 0x800
-    _SID_STATIC_LAST = 0x489
+    _SID_STATIC_LAST = 0x489            # what was measured; the header's table says more
+
+    def _sid_static_last(self):
+        """The last static id of set 0 for a map WITHOUT a set table in its header: what the
+        table says on every map that has one (0x498 in Halo 3, 0x529 in ODST; review U6, S2
+        -- the measured 0x489 left 15 and 160 ids to the wrong rule)."""
+        return 0x529 if '\\atlas\\' in (self.scenario_name or '') else 0x498
 
     def stringid_range(self):
         """One past the highest set-0 string id a map of this game can hold: what a reverse
@@ -437,11 +460,41 @@ class Halo3Map:
         and Halo 4 answer from their own table, ReachMap.stringid_range)."""
         return 0x10000
 
+    def _sid_sets(self):
+        """[strings in set 0, in set 1, ...] from the cache header's string set table (int32
+        count at 0x40, offset at 0x44), or None when the header holds no plausible one. The
+        offset is displaced exactly as the string blob's own header offset is: by nothing in
+        a map tool built, by the map's virtual base in a shipped one (005_intro: 0x6B03000)
+        -- so K = the header's blob offset - where the blob was found."""
+        if hasattr(self, '_sid_ns'):
+            return self._sid_ns
+        self._sid_ns = None
+        if not self._locate_stringids():
+            return None
+        try:
+            cnt, off = self.i32(0x40), self.u32(0x44)
+            at = off - (self.str_tbl_offset - self._sid_blob)
+            if not 0 < cnt <= 256 or not (0 <= at and at + 4 * cnt <= len(self.data)):
+                return None
+            ns = list(struct.unpack_from('<%di' % cnt, self.data, at))
+        except Exception:
+            return None
+        if ns[0] <= 0 or min(ns) < 0 or sum(ns) > 0x10000:       # the index is 16 bits
+            return None
+        self._sid_ns = ns
+        return ns
+
     def _sid_static_total(self):
-        """The engine's static stringID count (see resolve_stringid), or None where it
-        is not known -- subclasses (Reach) keep their own complete string table."""
+        """How far a dynamic id sits past its own number in the full string table: the
+        strings of every set but set 0 (see resolve_stringid). From the header's table --
+        2187 in Halo 3 and 2671 in ODST on every map read -- or, without a table, those two
+        measured numbers by the scenario's folder. None for subclasses (Reach and Halo 4
+        keep their whole table and resolve on their own)."""
         if type(self) is not Halo3Map:
             return None
+        ns = self._sid_sets()
+        if ns:
+            return sum(ns[1:])
         return 2671 if '\\atlas\\' in (self.scenario_name or '') else 2187
 
     # --- tag lookups ---
