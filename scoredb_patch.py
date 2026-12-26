@@ -468,7 +468,7 @@ def _skull_buckets(eff):
 
 
 def multipliers_for(effects, specific_group, weights=None, step=0.05,
-                    cap_mult=None, game=None, games=None, notes=None):
+                    cap_mult=None, game=None, games=None, notes=None, marine_flip=True):
     """Turn a run's applied effects into a per-bucket score multiplier.
 
     `effects` is halo_patch.collect_effects output. Each enemy effect adds its
@@ -483,7 +483,9 @@ def multipliers_for(effects, specific_group, weights=None, step=0.05,
     fields, so generic targets are decided for one game (review U4 B5). Without them
     every game's values are taken together, as before. `notes` (a list) receives one
     line per card that could not score -- a boss group with no bucket -- so the caller
-    can show it instead of a silent zero.
+    can show it instead of a silent zero. `marine_flip` says whether the Betrayal step
+    will turn the Marine penalty into a reward (Options -> the Betrayal score option; the
+    skull itself is read from `effects`): only then do the Marine rows get a bucket.
     """
     totals = {}
     general = 0     # skull points every enemy row takes ('*', '*'; see scale_xml)
@@ -491,6 +493,12 @@ def multipliers_for(effects, specific_group, weights=None, step=0.05,
     # card after the skull expired, and every General card lists 'Human' among its
     # targets (matg: the whole group; ai\generic: every family that does not override).
     betrayal = any(str(e.get('skull') or '').lower() == 'betrayal' for e in effects or [])
+    # ...and only where the Betrayal step really flips those rows positive. That step is
+    # an option of its own; with it off the rows stay a PENALTY, and the bucket made
+    # betraying a Marine cost more under Betrayal (stock -50/-100/-100/-100, x1.2 =
+    # -60/-120/-120/-120; x1.45 with a Human Body Vitality card) -- review R2c-u4, D2.
+    flip = betrayal and bool(marine_flip)
+    unflipped = set()
     for eff in effects or []:
         if eff.get('skull'):
             # Skull cards: their halo.json `score_points` -- the real skull's MCC
@@ -508,7 +516,7 @@ def multipliers_for(effects, specific_group, weights=None, step=0.05,
                              % (eff.get('name'), eff.get('skull_enemy'), pts))
             if rows is None:
                 general += pts
-                if str(eff.get('skull')).lower() == 'betrayal':
+                if str(eff.get('skull')).lower() == 'betrayal' and flip:
                     # Only CREATE the bucket: the general loop below gives it `general`
                     # (Betrayal's own points included) exactly once, like every other
                     # '*' row. It has to exist because scale_xml's ('*', '*') fallback
@@ -546,7 +554,12 @@ def multipliers_for(effects, specific_group, weights=None, step=0.05,
             b = ENEMY_TO_BUCKET.get(nm)
             if not b:
                 continue                          # e.g. Flood Infection Form
-            if b == 'marine' and not (betrayal and eff.get('enemy') == 'Human'):
+            if b == 'marine' and not (flip and eff.get('enemy') == 'Human'):
+                if (betrayal and not flip and eff.get('enemy') == 'Human' and notes is not None
+                        and eff.get('name') not in unflipped):
+                    unflipped.add(eff.get('name'))
+                    notes.append('%s: not scored on the Marines (the Betrayal score option is '
+                                 'off, so their rows stay a penalty)' % eff.get('name'))
                 continue                          # the betrayal penalty is not a card's to scale
             totals[('*', b)] = totals.get(('*', b), 0) + w
 
