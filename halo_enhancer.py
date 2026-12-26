@@ -11254,6 +11254,19 @@ class MagnitudeEditorDialog(QDialog):
             fielded |= {p.get('weapon') for p in weapon_ports.active_ports(self.game, CONFIG)}
         except Exception:
             pass
+        # An UPGRADE whose base this game fields is fielded too -- the clause
+        # db._fielded_weapons has for the cards (review U1). An upgrade is on no level
+        # list, so a drafted Sentinel Eliminator Beam (Halo 2) was dropped here without a
+        # row: the player was handed the ordinary beam, or nothing at all when the
+        # Eliminator was the only weapon held (review R2b, W3). Only that one clause: the
+        # whole set also holds every level's grenade and turret names, and for those this
+        # filter stays what it was. Where the level lacks the upgrade's tag the placer
+        # now says so ("not in this map") instead of nothing.
+        known = fielded | {db.resolve_weapon(w) for w in fielded}
+        for up, up_base in weapon_upgrades().items():
+            if upgrade_allowed_here(self.game, up) and (
+                    up_base in known or db.resolve_weapon(up_base) in known):
+                fielded.add(up)
 
         def paths(names):
             out, seen = [], set()
