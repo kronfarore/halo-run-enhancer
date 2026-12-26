@@ -12780,7 +12780,15 @@ class PositionReaderDialog(QDialog):
             self._record()
             return
         fn = self.hunt.moved if what == 'moved' else self.hunt.still
-        self._busy = threading.Thread(target=fn, daemon=True)
+
+        def run():
+            # an error in the worker (numpy missing, a read that raises) is SAID: the
+            # status used to stay at "Scanning ..." for good (review R2b, P2)
+            try:
+                fn()
+            except Exception as e:
+                self.hunt.status = 'The step stopped: %s: %s' % (type(e).__name__, e)
+        self._busy = threading.Thread(target=run, daemon=True)
         self._busy.start()
 
     def _record(self):
