@@ -12056,7 +12056,7 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
               h2_arbiter_flashlight=None,
               h1_covenant_avoid_ff=False, hunter_drop=False,
               camo_after_ladder=False, fix_h2_fuel_rod=False, fix_h4_dead_grenades=False,
-              softlock_l300=True, softlock_m20=True,
+              softlock_l300=False, softlock_m20=False,
               player_armour=False, no_immunities=False, h1_levels=None,
               baseline_root=None, map_subdir=None):
     """Apply a plan to the map. Each plan item: {tag, name, ops:[{field, block,
@@ -12833,8 +12833,12 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         # the airstrike tag (and the Airstrike card) decides (_drop_airstrike_override).
         results.extend(_drop_airstrike_override(m))
         # ONI Sword Base's gatehouse no longer needs a Target Locator in hand (Map
-        # Presence can swap the level's only one away) -- Options -> Bugfixes -> Softlocks
-        if softlock_m20:
+        # Presence can swap the level's only one away) -- Options -> Bugfixes -> Softlocks.
+        # Only on a patch FROM THE BASELINE, like the Hunter drop: the single-field debug
+        # patch (from_baseline=False) passes no options, and with the old default of True
+        # it wrote this edit into the live map with the option switched off (review R2a,
+        # M5). The default is False now: a caller that does not ask writes nothing.
+        if softlock_m20 and from_baseline:
             results.extend(_drop_target_locator_gate(m))
 
     if enemy_colors:
@@ -12918,7 +12922,7 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 row.update(ok=False, reason=rep.get('reason', 'script edit failed'))
             results.append(row)
 
-    if softlock_l300 and str(game).strip() == 'Halo 3: ODST':
+    if softlock_l300 and from_baseline and str(game).strip() == 'Halo 3: ODST':      # see softlock_m20
         # Coastal Highway: the final defence's two untimed waits (the group, then both
         # Hunters dead) get a time limit, so a Hunter left behind the highway doors cannot
         # stop the level (play session 2026-12-12; odst_scripts.hunter_gate_timeouts)
