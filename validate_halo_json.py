@@ -74,6 +74,14 @@ inert = []
 # something (another row moves, or the row moves on another difficulty). Counted, shown
 # with --all, not a problem.
 dead_rows = []
+# Rule 12's third list (review R2c-val, V1): a PORTED weapon's card, or row, that moves only
+# one of the two numbers the port catalog writes for its field -- the balanced `value`
+# (Balance on, the default) or the source game's `original` (Balance off). The rule accepts
+# a row that moves EITHER, so a card that is dead on the number the default settings write
+# passed unlisted: the SAW's Fire Recovery Time in Halo 2, Halo 3 and ODST multiplies a
+# balanced 0. Counted, shown with --all. QUIET for now: what becomes of that card is the
+# user's to decide, and as a problem these would end every run with exit 1 until then.
+balance_dead = []
 # Rule 16's list: rows with no `index` whose block holds SEVERAL elements on a tag the
 # card names -- the patcher writes element 0 and no other. Counted, shown with --all.
 # Not a verdict: for an attitude set (Evasion / Search / Pre-Search hold a Normal, a
@@ -1569,13 +1577,15 @@ def port_values(label, game, ucls, upath, field, block, nth, idx):
     does not write it. The port's balance rows are written first on every patch
     (weapon_ports.active_ports): `value` with Balance on, `original` -- the source
     game's number -- with it off. So for such a field the baseline's bytes are not what
-    the card multiplies, and a card is dead only if it moves NEITHER number."""
+    the card multiplies, and a card is dead only if it moves NEITHER number. Returns the
+    two apart, ([values], [originals]): a row that moves only one of them is listed
+    (balance_dead)."""
     import fnmatch
     port = _PORTS.get(game, {}).get(label.split('/')[0])
     if not port:
         return None
     parts = [x.strip().lower() for x in str(upath).split(' & ')]
-    out = []
+    out = ([], [])                          # (balanced values, originals)
     for r in port.get('balance') or ():
         if (r.get('class') != ucls or r.get('field') != field
                 or (r.get('block') or None) != (block or None)
@@ -1586,8 +1596,11 @@ def port_values(label, game, ucls, upath, field, block, nth, idx):
         tag = str(r.get('tag') or '').lower()
         if not any(tag == x or ('*' in x and fnmatch.fnmatch(tag, x)) for x in parts):
             continue
-        out += [v for v in (_num(r.get('value')), _num(r.get('original'))) if v is not None]
-    return out or None
+        for k, key in ((0, 'value'), (1, 'original')):
+            v = _num(r.get(key))
+            if v is not None:
+                out[k].append(v)
+    return out if (out[0] or out[1]) else None
 
 
 def moves(old, zop, t, ftype):
@@ -1769,6 +1782,7 @@ def check_resolution():
         # did the default pick change ANY element of any matching tag on any baseline?
         moved = {}                  # (row key, flavour field name) -> True
         stock = {}                  # (row key, flavour field name) -> sample of values
+        onesided = {}               # (row key, flavour) -> ('on' | 'off', the numbers it cannot move)
         several = {}                # rule 16: row key -> (elements, tag leaf, map)
         n_read = 0
         for mn, fn in map_paths(game):
@@ -1836,10 +1850,17 @@ def check_resolution():
                         if moved.get(fk):
                             continue
                         if pv is not None:      # a port's field: the catalog's numbers
-                            if any(moves(v, zop, t, f2['type']) for v in pv):
+                            on = any(moves(v, zop, t, f2['type']) for v in pv[0])
+                            off = any(moves(v, zop, t, f2['type']) for v in pv[1])
+                            if on or off:
                                 moved[fk] = True
                             else:
-                                stock[fk] = sorted(set(pv))[:3]
+                                stock[fk] = sorted(set(pv[0] + pv[1]))[:3]
+                            # dead under ONE Balance setting only (V1)
+                            if pv[0] and off and not on:
+                                onesided[fk] = ('on', sorted(set(pv[0]))[:3])
+                            elif pv[1] and on and not off:
+                                onesided[fk] = ('off', sorted(set(pv[1]))[:3])
                             continue
                         fmt = hm.TYPE_FMT[f2['type']][0]
                         for _tp, b in tags_for(ucls, upath):
@@ -1922,6 +1943,36 @@ def check_resolution():
                         dead_rows.append(f'{label} [{game}]: {said(r, d)}'
                                          + (' -- live on the other difficulties'
                                             if a else ''))
+                # A ported weapon's card under ONE Balance setting (V1). The whole card:
+                # every flavour of every row is dead outright or dead under that setting,
+                # and at least one is the latter. Else its single such rows.
+                for mode, word in (('on', 'on (the default)'), ('off', 'OFF')):
+                    whole, rows_ = bool(verdicts), []
+                    for row, _d, _a in verdicts:
+                        field, block, nth, idx, ucls, upath = row[:6]
+                        key = (label, field, block, nth, repr(idx), ucls, upath)
+                        if row[10] is None:
+                            whole = False
+                            continue
+                        for f2 in row[9]:
+                            fk = (key, f2['name'])
+                            one = onesided.get(fk)
+                            if one and one[0] == mode:
+                                rows_.append('[%s] on %s' % (f2['name'], ' / '.join(
+                                    '%g' % v for v in one[1])))
+                            elif not (fk in stock and not moved.get(fk)):
+                                whole = False
+                    if not rows_:
+                        continue
+                    if whole:
+                        balance_dead.append(
+                            f'{label} [{game}]: the whole card does nothing with Balance '
+                            f'{word}: ' + '; '.join(rows_[:4]))
+                    else:
+                        for x in rows_:
+                            balance_dead.append(
+                                f'{label} [{game}]: one row does nothing with Balance '
+                                f'{word}: {x}')
             for field, block, nth, idx, ucls, upath, _fld, seeded, _t, _flds, _zop, _pv in keep:
                 key = (label, field, block, nth, repr(idx), ucls, upath)
                 if seeded or filled.get(key):
@@ -2274,6 +2325,17 @@ if __name__ == '__main__':
         if '--all' in sys.argv:
             for pr in pending:
                 print(' ', pr)
+    if balance_dead:
+        _whole = sum(1 for x in balance_dead if 'the whole card' in x)
+        if '--all' in sys.argv:
+            print(f'\n----- {len(balance_dead)} ported-weapon card(s) / row(s) that move only '
+                  f'one of the catalog\'s two numbers -----')
+            for pr in balance_dead:
+                print(' ', pr)
+        else:
+            print(f'({len(balance_dead)} ported-weapon line(s), {_whole} of them a whole card, '
+                  f'do nothing under one Balance setting -- the step cannot move the number '
+                  f'the catalog writes; --all lists them)')
     if dead_rows:
         if '--all' in sys.argv:
             print(f'\n----- {len(dead_rows)} row(s) that change nothing in a card whose '
