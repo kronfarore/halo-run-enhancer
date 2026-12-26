@@ -11819,16 +11819,25 @@ def _port_actv_carriers(m, registry, ports):
             continue
         carriers = [(name, base) for (cls, name), base in m.tags.items() if cls == 'actv'
                     and _tag_name_by_id(m, m.u32(base + 0x64 + 0xC)) == weap]
-        wrote = 0
+        wrote = done = 0
         for name, base in carriers:
+            hit = 0
             for r in rows:
+                # THIS TAG ALONE (aliases=False). An exact actv lookup also answers with
+                # every enhancer slot cloned FROM the variant, whatever weapon the slot
+                # holds: on Two Betrayals an Armed plasma-rifle Grunt cloned from a
+                # fuel-rod one took the Flak Cannon's Rate Of Fire, 5 -> 0.75 (review U6,
+                # A2). Nothing is lost: `carriers` holds every tag whose Weapon is the
+                # port's -- stock variant, clone and filled slot.
                 res = m.apply_field('actv', name, r['field'], 'set', r['value'], plug,
-                                    r.get('block'), r.get('index', 0) or 0)
-                wrote += sum(1 for x in res if x.get('ok'))
+                                    r.get('block'), r.get('index', 0) or 0, aliases=False)
+                hit += sum(1 for x in res if x.get('ok'))
+            wrote += hit
+            done += bool(hit)
         if carriers:
             out.append({'effect': '%s (ported)' % (port.get('weapon') or 'port'),
                         'tag': 'actv', 'field': 'carriers of %s' % weap.rsplit(chr(92), 1)[-1],
-                        'ok': bool(wrote), 'old': '%d variant(s)' % len(carriers),
+                        'ok': bool(wrote), 'old': '%d variant(s)' % done,
                         'new': '%d field(s) set (%s)' % (wrote, ', '.join(
                             '%s %s' % (r['field'], r['value']) for r in rows))})
     return out

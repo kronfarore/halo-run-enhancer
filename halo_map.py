@@ -560,21 +560,26 @@ class HaloMap:
     def get_tag_meta(self, cls, path):
         return self.tags.get((cls, path))
 
-    def find_tags(self, cls, path):
+    def find_tags(self, cls, path, aliases=True):
         """Resolve a tag reference to (path, meta_off) pairs. A '*' is a wildcard:
         'characters\\elite\\*' (prefix) hits every elite variant, and it may also
         appear mid/leading — e.g. 'characters\\grunt\\*plasma pistol' hits only the
         plasma-pistol grunt variants (endswith). ' & ' joins several paths of the
-        same group. An exact path returns 0 or 1 entry."""
+        same group. An exact path returns 0 or 1 entry -- plus, for an actor variant,
+        the enhancer slots and weapon clones that hold a copy of it (below).
+
+        `aliases=False` answers with the named tags ALONE: no slot that was cloned from
+        one, no '<path> with <weapon>' clone. For a write that has already chosen its
+        tags one by one (halo_patch._port_actv_carriers, review U6 A2)."""
         if ' & ' in path:
             out, seen = [], set()
             for part in path.split(' & '):
-                for p, o in self.find_tags(cls, part.strip()):
+                for p, o in self.find_tags(cls, part.strip(), aliases):
                     if p not in seen:
                         seen.add(p)
                         out.append((p, o))
             return out
-        alias = getattr(self, 'actv_alias', None) if cls == 'actv' else None
+        alias = getattr(self, 'actv_alias', None) if cls == 'actv' and aliases else None
         if '*' in path:
             match = _wildcard_matcher(path)
             out = sorted((p, off) for (c, p), off in self.tags.items()
@@ -592,7 +597,7 @@ class HaloMap:
         if alias:
             out += sorted((sp, self.tags[('actv', sp)]) for sp, al in alias.items()
                           if al.startswith(path + ' with ') and ('actv', sp) in self.tags)
-        if cls == 'actv':
+        if cls == 'actv' and aliases:
             # A weapon CLONE of a variant ('<path> with <weapon>', sprint_toolkit/
             # h1_variants.py) is that same character, so an exact lookup -- the enemy
             # colour rows name variants exactly -- reaches it too.
@@ -602,8 +607,9 @@ class HaloMap:
 
     def apply_field(self, cls, path, field, op, value, plugin, block=None, index=0, nth=0,
                     scale=1.0, offset=0.0, clamp_min=None, clamp_max=None,
-                    zero_is=None, floor_share=None):
-        """Apply an operator to a field across every tag matching (cls, path).
+                    zero_is=None, floor_share=None, aliases=True):
+        """Apply an operator to a field across every tag matching (cls, path)
+        (`aliases=False`: the named tags alone, see find_tags).
         Never raises for missing tags/fields — returns a list of result dicts
         (ok/old/new or ok=False/reason) so a summary can be shown at the end.
 
@@ -634,7 +640,7 @@ class HaloMap:
         stops at a tenth of the value found. Only a value above 0 is floored: an
         element that ships 0 stays what it is."""
         ref = f"{cls} {path}"
-        tags = self.find_tags(cls, path)
+        tags = self.find_tags(cls, path, aliases)
         if not tags:
             return [{'tag': ref, 'field': field, 'ok': False,
                      'reason': 'not present in this map'}]
