@@ -13011,7 +13011,18 @@ class OptionsDialog(QDialog):
         sp.setValue(-1 if v is None else max(lo, int(v)))
         sp.setToolTip(tip + (("\n\n0 = %s." % zero_text) if zero_text else ""))
         if zero_text is None and lo > 0:
-            sp.valueChanged.connect(lambda x, s=sp, l=lo: s.setValue(l) if -1 < x < l else None)
+            # The values between stock (-1) and `lo` do not exist: step over them IN THE
+            # DIRECTION OF TRAVEL. They used to bounce to `lo` whichever way the box was
+            # going, so the down arrow stopped at `lo` and stock could not be reached with
+            # it (review R2b, O2).
+            last = [sp.value()]
+
+            def over(x, s=sp, l=lo):
+                if -1 < x < l:
+                    s.setValue(-1 if last[0] >= l else l)
+                else:
+                    last[0] = x
+            sp.valueChanged.connect(over)
         return sp
 
     @staticmethod
