@@ -1810,6 +1810,7 @@ def check_resolution():
                 m = hp.open_map(fn, game, readonly=True)
             except Exception as ex:
                 print(f'  (could not open {mn}: {ex})')
+                unread(game, mn, f'the map could not be opened ({ex}) -- NOT read')
                 continue
             n_read += 1
             check_humans(game, mn, m)       # rule 15
@@ -2094,7 +2095,8 @@ def check_slow():
                 break
             try:
                 m = hp.open_map(fn, g, readonly=True)
-            except Exception:
+            except Exception as ex:
+                unread(g, _mn, f'the map could not be opened ({ex}) -- NOT read')
                 continue
             for it in todo:
                 hits = []
@@ -2171,8 +2173,8 @@ def check_lead():
             for _mn, fn in map_paths(g):
                 try:
                     opened[g].append(hp.open_map(fn, g, readonly=True))
-                except Exception:
-                    pass
+                except Exception as ex:
+                    unread(g, _mn, f'the map could not be opened ({ex}) -- NOT read')
         for m in opened[g]:
             for part in path.split(' & '):
                 hit = m.find_tags(cls, part.strip())
@@ -2252,7 +2254,8 @@ def check_functions():
                 for _mn, fn in map_paths(g):
                     try:
                         m = hp.open_map(fn, g, readonly=True)
-                    except Exception:
+                    except Exception as ex:
+                        unread(g, _mn, f'the map could not be opened ({ex}) -- NOT read')
                         continue
                     if any(m.find_tags(cls, part.strip()) for part in tpath.split(' & ')):
                         seen_tag = True
