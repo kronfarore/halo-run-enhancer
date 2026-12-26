@@ -5660,6 +5660,23 @@ class ModifierDatabase:
                 self._h1_used = False
         return self._h1_used or None
 
+    def armed_weapon_fielded(self, weapon_name, game, fielded=None):
+        """False for a weapon `game` does not field at all, by the rule of _weapon_fielded
+        (the weapon cards, the sliders) -- asked by NAME, an Armed card has no 'weapon'
+        key. weap_tag_for ends in another game's tag when this game has none, so a Battle
+        Rifle carried into Reach got eight Armed cards there (and a carried Armed or Map
+        Presence card was re-stamped for a game without the weapon); at patch time each
+        was a SKIP row, "not in this level's weapon palette": a wasted pick (review R2b,
+        W1). Halo 1 and Halo 2 are not asked: their offers go by what a character really
+        spawns with / what ai\\generic has firing data for (`used` in armed_cards), which
+        knows weapons no player list has (Halo 1's Energy Sword)."""
+        if not weapon_name or game in ('Halo 1', 'Halo 2'):
+            return True
+        base = weapon_name[5:] if weapon_name.startswith('Dual ') else weapon_name
+        if fielded is None:
+            fielded = self._fielded_weapons(game)
+        return base in fielded or self.resolve_weapon(base) in fielded
+
     def armed_weapon_path(self, weapon_name, game):
         """The weap tag path an Armed card hands out in `game` (Halo 1 / 2 / 3), or None."""
         if game == 'Halo 1':
@@ -5781,11 +5798,14 @@ class ModifierDatabase:
             # (Halo 4: the 'storm_' prefix dropped -- h3_enemy_weapons._leaf)
             return leaf(path) in melee and e not in ('Elite', 'Brute')
         names = []
+        fielded = self._fielded_weapons(game) if used is None else None
 
         def ok(w):
             path = self.armed_weapon_path(w, game) if w else None
             if path and leaf(path) in excluded:
                 return False
+            if w and not self.armed_weapon_fielded(w, game, fielded):
+                return False       # not a weapon of this game: `path` is another game's tag
             if w and self._is_port(w, game) and not (
                     CONFIG.get('weapon_ports_in_pools') and w in self.ports_on_level(mission_id)):
                 return False       # a port is only an Armed card while ports are offered here
@@ -21605,7 +21625,9 @@ class HaloGUI(QMainWindow):
             # Not map_swap_mod: that answers whether the card is OFFERED (Options ->
             # weapon_swap_cards); a card already picked keeps working either way.
             tag = self.db.weap_tag_for(mod['weapon'], game)
-            if tag:
+            # ...which ends in another game's tag where this game has no such weapon:
+            # ask the fielded rule too (review R2b, W1)
+            if tag and self.db._weapon_fielded(mod, game):
                 mod['tag'], mod['games'] = tag, [game]
                 mod.pop('_game_excluded', None)
                 return True
@@ -21620,7 +21642,8 @@ class HaloGUI(QMainWindow):
             who = self.db.ARMED_ENEMIES.get(game) or ()
             if (opts and CONFIG.get(opts[0], True) and kind
                     and (ally or kind in who)
-                    and self.db.weap_tag_for(weapon, game)):
+                    and self.db.weap_tag_for(weapon, game)
+                    and self.db.armed_weapon_fielded(weapon, game)):
                 fresh = self.db.armed_card(kind if not ally else 'Marine', weapon,
                                            ally=ally, game=game)
         if not fresh:
