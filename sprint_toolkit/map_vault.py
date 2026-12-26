@@ -142,17 +142,24 @@ def map_dir(game):
 
 
 def resolve(game, name):
-    """The map file for a halo.json key. Halo 2 names its files `03a_oldmombasa.map`
-    where the key is just `03a`, so fall back to a prefix match."""
+    """The map file for a halo.json key, or None when it is not there. Halo 2 and Halo 3
+    name their files `03a_oldmombasa.map` where the key is just `03a`: the level's own
+    fixed name, from the patcher's table (halo_patch.MISSION_MAP_FILES) -- one rule for
+    "the map file of a mission" in the patcher and here.
+
+    This used to fall back to a prefix match that answered only when exactly ONE file
+    began with `<key>_`. With a test copy beside the map (`010_jungle_armed_test.map`)
+    there are two, so Sierra 117 and Crow's Nest resolved to None on this install and
+    the archive and 'Restore all .bak' passed them over; and with the map gone a lone
+    test copy, or another level's file, came back as the mission (review R2c-val, V7)."""
     d = map_dir(game)
     exact = os.path.join(d, name + '.map')
     if os.path.exists(exact):
         return exact
-    if os.path.isdir(d):
-        hits = sorted(f for f in os.listdir(d)
-                      if f.lower().startswith(name.lower() + '_') and f.lower().endswith('.map'))
-        if len(hits) == 1:
-            return os.path.join(d, hits[0])
+    import halo_patch
+    named = halo_patch.MISSION_MAP_FILES.get(str(name))
+    if named and os.path.exists(os.path.join(d, named + '.map')):
+        return os.path.join(d, named + '.map')
     return None
 
 
