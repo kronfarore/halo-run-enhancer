@@ -8587,31 +8587,60 @@ def _script_created_folders(m, game):
 def _swap_eligible(m, base, es, N, game):
     """Placement indices a Map Presence swap may land on: the ones that really spawn.
 
-    A rebuilt third-generation map carries many hidden placements -- Not Automatically,
-    unnamed: the enhancer's own residency placements, and Bungie's never-placed ones --
-    and spreading over all N put most swaps where nothing appears (Halo, play session
-    2026-11-21: 32 of 53 placements, 10 of 16 swaps). A NAMED Not Automatically
-    placement stays eligible: a script creates it by name -- and so does one in an editor
-    folder a script creates (_script_created_folders; Halo 3 / ODST). Halo 1 / Halo 2 keep
-    every slot (their layouts differ and their maps carry few such placements)."""
-    if str(game).strip() not in THIRD_GEN_GAMES or not base:
+    A rebuilt map carries many hidden placements -- Not Automatically, unnamed: the
+    enhancer's own residency placements (one per weapon the level is to hold), and
+    Bungie's never-placed ones -- and spreading over all N put most swaps where nothing
+    appears (Halo, play session 2026-11-21: 32 of 53 placements, 10 of 16 swaps). A
+    NAMED Not Automatically placement stays eligible: a script creates it by name.
+
+    PER GAME (review R2a, M1 -- until then only Halo 3 / ODST were filtered, "the others
+    carry few such placements", which the rebuilt baselines disprove: every level of
+    Halo 1, Halo 2 and Reach carries a run of 20 to 43 of them, read 2026-12-26):
+      Halo 1, Halo 2   hidden = Not Automatically (bit 0 of the flags at +4) and no object
+                       name (+2). Their scripts create objects by name only.
+      Halo 3, ODST     hidden = Never Placed, or Not Automatically and unnamed -- unless a
+                       script creates the placement's editor FOLDER
+                       (_script_created_folders: ODST's supply caches).
+      Reach            hidden = Never Placed, or Not Automatically, unnamed and in NO
+                       editor folder (-1): the rebuild's residency placements, all 20 to
+                       26 a level. An unnamed one IN a folder stays eligible -- which
+                       folders Reach's scripts create is not read here.
+      Halo 4           only Never Placed. Bit 0 does not keep a Halo 4 placement from
+                       spawning: the weapons placed in Sapien on the rebuilt Dawn carry
+                       0x0101 and all spawn in game (2026-09-11,
+                       sprint_toolkit/weapon_availability.py), and those are the very
+                       placements a bit-0 test would call hidden (slots 0 to 27).
+    A placement whose object Type is invalid (-1) is out wherever the game has one."""
+    g = str(game).strip()
+    if not base:
+        return list(range(N))
+    if g in ('Halo 1', 'Halo 2'):
+        # the flags are 16 bits wide in Halo 1 and 32 in Halo 2; bit 0 is in the low word
+        return [i for i in range(N)
+                if not (struct.unpack_from('<H', m.data, base + i * es + _EQ_FLAGS)[0] & _PLACE_NOT_AUTO
+                        and struct.unpack_from('<h', m.data, base + i * es + _EQ_NAME)[0] == -1)]
+    third = g in THIRD_GEN_GAMES
+    if not third and g not in ('Halo Reach', 'Halo 4'):
         return list(range(N))
     eqo = _eq_offsets(game)
     never = 1 << eqo['never_bit']
-    made = _script_created_folders(m, game)
+    made = _script_created_folders(m, game) if third else ()
     out = []
     for i in range(N):
         e = base + i * es
         fl = struct.unpack_from('<I', m.data, e + _EQ_FLAGS)[0]
         if fl & never:
             continue
-        if fl & _PLACE_NOT_AUTO and struct.unpack_from('<h', m.data, e + _EQ_NAME)[0] == -1:
-            # ...unless a script creates its editor FOLDER (object_create_folder /
-            # _anew): ODST's supply caches are all spawned that way -- ONI Alpha Site has
-            # no other equipment placement, the Mombasa Streets hub no other placement at
-            # all (user, 2026-12-10). Folder -1 (the enhancer's residency placements) and
-            # folders no script creates stay out.
-            if struct.unpack_from('<h', m.data, e + eqo['folder'])[0] not in made:
+        if g != 'Halo 4' and fl & _PLACE_NOT_AUTO \
+                and struct.unpack_from('<h', m.data, e + _EQ_NAME)[0] == -1:
+            folder = struct.unpack_from('<h', m.data, e + eqo['folder'])[0]
+            # Halo 3 / ODST: ...unless a script creates its editor FOLDER
+            # (object_create_folder / _anew): ODST's supply caches are all spawned that
+            # way -- ONI Alpha Site has no other equipment placement, the Mombasa Streets
+            # hub no other placement at all (user, 2026-12-10). Folder -1 (the enhancer's
+            # residency placements) and folders no script creates stay out.
+            # Reach: only folder -1 is out (see the docstring).
+            if (folder not in made) if third else (folder == -1):
                 continue
         ty = _placement_type(m, e, game)
         if ty is not None and ty < 0:
