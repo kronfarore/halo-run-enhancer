@@ -11927,9 +11927,17 @@ class MagnitudeEditorDialog(QDialog):
         # Restoring Halo 4's sprint equipment is a map edit in its own right, so it can
         # carry a patch on its own the way enabling an ability does.
         h4_restore = self.game == 'Halo 4' and h4_sprint_mode() == 'restore'
+        # What else is a patch on its own (review R2b, N1): an Armed card travels as a
+        # keyword, not as a plan op, and the placed starting grenades and Halo 1's
+        # "replace the first weapons" are passes of their own. None was counted, so a
+        # selection that held only Armed cards was refused as "Nothing to apply" whenever
+        # the starting weapons, the co-op null option and the cutscene removal were off.
+        armed_any = any(v for by in armed_picks.values() for v in by.values())
+        h1_first = self.game == 'Halo 1' and bool(CONFIG.get('h1_replace_first_weapons'))
         if (not plan and not starting and not weapon_swaps and not remove_cutscenes
                 and not skulls and not equip_swaps and not spawn_equipment
-                and not sprint_on and not h4_restore):
+                and not sprint_on and not h4_restore
+                and not armed_any and not self._spawn_grenades_spec() and not h1_first):
             QMessageBox.information(self, "Nothing to apply",
                                    "Enter at least one operator, or set starting / map weapons.")
             return
