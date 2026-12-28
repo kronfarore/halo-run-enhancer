@@ -989,6 +989,8 @@ How the last column is read: a shield that breaks on beam n lost between an n-th
 
 The Armed Grunt's half rate is not touched by this: half of 15 to 30 is 7.5 to 15, all within what a pulled trigger can do.
 
+**Built** (the card session, 2026-12-28, commit b4f91306). `weapon_rate.fill_rate` gives a rate to step from only below 15 (`PULL_CEILING`), so the held rows of the table's second and third line keep their 0 under a Rate Of Fire card, as a beam's did. Run through the real patch path in memory on eight levels of the six games: every weapon named there stays held, every number and every held row below 15 is stepped as before (Assault Rifle 10 to 11, the Pelican's guns 13 to 14.3). The rows at exactly 15 stay as well, since nothing can be gained there; that and the reading of one weapon's measurement as a rule for all are the card session's, not the user's. Should bullets prove different in play, the constant is the one number to change.
+
 ## The answers, one line each
 
 Every boot is played and no test copy is live (2026-12-28; the session was reopened that day for the boot `beam`, line 12). The user, the same day: "I assume we can start with the enhancer work now." What is to be built from these answers is the card session's work.
