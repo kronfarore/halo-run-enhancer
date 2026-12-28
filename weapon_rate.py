@@ -11,6 +11,11 @@ that is a property of the weapon alone, and a step that multiplies the field doe
 nothing on it. This module is the one place that number is worked out, for the card
 steps (halo_patch) and for the Armed passes' Grunt half rate alike.
 
+A trigger is pulled about 15 times a second at most (PULL_CEILING): a pull is a press
+and a release, two ticks. Seen on Reach's Focus Rifle (the same report, boot `beam`):
+Rate Of Fire 30 did no more than 15, and 15 about half of the held beam -- so the held
+trigger of a weapon that fires 15 rounds a second or more is faster than any number.
+
 The weapon's own cadence, from its first trigger and first barrel. The trigger's
 Behavior decides which number paces it:
 
@@ -40,11 +45,17 @@ Behavior decides which number paces it:
 Halo 1 triggers have no Behavior, no Shots Per Fire and no Fire Recovery Time: the
 trigger's Rounds Per Second is the cadence.
 
-A weapon that fires every tick (a beam: 30 rounds a second) keeps its 0 as well
-(`zero_table`): nothing above that can be asked of it, and whether its beam survives
-being pulled instead of held is not known. Its rate is still reported, for a rule
-that halves it. And a 0 that several firing rows share is filled only where their
-weapons agree on the rate (`zero_table`).
+A stored 0 is stepped only where the weapon's own rate lies BELOW that ceiling
+(`fill_rate`, which `zero_table` asks). At 15 rounds a second or more -- the SMG and the
+chain guns at 15, the SAW at 20, Halo 2's Enforcer needler at 25, a beam at 30 -- a
+number in the 0's place fires 15 a second at best, so a step up would change nothing or
+SLOW the weapon (a SAW stepped from 20 to 22 would fire 15). Those rows keep their 0.
+The ceiling is measured on one weapon; should it not hold for another, that row merely
+stays as shipped. A rate above the ceiling is still reported, for the rule that halves
+it: half of 15 to 30 is within what a pulled trigger does, and a beam pulled 15 times a
+second is still a steady beam, at about six tenths of the held one's damage (seen). And a
+0 that several firing rows share is filled only where their weapons agree on the rate
+(`zero_table`).
 
 Offsets are fixed per game (LAYOUT) and checked against the Assembly plugins by
 `check_layout` -- the validator calls it, so a plugin that moves a field is reported.
@@ -57,6 +68,10 @@ MELEE_FOLDER = BS + 'melee' + BS
 AUTO, RECOVERY, BURST, CHARGE, MELEE, NONE = 'auto', 'recovery', 'burst', 'charge', 'melee', 'none'
 #: game ticks a second: a weapon at this rate fires every tick
 TICK = 30.0
+#: the most trigger pulls a second an enemy makes: a pull is a press and a release, two
+#: ticks. Seen on Reach's Focus Rifle (reports/u5_ingame_tests.md, boot `beam`): Rate Of
+#: Fire 30 did no more than 15, and 15 about half of the held trigger. One weapon measured.
+PULL_CEILING = TICK / 2.0
 #: Halo 1: weap Flags and the bit the ported melee weapons carry (h1_enemy_weapons.AI_WEAPON_MELEE)
 H1_WEAP_FLAGS, H1_MELEE_BIT = 0x308, 1 << 15
 
@@ -180,6 +195,16 @@ def own_rate(m, game, weapon):
     return out
 
 
+def fill_rate(rate):
+    """The rate a stored 0 can be stepped from, or None: a weapon's own rate where it lies
+    below PULL_CEILING. At or above it the held trigger is as fast as a trigger gets -- a
+    number in its place would leave the weapon as it is (15) or slow it (the SAW's 20
+    pulled 15 times a second) -- so the 0 stays. Every Rate Of Fire step goes UP today; one
+    that went down would have to be let through here where its result lies below the
+    ceiling."""
+    return rate if rate and rate < PULL_CEILING else None
+
+
 def firing_rows(m, game, tag_base, name_of):
     """The firing rows of one character (Halo 1: one actor variant): a list of
     {'weapon': tag path or None, 'row': offset of the row element (Halo 1: the tag base),
@@ -204,17 +229,18 @@ def firing_rows(m, game, tag_base, name_of):
 
 def zero_table(m, game, name_of):
     """{absolute offset: rate} for every enemy Rate Of Fire field of the map that stores 0
-    and can be read as ONE rate: the own rate, below one a tick, of the weapon of every
-    firing row that reaches the field.
+    and can be read as ONE rate: the own rate, below what a trigger can be pulled at
+    (`fill_rate`), of the weapon of every firing row that reaches the field.
 
     "Every row" is the point. The map builder stores identical blocks once, so two rows --
     of one character or of two -- can hold the SAME Firing Patterns block: ai\\generic's
     all-zero patterns serve the Assault Rifle and the SMG alike. A field can hold one
     number, so it is filled only where all its rows agree; where they name weapons of
-    different rates, or one of them a charge weapon, a melee weapon or a beam (whose 0
-    must stay the held trigger), it stays 0 and the step does not act there. A row whose
-    weapon is not in this map has no say: nobody can hold it. Read over ALL characters,
-    not just a card's: the field is every sharer's whoever writes it."""
+    different rates, or one of them a charge weapon, a melee weapon or a weapon at or
+    above the pull ceiling (SMG, SAW, a beam: its 0 must stay the held trigger), it stays 0
+    and the step does not act there. A row whose weapon is not in this map has no say:
+    nobody can hold it. Read over ALL characters, not just a card's: the field is every
+    sharer's whoever writes it."""
     L = LAYOUT.get(_game(game))
     if L is None:
         return {}
@@ -226,8 +252,7 @@ def zero_table(m, game, name_of):
             zeros = [o for o in row['rates'] if _f32(m, o) == 0.0]
             if not zeros:
                 continue
-            rate, _kind = own_rate(m, game, row['weapon'])
-            rate = rate if rate and rate < TICK else None
+            rate = fill_rate(own_rate(m, game, row['weapon'])[0])
             for o in zeros:
                 if o not in want:
                     want[o] = rate
@@ -239,9 +264,10 @@ def zero_table(m, game, name_of):
 def zero_fills(m, game, tag_base, name_of, table=None):
     """{absolute offset of a Rate Of Fire field that stores 0: the rate it stands for} for
     one character / actor variant: its fields in `zero_table` (pass `table` when asking for
-    several tags of one map). A charge or melee weapon's 0, a beam's, a row without a
-    weapon and a field whose rows disagree are left out: they stay 0. Keyed by offset, so
-    two tags that share one block (a clone, a variant) name each field once."""
+    several tags of one map). A charge or melee weapon's 0, that of a weapon at or above
+    the pull ceiling (SMG, SAW, a beam), a row without a weapon and a field whose rows
+    disagree are left out: they stay 0. Keyed by offset, so two tags that share one block
+    (a clone, a variant) name each field once."""
     if table is None:
         table = zero_table(m, game, name_of)
     return {o: table[o] for row in firing_rows(m, game, tag_base, name_of)
@@ -250,9 +276,10 @@ def zero_fills(m, game, tag_base, name_of, table=None):
 
 def shared_rows(m, game, tag_bases, name_of):
     """[(row offset, [its Rate Of Fire field offsets])]: the firing rows of these tags whose
-    weapon has a rate of its own, but whose held (0) fields `zero_table` must leave alone
-    because the Firing Patterns block is shared with a row that reads it otherwise -- a
-    weapon of another rate, or one whose 0 has to stay the held trigger. Such a row can be
+    weapon has a rate a 0 can be stepped from (`fill_rate`), but whose held (0) fields
+    `zero_table` must leave alone because the Firing Patterns block is shared with a row
+    that reads it otherwise -- a weapon of another rate, or one whose 0 has to stay the
+    held trigger (the Assault Rifle's row beside the SAW's). Such a row can be
     stepped once it holds its OWN copy of the block (the patcher makes one, halo_patch.
     _own_firing_patterns): 128 to 256 bytes. Every such row of the tags is named, not all
     but one: the block may be shared with characters outside the tags as well. Halo 1 has
@@ -262,8 +289,7 @@ def shared_rows(m, game, tag_bases, name_of):
         return []
 
     def usable(weapon):
-        rate = own_rate(m, game, weapon)[0]
-        return rate if rate and rate < TICK else None
+        return fill_rate(own_rate(m, game, weapon)[0])
 
     want, clash = {}, set()
     for _name, base in m.find_tags(L['tag'], '*'):

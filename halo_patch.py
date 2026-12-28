@@ -12791,9 +12791,12 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 # rate, a different number on every firing row -- so a multiplying step did
                 # nothing on it. Each such field is read as the rate it stands for
                 # (weapon_rate.zero_table, by field offset); a charge or melee weapon's 0, a
-                # beam's, a row whose weapon is not in the map and a field whose rows name
-                # weapons of different rates stay 0. Read from the map as it stands NOW: an
-                # Armed pass's own rows are in it.
+                # row whose weapon is not in the map and a field whose rows name weapons of
+                # different rates stay 0 -- and so does the 0 of a weapon that fires 15
+                # rounds a second or more held (SMG, SAW, a beam): a trigger is pulled about
+                # 15 times a second at most, so a number there could only slow it
+                # (weapon_rate.fill_rate). Read from the map as it stands NOW: an Armed
+                # pass's own rows are in it.
                 import weapon_rate
 
                 def _name_of(ident):
@@ -12801,8 +12804,8 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 # ...and a field that weapons of DIFFERENT rates share can be read as no one
                 # rate: the map builder stores identical Firing Patterns blocks once, so the
                 # Assault Rifle's row and the SAW's hold the same zeros. Every such row of this
-                # card's tags gets its own copy of the block first, then each is read from its
-                # own weapon (the user, 2026-12-28).
+                # card's tags whose weapon has a rate to step from gets its own copy of the
+                # block first, then each is read from its own weapon (the user, 2026-12-28).
                 _bases = [tb for part in path.split(' & ')
                           for _tn, tb in m.find_tags(cls, part.strip())]
                 _note = _own_firing_patterns(
