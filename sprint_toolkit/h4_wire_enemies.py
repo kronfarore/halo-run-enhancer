@@ -79,9 +79,9 @@ SKIP_CARDS = {
         'no Halo 4 hunter tag defines the block; it inherits from ai\\generic.',
     'Hunter/Target Tracking & Leading':
         'no Halo 4 hunter tag defines the block; it inherits from ai\\generic.',
-    'Hunter/Rate of Fire':
+    'Hunter/Volume of Fire':
         'no Halo 4 hunter tag defines the block; it inherits from ai\\generic.',
-    'Grunt/Rate of Fire':
+    'Grunt/Volume of Fire':
         'no Halo 4 grunt tag defines the block; it inherits from ai\\generic.',
     'Jackal/Hearing Distance':
         'no Halo 4 jackal tag defines Perception Properties; it inherits from '

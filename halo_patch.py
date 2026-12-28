@@ -715,6 +715,20 @@ GENERAL_RENAMES = {
 # preset keys are tag||name||field||game; only these tags are a General card's
 GENERAL_TAGS = ('char ai\\generic', 'matg globals\\globals', 'proj *')
 
+# Each enemy's "Rate of Fire" card is "Volume of Fire" since 2026-12-28 (the user's name for
+# the step that raises rate x burst length, see _volume_of_fire), and the Heretic Leader's
+# hologram card with it. Old name -> new, for saved runs (halo_enhancer.effect_rename, which
+# asks this FIRST for an enemy's or a boss's card: 'Rate of Fire' is also an old WEAPON card
+# name and an old General one), remembered magnitudes (load_presets) and blacklist labels
+# (ModifierDatabase.migrate_renamed_labels).
+ENEMY_RENAMES = {
+    'Rate of Fire': 'Volume of Fire',
+    'Hologram Rate of Fire': 'Hologram Volume of Fire',
+}
+# ...and the tags such a card's preset key starts with: an enemy's characters (Halo 1: its
+# actor variants), never a General card's tag
+ENEMY_TAG_CLASSES = ('char ', 'actv ')
+
 
 def _migrate_general_keys(data):
     # The old key is KEPT as well: a per-enemy card can share the tag (Halo 2's Brute
@@ -725,6 +739,13 @@ def _migrate_general_keys(data):
         if (len(parts) >= 3 and parts[1] in GENERAL_RENAMES
                 and parts[0].startswith(GENERAL_TAGS)):
             parts[1] = GENERAL_RENAMES[parts[1]]
+            out.setdefault('||'.join(parts), v)
+        elif (len(parts) >= 3 and parts[1] in ENEMY_RENAMES
+                and parts[0].startswith(ENEMY_TAG_CLASSES)
+                and not parts[0].startswith(GENERAL_TAGS)):
+            # an enemy's own card under its old name: the magnitude typed for it is the
+            # renamed card's (the old key stays too, as above)
+            parts[1] = ENEMY_RENAMES[parts[1]]
             out.setdefault('||'.join(parts), v)
     return out
 

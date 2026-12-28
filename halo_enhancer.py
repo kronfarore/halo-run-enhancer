@@ -3253,10 +3253,16 @@ def effect_rename(name, mod):
     """The current name of a renamed card, or None. A General card (no weapon, enemy,
     boss or equipment) is looked up in halo_patch.GENERAL_RENAMES FIRST: several old
     General names ('Rate of Fire', 'Projectile Error', 'Target Tracking') are also old
-    WEAPON card names in EFFECT_RENAMES, and must not turn into those."""
+    WEAPON card names in EFFECT_RENAMES, and must not turn into those. An enemy's or a
+    boss's card is looked up in halo_patch.ENEMY_RENAMES first for the same reason: its
+    'Rate of Fire' is 'Volume of Fire' now, not the weapons' 'More Shooting'."""
     import halo_patch
     if not any(mod.get(k) for k in ('weapon', 'enemy', 'boss', 'equipment')):
         new = halo_patch.GENERAL_RENAMES.get(name)
+        if new:
+            return new
+    if (mod.get('enemy') or mod.get('boss')) and not mod.get('weapon'):
+        new = halo_patch.ENEMY_RENAMES.get(name)
         if new:
             return new
     return EFFECT_RENAMES.get(name)
@@ -5320,6 +5326,32 @@ class ModifierDatabase:
                     changed += 1
                     continue
             out.add(lab)
+        state.blacklist = out
+        return changed
+
+    def migrate_renamed_labels(self, state):
+        """Rewrite a saved run's blacklist labels of an enemy's or a boss's RENAMED card
+        (halo_patch.ENEMY_RENAMES: 'Elite: Rate of Fire' -> 'Elite: Volume of Fire'), so a
+        card the player blacklisted under its old name stays out. Only where that enemy
+        or boss has a card of the new name and none of the old one: 'General: Rate of
+        Fire' is the General card, and a weapon's old 'Rate of Fire' is another card.
+        Returns how many labels were rewritten."""
+        import halo_patch
+        sep = CONFIG['blacklist_label_separator']
+        owners = {}
+        for pool in (self.enemy_mods, self.boss_mods):
+            for owner, mods in (pool or {}).items():
+                owners.setdefault(owner, set()).update(m.get('name') for m in mods)
+        out, changed = set(), 0
+        for lab in state.blacklist:
+            owner, found, card = lab.partition(sep)
+            new = halo_patch.ENEMY_RENAMES.get(card) if found else None
+            names = owners.get(owner)
+            if new and names and new in names and card not in names:
+                out.add(f"{owner}{sep}{new}")
+                changed += 1
+            else:
+                out.add(lab)
         state.blacklist = out
         return changed
 
@@ -20172,6 +20204,12 @@ class HaloGUI(QMainWindow):
             self.db.migrate_equipment_labels(state)
         except Exception as e:
             print(f"Equipment blacklist labels not migrated: {e}")
+        # An enemy's 'Rate of Fire' card is 'Volume of Fire' since 2026-12-28: a label
+        # blacklisted under the old name keeps the renamed card out.
+        try:
+            self.db.migrate_renamed_labels(state)
+        except Exception as e:
+            print(f"Renamed blacklist labels not migrated: {e}")
         # Saving defaults back to the file this run came from (see on_save), and if it
         # came from the shared folder, that is also the file this run writes back to.
         self.loaded_run_path = path or None

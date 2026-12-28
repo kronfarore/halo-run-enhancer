@@ -18326,8 +18326,8 @@
 			},
 			"General Firing Patterns": {
 				"color": "aggressive",
-				"desc": "General enemy rate of fire via the shared generic AI base. Exceptions: enemies that define their own firing rows for a weapon (in Halo 3 the Flood combat forms, Hunters and turrets).",
-				"debug_desc": "Steps the Rate Of Fire of every firing row of ai\\generic. A character with no row of its own for a weapon reads generic's, in every game from Halo 2 on. Halo 3 / ODST only until 2026-12-28; offered in Halo 2, Reach and Halo 4 as well since then (the user's word): generic holds the rows there too -- 38 fields with a number in Halo 2, 94 in Reach, 146 in Halo 4 -- and in Halo 4 it is the only rate card that reaches the regular Elites and Grunts, who own no firing rows. A row at 0 is the held trigger and is stepped from the weapon's own rate (zero_from) where that lies below 15 a second; a charge or melee weapon's 0 stays, and so does the 0 of a weapon that fires 15 rounds a second or more held (SMG, chain guns, SAW, the beams): a trigger is pulled about 15 times a second at most (seen on the Focus Rifle, 2026-12-28), so no number makes those faster.",
+				"desc": "General enemy volume of fire -- a faster trigger, and longer bursts where the trigger is already at its fastest -- via the shared generic AI base. Exceptions: enemies that define their own firing rows for a weapon (in Halo 3 the Flood combat forms, Hunters and turrets).",
+				"debug_desc": "Steps the Rate Of Fire of every firing row of ai\\generic. A character with no row of its own for a weapon reads generic's, in every game from Halo 2 on. Halo 3 / ODST only until 2026-12-28; offered in Halo 2, Reach and Halo 4 as well since then (the user's word): generic holds the rows there too -- 38 fields with a number in Halo 2, 94 in Reach, 146 in Halo 4 -- and in Halo 4 it is the only rate card that reaches the regular Elites and Grunts, who own no firing rows. Its step is the Volume of Fire step of the per-enemy cards (the user's design, 2026-12-28): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 				"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 				"tag": "char ai\\generic",
 				"targets": [
@@ -19292,10 +19292,10 @@
 						{ "step": "*1.2", "field": {"Halo 1": "Maximum Firing Distance", "Halo 2": "Maximum Firing Range"}, "harder_when": "increased" }
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"color": "aggressive",
-					"desc": "Increases enemy Rate of Fire (shots per second).",
-					"debug_desc": "\\n\\nReach: the elite tags define the firing-pattern block themselves, so the general Firing Patterns card no longer reaches them -- but they define Rate Of Fire as 0, and that 0 overrides what generic would have supplied. That 0 is the held trigger: since 2026-12-28 it is stepped from the weapon's own rate (`zero_from`), where that lies below the 15 pulls a second a trigger can make. Until then `zero_is: 1.0` stood in for it, which slowed a held Assault Rifle to an eighth.\n\nNot offered in Halo 4 (2026-09-17): the regular storm_elite variants define no Firing Pattern Properties of their own and inherit ai\\generic; only the one-mission taxi_driver and wraith_m70 variants carry the block, so the card reached almost nobody. The general **Rate of Fire** card (difficulty globals) reaches them there.",
+					"desc": "More shots a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "\\n\\nReach: the elite tags define the firing-pattern block themselves, so the general Firing Patterns card no longer reaches them -- but they define Rate Of Fire as 0, and that 0 overrides what generic would have supplied. That 0 is the held trigger: since 2026-12-28 it is stepped from the weapon's own rate (`zero_from`), where that lies below the 15 pulls a second a trigger can make. Until then `zero_is: 1.0` stood in for it, which slowed a held Assault Rifle to an eighth.\n\nNot offered in Halo 4 (2026-09-17): the regular storm_elite variants define no Firing Pattern Properties of their own and inherit ai\\generic; only the one-mission taxi_driver and wraith_m70 variants carry the block, so the card reached almost nobody. The general **Rate of Fire** card (difficulty globals) reaches them there.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"harder_when": "increased",
 					"game": ["Halo 1", "Halo 2", "Halo Reach"],
 					"tag": {
@@ -20321,13 +20321,13 @@
 						{ "step": "*1.2", "field": "Minimum Berserk Count", "block": "Charge Properties/Difficulty Limits", "index": "all", "min": 0, "harder_when": "increased" }
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"ignore": "yes",
 					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
 					"dead_by_value": {"Halo 2": "[Rate Of Fire] *1.2 on 0.0", "Halo 3": "[Rate Of Fire] *1.2 on 0.0", "Halo 3: ODST": "[Rate Of Fire] *1.2 on 0.0"},
 					"color": "aggressive",
-					"desc": "How fast they fire.",
-					"debug_desc": "The Hunters' own firing pattern -- defined on every Halo 2, Halo 3 and ODST level that fields them, so the general **Firing Patterns** card has never reached them. No Hunter rate-of-fire card existed until 2026-08-31.",
+					"desc": "How much they fire in a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "The Hunters' own firing pattern -- defined on every Halo 2, Halo 3 and ODST level that fields them, so the general **Firing Patterns** card has never reached them. No Hunter rate-of-fire card existed until 2026-08-31.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": ["Halo 2", "Halo 3"],
 					"harder_when": "increased",
 					"tag": {
@@ -20716,10 +20716,10 @@
 						{ "step": "*1.2", "field": { "Halo 1": "Maximum Firing Distance", "Halo 2": "Maximum Firing Range" }, "harder_when": "increased" }
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"color": "aggressive",
-					"desc": "Increases enemy Rate of Fire (shots per second).",
-					"debug_desc": "Grunts define their own firing pattern in every game, so this never touches anything else. It named no tag past Halo 2 until 2026-08-31 -- the field was live on the grunt tags in Halo 3 and ODST all along (10.0), and the general **Firing Patterns** card could not reach them because they define the block themselves.\\n\\nReach continues the pattern: the grunt tags define the block and ship 1.5, so the card works there by multiplication with no base needed.",
+					"desc": "More shots a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Grunts define their own firing pattern in every game, so this never touches anything else. It named no tag past Halo 2 until 2026-08-31 -- the field was live on the grunt tags in Halo 3 and ODST all along (10.0), and the general **Firing Patterns** card could not reach them because they define the block themselves.\\n\\nReach continues the pattern: the grunt tags define the block and ship 1.5, so the card works there by multiplication with no base needed.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": [
 						"Halo 1",
 						"Halo 2",
@@ -21746,9 +21746,10 @@
 						{ "step": "*1.2", "field": { "Halo 1": "Maximum Firing Distance", "Halo 2": "Maximum Firing Range" }, "harder_when": "increased" }
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"color": "aggressive",
-					"desc": "Increases enemy Rate of Fire (shots per second).",
+					"desc": "More shots a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Volume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": [
 						"Halo 1",
 						"Halo Reach",
@@ -22389,10 +22390,11 @@
 						]
 					}
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"color": "aggressive",
 					"skip_games": ["Halo Reach"],
-					"desc": "Increases enemy Rate of Fire (shots per second).",
+					"desc": "More shots a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Volume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"desc_overrides": { "Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Firing Patterns modifier." },
 					"tag": {
 						"Halo 1": "actv characters\\floodcombat*",
@@ -23623,10 +23625,10 @@
 						{ "step": "*0.5", "steps": ["*0.5", "=0.1"], "field": "Collateral Damage Radius", "block": "Grenades Properties", "index": "all", "min": 0, "harder_when": "decreased" }
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"color": "aggressive",
-					"desc": "How fast the ranged form fires.",
-					"debug_desc": "The pure forms define their own firing pattern on every Halo 3 and ODST level that fields them, so the general **Firing Patterns** card never reached them.",
+					"desc": "How much the ranged form fires in a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "The pure forms define their own firing pattern on every Halo 3 and ODST level that fields them, so the general **Firing Patterns** card never reached them.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": "Halo 3",
 					"harder_when": "increased",
 					"tag": {
@@ -24002,14 +24004,14 @@
 						{ "step": "*1.2", "field": "Absolute Maximum Leader Distance", "block": "General Properties", "harder_when": "increased" }
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"ignore": "yes",
 					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
 					"dead_by_value": {"Halo 2": "[Rate Of Fire] *1.2 on 0.0"},
 					"color": "aggressive",
 					"skip_games": ["Halo 4"],
-					"desc": "How fast they fire.",
-					"debug_desc": "Halo 2 only: the Sentinels define their own firing pattern on all 4 levels that field them there, and on none in Halo 3 or ODST, where the general **Firing Patterns** card still reaches them.",
+					"desc": "How much they fire in a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Halo 2 only: the Sentinels define their own firing pattern on all 4 levels that field them there, and on none in Halo 3 or ODST, where the general **Firing Patterns** card still reaches them.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": ["Halo 2", "Halo 4"],
 					"harder_when": "increased",
 					"tag": {
@@ -25190,13 +25192,13 @@
 						{ "step": "*1.2", "field": "Legendary", "block": "Equipment Definitions/Equipment Use", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"ignore": "yes",
 					"note": "Held out (review U5 Z1, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
 					"dead_by_value": {"Halo 2": "[Rate Of Fire] *1.2 on 0.0"},
 					"color": "aggressive",
-					"desc": "How fast they fire.",
-					"debug_desc": "Halo 2 only, and only The Great Journey (08b) gives its Brutes a firing pattern of their own -- 1 of the 5 Halo 2 levels that field them. On the other four the general **Firing Patterns** card is what reaches them and this card writes nothing.",
+					"desc": "How much they fire in a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Halo 2 only, and only The Great Journey (08b) gives its Brutes a firing pattern of their own -- 1 of the 5 Halo 2 levels that field them. On the other four the general **Firing Patterns** card is what reaches them and this card writes nothing.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": "Halo 2",
 					"harder_when": "increased",
 					"tag": {
@@ -27133,10 +27135,10 @@
 						{ "step": "*1.2","field": "Absolute Maximum Leader Distance", "block": "General Properties", "harder_when": "increased"}
 					]
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"color": "aggressive",
-					"desc": "How fast they fire.",
-					"debug_desc": "Halo 2 only: the Sentinels define their own firing pattern on all 4 levels that field them there, and on none in Halo 3 or ODST, where the general **Firing Patterns** card still reaches them.",
+					"desc": "How much they fire in a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Halo 2 only: the Sentinels define their own firing pattern on all 4 levels that field them there, and on none in Halo 3 or ODST, where the general **Firing Patterns** card still reaches them.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": ["Halo 4"],
 					"tag": "char objects\\characters\\storm_bishop\\ai\\storm_bishop*",
 					"targets": [
@@ -27513,10 +27515,11 @@
 					"targets": {"Halo 1": [{"step": "*1.2", "field": "Maximum Firing Distance", "harder_when": "increased"}], "Halo 2": [{"step": "*1.2", "field": "Maximum Firing Range", "harder_when": "increased"}], "Halo 3": [{"step": "*1.2", "field": "Maximum Firing Range", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Maximum Firing Range", "harder_when": "increased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 1 Maximum Firing Distance: crewman command, crewman engineer, crewman pilot, crewman pistol +17 more 3..90; Halo 2 Maximum Firing Range: marine 24..30; Halo 3 Maximum Firing Range: marine, marine_odst 6..80; Halo 3: ODST Maximum Firing Range: marine, marine_female_odst 6..80."
 				},
-				"Rate of Fire": {
+				"Volume of Fire": {
 					"color": "aggressive",
 					"harder_when": "increased",
-					"desc": "How fast they fire.",
+					"desc": "How much they fire in a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Volume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": ["Halo 1", "Halo 3", "Halo 3: ODST"],
 					"tag": {"Halo 1": "actv characters\\marine* & characters\\crewman\\*", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*"},
 					"targets": {"Halo 1": [{"step": "*1.2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "harder_when": "increased"}], "Halo 3": [{"step": "*1.2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*1.2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased"}]},
@@ -28158,9 +28161,10 @@
 					],
 					"game": "Halo 2"
 				},
-				"Hologram Rate of Fire": {
+				"Hologram Volume of Fire": {
 					"color": "aggressive",
-					"desc": "Rate of fire of the Heretic Leader's decoy holograms.",
+					"desc": "How much the Heretic Leader's decoy holograms fire in a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
+					"debug_desc": "Volume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does -- 15 pulls a second, less where the difficulty table scales the rate up -- and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. Under a difficulty table that scales the rate (Halo 1 and Halo 2 above Normal, Halo 4 below Heroic, or the Rate of Fire dial) a held trigger is not given a number: it takes the pick on its burst.",
 					"game": "Halo 2",
 					"tag": "char objects\\characters\\heretic\\ai\\heretic_leader_hologram",
 					"harder_when": "increased",
@@ -29715,7 +29719,7 @@
 			"targets": []
 		},
 		"Downpour: Jackal": {
-			"desc": "Every Jackal is demoted one tier, and the Grunts get tougher: shield, vitality and fire rate x2.",
+			"desc": "Every Jackal is demoted one tier, and the Grunts get tougher: shield, vitality and volume of fire x2.",
 			"debug_desc": "Repoints every squad / fire-team / location / cell entry of this enemy to the next tier DOWN (_apply_ladder), and raises the lower species (Grunt) by the rows below (x2 each, the shield / vitality / fire-rate rows of that species' own cards; they hit every member of it, not only the demoted ones). Ladders: Covenant Grunt > Jackal / Skirmisher / Drone > Elite / Brute (Brute first in Halo 3 and ODST) > Hunter; Flood Infection > Carrier > Combat > Pure (Halo 3). The nearest tier this map's character palette holds; Drones are never moved but can be moved into; Prometheans and Sentinels are out of the system. Rank word kept when the target has it. Never a double move. Targets must be enemies here; bosses, story characters, humans and vehicle crews stay. Thunderstorm and Downpour exclude each other per enemy; an enemy moved away with nothing moved into it leaves the draw pool. Weapons: a moved unit gets the weapon its new species most often carries on that map (Hunters: their own; a species placed nowhere: the unit keeps its weapon) -- Initial Weapon -1 is NO weapon from Halo 2 to ODST. Shared Character Type / weapon arrays are copied per cell before writing, so nothing is moved twice. Squads the scripts load into a Phantom are not moved to a species that cannot take its seats (Halo 3: Jackal, Elite, Hunter, Drone; elsewhere Hunter). Reach: only to a target resident in every zone set the source is (else no move). Untested in game.",
 			"harder_when": "increased",
 			"skull": "downpour", "score_points": 2, "duration": 3,
@@ -29725,7 +29729,7 @@
 			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Rate of Fire", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}]}
 		},
 		"Downpour: Skirmisher": {
-			"desc": "Every Skirmisher is demoted one tier, and the Grunts get tougher: shield, vitality and fire rate x2.",
+			"desc": "Every Skirmisher is demoted one tier, and the Grunts get tougher: shield, vitality and volume of fire x2.",
 			"debug_desc": "Repoints every squad / fire-team / location / cell entry of this enemy to the next tier DOWN (_apply_ladder), and raises the lower species (Grunt) by the rows below (x2 each, the shield / vitality / fire-rate rows of that species' own cards; they hit every member of it, not only the demoted ones). Ladders: Covenant Grunt > Jackal / Skirmisher / Drone > Elite / Brute (Brute first in Halo 3 and ODST) > Hunter; Flood Infection > Carrier > Combat > Pure (Halo 3). The nearest tier this map's character palette holds; Drones are never moved but can be moved into; Prometheans and Sentinels are out of the system. Rank word kept when the target has it. Never a double move. Targets must be enemies here; bosses, story characters, humans and vehicle crews stay. Thunderstorm and Downpour exclude each other per enemy; an enemy moved away with nothing moved into it leaves the draw pool. Weapons: a moved unit gets the weapon its new species most often carries on that map (Hunters: their own; a species placed nowhere: the unit keeps its weapon) -- Initial Weapon -1 is NO weapon from Halo 2 to ODST. Shared Character Type / weapon arrays are copied per cell before writing, so nothing is moved twice. Squads the scripts load into a Phantom are not moved to a species that cannot take its seats (Halo 3: Jackal, Elite, Hunter, Drone; elsewhere Hunter). Reach: only to a target resident in every zone set the source is (else no move). Untested in game.",
 			"harder_when": "increased",
 			"skull": "downpour", "score_points": 2, "duration": 3,
@@ -29735,7 +29739,7 @@
 			"targets": {"Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
 		},
 		"Downpour: Elite": {
-			"desc": "Every Elite is demoted one tier, and the Jackals get tougher: shield, vitality and fire rate x2.",
+			"desc": "Every Elite is demoted one tier, and the Jackals get tougher: shield, vitality and volume of fire x2.",
 			"debug_desc": "Repoints every squad / fire-team / location / cell entry of this enemy to the next tier DOWN (_apply_ladder), and raises the lower species (Jackal) by the rows below (x2 each, the shield / vitality / fire-rate rows of that species' own cards; they hit every member of it, not only the demoted ones). Ladders: Covenant Grunt > Jackal / Skirmisher / Drone > Elite / Brute (Brute first in Halo 3 and ODST) > Hunter; Flood Infection > Carrier > Combat > Pure (Halo 3). The nearest tier this map's character palette holds; Drones are never moved but can be moved into; Prometheans and Sentinels are out of the system. Rank word kept when the target has it. Never a double move. Targets must be enemies here; bosses, story characters, humans and vehicle crews stay. Thunderstorm and Downpour exclude each other per enemy; an enemy moved away with nothing moved into it leaves the draw pool. Weapons: a moved unit gets the weapon its new species most often carries on that map (Hunters: their own; a species placed nowhere: the unit keeps its weapon) -- Initial Weapon -1 is NO weapon from Halo 2 to ODST. Shared Character Type / weapon arrays are copied per cell before writing, so nothing is moved twice. Squads the scripts load into a Phantom are not moved to a species that cannot take its seats (Halo 3: Jackal, Elite, Hunter, Drone; elsewhere Hunter). Reach: only to a target resident in every zone set the source is (else no move). Untested in game.",
 			"harder_when": "increased",
 			"skull": "downpour", "score_points": 2, "duration": 3,
@@ -29745,7 +29749,7 @@
 			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}], "Halo 4": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "zero_is": 5, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
 		},
 		"Downpour: Brute": {
-			"desc": "Every Brute is demoted one tier, and the Jackals get tougher: shield, vitality and fire rate x2.",
+			"desc": "Every Brute is demoted one tier, and the Jackals get tougher: shield, vitality and volume of fire x2.",
 			"debug_desc": "Repoints every squad / fire-team / location / cell entry of this enemy to the next tier DOWN (_apply_ladder), and raises the lower species (Jackal) by the rows below (x2 each, the shield / vitality / fire-rate rows of that species' own cards; they hit every member of it, not only the demoted ones). Ladders: Covenant Grunt > Jackal / Skirmisher / Drone > Elite / Brute (Brute first in Halo 3 and ODST) > Hunter; Flood Infection > Carrier > Combat > Pure (Halo 3). The nearest tier this map's character palette holds; Drones are never moved but can be moved into; Prometheans and Sentinels are out of the system. Rank word kept when the target has it. Never a double move. Targets must be enemies here; bosses, story characters, humans and vehicle crews stay. Thunderstorm and Downpour exclude each other per enemy; an enemy moved away with nothing moved into it leaves the draw pool. Weapons: a moved unit gets the weapon its new species most often carries on that map (Hunters: their own; a species placed nowhere: the unit keeps its weapon) -- Initial Weapon -1 is NO weapon from Halo 2 to ODST. Shared Character Type / weapon arrays are copied per cell before writing, so nothing is moved twice. Squads the scripts load into a Phantom are not moved to a species that cannot take its seats (Halo 3: Jackal, Elite, Hunter, Drone; elsewhere Hunter). Reach: only to a target resident in every zone set the source is (else no move). Untested in game.",
 			"harder_when": "increased",
 			"skull": "downpour", "score_points": 2, "duration": 3,
@@ -29755,7 +29759,7 @@
 			"targets": {"Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}], "Halo Reach": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Shield Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Shield Vitality", "harder_when": "increased"}, {"step": "*2", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "group": "Rate of Fire", "harder_when": "increased"}]}
 		},
 		"Downpour: Hunter": {
-			"desc": "Every Hunter is demoted one tier, and the lower speciess get tougher: shield, vitality and fire rate x2.",
+			"desc": "Every Hunter is demoted one tier, and the lower speciess get tougher: shield, vitality and volume of fire x2.",
 			"debug_desc": "Repoints every squad / fire-team / location / cell entry of this enemy to the next tier DOWN (_apply_ladder), and raises the lower species (Elite (Brute in Halo 3/ODST)) by the rows below (x2 each, the shield / vitality / fire-rate rows of that species' own cards; they hit every member of it, not only the demoted ones). Ladders: Covenant Grunt > Jackal / Skirmisher / Drone > Elite / Brute (Brute first in Halo 3 and ODST) > Hunter; Flood Infection > Carrier > Combat > Pure (Halo 3). The nearest tier this map's character palette holds; Drones are never moved but can be moved into; Prometheans and Sentinels are out of the system. Rank word kept when the target has it. Never a double move. Targets must be enemies here; bosses, story characters, humans and vehicle crews stay. Thunderstorm and Downpour exclude each other per enemy; an enemy moved away with nothing moved into it leaves the draw pool. Weapons: a moved unit gets the weapon its new species most often carries on that map (Hunters: their own; a species placed nowhere: the unit keeps its weapon) -- Initial Weapon -1 is NO weapon from Halo 2 to ODST. Shared Character Type / weapon arrays are copied per cell before writing, so nothing is moved twice. Squads the scripts load into a Phantom are not moved to a species that cannot take its seats (Halo 3: Jackal, Elite, Hunter, Drone; elsewhere Hunter). Reach: only to a target resident in every zone set the source is (else no move). Untested in game.",
 			"harder_when": "increased",
 			"skull": "downpour", "score_points": 2, "duration": 3,
@@ -29785,7 +29789,7 @@
 			"targets": {"Halo 1": [{"step": "*2", "field": "Body Vitality", "group": "Body Vitality", "harder_when": "increased"}], "Halo 2": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}], "Halo 3": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}], "Halo 3: ODST": [{"step": "*2", "field": "Body Vitality", "block": "Vitality Properties", "diff_prefix_nl": true, "group": "Body Vitality", "harder_when": "increased"}]}
 		},
 		"Downpour: Pure Form": {
-			"desc": "Every Pure Form is demoted one tier, and the Combat Forms get tougher: shield, vitality and fire rate x2.",
+			"desc": "Every Pure Form is demoted one tier, and the Combat Forms get tougher: shield, vitality and volume of fire x2.",
 			"debug_desc": "Repoints every squad / fire-team / location / cell entry of this enemy to the next tier DOWN (_apply_ladder), and raises the lower species (Combat Form) by the rows below (x2 each, the shield / vitality / fire-rate rows of that species' own cards; they hit every member of it, not only the demoted ones). Ladders: Covenant Grunt > Jackal / Skirmisher / Drone > Elite / Brute (Brute first in Halo 3 and ODST) > Hunter; Flood Infection > Carrier > Combat > Pure (Halo 3). The nearest tier this map's character palette holds; Drones are never moved but can be moved into; Prometheans and Sentinels are out of the system. Rank word kept when the target has it. Never a double move. Targets must be enemies here; bosses, story characters, humans and vehicle crews stay. Thunderstorm and Downpour exclude each other per enemy; an enemy moved away with nothing moved into it leaves the draw pool. Weapons: a moved unit gets the weapon its new species most often carries on that map (Hunters: their own; a species placed nowhere: the unit keeps its weapon) -- Initial Weapon -1 is NO weapon from Halo 2 to ODST. Shared Character Type / weapon arrays are copied per cell before writing, so nothing is moved twice. Squads the scripts load into a Phantom are not moved to a species that cannot take its seats (Halo 3: Jackal, Elite, Hunter, Drone; elsewhere Hunter). Reach: only to a target resident in every zone set the source is (else no move). Untested in game.",
 			"harder_when": "increased",
 			"skull": "downpour", "score_points": 2, "duration": 3,

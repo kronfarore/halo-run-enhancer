@@ -191,6 +191,9 @@ CATEGORIES = {
         'Rate of Fire', 'Firing Patterns', 'Burst Seperation', 'Special Fire Delay',
         'New Target Delay', 'Special-Case Firing', 'Overcharge Chance',
         'Hologram Rate of Fire', 'Beam Rate of Fire',
+        # each enemy's Rate of Fire card under its name since 2026-12-28 (the old names
+        # stay above: a saved run may still carry them)
+        'Volume of Fire', 'Hologram Volume of Fire',
         'Hunter Fuel Rod Rounds per Second', 'Hunter Fuel Rod Charging Time',
         'Hunter Fuel Rod Projectiles Per Shot',
         # review U4 B8 (2026-11-07): names that scored zero, placed by the fix plan's keyword
