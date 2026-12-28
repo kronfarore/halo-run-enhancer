@@ -461,6 +461,42 @@ def check_games():
             names(label, f'{row} "skip_games"', t.get('skip_games'), need_list=True)
             for k, v in t.items():
                 gamed(label, f'{row} "{k}"', v, k in GAMED_ROW_KEYS)
+            # 24. An enemy's Rate Of Fire -- the actor variant's own field in Halo 1, a
+            # Firing Patterns element from Halo 2 on -- is trigger pulls a second, and a
+            # stored 0 is the HELD trigger: the weapon's own rate (seen in game, U5 tests).
+            # A multiplying step writes nothing on it, so such a row says `"zero_from":
+            # "weapon"`: the patcher reads each 0 as the rate of the row's weapon
+            # (weapon_rate.zero_fills). No fixed `zero_is` beside it: three rows carried
+            # 1.0 and slowed the Reach Elite's Assault Rifle to an eighth. And the key
+            # belongs nowhere else.
+            fields = t.get('field')
+            fields = set(fields.values()) if isinstance(fields, dict) else {fields}
+            enemy_rate = 'Rate Of Fire' in fields and t.get('block') in (
+                None, 'Firing Pattern Properties/Firing Patterns')
+            zf = t.get('zero_from')
+            if enemy_rate and zf != 'weapon':
+                report(f'{label}: {row} steps an enemy\'s Rate Of Fire and does not say '
+                       f'"zero_from": "weapon" -- on a firing row that ships 0 (the held '
+                       f'trigger) the step multiplies 0 and writes nothing')
+            elif enemy_rate and t.get('zero_is') is not None:
+                report(f'{label}: {row} carries both "zero_from" and a fixed "zero_is" '
+                       f'{t.get("zero_is")!r} -- the 0 of an enemy\'s Rate Of Fire is the '
+                       f'weapon\'s own rate, not one number')
+            elif zf is not None and not enemy_rate:
+                report(f'{label}: {row} "zero_from": {zf!r} on a row that is not an enemy\'s '
+                       f'Rate Of Fire (the actor variant\'s field or a Firing Patterns '
+                       f'element): nothing reads it there')
+
+
+def check_rate_layout():
+    """25. weapon_rate.py reads a weapon's pacing and an enemy's firing rows at fixed offsets
+    (its LAYOUT) -- the card step, the dialog and the Armed passes' Grunt half rate all go
+    through it. The offsets are held against the Assembly plugins of each game here: a
+    plugin update that moves a field is reported instead of being read wrong."""
+    import weapon_rate
+    for game in GAMES:
+        for msg in weapon_rate.check_layout(game, lambda cls, _g=game: plugin(_g, cls)):
+            report('weapon_rate.LAYOUT: ' + msg)
 
 
 def check_offered():
@@ -1906,9 +1942,17 @@ def check_resolution():
                                 if _seeded:     # the patcher grows the block first:
                                     moved[fk] = True    # an ancestor's values arrive
                                 continue
+                            fills = None
                             for leaf in leaves:
                                 old = hm.raw_to_display(f2['type'], struct.unpack_from(
                                     fmt, m.data, leaf + f2['offset'])[0])
+                                if t.get('zero_from') == 'weapon' and not old:
+                                    # the held trigger, as apply_run reads it (rule 24)
+                                    if fills is None:
+                                        import weapon_rate
+                                        fills = weapon_rate.zero_fills(
+                                            m, game, b, lambda i: hp._tag_name_by_id(m, i))
+                                    old = fills.get(leaf + f2['offset']) or old
                                 if moves(old, zop, t, f2['type']):
                                     moved[fk] = True
                                     break
@@ -2335,6 +2379,7 @@ if __name__ == '__main__':
         check_resolution()
         check_slow()
         check_lead()
+        check_rate_layout()             # rule 25
         check_functions()
     else:
         print(f'  (skipping resolution checks — plugins not found at {PLUGINS})')
