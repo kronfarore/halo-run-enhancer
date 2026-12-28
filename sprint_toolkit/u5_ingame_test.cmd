@@ -25,6 +25,7 @@ rem   u5_ingame_test.cmd walk2      Halo: Reach, Lone Wolf              test 6 a
 rem   u5_ingame_test.cmd burst      Halo: Reach, Lone Wolf              Rate Of Fire on a burst weapon (four stations)
 rem   u5_ingame_test.cmd burst2     Halo: Reach, Lone Wolf              the same with decimal numbers (0.25, 1, 1.5, 2.5 pulls a second)
 rem   u5_ingame_test.cmd beam       Halo: Reach, Lone Wolf              a beam at half rate: the stock Focus Rifle under Rate Of Fire 0, 15, 30, 7.5
+rem   u5_ingame_test.cmd pulls      Halo: Reach, Lone Wolf              numbers above 30 on the beam; a Plasma Rifle at a tag rate of 20 under 0, 10, 13, 30 (eight stations)
 rem   u5_ingame_test.cmd restore           put back every map that was live before its test
 rem   u5_ingame_test.cmd restore <kind>    put back the map of that one test
 rem   u5_ingame_test.cmd status            which test copies are live right now
@@ -43,7 +44,7 @@ if /i "%MODE%"=="restore" goto restore
 if /i "%MODE%"=="status"  goto status
 call :rel "%MODE%"
 if "%REL%"=="" (
-    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|walk^|walk2^|burst^|burst2^|beam^|package^|h4^|h4b^|h2^|h3^|camo3^|camo3b^|camo2^|camo2b^|camo2c^|camo2d^|camo2e^|camo2f^|camo2g^|restore [kind]^|status
+    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|walk^|walk2^|burst^|burst2^|beam^|pulls^|package^|h4^|h4b^|h2^|h3^|camo3^|camo3b^|camo2^|camo2b^|camo2c^|camo2d^|camo2e^|camo2f^|camo2g^|restore [kind]^|status
     exit /b 1
 )
 
@@ -137,6 +138,7 @@ if /i "%~1"=="walk2"   set "REL=haloreach\maps\m70_bonus.map"
 if /i "%~1"=="burst"   set "REL=haloreach\maps\m70_bonus.map"
 if /i "%~1"=="burst2"  set "REL=haloreach\maps\m70_bonus.map"
 if /i "%~1"=="beam"    set "REL=haloreach\maps\m70_bonus.map"
+if /i "%~1"=="pulls"   set "REL=haloreach\maps\m70_bonus.map"
 if /i "%~1"=="h4b"     set "REL=halo4\maps\m020.map"
 if /i "%~1"=="h4"      set "REL=halo4\maps\m020.map"
 if /i "%~1"=="h2"      set "REL=halo2\h2_maps_win64_dx11\06b_floodzone.map"
