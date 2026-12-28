@@ -400,6 +400,19 @@ def two_handed(m, hp, info):
     return bool(info) and not info['dual'] and _name(m, hp, info['class']) not in PISTOL_NAMES
 
 
+#: Grunts fire a two-handed weapon at this share of its rate (the user's rule: Halo 1 2026-10-08,
+#: Halo 2 2026-10-20; "For Halo 3, ODST, Reach and Halo 4 the armed half rule hasn't reached
+#: those games yet, but we can apply it now", 2026-12-23)
+GRUNT_TWO_HANDED_RATE = 0.5
+CHAR_PARENT, CHAR_UNIT = 0x4 + 0xC, 0x14 + 0xC     # char Parent Character / Unit: the datum of the reference
+
+
+def grunt_half(m, hp, info):
+    """Grunts fire a two-handed weapon at HALF rate -- except heavy support (class 'missile':
+    the fuel rod, the rocket launcher), as in Halo 2 (h2_enemy_weapons.grunt_half)."""
+    return two_handed(m, hp, info) and _name(m, hp, info['class']) != 'missile'
+
+
 def has_firing(m, hp, weapon):
     """ai / generic carries Weapons Properties AND a Firing Pattern Properties entry for it."""
     g = dict(m.find_tags('char', 'ai' + BS + 'generic')).get('ai' + BS + 'generic')
@@ -533,6 +546,158 @@ def borrow_firing(m, hp, weapons):
             struct.pack_into('<I', m.data, blk + 4, m.off2data(dst))
             rows.append({'tag': 'char ' + p, 'field': 'firing data (+0x%X)' % off, 'ok': True,
                          'new': ', '.join(added)})
+    return rows
+
+
+def grunt_rates(m, hp, weapons):
+    """THE GRUNT HALF RATE for the weapons (tag paths) handed to Grunts: the Grunts fire each
+    two-handed one, heavy support excepted, at half the rate its firing row asks for.
+
+    From Halo 3 on a character's firing data is resolved PER WEAPON up its parent chain and
+    ends at ai\\generic: the stock Grunts hold no row but the Ultra's Plasma Pistol (Halo 3,
+    ODST) and the Reach Grunt's Fuel Rod Gun, and fire everything else by generic's row. So
+    the half does not go to generic (every species reads it) and not to every Grunt either:
+    the Grunt character with no Grunt above it gets ONE row of its own for the weapon and
+    the ranks below inherit it; a Grunt that already owns a row for the weapon has that row
+    halved. The row is the one the character would have read (its own, else the nearest
+    above, else generic's), with a PRIVATE copy of its Firing Patterns -- a copied row shares
+    its sub-blocks, and halving those in place would halve generic's. Each pattern element
+    (one per difficulty) gets half its Rate Of Fire; an element at 0 is the held trigger,
+    the weapon's own cadence, and gets half of that (weapon_rate.own_rate -- the same
+    number the card step uses); where the weapon has no rate of its own (a charge weapon)
+    the 0 stays.
+
+    Left alone: a Grunt path with no unit -- the maps carry empty characters that nobody
+    spawns (Reach's grunt_aggressive / _defensive / _kamikaze, Halo 4's storm_grunt_m10),
+    and the map builder stores identical tags once, so several of them are ONE tag data
+    with elite_berserk or storm_jackal_m40: a row written there would be every sharer's.
+
+    The space comes from halo_patch._h3_reserve, which hands out the ends of the data
+    partitions and may refuse. One request per character, for all its weapons, so that no
+    half-grown block is left behind: when it is refused nothing is written for that
+    character, its Grunts fire those weapons at the full rate, and the rows say so.
+    Result rows."""
+    import weapon_rate
+    rows = []
+    off, es, at = FIRING_BLOCKS[1]
+    p_off, p_es = weapon_rate.LAYOUT[GAME]['patterns']
+    tags = dict(m.find_tags('char', '*'))
+    gen = tags.get('ai' + BS + 'generic')
+    owners = {}
+    for n, b in tags.items():
+        owners.setdefault(b, []).append(n)
+    grunts = sorted(n for n in tags if enemy_of(n) == 'Grunt'
+                    and all(enemy_of(o) == 'Grunt' for o in owners[tags[n]]))
+    subject = [w for w in weapons if grunt_half(m, hp, weapon_info(m, w))]
+    if not grunts or not subject:
+        return rows
+
+    def chain(name):                    # the character, then the characters it inherits from
+        out = []
+        while name and name not in out and len(out) < 8:
+            out.append(name)
+            ident = m.u32(tags[name] + CHAR_PARENT)
+            name = hp._tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None
+            if name not in tags:
+                break
+        return out
+
+    def row_of(base, want):
+        for e in m.follow_all(base, [off], [es], 'all'):
+            if (hp._tag_name_by_id(m, m.u32(e + at)) or '').lower() == want:
+                return e
+        return None
+
+    def show(vals):
+        return ' / '.join('%g' % round(v, 3) for v in vals)
+
+    said = {w: {'done': [], 'lost': [], 'change': None, 'own': None} for w in subject}
+    written = set()                     # rows this pass has given their patterns (two paths, one data)
+    for c in grunts:
+        base = tags[c]
+        line = chain(c)
+        heads = not any(enemy_of(a) == 'Grunt' for a in line[1:]) \
+            and m.u32(base + CHAR_UNIT) != 0xFFFFFFFF
+        jobs = []                       # (weapon, its own row or None, the row read, new patterns)
+        for w in subject:
+            want = w.lower()
+            has = row_of(base, want)
+            if (has is None and not heads) or has in written:
+                continue
+            src = has
+            if src is None:
+                src = next((r for r in (row_of(tags[a], want) for a in line[1:]) if r is not None),
+                           None)
+            if src is None and gen is not None:
+                src = row_of(gen, want)
+            pats = m.follow_all(src, [p_off], [p_es], 'all') if src is not None else []
+            if not pats:
+                continue                # no firing data for it anywhere: nothing to halve
+            new, was, now = bytearray(), [], []
+            for p in pats:
+                e = bytearray(m.data[p:p + p_es])
+                r = struct.unpack_from('<f', e, 0)[0]
+                if r:
+                    half = r * GRUNT_TWO_HANDED_RATE
+                else:
+                    if said[w]['own'] is None:
+                        said[w]['own'] = weapon_rate.own_rate(m, GAME, w)[0] or 0.0
+                    half = said[w]['own'] * GRUNT_TWO_HANDED_RATE
+                struct.pack_into('<f', e, 0, half)
+                was.append(r)
+                now.append(half)
+                new += e
+            if not any(now):            # the held trigger of a weapon without a rate, on every element
+                said[w]['change'] = said[w]['change'] or (was, None)
+                continue
+            jobs.append((w, has, src, len(pats), bytes(new), was, now))
+        if not jobs:
+            continue
+        n = max(0, m.i32(base + off))
+        fresh = [j for j in jobs if j[1] is None]
+        got = hp._h3_reserve(m, ([(n + len(fresh)) * es] if fresh else []) + [len(j[4]) for j in jobs])
+        if not got:
+            for j in jobs:
+                said[j[0]]['lost'].append(c)
+            continue
+        spots = dict(zip([j[0] for j in jobs], got[1:] if fresh else got))
+        for w, has, src, k, new, was, now in jobs:
+            m.data[spots[w]:spots[w] + len(new)] = new
+            if has is not None:         # its own row: the patterns alone change
+                struct.pack_into('<iI', m.data, has + p_off, k, m.off2data(spots[w]))
+                written.add(has)
+        if fresh:                       # the block with the new rows behind the character's own
+            if n:
+                old = hp._block_base(m, base + off)
+                m.data[got[0]:got[0] + n * es] = m.data[old:old + n * es]
+            for i, (w, has, src, k, new, was, now) in enumerate(fresh):
+                row = bytearray(m.data[src:src + es])
+                struct.pack_into('<iI', row, p_off, k, m.off2data(spots[w]))
+                dst = got[0] + (n + i) * es
+                m.data[dst:dst + es] = row
+                written.add(dst)
+            struct.pack_into('<iI', m.data, base + off, n + len(fresh), m.off2data(got[0]))
+        for w, has, src, k, new, was, now in jobs:
+            said[w]['done'].append(c)
+            said[w]['change'] = (was, now)
+    for w in subject:
+        d = said[w]
+        label = 'Grunt half rate: ' + w.split(BS)[-1]
+        if d['done']:
+            was, now = d['change']
+            rows.append({'tag': 'char grunt', 'field': label, 'ok': True, 'old': show(was),
+                         'new': '%s on %s%s' % (
+                             show(now), ', '.join(_leaf(c) for c in d['done']),
+                             ' (0 = the held trigger: half the weapon\'s own %g)' % d['own']
+                             if d['own'] and not all(was) else '')})
+        elif d['change'] and not d['lost']:
+            rows.append({'tag': 'char grunt', 'field': label, 'ok': True, 'skip': True,
+                         'reason': 'its row holds 0 and the weapon has no rate of its own '
+                         '(a charge weapon): left as it is'})
+        if d['lost']:
+            rows.append({'tag': 'char grunt', 'field': label, 'ok': False,
+                         'reason': '%s for the row of %s: those Grunts fire it at the full rate'
+                         % (NO_ROOM, ', '.join(_leaf(c) for c in d['lost']))})
     return rows
 
 
@@ -1245,6 +1410,7 @@ def arm(m, hp, cards, salt=None):
     handed = sorted(set(wnames[widx[w]] for ok in usable.values() for w in ok))
     rows += borrow_firing(m, hp, handed)
     rows += species_firing(m, hp, [(e, wnames[widx[w]]) for e, ws in usable.items() for w in ws])
+    rows += grunt_rates(m, hp, [wnames[widx[w]] for w in sorted(usable.get('Grunt', {}))])
     for enemy in MARKER_SPECIES.get(GAME, ()):
         for w in sorted(usable.get(enemy, {})):
             rows += species_markers(m, hp, enemy, wnames[widx[w]])
