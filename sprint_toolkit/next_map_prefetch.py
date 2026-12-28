@@ -58,11 +58,12 @@ import os
 import shutil
 import sys
 
-MCC = r'C:\Program Files (x86)\Steam\steamapps\common\Halo The Master Chief Collection'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mcc_dll  # noqa: E402
 
 PATCHES = {
     'odst': {
-        'dll': os.path.join(MCC, 'halo3odst', 'halo3odst.dll'),
+        'game_dir': 'halo3odst',
         'note': 'EXPERIMENTAL: ODST stops filing the next level (host or prepared)',
         'sites': [{
             'label': 'prefetch',
@@ -83,7 +84,7 @@ PATCHES = {
         }],
     },
     'reach': {
-        'dll': os.path.join(MCC, 'haloreach', 'haloreach.dll'),
+        'game_dir': 'haloreach',
         'note': 'EXPERIMENTAL: Reach stops filing the next level after 800 ticks in game',
         'sites': [{
             'label': 'prefetch',
@@ -103,7 +104,7 @@ PATCHES = {
         }],
     },
     'h4': {
-        'dll': os.path.join(MCC, 'halo4', 'halo4.dll'),
+        'game_dir': 'halo4',
         'note': 'EXPERIMENTAL: Halo 4 stops filing the next level (MCC host)',
         'sites': [{
             'label': 'prefetch',
@@ -126,6 +127,12 @@ PATCHES = {
 }
 
 
+def _patch(name):
+    """PATCHES[name] with 'dll', the file in the MCC folder in use NOW (mcc_dll)."""
+    p = PATCHES[name]
+    return {**p, 'dll': mcc_dll.find_dll(p['game_dir'])}
+
+
 def _read(p):
     with open(p['dll'], 'rb') as f:
         return f.read()
@@ -144,7 +151,7 @@ def _site_state(data, s):
 
 
 def site_states(name):
-    p = PATCHES[name]
+    p = _patch(name)
     if not os.path.exists(p['dll']):
         return None
     data = _read(p)
@@ -165,7 +172,7 @@ def state(name):
 
 def apply(name, revert=False):
     """All sites or none: every site is checked before any byte is written."""
-    p = PATCHES[name]
+    p = _patch(name)
     data = _read(p)
     todo = []
     for s in p['sites']:
@@ -207,7 +214,8 @@ def check():
     """Disassemble each site as it is on disk and as the patch would make it."""
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
-    for name, p in PATCHES.items():
+    for name in PATCHES:
+        p = _patch(name)
         if not os.path.exists(p['dll']):
             print('%s: no dll' % name)
             continue
@@ -248,7 +256,7 @@ def _h3_patch():
 
 
 def option_patch(name):
-    return _h3_patch() if name == 'h3' else PATCHES[name]
+    return _h3_patch() if name == 'h3' else _patch(name)
 
 
 def _classify(read, sites, live_delta=None):
@@ -410,7 +418,13 @@ def sync(on, quiet=True, games=OPTION_GAMES):
         except Exception as e:                  # never fatal to a map patch
             add('running MCC', False, None, str(e))
         if not os.path.exists(p['dll']):
-            continue                            # that game is not installed
+            # that game is not installed here: a normal state, so a skip, but a said one
+            # (it was a bare `continue`, which also hid a wrong folder; review R2b, C1)
+            if on or not quiet:
+                out.append({**row, 'field': '%s file' % dll, 'ok': True, 'skip': True,
+                            'reason': '%s not found -- not installed there, nothing to '
+                                      'switch' % p['dll']})
+            continue
         try:
             old = file_state(name)
             ok, msg = file_set(name, on)
@@ -434,7 +448,9 @@ def main(argv=None):
         return 0
     if a.sync:
         for r in sync(a.sync == 'on', quiet=False):
-            print('  %-16s %-18s %s %s' % (r['tag'], r['field'], 'OK  ' if r['ok'] else 'FAIL',
+            print('  %-16s %-18s %s %s' % (r['tag'], r['field'],
+                                           'SKIP' if r.get('skip') else
+                                           'OK  ' if r['ok'] else 'FAIL',
                                            r.get('note') or r.get('reason') or r.get('new')))
         return 0
     ok = True

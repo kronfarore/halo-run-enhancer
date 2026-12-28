@@ -101,8 +101,20 @@ import os
 import shutil
 import sys
 
-DLL = (r'C:\Program Files (x86)\Steam\steamapps\common'
-       r'\Halo The Master Chief Collection\halo3\halo3.dll')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mcc_dll  # noqa: E402
+
+
+def dll_path():
+    """halo3.dll of the MCC in use (mcc_dll.find_dll), looked up at every call."""
+    return mcc_dll.find_dll('halo3')
+
+
+def __getattr__(name):              # `module.DLL` stays readable, and follows the folder
+    if name == 'DLL':
+        return dll_path()
+    raise AttributeError(name)
+
 
 PATCHES = {
     'no-next-map-prefetch': {
@@ -171,8 +183,9 @@ def _context_ok(data, p):
     return co is None or bytes(data[co:co + len(cb)]) == cb
 
 
-def state(name, dll=DLL):
+def state(name, dll=None):
     """'applied', 'clean' or 'unknown' for one patch, read from the dll on disk."""
+    dll = dll or dll_path()
     p = PATCHES[name]
     with open(dll, 'rb') as f:
         data = f.read()
@@ -182,7 +195,8 @@ def state(name, dll=DLL):
     return 'applied' if f == p['patched'] else 'clean' if f == p['original'] else 'unknown'
 
 
-def apply(name, revert=False, dll=DLL):
+def apply(name, revert=False, dll=None):
+    dll = dll or dll_path()
     p = PATCHES[name]
     if p.get('revert_only') and not revert:
         print('  %s: refusing to apply -- it is kept only to be reverted' % name)
@@ -224,7 +238,7 @@ def apply(name, revert=False, dll=DLL):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--dll', default=DLL)
+    ap.add_argument('--dll', default=dll_path())
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--apply', action='append', default=[])
     ap.add_argument('--revert', action='append', default=[])

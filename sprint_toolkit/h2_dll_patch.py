@@ -36,9 +36,22 @@ Usage:
 import argparse
 import os
 import shutil
+import sys
 
-DLL = (r'C:\Program Files (x86)\Steam\steamapps\common'
-       r'\Halo The Master Chief Collection\halo2\halo2.dll')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mcc_dll  # noqa: E402
+
+
+def dll_path():
+    """halo2.dll of the MCC in use (mcc_dll.find_dll), looked up at every call."""
+    return mcc_dll.find_dll('halo2')
+
+
+def __getattr__(name):              # `module.DLL` stays readable, and follows the folder
+    if name == 'DLL':
+        return dll_path()
+    raise AttributeError(name)
+
 
 PATCHES = {
     'force-envy-on': {
@@ -260,14 +273,14 @@ def _read(path):
         return bytearray(f.read())
 
 
-def state_of(name, d=None, path=DLL):
+def state_of(name, d=None, path=None):
     """'APPLIED', 'not applied', 'PARTIAL', 'superseded' or 'UNRECOGNISED'. A multi-site
     fix is only APPLIED when every one of its sites is.
 
     Two patches may occupy the same bytes -- per-player-flashtlight replaced
     p2-vision-trigger in place. The older one then matches neither of its own forms, which
     is correct but reads as damage, so it is reported as superseded instead of alarming."""
-    d = _read(path) if d is None else d
+    d = _read(path or dll_path()) if d is None else d
     sup = PATCHES[name].get('superseded_by')
     if sup and state_of(sup, d) == 'APPLIED':
         return 'superseded'
@@ -281,8 +294,8 @@ def state_of(name, d=None, path=DLL):
     return seen.pop() if len(seen) == 1 else 'PARTIAL'
 
 
-def status(path=DLL):
-    d = _read(path)
+def status(path=None):
+    d = _read(path or dll_path())
     for name, p in PATCHES.items():
         st = state_of(name, d)
         n = len(_sites(p))
@@ -294,7 +307,8 @@ def status(path=DLL):
                       % (off, cur.hex(), original.hex(), patched.hex()))
 
 
-def apply(name, revert=False, path=DLL):
+def apply(name, revert=False, path=None):
+    path = path or dll_path()
     p = PATCHES[name]
     d = _read(path)
     st = state_of(name, d)
@@ -332,7 +346,7 @@ def apply(name, revert=False, path=DLL):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--dll', default=DLL)
+    ap.add_argument('--dll', default=dll_path())
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--apply')
     ap.add_argument('--revert')

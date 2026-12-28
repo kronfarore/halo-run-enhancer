@@ -59,9 +59,22 @@ Usage:
 import argparse
 import os
 import shutil
+import sys
 
-DLL = (r'C:\Program Files (x86)\Steam\steamapps\common'
-       r'\Halo The Master Chief Collection\halo3odst\halo3odst.dll')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mcc_dll  # noqa: E402
+
+
+def dll_path():
+    """halo3odst.dll of the MCC in use (mcc_dll.find_dll), looked up at every call."""
+    return mcc_dll.find_dll('halo3odst')
+
+
+def __getattr__(name):              # `module.DLL` stays readable, and follows the folder
+    if name == 'DLL':
+        return dll_path()
+    raise AttributeError(name)
+
 
 PATCHES = {
     'allow-inactive-weapon': {
@@ -114,7 +127,8 @@ def _verify(data, p):
     return bytes(data[o:o + n])
 
 
-def apply(name, revert=False, dll=DLL):
+def apply(name, revert=False, dll=None):
+    dll = dll or dll_path()
     p = PATCHES[name]
     want = p['patched'] if revert else p['original']
     give = p['original'] if revert else p['patched']
@@ -144,7 +158,7 @@ def apply(name, revert=False, dll=DLL):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--dll', default=DLL)
+    ap.add_argument('--dll', default=dll_path())
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--apply', action='append', default=[])
     ap.add_argument('--revert', action='append', default=[])

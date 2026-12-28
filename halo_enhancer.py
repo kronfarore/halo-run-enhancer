@@ -9712,6 +9712,7 @@ class MagnitudeEditorDialog(QDialog):
         files (swapped by rename while MCC holds one). next_map_prefetch.sync; its rows
         carry sig=False, so the option stays out of the patch code."""
         sys.path.insert(0, str(Path(__file__).resolve().parent / 'sprint_toolkit'))
+        os.environ['HALO_MCC_ROOT'] = mcc_root()     # where the dlls are (mcc_dll)
         out = []
         for game, key in PRELOAD_KEYS.items():
             try:
@@ -12806,6 +12807,7 @@ def _h2_dll_patch():
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sprint_toolkit')
     if here not in _sys.path:
         _sys.path.insert(0, here)
+    os.environ['HALO_MCC_ROOT'] = mcc_root()     # where halo2.dll is (mcc_dll)
     return importlib.import_module('h2_dll_patch')
 
 
@@ -17654,6 +17656,9 @@ class OptionsDialog(QDialog):
             return
 
         lines, failed = [], 0
+        # every tool below looks for its dll under this folder; halo2.dll's and ODST's
+        # said "not installed here" for an MCC in another library (review R2b, C1)
+        os.environ['HALO_MCC_ROOT'] = mcc_root()
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             if mcc_open:
@@ -17802,7 +17807,9 @@ class OptionsDialog(QDialog):
                 os.environ['HALO_MCC_ROOT'] = mcc_root()
                 for r in next_map_prefetch.sync(False, quiet=False):
                     where = "%s (%s)" % (r.get('tag'), r.get('field'))
-                    if not r.get('ok'):
+                    if r.get('skip'):
+                        lines.append("%s: not installed here" % r.get('tag'))
+                    elif not r.get('ok'):
                         lines.append("%s Disable Pre-Loading: FAILED (%s)"
                                      % (where, r.get('reason')))
                         failed += 1
