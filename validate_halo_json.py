@@ -320,6 +320,9 @@ def check_structure():
     check_games()
     check_offered()
 
+    # 26. A dual-only card of a weapon no game lets the player hold two of.
+    check_dual_only()
+
     # 10. A grouped row's own step is what the patcher gives it (review U5 K2).
     check_groups()
 
@@ -527,6 +530,32 @@ def check_offered():
             if not live:
                 report(f'{label} [{game}]: NO ROW applies in a game the card is offered '
                        f'in ({len(rows)} row(s), none for this game)', quiet)
+
+
+def check_dual_only():
+    """26. A `dual_only` card is dealt only on the turn of a held 'Dual <weapon>'
+    (ModifierDatabase.card_turns), and a Dual is offered only where the app lets the weapon
+    be held two at a time: he.dual_here -- the game has dual wielding, the weapon is in
+    CONFIG one_handed_weapons, and weapon_only_in_games does not keep it or its Dual to
+    other games. A dual-only card whose weapon is dual in NONE of the games the card is
+    offered in can never be dealt. Halo 3's Mauler / Dual Weapon Damage and Spike Rifle /
+    Dual Weapon Error and Dual Weapon Damage were three such cards from the day they were
+    written until 2026-12-28 (neither weapon was on the list) while this validator printed
+    0 problems.
+
+    A game where the card cannot be dealt BESIDE one where it can is no fault: ODST
+    inherits Halo 3's cards and has no dual wielding -- the card is drafted in Halo 3 and
+    carried along."""
+    for label, eff, weapon in iter_effects():
+        if not weapon or not isinstance(eff, dict) or not eff.get('dual_only') \
+                or card_ignored(eff):
+            continue
+        games = [g for g in declared_games(eff) if g in GAMES]
+        if games and not any(he.dual_here(_APP, g, weapon) for g in games):
+            report(f'{label}: a dual-only card that can NEVER BE DEALT -- {weapon} cannot be '
+                   f'held two at a time in any game the card is offered in '
+                   f'({", ".join(games)}): it is missing from one_handed_weapons, or '
+                   f'weapon_only_in_games keeps its Dual to other games')
 
 
 def _num(v):

@@ -1795,7 +1795,13 @@ CONFIG = {
     "camo_cooldown_s": 30.0,      # starts when the camo window ends
     # #7: one-handed weapons that can be offered as "Dual <Weapon>" in the
     # New Weapon card (only once the player already owns the base weapon).
-    "one_handed_weapons": ["Pistol", "Plasma Pistol", "Plasma Rifle", "Needler", "SMG", "Brute Plasma Rifle"],
+    # The Mauler and the Spike Rifle are Halo 3's own two (the user, 2026-12-28: "Yes,
+    # please add them."): both weap tags carry 'Can Be Dual Wielded' in all nine Halo 3
+    # maps, and both have had their dual-only cards all along -- which no draw could
+    # reach, since no Dual of them was ever offered. Kept to Halo 3 by
+    # weapon_only_in_games below.
+    "one_handed_weapons": ["Pistol", "Plasma Pistol", "Plasma Rifle", "Needler", "SMG", "Brute Plasma Rifle",
+                           "Mauler", "Spike Rifle"],
     # Dual wield and weapon upgrades only unlock from these games onward
     # (matched against game order in the JSON). Set to the first game to allow everywhere.
     "dual_wield_from_game": "Halo 2",
@@ -1848,9 +1854,15 @@ CONFIG = {
     # Upgrades / dual-wields that exist in only SOME games, beyond the blanket
     # *_from_game gates above. Key = the offered weapon, value = the games where it
     # may be offered. Halo 3 dropped the Brute Plasma Rifle and made the Needler
-    # two-handed, so neither should ever be offered there.
+    # two-handed, so neither should ever be offered there. The Mauler and the Spike
+    # Rifle pair up in Halo 3, the game they come from: in Halo 2 both are ports, whose
+    # tags carry the dual flag too, but the question put to the user named Halo 3, no
+    # port is marked dual-wieldable in the catalog and neither has a dual-only card
+    # there -- lifting these two lines is the user's call.
     "weapon_only_in_games": {"Brute Plasma Rifle": ["Halo 2"],
                              "Dual Needler": ["Halo 2"],
+                             "Dual Mauler": ["Halo 3"],
+                             "Dual Spike Rifle": ["Halo 3"],
                              "Sentinel Eliminator Beam": ["Halo 2"]},
 
     "blacklist_label_separator": ": ",
@@ -2073,8 +2085,9 @@ def strip_upgrades(pool):
 
 def upgrade_allowed_here(game, weapon):
     """False if `weapon` is restricted to games other than `game`. Covers weapons
-    that simply don't exist in a later game (the Brute Plasma Rifle) or stopped
-    being dual-wieldable (the Halo 3 Needler)."""
+    that simply don't exist in a later game (the Brute Plasma Rifle), stopped being
+    dual-wieldable (the Halo 3 Needler) or pair up in one game only (the Mauler and
+    the Spike Rifle, Halo 3)."""
     allowed = CONFIG.get('weapon_only_in_games', {}).get(weapon)
     if not allowed:
         return True
@@ -2105,7 +2118,8 @@ def dual_here(db, game, weapon):
     """Can `weapon` (X, or 'Dual X') be held two at a time in `game`? The game has the
     mechanic (dual_wield_allowed: Halo 2 and Halo 3), X is one of the one-handed weapons
     and neither it nor its Dual is kept to other games (the Needler pairs up in Halo 2
-    only, the Brute Plasma Rifle exists in Halo 2 only). The rule unlocked_offer_items
+    only, the Mauler and the Spike Rifle in Halo 3 only, the Brute Plasma Rifle exists
+    in Halo 2 only). The rule unlocked_offer_items
     offers a Dual by, asked again for a Dual the run CARRIES into another game: there
     it is not a weapon of its own -- no turn in the draw, no second pickup."""
     core = weapon[5:] if str(weapon).startswith('Dual ') else weapon
