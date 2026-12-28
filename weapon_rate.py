@@ -41,9 +41,10 @@ Halo 1 triggers have no Behavior, no Shots Per Fire and no Fire Recovery Time: t
 trigger's Rounds Per Second is the cadence.
 
 A weapon that fires every tick (a beam: 30 rounds a second) keeps its 0 as well
-(`zero_fills`): nothing above that can be asked of it, and whether its beam survives
+(`zero_table`): nothing above that can be asked of it, and whether its beam survives
 being pulled instead of held is not known. Its rate is still reported, for a rule
-that halves it.
+that halves it. And a 0 that several firing rows share is filled only where their
+weapons agree on the rate (`zero_table`).
 
 Offsets are fixed per game (LAYOUT) and checked against the Assembly plugins by
 `check_layout` -- the validator calls it, so a plugin that moves a field is reported.
@@ -201,24 +202,50 @@ def firing_rows(m, game, tag_base, name_of):
     return out
 
 
-def zero_fills(m, game, tag_base, name_of):
-    """{absolute offset of a Rate Of Fire field that stores 0: the rate it stands for} for
-    one character / actor variant -- only where its weapon has a rate of its own below one
-    a tick. A charge or melee weapon's 0, a beam's, and a row without a weapon are left
-    out: they stay 0. Keyed by offset, so two tags that share one block (a clone, a
-    variant) name each field once."""
-    out = {}
-    for row in firing_rows(m, game, tag_base, name_of):
-        if not row['weapon']:
-            continue
-        zeros = [o for o in row['rates'] if _f32(m, o) == 0.0]
-        if not zeros:
-            continue
-        rate, _kind = own_rate(m, game, row['weapon'])
-        if rate and rate < TICK:
+def zero_table(m, game, name_of):
+    """{absolute offset: rate} for every enemy Rate Of Fire field of the map that stores 0
+    and can be read as ONE rate: the own rate, below one a tick, of the weapon of every
+    firing row that reaches the field.
+
+    "Every row" is the point. The map builder stores identical blocks once, so two rows --
+    of one character or of two -- can hold the SAME Firing Patterns block: ai\\generic's
+    all-zero patterns serve the Assault Rifle and the SMG alike. A field can hold one
+    number, so it is filled only where all its rows agree; where they name weapons of
+    different rates, or one of them a charge weapon, a melee weapon or a beam (whose 0
+    must stay the held trigger), it stays 0 and the step does not act there. A row whose
+    weapon is not in this map has no say: nobody can hold it. Read over ALL characters,
+    not just a card's: the field is every sharer's whoever writes it."""
+    L = LAYOUT.get(_game(game))
+    if L is None:
+        return {}
+    want = {}                       # offset -> the rate its rows agree on, None once they do not
+    for _name, base in m.find_tags(L['tag'], '*'):
+        for row in firing_rows(m, game, base, name_of):
+            if not row['weapon']:
+                continue
+            zeros = [o for o in row['rates'] if _f32(m, o) == 0.0]
+            if not zeros:
+                continue
+            rate, _kind = own_rate(m, game, row['weapon'])
+            rate = rate if rate and rate < TICK else None
             for o in zeros:
-                out[o] = rate
-    return out
+                if o not in want:
+                    want[o] = rate
+                elif want[o] is not None and (rate is None or abs(want[o] - rate) > 1e-6):
+                    want[o] = None
+    return {o: r for o, r in want.items() if r}
+
+
+def zero_fills(m, game, tag_base, name_of, table=None):
+    """{absolute offset of a Rate Of Fire field that stores 0: the rate it stands for} for
+    one character / actor variant: its fields in `zero_table` (pass `table` when asking for
+    several tags of one map). A charge or melee weapon's 0, a beam's, a row without a
+    weapon and a field whose rows disagree are left out: they stay 0. Keyed by offset, so
+    two tags that share one block (a clone, a variant) name each field once."""
+    if table is None:
+        table = zero_table(m, game, name_of)
+    return {o: table[o] for row in firing_rows(m, game, tag_base, name_of)
+            for o in row['rates'] if o in table}
 
 
 def check_layout(game, plugin_of):
