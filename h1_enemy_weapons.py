@@ -839,17 +839,11 @@ H1_WEAP_TRIGGERS, H1_TRIGGER_RPS_UPPER = 0x4FC, 0x8      # weap Triggers; Rounds
 
 
 def weapon_own_rate(m, weapon):
-    """A Halo 1 weapon's own held cadence in rounds a second -- its first trigger's Rounds
-    Per Second (upper) -- or None (no trigger, no rate). Halo 1 triggers have neither a
-    Shots Per Fire nor a Fire Recovery Time: the trigger's rate is the cadence."""
-    t = dict(m.find_tags('weap', weapon)).get(weapon)
-    if t is None:
-        return None
-    count, ptr = struct.unpack_from('<iI', m.data, t + H1_WEAP_TRIGGERS)
-    if count <= 0 or count > 8:
-        return None
-    rps = struct.unpack_from('<f', m.data, ptr - m.magic + H1_TRIGGER_RPS_UPPER)[0]
-    return rps if rps > 0 else None
+    """A Halo 1 weapon's own held cadence in trigger pulls a second, or None: the one rule
+    for every game, weapon_rate.own_rate (the first trigger's Rounds Per Second, the higher
+    bound; no rate for a trigger that charges or for the ported melee weapons)."""
+    import weapon_rate
+    return weapon_rate.own_rate(m, 'Halo 1', weapon)[0]
 
 
 def grunt_rate_rule(m, bases, unit, weapon, game=GAME):

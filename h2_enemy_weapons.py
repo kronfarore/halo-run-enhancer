@@ -182,16 +182,9 @@ def weapon_info(m, hp, weapon):
     if t is None:
         return None
     flags = m.u32(t + WEAP_FLAGS)
-    br = m.follow_all(t, [WEAP_BARRELS], [WEAP_BARREL_ES], 'all')
-    rate = None
-    if br:
-        rps = struct.unpack_from('<f', m.data, br[0] + 0x8)[0]
-        rec = struct.unpack_from('<f', m.data, br[0] + 0x20)[0]
-        spf = struct.unpack_from('<h', m.data, br[0] + 0x1E)[0]         # Shots Per Fire, upper
-        if spf > 1 and rps > 0:
-            rate = 1.0 / (spf / rps + max(rec, 0.0))
-        else:
-            rate = rps if rps > 0 else (1.0 / rec if rec > 0 else None)
+    # the one rule for every game (weapon_rate.own_rate); a charge weapon has no rate
+    import weapon_rate
+    rate = weapon_rate.own_rate(m, 'Halo 2', weapon)[0]
     sid = m.u32(t + WEAP_CLASS)
     return {'class': m.resolve_stringid(sid), 'class_sid': sid,
             'name': m.resolve_stringid(m.u32(t + WEAP_CLASS + 4)),
