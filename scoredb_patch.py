@@ -58,13 +58,36 @@ ENEMY_TO_BUCKET = {
     'Knight': 'knight',
     'Crawler': 'pawn',
     'Watcher': 'bishop',
-    # the Human family is only drawn under Betrayal, when Marines score as enemies.
-    # Outside Betrayal the Marine rows are a PENALTY (negative), so this bucket is
-    # reached by a card only while the run holds the Betrayal skull, and only by a card
+    # the Human family is only drawn while a skull makes humans the enemy (Betrayal, or
+    # Halo 1's Insurrection: HOSTILE_HUMAN_SKULLS), when Marines score as enemies.
+    # Without such a skull the Marine rows are a PENALTY (negative), so this bucket is
+    # reached by a card only while the run holds one of them, and only by a card
     # drafted from the Human family -- never by an enemy-general card (review U4 A1:
     # 'General Enemy Vitality' alone had scaled the penalty -50 -> -62).
     'Human': 'marine',
 }
+
+# The skulls (halo.json "skull") under which humans are the ENEMY, so a killed Marine pays
+# like any other kill instead of costing the betrayal penalty: Betrayal turns the human
+# squads on the player in every game, and Halo 1's Insurrection (`faction_human`) makes
+# every enemy encounter a Marine. Until 2026-12-28 the score rules knew only Betrayal, so
+# under Insurrection every kill cost the stock penalty (-50 / -100 / -100 / -100) and a
+# Human card scored nothing (review R2c-u4, D1). The Marine rows are ONE set for all
+# Marines and Insurrection leaves the allied encounters friendly, so killing an ally pays
+# too while it lasts -- the user's choice of 2026-12-28: "Marines pay like enemies under
+# this skull."
+HOSTILE_HUMAN_SKULLS = ('betrayal', 'faction_human')
+
+
+def humans_hostile(skulls):
+    """Does one of `skulls` make humans the enemy (HOSTILE_HUMAN_SKULLS)? Takes whatever
+    names a skull by its halo.json kind: plain kinds, the run's effects (collect_effects),
+    the patcher's skull specs -- a dict is read by its 'skull' key."""
+    for s in skulls or ():
+        kind = s.get('skull') if isinstance(s, dict) else s
+        if str(kind or '').strip().lower() in HOSTILE_HUMAN_SKULLS:
+            return True
+    return False
 
 # Bosses need class+type precision: Tartarus is not "every brute", he is the
 # hero/brute entry. `None` means the boss has no scoredb entry at all. Every key of
@@ -485,19 +508,21 @@ def multipliers_for(effects, specific_group, weights=None, step=0.05,
     line per card that could not score -- a boss group with no bucket -- so the caller
     can show it instead of a silent zero. `marine_flip` says whether the Betrayal step
     will turn the Marine penalty into a reward (Options -> the Betrayal score option; the
-    skull itself is read from `effects`): only then do the Marine rows get a bucket.
+    skull itself -- Betrayal or Insurrection, humans_hostile -- is read from `effects`):
+    only then do the Marine rows get a bucket.
     """
     totals = {}
     general = 0     # skull points every enemy row takes ('*', '*'; see scale_xml)
-    # The marine bucket exists only under Betrayal: a saved run may still carry a Human
-    # card after the skull expired, and every General card lists 'Human' among its
-    # targets (matg: the whole group; ai\generic: every family that does not override).
-    betrayal = any(str(e.get('skull') or '').lower() == 'betrayal' for e in effects or [])
+    # The marine bucket exists only while a skull makes humans the enemy (Betrayal, Halo
+    # 1's Insurrection): a saved run may still carry a Human card after the skull expired,
+    # and every General card lists 'Human' among its targets (matg: the whole group;
+    # ai\generic: every family that does not override).
+    hostile = humans_hostile(effects)
     # ...and only where the Betrayal step really flips those rows positive. That step is
     # an option of its own; with it off the rows stay a PENALTY, and the bucket made
     # betraying a Marine cost more under Betrayal (stock -50/-100/-100/-100, x1.2 =
     # -60/-120/-120/-120; x1.45 with a Human Body Vitality card) -- review R2c-u4, D2.
-    flip = betrayal and bool(marine_flip)
+    flip = hostile and bool(marine_flip)
     unflipped = set()
     for eff in effects or []:
         if eff.get('skull'):
@@ -516,9 +541,9 @@ def multipliers_for(effects, specific_group, weights=None, step=0.05,
                              % (eff.get('name'), eff.get('skull_enemy'), pts))
             if rows is None:
                 general += pts
-                if str(eff.get('skull')).lower() == 'betrayal' and flip:
+                if humans_hostile([eff]) and flip:
                     # Only CREATE the bucket: the general loop below gives it `general`
-                    # (Betrayal's own points included) exactly once, like every other
+                    # (the skull's own points included) exactly once, like every other
                     # '*' row. It has to exist because scale_xml's ('*', '*') fallback
                     # skips negative rows on purpose. Adding pts here as well paid
                     # Betrayal twice on the Marines (x1.4 against everyone's x1.2).
@@ -555,11 +580,17 @@ def multipliers_for(effects, specific_group, weights=None, step=0.05,
             if not b:
                 continue                          # e.g. Flood Infection Form
             if b == 'marine' and not (flip and eff.get('enemy') == 'Human'):
-                if (betrayal and not flip and eff.get('enemy') == 'Human' and notes is not None
+                # Said for a card DRAFTED from the Human family only: every General card
+                # passes here for its 'Human' target on every run.
+                if (eff.get('enemy') == 'Human' and notes is not None
                         and eff.get('name') not in unflipped):
                     unflipped.add(eff.get('name'))
-                    notes.append('%s: not scored on the Marines (the Betrayal score option is '
-                                 'off, so their rows stay a penalty)' % eff.get('name'))
+                    notes.append('%s: not scored on the Marines (%s)' % (
+                        eff.get('name'),
+                        'the Betrayal score option is off, so their rows stay a penalty'
+                        if hostile else
+                        'no skull makes humans the enemy in this run, so their rows are '
+                        'a penalty'))
                 continue                          # the betrayal penalty is not a card's to scale
             totals[('*', b)] = totals.get(('*', b), 0) + w
 
@@ -603,8 +634,9 @@ def scale_xml(xml_text, multipliers, cap=None):
         if mult is not None and bucket_of(attrs)[1] != 'marine':
             # A negative row is a PENALTY (Marines, Spartans, the human vehicles): no bucket
             # a card reaches may scale it. Only the Marine rows take one, from their own
-            # key, which multipliers_for hands out under Betrayal alone -- and the
-            # Betrayal step then flips them positive.
+            # key, which multipliers_for hands out only under a skull that makes humans
+            # the enemy (Betrayal, Insurrection) -- and the Betrayal step then flips
+            # them positive.
             try:
                 if float(attrs.get('score', 0)) < 0:
                     mult = None

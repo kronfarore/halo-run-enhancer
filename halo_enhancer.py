@@ -9555,9 +9555,11 @@ class MagnitudeEditorDialog(QDialog):
         # this has to speak that shape or it prints "None -> None". Old/new carry the
         # actual story: which enemies went up and by how much.
         top = sorted(mults.items(), key=lambda kv: -kv[1])[:4]
-        # the marine bucket exists only under Betrayal (scoredb_patch, review U4 A1); the
+        # the marine bucket exists only under a skull that makes humans the enemy --
+        # Betrayal, or Halo 1's Insurrection (scoredb_patch, review U4 A1 / R2c-u4 D1); the
         # ('*', '*') bucket is the general skull points every other enemy row takes (N12)
-        detail = ', '.join('%s x%.2f' % ('marine (Betrayal)' if b[1] == 'marine'
+        marine = 'marine (%s)' % self._hostile_human_skull(self.effects)
+        detail = ', '.join('%s x%.2f' % (marine if b[1] == 'marine'
                                           else 'every other enemy' if b == ('*', '*') else b[1], m)
                            for b, m in top)
         more = '' if len(mults) <= len(top) else ', +%d more' % (len(mults) - len(top))
@@ -9778,6 +9780,25 @@ class MagnitudeEditorDialog(QDialog):
     def _betrayal_drawn(skulls):
         return any(MagnitudeEditorDialog._skull_name(s) == 'betrayal' for s in (skulls or ()))
 
+    @staticmethod
+    def _humans_hostile(skulls):
+        """Is a skull drawn that makes humans the enemy -- Betrayal, or Halo 1's
+        Insurrection (every enemy encounter a Marine)? The Marine rows of the score table
+        are then flipped to pay out (the user, 2026-12-28: "Marines pay like enemies
+        under this skull"; review R2c-u4, D1). The human VEHICLE rows stay on Betrayal
+        alone (_betrayal_drawn): Insurrection does not move the squads the scripts seat
+        in a vehicle, so whoever drives a Warthog there is still the player's ally."""
+        import scoredb_patch
+        return scoredb_patch.humans_hostile(skulls)
+
+    @staticmethod
+    def _hostile_human_skull(skulls):
+        """The card name of the skull that makes humans the enemy, for a row's text:
+        'Betrayal', 'Insurrection', or 'Betrayal' with neither (the revert)."""
+        kinds = {MagnitudeEditorDialog._skull_name(s) for s in (skulls or ())}
+        return 'Insurrection' if 'faction_human' in kinds and 'betrayal' not in kinds \
+            else 'Betrayal'
+
     def _betrayal_left_on(self):
         """True when an earlier Betrayal run is still in effect: a positive Marine row
         in scoredb.xml, or the wrapper's sign guard still open in a running MCC. That
@@ -9807,10 +9828,15 @@ class MagnitudeEditorDialog(QDialog):
             return False
 
     def _apply_betrayal_scoring(self, skulls):
-        r"""Make Marines score like enemies while the Betrayal skull is active.
+        r"""Make Marines score like enemies while a skull makes humans the enemy: the
+        Betrayal skull, or Halo 1's Insurrection (_humans_hostile).
 
         Betrayal turns every human squad on the player, at which point charging you for
-        killing one is backwards. Two independent things stand in the way and BOTH have
+        killing one is backwards; Insurrection turns every ENEMY encounter into Marines,
+        so without this every kill costs the betrayal penalty (review R2c-u4, D1; the
+        allied Marines stay friendly there and share the rows, so killing one pays too
+        while the skull lasts -- the user's choice, 2026-12-28). Two independent things
+        stand in the way and BOTH have
         to be handled, which is why this is one step rather than a scoredb edit:
 
           * the ScoreDB Marine rows are negative, and
@@ -9819,23 +9845,26 @@ class MagnitudeEditorDialog(QDialog):
 
         So the rows are flipped positive and the guard is opened. Measured in game in
         Halo 2 and Halo 3: Marines then award their row value, scaled by the difficulty
-        multiplier like any other kill.
+        multiplier like any other kill. (Halo 1 goes by the same wrapper and was not
+        measured; the user, 2026-12-28: "No test needed.")
 
         Runs AFTER the score rescale, which regenerates the whole file from the pristine
         baseline; the flip is sign-only and idempotent so the two compose in that order.
-        Both halves are undone when the run has no Betrayal, so turning the skull off --
-        or patching a different map -- puts vanilla scoring back.
+        Both halves are undone when the run has neither skull, so turning the skull off
+        -- or patching a different map -- puts vanilla scoring back.
         """
         import scoredb_patch
         sys.path.insert(0, str(Path(__file__).resolve().parent / 'sprint_toolkit'))
-        on = self._betrayal_drawn(skulls)
+        on = self._humans_hostile(skulls)
+        # the rows name the skull that is drawn ('Betrayal scoring' for the revert too)
+        label = '%s scoring' % self._hostile_human_skull(skulls)
         path = os.path.join(mcc_root(), scoredb_patch.SCOREDB_REL)
         if not os.path.exists(path):
             # Say so, as the score rescale does. An empty list here printed nothing at
             # all, so a drawn Betrayal skull that changed nothing read exactly like one
             # where no Marine happened to die. Only a failure when the skull is on;
             # with it off there is simply nothing to revert.
-            return [{'tag': scoredb_patch.SCOREDB_REL, 'effect': 'Betrayal scoring',
+            return [{'tag': scoredb_patch.SCOREDB_REL, 'effect': label,
                      'field': 'Marine rows', 'ok': not on, 'skip': not on,
                      'reason': 'scoredb.xml not found under the MCC folder -- set the '
                                'MCC root in Options'}]
@@ -9844,14 +9873,14 @@ class MagnitudeEditorDialog(QDialog):
         try:
             changed = scoredb_patch.set_marine_sign(path, positive=on, notes=notes)
         except Exception as e:
-            return [{'tag': scoredb_patch.SCOREDB_REL, 'effect': 'Betrayal scoring',
+            return [{'tag': scoredb_patch.SCOREDB_REL, 'effect': label,
                      'field': 'Marine rows', 'ok': False, 'reason': str(e)}]
-        rows += [{'tag': scoredb_patch.SCOREDB_REL, 'effect': 'Betrayal scoring',
+        rows += [{'tag': scoredb_patch.SCOREDB_REL, 'effect': label,
                   'field': 'Marine rows', 'ok': True, 'skip': True, 'reason': n} for n in notes]
         try:
             import death_penalty, score_live
         except Exception as e:
-            return [{'tag': 'MCC process', 'effect': 'Betrayal scoring',
+            return [{'tag': 'MCC process', 'effect': label,
                      'field': 'sign guard', 'ok': False, 'reason': str(e)}]
         # Honour the same Live push switch the score rescale uses: without it the
         # file edit stands and a restart applies it, exactly as for scores.
@@ -9860,7 +9889,7 @@ class MagnitudeEditorDialog(QDialog):
         h, base, pid, err = death_penalty.attach()
         if err:
             closed = 'not running' in str(err)
-            return [{'tag': 'MCC process', 'effect': 'Betrayal scoring',
+            return [{'tag': 'MCC process', 'effect': label,
                      'field': 'sign guard', 'ok': closed, 'skip': closed,
                      'reason': err}]
         try:
@@ -9875,7 +9904,7 @@ class MagnitudeEditorDialog(QDialog):
             tail = (' — pushed live (%d records)' % pushed['written']
                     if pushed.get('ok') else ' — live push failed: %s'
                     % pushed.get('reason'))
-        rows.append({'tag': scoredb_patch.SCOREDB_REL, 'effect': 'Betrayal scoring',
+        rows.append({'tag': scoredb_patch.SCOREDB_REL, 'effect': label,
                      'field': 'Marine rows', 'ok': bool(ok),
                      'old': 'cost points' if on else 'award points',
                      'new': ('award points%s' % tail) if on
@@ -9893,7 +9922,9 @@ class MagnitudeEditorDialog(QDialog):
         undo the other:
 
           * the Betrayal skull is active (with Betrayal scoring on), every game -- the
-            Marines driving them are enemies then;
+            Marines driving them are enemies then (NOT under Halo 1's Insurrection,
+            though it flips the Marine rows: it leaves vehicle crews as they are, so a
+            Warthog's driver is still an ally there);
           * Options -> Bugfixes `bugfix_h2_vehicle_score`, Halo 2 only, on a level with
             no human ally (halo_patch.h2_level_has_human_allies, read from the patched
             map, so an ally card's Marines count): only an enemy can be driving one.
@@ -11798,8 +11829,8 @@ class MagnitudeEditorDialog(QDialog):
                         'game; in co-op BOTH machines must patch',
                         lambda: self._apply_iron(skulls)))
         if CONFIG.get('betrayal_marines_score') and (
-                self._betrayal_drawn(skulls) or self._betrayal_left_on()):
-            out.append(('Betrayal scoring',
+                self._humans_hostile(skulls) or self._betrayal_left_on()):
+            out.append(('%s scoring' % self._hostile_human_skull(skulls),
                         'the sign guard lives in the running game; the Marine rows in '
                         'ScoreDB.XML are still written and apply at the next MCC start',
                         lambda: self._run_busy(lambda: self._apply_betrayal_scoring(skulls),
@@ -12360,15 +12391,16 @@ class MagnitudeEditorDialog(QDialog):
 
         # AFTER the rescale: that regenerates scoredb.xml from the pristine baseline,
         # so a sign flip applied before it would simply be overwritten.
-        # Only when the Betrayal skull was DRAWN -- or when an earlier Betrayal run left
+        # Only when the Betrayal skull was DRAWN (or Halo 1's Insurrection, the other
+        # skull that makes humans the enemy) -- or when an earlier such run left
         # Marines paying out and that has to be undone. Otherwise there is nothing to
         # patch, and it stays out of the patch entirely: no dialog, no row.
         if CONFIG.get('betrayal_marines_score'):
-            drawn = self._betrayal_drawn(skulls)
+            drawn = self._humans_hostile(skulls)
             if drawn or self._betrayal_left_on():
                 results.extend(self._run_busy(
                     lambda: self._apply_betrayal_scoring(skulls),
-                    title="Betrayal scoring",
+                    title="%s scoring" % self._hostile_human_skull(skulls),
                     label=("Setting how Marines score" if drawn
                            else "Putting Marine scoring back")
                           + self._first_push_note('score')))
@@ -16067,18 +16099,24 @@ class OptionsDialog(QDialog):
         sform.addRow("    ↳ Scaling per round:", self.death_pen_per)
 
         self.betrayal_score_cb = QCheckBox(
-            "Betrayal skull: killing Marines awards points instead of costing them")
+            "Betrayal / Insurrection skull: killing Marines awards points instead of "
+            "costing them")
         self.betrayal_score_cb.setChecked(bool(CONFIG.get('betrayal_marines_score', True)))
         self.betrayal_score_cb.setToolTip(
             "Under the Betrayal skull every human squad turns on you, so charging you "
-            "for killing a Marine is backwards.\n\n"
+            "for killing a Marine is backwards. The same goes for Halo 1's Insurrection "
+            "skull, which turns every enemy into a Marine: without this, every kill "
+            "there costs points. (Under Insurrection your own Marines stay on your side, "
+            "and the score table has one set of rows for all Marines, so killing an "
+            "ally pays too while that skull lasts.)\n\n"
             "Two things have to change together for that to work, which is why this is "
             "one switch: the ScoreDB Marine rows have to be positive, AND the wrapper's "
             "sign guard has to be opened — it discards any row that is not "
             "negative and charges a flat -50 instead. That guard is why setting the "
             "Marine scores positive by hand never did anything.\n\n"
-            "Applied only while the run actually has Betrayal; both halves are put back "
-            "otherwise, so a normal run keeps vanilla scoring. Measured in Halo 2 and "
+            "Applied only while the run actually has one of the two skulls; both halves "
+            "are put back otherwise, so a normal run keeps vanilla scoring. Measured in "
+            "Halo 2 and "
             "Halo 3: Marines then pay out their row value, scaled by difficulty like "
             "any other kill.")
         sform.addRow("Betrayal scoring:", self.betrayal_score_cb)
