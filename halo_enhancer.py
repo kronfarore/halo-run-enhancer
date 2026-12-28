@@ -2101,6 +2101,20 @@ def dual_wield_allowed(db, game):
             and game_at_least(db, game, CONFIG.get('dual_wield_from_game', 'Halo 2')))
 
 
+def dual_here(db, game, weapon):
+    """Can `weapon` (X, or 'Dual X') be held two at a time in `game`? The game has the
+    mechanic (dual_wield_allowed: Halo 2 and Halo 3), X is one of the one-handed weapons
+    and neither it nor its Dual is kept to other games (the Needler pairs up in Halo 2
+    only, the Brute Plasma Rifle exists in Halo 2 only). The rule unlocked_offer_items
+    offers a Dual by, asked again for a Dual the run CARRIES into another game: there
+    it is not a weapon of its own -- no turn in the draw, no second pickup."""
+    core = weapon[5:] if str(weapon).startswith('Dual ') else weapon
+    return bool(core and dual_wield_allowed(db, game)
+                and core in CONFIG.get('one_handed_weapons', [])
+                and upgrade_allowed_here(game, core)
+                and upgrade_allowed_here(game, 'Dual ' + core))
+
+
 def unlocked_offer_items(db, game, owned, blacklist, duals=True, upgrades=True):
     """The items a player unlocks by what they ALREADY own: 'Dual <W>' for each
     owned one-handed weapon (#7), and upgrade weapons whose base is owned (#3).
@@ -4170,6 +4184,53 @@ class ModifierDatabase:
             return None
         return weapon_upgrades().get(weapon)
 
+    def card_turn(self, weapon, game=None):
+        """The TURN a held item takes in the even weapon draw (RunEnhancer._weighted_pick)
+        -- also the name its catch-up misses are kept under, so the two cannot disagree
+        (review R2b, D3: the misses were kept under one name and read under another).
+
+          * a weapon: the name its cards carry (resolve_weapon);
+          * an UPGRADE: its base's turn while "Upgrade inherits base" is on -- one
+            weapon, its cards are the base's (as get_player_modifiers_filtered always
+            had it);
+          * a 'Dual X': A TURN OF ITS OWN, 'Dual <X's turn>' (the user, 2026-12-28, on
+            review R2b's D2: "It is it's own turn then") -- where the game lets X be
+            held two at a time (dual_here). The Dual of an upgrade is the Dual of its
+            base: 'Dual Brute Plasma Rifle' has no entry in weapon_upgrades, so it used
+            to bring the Brute Plasma Rifle's own cards as one more weapon, and its own
+            Map Presence card as another. In a game without dual wielding (ODST, Reach,
+            Halo 4; the Needler from Halo 3 on) a carried Dual is X;
+          * equipment: the name its cards carry (resolve_equipment)."""
+        if not weapon:
+            return weapon
+        if self.is_equipment(weapon):
+            return self.resolve_equipment(weapon) or weapon
+        dual = str(weapon).startswith('Dual ')
+        core = weapon[5:] if dual else weapon
+        name = self.resolve_weapon(self.base_for_upgrade(core) or core)
+        if dual and (game is None or dual_here(self, game, name)):
+            return 'Dual ' + name
+        return name
+
+    def card_turns(self, weapons, game=None):
+        """[(turn, the name its cards are drawn under)] for the held WEAPONS, in held
+        order, one entry a turn (card_turn). The second name is what
+        get_weapon_modifiers_filtered is asked with: the base for an upgrade, 'Dual
+        <that>' for a Dual's turn -- it brings the dual-only cards and stamps the turn's
+        Map Presence card."""
+        out, seen = [], set()
+        for w in weapons or ():
+            if not w or self.is_equipment(w):
+                continue
+            turn = self.card_turn(w, game)
+            if turn in seen:
+                continue
+            seen.add(turn)
+            core = w[5:] if str(w).startswith('Dual ') else w
+            src = self.base_for_upgrade(core) or core
+            out.append((turn, ('Dual ' + src) if turn.startswith('Dual ') else src))
+        return out
+
     def upgrades_of(self, weapon):
         """Upgrade weapons that treat `weapon` as their base, when inheriting is on."""
         if not CONFIG.get('upgrade_inherits_base', True):
@@ -4246,7 +4307,16 @@ class ModifierDatabase:
         A game may also file a weapon under its own tag while borrowing another's
         effects: ODST's Silenced SMG and Auto Magnum take the SMG's and Magnum's mods,
         so without an override they resolved to the base weapon, which ODST does not
-        even ship in every level."""
+        even ship in every level.
+
+        A 'Dual X' is two of X: its tag is X's, port and override included. The port and
+        the override used to be looked up under the raw name, so a Dual carried into
+        ODST answered with the plain smg / magnum / plasma_rifle where 'SMG', 'Pistol'
+        and 'Plasma Rifle' answer with the silenced, automatic and red ones -- and a
+        Map Presence card of a Dual aimed at a weapon ODST never places (a note of
+        review R2b's check run)."""
+        if weapon_name and str(weapon_name).startswith('Dual '):
+            weapon_name = weapon_name[len('Dual '):]
         try:
             import weapon_ports
             _port = weapon_ports.active_port(game, weapon_name, CONFIG)
@@ -5989,6 +6059,17 @@ class ModifierDatabase:
         if isinstance(weapons, str):
             weapons = [weapons]
         weapon_mods = []
+        # One draw a TURN (card_turns), in held order. An upgrade weapon draws the
+        # BASE's effects instead of its own, so the two don't offer near-identical
+        # cards; the patch mirrors them onto the upgrade's tag -- and it is left out
+        # entirely beside its base, or the same cards would be offered twice. A 'Dual
+        # X' is a turn of its own where the game has dual wielding: X's cards with the
+        # dual-only ones and its own Map Presence card (the draw keeps the two turns
+        # apart: RunEnhancer._weighted_pick). The Dual of an upgrade goes with the
+        # Dual of its base, and a Dual carried into a game without dual wielding with
+        # X itself -- neither is one more weapon.
+        drawn = dict(self.card_turns(weapons, game))
+        done = set()
         for w in weapons or []:
             if not w:
                 continue
@@ -5997,17 +6078,12 @@ class ModifierDatabase:
             if self.is_equipment(w):
                 weapon_mods.extend(self.get_equipment_modifiers_filtered(w, blacklist, game))
             else:
-                # An upgrade weapon draws the BASE's effects instead of its own, so the
-                # two don't offer near-identical cards; the patch mirrors them onto the
-                # upgrade's tag. Skipped entirely if the player also holds the base, or
-                # the same cards would be offered twice.
-                base = self.base_for_upgrade(w)
-                if base and base not in (weapons or []):
-                    w = base
-                elif base:
+                turn = self.card_turn(w, game)
+                if turn in done:
                     continue
-                weapon_mods.extend(self.get_weapon_modifiers_filtered(w, blacklist, game,
-                                                                      inverted=inverted))
+                done.add(turn)
+                weapon_mods.extend(self.get_weapon_modifiers_filtered(
+                    drawn[turn], blacklist, game, inverted=inverted))
         # Halo 4 sprint. Nobody can DRAFT Sprint here -- it is innate, and even under
         # "restore" the patcher grants it rather than offering it as a pick -- so the
         # normal "you carry it, you get its cards" route only fires for a player who
@@ -11523,6 +11599,8 @@ class MagnitudeEditorDialog(QDialog):
             placer puts the base there and says so (`fallback`)."""
             names = [w for w in (names or []) if w and not db.is_equipment(w)]
             cores = {core_of(w) for w in names}
+            # the families the player holds as a 'Dual X' (see below)
+            duals = {family(w) for w in names if str(w).startswith('Dual ')}
             out, seen, done = [], set(), set()
             for w in names:
                 fam = family(w)
@@ -11548,6 +11626,18 @@ class MagnitudeEditorDialog(QDialog):
                 if pth not in seen:
                     seen.add(pth)
                     out.append(pth)
+                    # A HELD DUAL GETS A SECOND ONE BESIDE IT (the user, 2026-12-28, on
+                    # review R2b's D2 / D3: "Let's add a second weapon spawn to the
+                    # enhancer weapon location so the player can start dual wielding
+                    # from the start of the map"). Until then a 'Dual X' resolved X's
+                    # own tag, the path was there already, and one X lay at the marker.
+                    # Only where the game lets the placed weapon be held two at a time
+                    # (dual_here: Halo 2 and Halo 3, the one-handed weapons). The same
+                    # path twice: every placer puts a group's entries down one by one.
+                    # With "place every selected weapon" off the first weapon is the
+                    # one placed -- as a pair when it is the one held Dual.
+                    if fam in duals and dual_here(db, self.game, up or base):
+                        out.append(pth)
                     if first_only:
                         break
             return out
@@ -11558,7 +11648,13 @@ class MagnitudeEditorDialog(QDialog):
         if bool(CONFIG.get('two_player_coop', True)):
             groups = [p1, p2]
         else:
-            groups = [p1 + [x for x in p2 if x not in p1]]
+            # solo: one pile. Player 2's weapons that player 1 lacks, and of a pair as
+            # many as the pile is short of (a Dual's two count as two)
+            merged = list(p1)
+            for i, x in enumerate(p2):
+                if merged.count(x) < p2[:i + 1].count(x):
+                    merged.append(x)
+            groups = [merged]
         if not any(groups):
             return None
         # ODST weapons drop where its starting equipment does, mid-mission insertion
@@ -14888,7 +14984,13 @@ class OptionsDialog(QDialog):
         self.auto_nw_duals_cb.setChecked(bool(CONFIG.get('auto_new_weapon_duals')))
         self.auto_nw_duals_cb.setToolTip("Halo 2 onward. Same rule the New Weapon button uses: "
                                          "a 'Dual <Weapon>' turns up only once the player holds "
-                                         "that one-handed weapon.")
+                                         "that one-handed weapon.\n\nA Dual you hold is a weapon "
+                                         "of its own in the card draw: it gets its own turn, with "
+                                         "the weapon's cards and the dual-only ones. And with "
+                                         "starting weapons placed at your marker, a second one "
+                                         "lies beside the first, so you can pick both up at the "
+                                         "start of the level (Halo 2 and Halo 3, the games with "
+                                         "dual wielding).")
         rform.addRow("    ↳ Rolls may offer:", self.auto_nw_duals_cb)
 
         self.auto_nw_upgrades_cb = QCheckBox("Upgrade weapons whose base is already held")
@@ -14961,7 +15063,8 @@ class OptionsDialog(QDialog):
             "How often a player card is a card for one of your weapons rather than a "
             "general card. 0.5 = half the time. The weapon is then picked evenly among "
             "the weapons you hold, so one with only a few cards gets as many turns as one "
-            "with many. Shared with a co-op partner through the run.")
+            "with many. A Dual weapon counts as one of its own; an upgraded weapon and "
+            "its base are one. Shared with a co-op partner through the run.")
         rform.addRow("Weapon card share:", self.weapon_card_share)
         self.weapon_card_pity = QDoubleSpinBox()
         self.weapon_card_pity.setRange(0.0, 5.0)
@@ -21123,14 +21226,21 @@ class HaloGUI(QMainWindow):
 
     def _update_weapon_card_misses(self):
         """After a round (weapon_card_pity): every held weapon whose cards were not
-        offered to that player this round gains a miss; an offered one goes back to 0."""
+        offered to that player this round gains a miss; an offered one goes back to 0.
+        Kept under the weapon's TURN name (ModifierDatabase.card_turn), the name the
+        draw records and reads (RunEnhancer._weighted_pick). They used to be kept under
+        `base_for_upgrade(w) or w` and read under the name a card carries: a held Dual
+        with Map Presence cards off, and a piece of equipment whose card name differs
+        from its item name, had a counter that only grew and that nothing read (review
+        R2b, D3)."""
         rs = self.run_state
+        game = self._current_game()
         for pk in ('player1', 'player2'):
             offered = rs.offered_card_weapons.get(pk) or set()
             held = set()
             for w in rs.weapons_for(pk) or ():
                 if w:
-                    held.add(self.db.base_for_upgrade(w) or w)
+                    held.add(self.db.card_turn(w, game))
             mine = rs.weapon_card_misses.setdefault(pk, {})
             for w in held | set(mine):
                 mine[w] = 0 if w in offered else mine.get(w, 0) + 1
@@ -22468,11 +22578,66 @@ class RunEnhancer:
             pool = [x for x in pool if lab(x) != lab(m)]
         return out
 
+    @staticmethod
+    def _is_map_presence(mod):
+        return bool(mod.get('synth')) and any(
+            isinstance(t, dict) and t.get('map_swap') for t in (mod.get('targets') or ()))
+
+    def _card_turns(self, items, player):
+        """{turn: [cards]} for the even weapon draw, from the cards grouped by the NAME
+        THEY CARRY (`items`). The draw used to take those names for the weapons, and
+        they are not the same thing (review R2b, D2): a weapon's real cards carry its
+        resolved name ('SMG') while the generated Map Presence card carries the name it
+        was built for ('Dual SMG'), so a held Dual was a turn of ONE card -- a third of
+        all weapon cards beside one other weapon -- and every card of its base sat in
+        the pool twice, which halved the dual-only cards and the base's Map Presence.
+
+        A turn is a held weapon (ModifierDatabase.card_turn), and A DUAL IS ITS OWN (the
+        user, 2026-12-28: "It is it's own turn then"):
+          * the turn of 'Dual X' holds X's cards -- the dual-only ones among them --
+            and its own Map Presence card (not X's as well: both place the same tag);
+          * the turn of X, where X is held too, holds what a single X has: X's cards
+            without the dual-only ones, and X's Map Presence;
+          * each card once a turn.
+        Any other name stays the turn it was -- equipment, and whatever a caller hands
+        in that the player does not hold."""
+        db = self.db
+        game = db.get_game_for_mission(self.run_state.mission_id)
+        label_turn, dual_of, single = {}, {}, set()
+        for turn, name in db.card_turns(self.run_state.weapons_for(player) or (), game):
+            if turn.startswith('Dual '):
+                label_turn[name] = turn                    # its Map Presence card's stamp
+                dual_of[db.resolve_weapon(name)] = turn    # X's cards, which it shares
+            else:
+                single.add(turn)
+                label_turn[db.resolve_weapon(name)] = turn
+                label_turn[name] = turn
+        lab = db.get_mod_label
+        out, seen = {}, {}
+
+        def add(turn, cards):
+            for m in cards:
+                k = lab(m)
+                if k not in seen.setdefault(turn, set()):
+                    seen[turn].add(k)
+                    out.setdefault(turn, []).append(m)
+
+        for name, cards in items.items():
+            dual = dual_of.get(name)
+            if dual is None:
+                add(label_turn.get(name, name), cards)
+                continue
+            add(dual, [m for m in cards if not self._is_map_presence(m)])
+            if name in single:
+                add(name, [m for m in cards if not m.get('dual_only')])
+        return out
+
     def _weighted_pick(self, mods, player=None):
         """Pick a player card in two steps (weapon_card_share): a weapon card with that
         chance, else a General one -- whichever side has cards, if only one does. A
         weapon card's weapon is chosen evenly among the held weapons with cards in the
-        pool (a weapon with nothing left is skipped), each weighted up by
+        pool (a weapon with nothing left is skipped; a Dual is a weapon of its own:
+        _card_turns), each weighted up by
         weapon_card_pity per round its cards went unoffered (`player`'s misses); then
         one of its cards. Inside a side, a special effect's weight equals its counter =
         rounds since it was last picked (linear; starts at 1, 0 right after a pick so
@@ -22483,6 +22648,9 @@ class RunEnhancer:
         for m in mods:
             w = self.card_item(m)
             (items.setdefault(w, []) if w else general).append(m)
+        if player and items:
+            # the cards by the name they carry -> by the held weapon whose turn it is
+            items = self._card_turns(items, player)
         share = float(CONFIG.get('weapon_card_share', 0.5))
         if items and (not general or random.random() < share):
             pity = float(CONFIG.get('weapon_card_pity', 0.5))
