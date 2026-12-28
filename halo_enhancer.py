@@ -19239,6 +19239,11 @@ class HaloGUI(QMainWindow):
         self.nl_read_btn.setText("⤓ Reading…")
         result = {}
 
+        def level():
+            rs = getattr(self, 'run_state', None)
+            return rs, getattr(rs, 'mission_id', None), len(getattr(rs, 'levels', None) or [])
+        asked = level()
+
         def work():
             try:
                 sys.path.insert(0, str(Path(__file__).resolve().parent / 'sprint_toolkit'))
@@ -19261,6 +19266,13 @@ class HaloGUI(QMainWindow):
             self.nl_read_btn.setEnabled(True)
             self.nl_read_btn.setText("⤓ Read from MCC")
             rep = result.get('rep') or {}
+            # NEXT LEVEL (or another run) while the read ran: these are the level before's
+            # values, and the boxes are this one's (review R2b, R1)
+            now = level()
+            if now[0] is not asked[0] or now[1:] != asked[1:]:
+                self.update_status("Read from MCC: the level changed meanwhile -- not "
+                                   "filled in.")
+                return
             if not rep.get('ok'):
                 self.update_status("Read from MCC: %s -- type the values instead."
                                    % rep.get('reason', 'failed'))
