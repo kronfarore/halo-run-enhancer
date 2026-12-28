@@ -3983,6 +3983,275 @@ def check_camo2e(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo: Reach, Lone Wolf, eleventh copy (table): the difficulty table's scales, and whether an
+# enemy's weapon overheats (eight stations; the Plasma Rifles are played on two difficulties)
+# --------------------------------------------------------------------------------------------
+#: The user to the card session, 2026-12-28, after Volume of Fire was built: 'Let's do a test for
+#: the difficulty table and also a test in every game to see if enemy weapons overheat at all.'
+#: THE TABLE. The globals' Difficulty block scales the enemies' Rate of Fire and their Burst
+#: Separation per difficulty. Reach ships 1 / 1 / 1 / 1 for the rate, so no boot so far could
+#: show what that scale does to a written number or to a held trigger; the pause scale ships
+#: 1 / 1 / 0.9 / 0.5 and was never looked at either. This copy writes
+#:     Rate of Fire        0.5 / 0.5 / 0.5 / 2      (Easy, Normal, Heroic, Legendary)
+#:     Burst Separation    1   / 1   / 1   / 0.25
+#: and is played twice, on Legendary and on any lower difficulty. The four nearest stations are
+#: the Plasma Rifles of the pulls copy (a plain automatic at a tag rate of 20: held it fires 15;
+#: bolt damage 0.22; volleys of 1 s, 2.5 s between as written), each colour on its spot:
+#:     red Officer 30     15 pulls on either difficulty whatever the table does: the yardstick
+#:     white Ultra 0      held: the yardstick's count if the table leaves a held trigger alone
+#:     blue Minor 6       Legendary: 12 pulls if the scale multiplies, 6 if not
+#:     gold General 20    lower difficulty: 10 pulls if it multiplies, 15 (the ceiling) if not
+#: The pause: 0.6 s between volleys on Legendary and 2.5 s below it if the scale acts, 2.5 s on
+#: both if not.
+#: THE HEAT. The next four stations fire ONE long burst (30 s written, 4 s between), with rounds
+#: that do no harm (0.01), on the Legendary run:
+#:     white Ultra, Focus Rifle held      0.025 heat a round x 30 - 0.35 lost a second: the beam
+#:                                        should stop after 2.5 s, stay off 3.9 s (1.0 down to
+#:                                        0.1 at 0.23 a second), fire 2.25 s, and so on
+#:     red Officer, Focus Rifle at 15     half the rounds: 0.025 net heat a second, no overheat
+#:                                        within the burst if heat goes by rounds fired
+#:     blue Minor, Needle Rifle held      no heat at all: fires the whole burst (the control)
+#:     gold General, Plasma Repeater 12   heats by its object function and carries the flag
+#:                                        'never overheats' (kit tag): does a pulled one slow or stop?
+TB_RATE_SCALE = (0.5, 0.5, 0.5, 2.0)        # Easy, Normal, Hard, Impossible
+TB_PAUSE_SCALE = (1.0, 1.0, 1.0, 0.25)
+TB_LONG = (30.0, 30.0, 4.0, 4.0)            # Burst Duration lower / upper, Burst Separation lower / upper
+TB_HARMLESS = 0.01
+#: squad, ((rank, weapon, pulls a second), ...) in the order its four spots are dealt
+TB_PLAN = (
+    ('sq_top_01', ((R_ELITE, R_PLASMA_RIFLE, 6.0), (R_GENERAL, R_PLASMA_RIFLE, 20.0),
+                   (R_OFFICER, R_PLASMA_RIFLE, 30.0), (R_ULTRA, R_PLASMA_RIFLE, 0.0))),
+    ('sq_right_01', ((R_ELITE, R_NEEDLE_RIFLE, 0.0), (R_GENERAL, R_REPEATER, 12.0),
+                     (R_OFFICER, R_FOCUS, 15.0), (R_ULTRA, R_FOCUS, 0.0))),
+)
+TB_VOLLEY = {R_PLASMA_RIFLE: BM_VOLLEY, R_NEEDLE_RIFLE: TB_LONG, R_REPEATER: TB_LONG, R_FOCUS: TB_LONG}
+TB_DAMAGE = ((R_PR_DAMAGE, PL_PR_DAMAGE), (R_FOCUS_BEAM, TB_HARMLESS), (R_NR_IMPACT, TB_HARMLESS),
+             (R_REP_DAMAGE, TB_HARMLESS))
+
+
+def _table_scales(m):
+    """The four Rate of Fire and the four Burst Separation scales of the globals' Difficulty block,
+    as (element offset, rate offsets, pause offsets); the offsets are weapon_rate's (checked there
+    against the plugins) and are compared with the plugin's names here once more."""
+    import weapon_rate as wr
+    L = wr.LAYOUT[R_GAME]['difficulty']
+    mt = m.find_tags('matg', 'globals' + B + 'globals')
+    el = m.follow_all(mt[0][1], [L[0]], [L[1]], 'all')[0]
+    plug = registry(R_GAME).get('matg')
+    for name, off in (('Easy Rate of Fire', wr.DIFF_RATE), ('Impossible Rate of Fire', wr.DIFF_RATE + 12),
+                      ('Easy Burst Separation', wr.DIFF_PAUSE), ('Impossible Burst Separation', wr.DIFF_PAUSE + 12)):
+        f = plug.find(name, 'Difficulty', 0)
+        if f is None or f['offset'] != off:
+            raise SystemExit('matg Difficulty: %s is not at +0x%X' % (name, off))
+    return el, wr.DIFF_RATE, wr.DIFF_PAUSE, wr.DIFFICULTIES
+
+
+def stage_table(check=False):
+    """Two squads of the station rig under an edited difficulty table: four Plasma Rifles that count
+    pulls (the pulls copy's), and four long bursts that show whether a weapon overheats."""
+    import math
+    ew, RT = _reach_modules()
+    src, dst, _live = paths('table', R_GAME, A_LEVEL)
+    if check:
+        return dst, check_table(dst)
+    print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, R_GAME)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    rep = F.rows
+    what = 'TEST table: Plasma Rifle, a plain automatic at a tag rate of %g, no recovery, no heat (the pulls copy\'s)' % PL_RATE
+    for f, v in PL_FLAT:
+        F.put('weap', R_PLASMA_RIFLE, f, 'Barrels', value=v, note=what)
+    for dmg, v in TB_DAMAGE:
+        for f in W_DAMAGE_FIELDS:
+            F.put('jpt!', dmg, f, value=v, note='aid: a weak round to count volleys by (Plasma Rifle), or one that does no harm')
+    el, r_off, p_off, names = _table_scales(m)
+    for label, off, vals in (('Rate of Fire', r_off, TB_RATE_SCALE), ('Burst Separation', p_off, TB_PAUSE_SCALE)):
+        for i, v in enumerate(vals):
+            was = _f32(m, el + off + 4 * i)
+            struct.pack_into('<f', m.data, el + off + 4 * i, v)
+            rep.append({'tag': 'matg globals', 'field': 'Difficulty, %s %s' % (names[i], label), 'old': round(was, 4),
+                        'new': v, 'note': 'TEST table: the scale under test'})
+
+    # ---- the ranks: one private row a weapon, immortal, no promotion ----
+    weapons = tuple(dict.fromkeys(w for _s, st in TB_PLAN for _c, w, _n in st))
+    ranks = [c for c, _w, _n in TB_PLAN[0][1]]
+    for c in ranks:
+        rows = {w: n for _s, st in TB_PLAN for c2, w, n in st if c2 == c}
+        _own_firing_rows(m, ew, c, tuple(rows), rows, rep, burst=TB_VOLLEY, keep=(c == R_ELITE))
+        for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+            F.put('char', c, f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
+    for c in (R_ELITE, R_OFFICER):
+        struct.pack_into('<I', m.data, tag(m, 'char', c) + ew.CHAR_MAJOR + 0xC, 0xFFFFFFFF)
+    fr = F.reg.get('char').find('Maximum Firing Range', 'Weapons Properties', 0)
+    want = {w.lower() for w in weapons}
+    for cpath, cb in m.find_tags('char', '*'):
+        for e in m.follow_all(cb, fr['block_offsets'], fr['block_sizes'], 'all'):
+            w = (hp._tag_name_by_id(m, m.u32(e + 0x10)) or '').lower()
+            if w in want:
+                was = _f32(m, e + fr['offset'])
+                struct.pack_into('<f', m.data, e + fr['offset'], W_RANGE)
+                rep.append({'tag': 'char ' + _leaf(cpath), 'field': 'Maximum Firing Range, ' + _leaf(w),
+                            'old': round(was, 2), 'new': W_RANGE, 'note': 'aid: a station fires only at close range'})
+    script_idx = _burst_scripts(m, rep, unwoken=PL_UNWOKEN)
+
+    # ---- eight stations on open ground inside the boundary, everything else emptied ----
+    base = hp._scnr_base(m)
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower()
+              for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    ps = m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0]
+    pstart, face = struct.unpack_from('<fff', m.data, ps), _f32(m, ps + 0xC)
+    squads, emptied, script_sid = {}, [], None
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        squads[name] = sq
+        for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all'):
+            if m.resolve_stringid(m.u32(sp + 0x5C)) == A_SCRIPT:
+                script_sid = m.u32(sp + 0x5C)
+        if any(w in name for w in A_EMPTY):
+            for off in (0x30, ew.SP, ew.CELL_BLOCKS[0], ew.CELL_BLOCKS[1]):
+                struct.pack_into('<i', m.data, sq + off, 0)
+            emptied.append(name)
+    if script_sid is None:
+        raise SystemExit('no spawn point names %s' % A_SCRIPT)
+    x0, x1, y0, y1 = W_INSIDE
+    cand = set()
+    for z in m.follow_all(base, [W_ZONES[0]], [W_ZONES[1]], 'all'):
+        if bytes(m.data[z:z + 32]).split(b'\0')[0].decode('latin-1') != W_ZONE:
+            continue
+        for f in m.follow_all(z, [W_FPOS[0]], [W_FPOS[1]], 'all'):
+            q = struct.unpack_from('<fff', m.data, f)
+            flags = struct.unpack_from('<H', m.data, f + W_FPOS[2])[0]
+            if flags & W_FP_OPEN_GROUND == W_FP_OPEN_GROUND and x0 <= q[0] <= x1 and y0 <= q[1] <= y1 \
+                    and math.dist(q[:2], pstart[:2]) >= W_START_CLEAR:
+                cand.add(q)
+    need = sum(len(st) for _s, st in TB_PLAN)
+    spots = []
+    for q in sorted(cand, key=lambda q: math.dist(q[:2], pstart[:2])):     # the pulls copy's eight spots
+        if all(math.dist(q[:2], s2[:2]) >= B_APART for s2 in spots):
+            spots.append(q)
+        if len(spots) == need:
+            break
+    if len(spots) < need:
+        raise SystemExit('only %d spots %g wu apart' % (len(spots), B_APART))
+
+    def bearing(q):
+        return (math.atan2(q[1] - pstart[1], q[0] - pstart[0]) - face + math.pi) % (2 * math.pi)
+    stations, k = [], 0
+    for sname, st in TB_PLAN:
+        mine = sorted(spots[k:k + len(st)], key=bearing)
+        k += len(st)
+        by_name = {m.resolve_stringid(m.u32(sp + 0xC)): sp for sp in m.follow_all(squads[sname], [ew.SP], [ew.SP_ES], 'all')}
+        for j, ((c, weapon, rof), (x, y, z)) in enumerate(zip(st, mine)):
+            sp = by_name['esc0_%02d' % (j + 1)]
+            struct.pack_into('<fff', m.data, sp + 0x14, x, y, z)
+            struct.pack_into('<fff', m.data, sp + 0x24, math.atan2(pstart[1] - y, pstart[0] - x), 0.0, 0.0)
+            struct.pack_into('<hhhh', m.data, sp + ew.SP_CHAR, cnames.index(c), wnames.index(weapon.lower()), -1, -1)
+            struct.pack_into('<h', m.data, sp + 0x3E, 0)
+            struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
+            struct.pack_into('<I', m.data, sp + 0x5C, script_sid)
+            struct.pack_into('<h', m.data, sp + 0x60, script_idx)
+            stations.append('%s/esc0_%02d: %s + %s, %g pulls a second, bursts %g s, at (%.0f, %.0f, %.0f), %.0f wu from the start'
+                            % (sname, j + 1, _leaf(c), _leaf(weapon), rof, TB_VOLLEY[weapon][0], x, y, z,
+                               math.dist((x, y), pstart[:2])))
+
+    # ---- the player: the shipped shield over a body that does not run out, as on the wolf copy ----
+    aid = ['emptied (placed whole by the scripts): %d squads' % len(emptied)]
+    for leaf in RT.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
+            e = m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[0]
+            sec = m.follow_all(tb, [HLMT_ROOT_SECTIONS[0]], [HLMT_ROOT_SECTIONS[1]], 'all')[0]
+            body, share = _f32(m, e + RT.GOD[0][0]), _f32(m, sec + HLMT_SECTION_SHARE)
+            struct.pack_into('<f', m.data, e + RT.GOD[0][0], body * W_BODY_FACTOR)
+            struct.pack_into('<f', m.data, sec + HLMT_SECTION_SHARE, share * W_BODY_FACTOR)
+            aid.append('player %s: body %.0f -> %.0f and its section share %.4f -> %.1f; shield %.0f, stun %.0f s, '
+                       'recharge %.0f s as shipped' % (leaf, body, body * W_BODY_FACTOR, share, share * W_BODY_FACTOR,
+                                                        _f32(m, e + RT.GOD[1][0]), _f32(m, e + RT.GOD[2][0]),
+                                                        _f32(m, e + RT.GOD[3][0])))
+    m.save(dst)
+    for r in rep:
+        print('   %-34s %-46s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for st in stations:
+        print('   station ' + st)
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_table(dst)
+    log({'event': 'staged', 'kind': 'table', 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
+         'writes': rep, 'stations': stations, 'emptied': emptied, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_table(dst):
+    import math
+    import hud_titles as ht
+    import weapon_rate as wr
+    ew, RT = _reach_modules()
+    m = open_quiet(dst, R_GAME, readonly=True)
+    ew.bind(R_GAME, m, hp)
+    F = Fields(m, R_GAME)
+    weapons = list(dict.fromkeys(w for _s, st in TB_PLAN for _c, w, _n in st))
+    out = {_leaf(w): {f: round(F.get('weap', w, f, 'Barrels')[0], 4) for f in PL_READ} for w in weapons}
+    for dmg, _v in TB_DAMAGE:
+        out['damage effect ' + _leaf(dmg)] = {f: round(F.get('jpt!', dmg, f)[0], 4) for f in W_DAMAGE_FIELDS}
+    out['difficulty table (rate, pause)'] = {d: [round(x, 4) for x in wr.difficulty_scales(m, R_GAME, d)] for d in wr.DIFFICULTIES}
+    out['heat by the tags'] = {_leaf(w): (None if wr.heat_of(m, R_GAME, w) is None else
+                                           {k: round(v, 4) for k, v in wr.heat_of(m, R_GAME, w).items()}) for w in weapons}
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, R_GAME, hp._block_base, base)
+    so, se, ro, _k = ht.SCRIPTS[R_GAME]
+    for e in m.follow_all(base, [so], [se], 'all'):
+        nm = m.resolve_stringid(m.u32(e))
+        if nm in (A_SCRIPT, 'sc_spawn_start'):
+            _fn, st = _statements(t, m.u32(e + ro))
+            out['script ' + nm] = [' '.join(str(x) for x in _verb(t, g) if x is not None) for g in st]
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '') for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '') for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    ps = m.follow_all(base, [RT.PSTART], [RT.PSTART_ES], 'all')[0]
+    pstart, face = struct.unpack_from('<fff', m.data, ps), _f32(m, ps + 0xC)
+    pts, placed = [], 0
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        placed += bool(m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all')) and any(w in name for w in A_EMPTY)
+        if name not in [s for s, _st in TB_PLAN]:
+            continue
+        for sp in m.follow_all(sq, [ew.SP], [ew.SP_ES], 'all'):
+            nm = m.resolve_stringid(m.u32(sp + 0xC))
+            if nm.startswith('esc0'):
+                pos = struct.unpack_from('<fff', m.data, sp + 0x14)
+                pts.append(pos)
+                rel = math.degrees((math.atan2(pos[1] - pstart[1], pos[0] - pstart[0]) - face + math.pi) % (2 * math.pi) - math.pi)
+                out['%s/%s' % (name, nm)] = '%s + %s, script %s (#%d), %.0f m from the start, %.0f degrees to the %s' % (
+                    cnames[_i16(m, sp + ew.SP_CHAR)], wnames[_i16(m, sp + ew.SP_WEAP)],
+                    m.resolve_stringid(m.u32(sp + 0x5C)), _i16(m, sp + 0x60), math.dist(pos[:2], pstart[:2]) * 3.048,
+                    abs(rel), 'left' if rel > 0 else 'right')
+    out['whole-placed squads that still hold spawn points'] = placed
+    out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
+    x0, x1, y0, y1 = W_INSIDE
+    out['stations outside x %g..%g, y %g..%g' % W_INSIDE] = sum(1 for q in pts if not (x0 <= q[0] <= x1 and y0 <= q[1] <= y1))
+    for c, _w, _n in TB_PLAN[0][1]:
+        rows = {}
+        for e in m.follow_all(tag(m, 'char', c), [ew.GEN_FPP], [0x1C], 'all'):
+            w = _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC)))
+            if w in [_leaf(x) for x in weapons]:
+                els = m.follow_all(e, [0x10], [0x40], 'all')
+                rows[w] = 'pulls %s, burst %s s, pause %s s' % (sorted({round(_f32(m, x), 3) for x in els}),
+                                                                 sorted({round(_f32(m, x + 0x20), 2) for x in els}),
+                                                                 sorted({round(_f32(m, x + 0x28), 2) for x in els}))
+        out[_leaf(c)] = rows
+    for leaf in RT.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
+            e = m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[0]
+            out['player ' + leaf] = {'body': _f32(m, e + RT.GOD[0][0]), 'shield': _f32(m, e + RT.GOD[1][0]),
+                                     'shield stun': _f32(m, e + RT.GOD[2][0]), 'shield recharge': _f32(m, e + RT.GOD[3][0])}
+    for k2, v in out.items():
+        print('   read back %-46s %s' % (k2, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -4007,7 +4276,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'burst': (stage_burst, 'Halo: Reach, Lone Wolf, seventh copy: Rate Of Fire on a burst weapon, four stations'),
          'burst2': (stage_burst2, 'Halo: Reach, Lone Wolf, eighth copy: decimal Rate Of Fire numbers (0.25, 1, 1.5, 2.5) on the burst weapon'),
          'beam': (stage_beam, 'Halo: Reach, Lone Wolf, ninth copy: the stock Focus Rifle under Rate Of Fire 0, 15, 30 and 7.5 (a beam at half rate)'),
-         'pulls': (stage_pulls, 'Halo: Reach, Lone Wolf, tenth copy: the Focus Rifle under 31, 60, 120 and 1000; a Plasma Rifle at a tag rate of 20 under 0, 10, 13 and 30')}
+         'pulls': (stage_pulls, 'Halo: Reach, Lone Wolf, tenth copy: the Focus Rifle under 31, 60, 120 and 1000; a Plasma Rifle at a tag rate of 20 under 0, 10, 13 and 30'),
+         'table': (stage_table, 'Halo: Reach, Lone Wolf, eleventh copy: the difficulty table\'s Rate of Fire and Burst Separation scales (two difficulties), and whether an enemy\'s weapon overheats')}
 
 
 def observe(argv):
