@@ -96,10 +96,10 @@ unmirrored = []
 # never spawns. The ladder is right to leave those, and the offer rule does not deal the
 # skull there (ModifierDatabase.ladder_can_move). Counted, shown with --all, not a problem.
 ladder_idle = []
-# Rule 20's second list: an Assassins skull on a Halo 2 level that lists its enemy while no
-# squad of the map fields it (the character is in the palette, nobody spawns it): the
-# level's list is wider than the level, the skull has nobody to reach. Counted, shown
-# with --all, not a problem.
+# Rule 20's second list: an Assassins skull on a level that lists its enemy while no squad
+# of the map names a character the skull's tag matches (the character is on the map, nobody
+# spawns it): the level's list is wider than the level, the skull has nobody to reach.
+# Counted, shown with --all, not a problem: the list itself is rule 23's matter.
 camo_idle = []
 # Rule 23's second list: a level of Halo 3 or a later game that lists an enemy none of its
 # squads names. In Halo 1 and Halo 2 that answer is a problem; in the later games a squad
@@ -1203,7 +1203,7 @@ _squads_of = [None, None]
 
 def map_squads(m, game):
     """enemy_count.squads of the map this pass has open -- the reader the Spawn Count cards
-    use -- read once for the rules that ask (15 and 23). Held by the map object itself, not
+    use -- read once for the rules that ask (15, 20 and 23). Held by the map object itself, not
     by its id: the pass opens one map after another and an id is handed out again."""
     if _squads_of[0] is not m:
         import enemy_count
@@ -1394,9 +1394,13 @@ def check_camo(game, mid, m):
     nothing on that level. 'Assassins: Infection Form' was one on Halo 3's four Flood
     levels: its character names a creature, the handler only followed the unit (review U5
     part 3, SK5); in Halo 2 the same skull on Gravemind and High Charity and 'Assassins:
-    Brute' on Sacred Icon, whose squads carry no initial order for the camo flag. One skip
-    is the level LIST's matter and goes to the quiet list: a Halo 2 level that lists an
-    enemy no squad fields (Uprising's Hunters)."""
+    Brute' on Sacred Icon, whose squads carry no initial order for the camo flag. One case
+    is the level LIST's matter and goes to the quiet list: a level that lists an enemy no
+    squad fields. Only the Halo 2 handler looks at squads; elsewhere it succeeds on any
+    matching variant or model, and a baseline carries many that no squad uses, so after a
+    good row the squad reader of rules 15 and 23 is asked in every game (review R2c-val,
+    V4: Engineer on three Reach levels, Drone on Lone Wolf, Hunter on Forerunner). Rule 23
+    judges by all the family's cards, this by the skull's own tag."""
     mission = (DB['Missions'].get(game) or {}).get(mid)
     if not isinstance(mission, dict):
         return
@@ -1422,6 +1426,19 @@ def check_camo(game, mid, m):
                 camo_idle.append(line)
             else:
                 report(line)
+            continue
+        names = {tp.lower() for c, p in _tag_parts(tag) for tp, _b in m.find_tags(c, p)}
+        try:
+            fielded = any(str(c).lower() in names for sq in map_squads(m, game)
+                          for c in sq.get('chars') or ())
+        except Exception as ex:
+            report(f'{game} {mid}: its squads could not be read ({type(ex).__name__}: {ex}) -- '
+                   f'{name!r} is not checked')
+            return
+        if not fielded:
+            camo_idle.append(f'{game} {mid} ({mission.get("name")}): lists {enemy!r} and deals '
+                             f'{name!r}, but none of its squads names a character of the skull '
+                             f'({len(names)} on the map; tag {tag!r})')
 
 
 def check_twins(game, mid, m):
