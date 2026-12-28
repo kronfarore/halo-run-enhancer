@@ -12418,6 +12418,106 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         for op in item.get('ops') or []:
             if op.get('tag'):
                 absent_ok.add((item.get('name'), op['tag']))
+    def _value_op(item, op, base, cls, path, plugin):
+        # One operator row on a plugin field: the op of the card's picks applied to every
+        # matching tag. A function of its own since 2026-12-28 so that an enemy's Rate Of
+        # Fire can run AFTER every other card of the run (see `late_rates` below).
+        parsed = hm.parse_operator(op.get('op_str'))
+        if not parsed:
+            results.append({**base, 'ok': False, 'reason': 'blank/invalid operator'})
+            return
+        oper, val = parsed
+        if op.get('inverse'):
+            # Grouped with a field it moves AGAINST: what arrives is the BOX's op, and
+            # this row gets it mirrored (hm.invert_operator) -- its own halo.json
+            # step while the box holds the default.
+            if oper == 'set' and not _is_fraction_row(op):
+                # A value typed for the box (=0.3 seconds of fuse) has no opposite on
+                # a row of another kind (Minimum Velocity); only a 0..1 chance has a
+                # complement. The field stays as it is, and the report says so.
+                results.append({**base, 'ok': True, 'skip': True,
+                                'reason': 'moves against its group: a set value '
+                                          'has no opposite here'})
+                return
+            oper, val = hm.invert_operator(oper, val)
+        # `negate`/`offset` describe how this game STORES the setting relative to
+        # what the magnitude means: meaning = scale * stored + offset. H1 keeps a
+        # modifier that is 1 when normal and rises; H2 keeps a damage that is 0
+        # when normal and falls, i.e. meaning = -stored + 1. Expressing it as a
+        # mapping (rather than flipping the typed number, which only ever worked
+        # for + and -) is what makes '*' and '=' agree across the two games: on
+        # the base-0 field, '*2' used to multiply 0 and change nothing.
+        negate = bool(op.get('negate'))
+        scale = -1.0 if negate else 1.0
+        offset = float(op.get('offset') or 0.0)
+        field = apply_difficulty(op['field'], op, target_difficulty)
+        # Optional bounds from halo.json. A probability field is 0..1 whatever
+        # the operator says, and a grouped row applies one magnitude to several
+        # fields at once, which makes overshoot easier to reach by accident.
+        cmin = op.get('min')
+        cmax = op.get('max')
+        zero_is = op.get('zero_is')
+        if op.get('zero_from') == 'weapon':
+            # An enemy's Rate Of Fire: a stored 0 is the held trigger -- the WEAPON's own
+            # rate, a different number on every firing row -- so a multiplying step did
+            # nothing on it. Each such field is read as the rate it stands for
+            # (weapon_rate.zero_table, by field offset); a charge or melee weapon's 0, a
+            # row whose weapon is not in the map and a field whose rows name weapons of
+            # different rates stay 0 -- and so does the 0 of a weapon that fires 15
+            # rounds a second or more held (SMG, SAW, a beam): a trigger is pulled about
+            # 15 times a second at most, so a number there could only slow it
+            # (weapon_rate.fill_rate). Read from the map as it stands NOW: an Armed
+            # pass's own rows are in it.
+            import weapon_rate
+
+            def _name_of(ident):
+                return _tag_name_by_id(m, ident)
+            # ...and a field that weapons of DIFFERENT rates share can be read as no one
+            # rate: the map builder stores identical Firing Patterns blocks once, so the
+            # Assault Rifle's row and the SAW's hold the same zeros. Every such row of this
+            # card's tags whose weapon has a rate to step from gets its own copy of the
+            # block first, then each is read from its own weapon (the user, 2026-12-28).
+            _bases = [tb for part in path.split(' & ')
+                      for _tn, tb in m.find_tags(cls, part.strip())]
+            _note = _own_firing_patterns(
+                m, game, weapon_rate.shared_rows(m, game, _bases, _name_of))
+            if _note:
+                results.append({**base, 'field': field + ' (own patterns)',
+                                'effect': item['name'], **_note})
+            zero_is = weapon_rate.zero_table(m, game, _name_of) or None
+        for r in name_enum_results(
+                m.apply_field(cls, path, field, oper, val, plugin,
+                              block=op.get('block'), index=op.get('index', 0) or 0,
+                              nth=op.get('nth', 0) or 0,
+                              scale=scale, offset=offset,
+                              clamp_min=None if cmin is None else float(cmin),
+                              clamp_max=None if cmax is None else float(cmax),
+                              zero_is=zero_is,
+                              floor_share=None if op.get('floor_share') is None
+                              else float(op['floor_share'])),
+                plugin.find(field, op.get('block'), op.get('nth', 0) or 0)):
+            r['effect'] = item['name']
+            if op.get('redirected_from'):
+                # say where the write actually landed; a Starting Shield card
+                # silently raising health would read as a bug
+                r['inherited_from'] = op['redirected_from']
+            if negate or offset:
+                r['negated'] = True     # summary marks the remapped write
+            if op.get('inverse'):
+                r['inverted'] = True    # moved against the row's magnitude
+            if ((cmin is not None or cmax is not None)
+                    and isinstance(r.get('new'), (int, float))
+                    and r.get('ok')):
+                # The card's own bounds, under a key of their own. They used to go
+                # under 'clamped', the key the parsers use for their COUNT of values
+                # that hit the field's storage limit: a non-empty tuple is always
+                # truthy, so the summary printed "(held at the field's limit)" on
+                # every ok row of a bounded target, and the real count was
+                # overwritten (review R2a, M6).
+                r['bounds'] = (cmin, cmax)
+            results.append(r)
+
+    late_rates = []         # (item, op, ...) of the enemy Rate Of Fire rows, run last
     plan_start = len(results)
     for item in plan:
         if item.get('missing_in_db'):
@@ -12751,100 +12851,17 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                     r['effect'] = item['name']
                     results.append(r)
                 continue
-            parsed = hm.parse_operator(op.get('op_str'))
-            if not parsed:
-                results.append({**base, 'ok': False, 'reason': 'blank/invalid operator'})
-                continue
-            oper, val = parsed
-            if op.get('inverse'):
-                # Grouped with a field it moves AGAINST: what arrives is the BOX's op, and
-                # this row gets it mirrored (hm.invert_operator) -- its own halo.json
-                # step while the box holds the default.
-                if oper == 'set' and not _is_fraction_row(op):
-                    # A value typed for the box (=0.3 seconds of fuse) has no opposite on
-                    # a row of another kind (Minimum Velocity); only a 0..1 chance has a
-                    # complement. The field stays as it is, and the report says so.
-                    results.append({**base, 'ok': True, 'skip': True,
-                                    'reason': 'moves against its group: a set value '
-                                              'has no opposite here'})
-                    continue
-                oper, val = hm.invert_operator(oper, val)
-            # `negate`/`offset` describe how this game STORES the setting relative to
-            # what the magnitude means: meaning = scale * stored + offset. H1 keeps a
-            # modifier that is 1 when normal and rises; H2 keeps a damage that is 0
-            # when normal and falls, i.e. meaning = -stored + 1. Expressing it as a
-            # mapping (rather than flipping the typed number, which only ever worked
-            # for + and -) is what makes '*' and '=' agree across the two games: on
-            # the base-0 field, '*2' used to multiply 0 and change nothing.
-            negate = bool(op.get('negate'))
-            scale = -1.0 if negate else 1.0
-            offset = float(op.get('offset') or 0.0)
-            field = apply_difficulty(op['field'], op, target_difficulty)
-            # Optional bounds from halo.json. A probability field is 0..1 whatever
-            # the operator says, and a grouped row applies one magnitude to several
-            # fields at once, which makes overshoot easier to reach by accident.
-            cmin = op.get('min')
-            cmax = op.get('max')
-            zero_is = op.get('zero_is')
             if op.get('zero_from') == 'weapon':
-                # An enemy's Rate Of Fire: a stored 0 is the held trigger -- the WEAPON's own
-                # rate, a different number on every firing row -- so a multiplying step did
-                # nothing on it. Each such field is read as the rate it stands for
-                # (weapon_rate.zero_table, by field offset); a charge or melee weapon's 0, a
-                # row whose weapon is not in the map and a field whose rows name weapons of
-                # different rates stay 0 -- and so does the 0 of a weapon that fires 15
-                # rounds a second or more held (SMG, SAW, a beam): a trigger is pulled about
-                # 15 times a second at most, so a number there could only slow it
-                # (weapon_rate.fill_rate). Read from the map as it stands NOW: an Armed
-                # pass's own rows are in it.
-                import weapon_rate
-
-                def _name_of(ident):
-                    return _tag_name_by_id(m, ident)
-                # ...and a field that weapons of DIFFERENT rates share can be read as no one
-                # rate: the map builder stores identical Firing Patterns blocks once, so the
-                # Assault Rifle's row and the SAW's hold the same zeros. Every such row of this
-                # card's tags whose weapon has a rate to step from gets its own copy of the
-                # block first, then each is read from its own weapon (the user, 2026-12-28).
-                _bases = [tb for part in path.split(' & ')
-                          for _tn, tb in m.find_tags(cls, part.strip())]
-                _note = _own_firing_patterns(
-                    m, game, weapon_rate.shared_rows(m, game, _bases, _name_of))
-                if _note:
-                    results.append({**base, 'field': field + ' (own patterns)',
-                                    'effect': item['name'], **_note})
-                zero_is = weapon_rate.zero_table(m, game, _name_of) or None
-            for r in name_enum_results(
-                    m.apply_field(cls, path, field, oper, val, plugin,
-                                  block=op.get('block'), index=op.get('index', 0) or 0,
-                                  nth=op.get('nth', 0) or 0,
-                                  scale=scale, offset=offset,
-                                  clamp_min=None if cmin is None else float(cmin),
-                                  clamp_max=None if cmax is None else float(cmax),
-                                  zero_is=zero_is,
-                                  floor_share=None if op.get('floor_share') is None
-                                  else float(op['floor_share'])),
-                    plugin.find(field, op.get('block'), op.get('nth', 0) or 0)):
-                r['effect'] = item['name']
-                if op.get('redirected_from'):
-                    # say where the write actually landed; a Starting Shield card
-                    # silently raising health would read as a bug
-                    r['inherited_from'] = op['redirected_from']
-                if negate or offset:
-                    r['negated'] = True     # summary marks the remapped write
-                if op.get('inverse'):
-                    r['inverted'] = True    # moved against the row's magnitude
-                if ((cmin is not None or cmax is not None)
-                        and isinstance(r.get('new'), (int, float))
-                        and r.get('ok')):
-                    # The card's own bounds, under a key of their own. They used to go
-                    # under 'clamped', the key the parsers use for their COUNT of values
-                    # that hit the field's storage limit: a non-empty tuple is always
-                    # truthy, so the summary printed "(held at the field's limit)" on
-                    # every ok row of a bounded target, and the real count was
-                    # overwritten (review R2a, M6).
-                    r['bounds'] = (cmin, cmax)
-                results.append(r)
+                # An enemy's Rate Of Fire is worked out from the WEAPON its firing row names
+                # (weapon_rate: the rate a held trigger really fires). The run's weapon cards
+                # write that same tag -- More Shooting its Rounds Per Second -- so the step
+                # waits until every other card op has landed and reads the weapon then.
+                # Before, it read the weapon at its own turn: the result hung on the order
+                # of the cards in the plan, and an answer kept on the map object from an
+                # earlier op hid a later change.
+                late_rates.append((item, op, base, cls, path, plugin))
+                continue
+            _value_op(item, op, base, cls, path, plugin)
 
         # Relations between two of this effect's own fields, held after every op of
         # the effect has landed (see _apply_constraints).
@@ -12854,6 +12871,12 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
             results.extend(_apply_constraints(m, item_cls, item_path, item['name'],
                                               item['constraints'], item_plugin,
                                               broken_before))
+
+    if late_rates:
+        # the weapons as the run's cards leave them: no answer kept from before
+        m.__dict__.pop('_weapon_rate_memo', None)
+        for _late in late_rates:
+            _value_op(*_late)
 
     # A card whose tag simply isn't in this map is not a broken card when the tag was
     # never guaranteed: that enemy doesn't fight on this level, or that escort isn't on
