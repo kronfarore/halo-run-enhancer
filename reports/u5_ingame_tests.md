@@ -1169,6 +1169,19 @@ So, for the card session: the fallback is wanted, its limit is worked out from t
 
 Mine, not the user's words: a row holds ranges, and to judge it by its longest burst and its shortest pause makes the two bursts hold in every case (the Focus Rifle's row on Legendary: 1.25 s and 1.0 s, so 1.69 s at most, x1.35). And the scope as I read it: the Rate of Fire card of each enemy becomes Volume of Fire, `General Firing Patterns` works the same way on the shared rows, and the Downpour skulls keep their names and take the same fallback on their rate rows. With the rate going no further than 15 and the rest going on the burst, the open point of the list above (a written number above 15) is settled by the design.
 
+**Built** (the card session, 2026-12-28; commits d91687aa, 193f12b4, d3cf3383, d5551102; checked in memory on the baselines, nothing booted).
+
+- **The real held rate** (d91687aa): `weapon_rate.held_rate` runs the fire rule's sum, so `own_rate` gives 15 for a tag rate of 20 or 25, 10 for 11 to 13, 7.5 for 8 and 9. The fill, the Armed Grunt's half rate and the patch window read it.
+- **The order** (193f12b4): the Rate Of Fire rows run after every other card of the run, and the weapon is read then, with no answer kept from an earlier pass.
+- **Volume of Fire** (d3cf3383): the step raises rate times burst length. A number goes up to the cap and the rest multiplies `Burst Duration` of the same pattern element; a held trigger below 15 is given the weapon's real rate and stepped; at 15 or more it stays held and the burst takes the whole step; charge and melee rows are not touched; the pause is never changed. The limit is the user's: two bursts in a row from cold stay below the Overheated Threshold, judged by the row's longest burst and shortest pause, read from the weapon as the run leaves it; it never shortens a shipped burst. The Pillar of Autumn on Legendary, one pick of x1.1: the Focus Rifle's longest bursts go from 0.33 / 0.66 / 1 / 1.25 s to 0.363 / 0.726 / 1.1 / 1.375; five picks stop at 1.6875 s where 1.875 was asked.
+- **The names** (d5551102): each enemy's Rate of Fire card is Volume of Fire, the Heretic Leader's hologram card Hologram Volume of Fire; General Firing Patterns and the Downpour skulls keep their names and take the same step. Saved runs, remembered magnitudes and blacklist labels follow the new name.
+
+Where the build goes beyond the user's words (each is flagged in its commit):
+
+- **The difficulty table.** The globals scale the enemies' Rate of Fire per difficulty (Halo 1 0.8 / 1 / 1.2 / 1.5, Halo 2 0.9 / 1 / 1.25 / 1.5, Halo 4 0.7 / 0.8 / 1 / 1, the other games 1), and the user's own Rate of Fire dial writes that scale. What it does to a written number is not measured from Halo 2 on; Reach ships 1 throughout, so no boot so far could show it. The step is built to deliver its product either way: the cap is 15 divided by the scale where the scale is above 1, and a held trigger is given a number only where the scale is exactly 1; elsewhere it takes the step on its burst. One boot on the station rig with Reach's scale set to 0.5 or 2 would settle it, and a held row could then be filled exactly under any scale.
+- **Reach's Plasma Repeater** heats by an object function a tick the barrel fires. It is taken at its worst, every tick of a burst, so its bursts do not grow; its 12 still goes to 15.
+- **A row that names no weapon** has its number stepped and its burst left alone. A held row without a burst length under a scaled table gets nothing (Halo 2's Flood Shotgun row on Heroic and Legendary).
+
 ## The answers, one line each
 
 Every boot is played and no test copy is live (2026-12-28; the session was reopened that day for the boot `beam`, line 12, and for the boot `pulls`, line 13). The user, the same day: "I assume we can start with the enhancer work now." What is to be built from these answers is the card session's work.
