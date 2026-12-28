@@ -11,17 +11,27 @@ that is a property of the weapon alone, and a step that multiplies the field doe
 nothing on it. This module is the one place that number is worked out, for the card
 steps (halo_patch) and for the Armed passes' Grunt half rate alike.
 
-A trigger is pulled about 15 times a second at most (PULL_CEILING): a pull is a press
-and a release, two ticks. Seen on Reach's Focus Rifle (the same report, boot `beam`):
-Rate Of Fire 30 did no more than 15, and 15 about half of the held beam -- so the held
-trigger of a weapon that fires 15 rounds a second or more is faster than any number.
+A trigger is pulled 15 times a second at most (PULL_CEILING): a pull is a press and a
+release, two ticks. Seen in Reach (the same report, boots `beam` and `pulls`): on the
+Focus Rifle every number from 15 to 1000 did the same, a little over half of the held
+beam; on a Plasma Rifle with a tag rate of 20 the held trigger and 30 pulls a second
+counted alike. A number below the ceiling counts as written, between the tick rungs
+too (13 is 13 pulls a second, 10 is 10).
+
+A HELD trigger is rounded to ticks, in an enemy's hands as in the player's (`held_rate`,
+the fire rule of sprint_toolkit/ttk_common.tick_shots): every tick rate / 30 is added to
+a sum, a round leaves when the sum reaches 1, and the sum starts over -- a round every
+ceil(30 / rate) ticks. So a tag rate of 20 or 25 fires 15, 11 to 13 fire 10, 8 and 9
+fire 7.5; only a beam (30) outruns a pulled trigger. `own_rate` reports that real rate
+for a held automatic: it is the number that equals the held trigger.
 
 The weapon's own cadence, from its first trigger and first barrel. The trigger's
 Behavior decides which number paces it:
 
   held automatic      Behavior 0 ("spew": Assault Rifle, Needler, Plasma Rifle, the
                       beams): Rounds Per Second, the higher bound -- the rate a held
-                      trigger ramps to. Its Fire Recovery Time is NOT read: Reach and
+                      trigger ramps to -- as the ticks let it fire (`held_rate`: the
+                      Halo 2 Plasma Rifle's 9 is 7.5). Its Fire Recovery Time is NOT read: Reach and
                       Halo 4 give most automatics one that would halve them (Needler
                       8 to 12 rounds a second, recovery 0.2 s; the Warthog's chaingun 5
                       to 15, recovery 0.33 s), and a Plasma Rifle staged at 30 rounds a
@@ -43,19 +53,20 @@ Behavior decides which number paces it:
                       and any weapon without a barrel.
 
 Halo 1 triggers have no Behavior, no Shots Per Fire and no Fire Recovery Time: the
-trigger's Rounds Per Second is the cadence.
+trigger's Rounds Per Second is the cadence, rounded to ticks the same way. The
+one-shot-a-pull and burst cadences are NOT rounded here: they lie within 4 % of what
+the ticks give, and no enemy was counted on them.
 
-A stored 0 is stepped only where the weapon's own rate lies BELOW that ceiling
-(`fill_rate`, which `zero_table` asks). At 15 rounds a second or more -- the SMG and the
-chain guns at 15, the SAW at 20, Halo 2's Enforcer needler at 25, a beam at 30 -- a
-number in the 0's place fires 15 a second at best, so a step up would change nothing or
-SLOW the weapon (a SAW stepped from 20 to 22 would fire 15). Those rows keep their 0.
-The ceiling is measured on one weapon; should it not hold for another, that row merely
-stays as shipped. A rate above the ceiling is still reported, for the rule that halves
-it: half of 15 to 30 is within what a pulled trigger does, and a beam pulled 15 times a
-second is still a steady beam, at about six tenths of the held one's damage (seen). And a
-0 that several firing rows share is filled only where their weapons agree on the rate
-(`zero_table`).
+A stored 0 is stepped only where the weapon's own rate lies BELOW the ceiling
+(`fill_rate`, which `zero_table` asks). Where the weapon really fires 15 rounds a second
+or more held -- a tag rate of 15 up to below 30: the SMG, the chain guns, the SAW (20),
+Halo 2's Enforcer needler (25) -- a number in the 0's place fires the same 15 at best,
+so a step up changes nothing there; on a beam (30) a number is a little over half the
+held beam. Those rows keep their 0. The real rate is still reported at and above the
+ceiling, for the rule that halves it: half of 15 or 30 is within what a pulled trigger
+does, and a beam pulled 15 times a second is still a steady beam, at about six tenths
+of the held one's damage (seen). And a 0 that several firing rows share is filled only
+where their weapons agree on the rate (`zero_table`).
 
 Offsets are fixed per game (LAYOUT) and checked against the Assembly plugins by
 `check_layout` -- the validator calls it, so a plugin that moves a field is reported.
@@ -69,8 +80,8 @@ AUTO, RECOVERY, BURST, CHARGE, MELEE, NONE = 'auto', 'recovery', 'burst', 'charg
 #: game ticks a second: a weapon at this rate fires every tick
 TICK = 30.0
 #: the most trigger pulls a second an enemy makes: a pull is a press and a release, two
-#: ticks. Seen on Reach's Focus Rifle (reports/u5_ingame_tests.md, boot `beam`): Rate Of
-#: Fire 30 did no more than 15, and 15 about half of the held trigger. One weapon measured.
+#: ticks. Seen in Reach on a beam and on a bolt weapon (reports/u5_ingame_tests.md, boots
+#: `beam` and `pulls`): every Rate Of Fire from 15 to 1000 did what 15 does.
 PULL_CEILING = TICK / 2.0
 #: Halo 1: weap Flags and the bit the ported melee weapons carry (h1_enemy_weapons.AI_WEAPON_MELEE)
 H1_WEAP_FLAGS, H1_MELEE_BIT = 0x308, 1 << 15
@@ -136,16 +147,40 @@ def _f32(m, off):
     return struct.unpack_from('<f', m.data, off)[0]
 
 
+def _as_f32(x):
+    return struct.unpack('<f', struct.pack('<f', x))[0]
+
+
+def held_rate(rps):
+    """What a held automatic with this Rounds Per Second really fires, in rounds a second:
+    the fire rule measured on the player's weapons in every game (2026-11-23, sprint_toolkit/
+    ttk_common.tick_shots) and seen in an enemy's hands in Reach (boot `pulls`: a tag rate of
+    20 fired 15). Every tick rate / 30 is added, in float32, to a sum that starts at 0; a
+    round leaves on the tick the sum reaches 1, and the sum starts over. 30 and above: every
+    tick."""
+    if not rps or rps <= 0:
+        return rps
+    step = _as_f32(rps / TICK)
+    if step >= 1.0:
+        return TICK
+    total, ticks = 0.0, 0
+    while total < 1.0 and ticks < 100000:
+        total = _as_f32(total + step)
+        ticks += 1
+    return TICK / ticks
+
+
 def cadence(rps_lo, rps_hi, shots, recovery, spew=True):
     """(pulls a second or None, AUTO / RECOVERY / BURST / NONE) of one barrel's numbers --
     the rule of this module's docstring, without the charge and melee tests. `spew`: the
-    trigger is the held automatic (Behavior 0; every Halo 1 trigger)."""
+    trigger is the held automatic (Behavior 0; every Halo 1 trigger); its rate is the
+    REAL one, `held_rate` of the higher Rounds Per Second."""
     rps = max(rps_lo or 0.0, rps_hi or 0.0)
     recovery = recovery if recovery and recovery > 0 else 0.0
     if shots and shots > 1 and rps > 0:
         return 1.0 / (shots / rps + recovery), BURST
     if spew:
-        return (rps, AUTO) if rps > 0 else (None, NONE)
+        return (held_rate(rps), AUTO) if rps > 0 else (None, NONE)
     # one shot a pull: the recovery time, or a Rounds Per Second that is set and slower
     # (0 and one a tick are no limit)
     limits = [x for x in (rps if 0 < rps < TICK else 0.0, 1.0 / recovery if recovery else 0.0) if x]
@@ -196,12 +231,12 @@ def own_rate(m, game, weapon):
 
 
 def fill_rate(rate):
-    """The rate a stored 0 can be stepped from, or None: a weapon's own rate where it lies
-    below PULL_CEILING. At or above it the held trigger is as fast as a trigger gets -- a
-    number in its place would leave the weapon as it is (15) or slow it (the SAW's 20
-    pulled 15 times a second) -- so the 0 stays. Every Rate Of Fire step goes UP today; one
-    that went down would have to be let through here where its result lies below the
-    ceiling."""
+    """The rate a stored 0 can be stepped from, or None: a weapon's own (real) rate where
+    it lies below PULL_CEILING. At the ceiling the held trigger is as fast as a trigger
+    gets -- a number in its place fires the same 15 (the SAW, whose tag says 20, fires 15
+    held) -- and on a beam a number is a little over half the held beam: the 0 stays.
+    Every Rate Of Fire step goes UP today; one that went down would have to be let through
+    here where its result lies below the ceiling."""
     return rate if rate and rate < PULL_CEILING else None
 
 
