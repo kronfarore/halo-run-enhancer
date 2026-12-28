@@ -8228,15 +8228,16 @@ class MagnitudeEditorDialog(QDialog):
         if v is None:
             return self._why_unreadable(m, cls, path, field, plugin, target)
         if target.get('zero_from') == 'weapon' and not v:
-            # an enemy's held trigger: shown as the rate the patch steps it from
+            # an enemy's held trigger: shown as what the weapon fires when held
             v = self._held_rate(m, cls, path) or v
         v = self._shown_value(target, v)        # stored -> the units shown/typed
         return f"{round(v, 4)}" if isinstance(v, float) else str(v)
 
     def _held_rate(self, m, cls, path):
         """What a stored 0 in the FIRST Rate Of Fire field of the first matching tag stands
-        for -- the field _vanilla_str shows -- or None: the weapon's own rate where it has
-        one (weapon_rate.zero_fills, the reading apply_run uses for a `zero_from` row)."""
+        for -- the field _vanilla_str shows -- or None: the rate the row's weapon really
+        fires when its trigger is held (weapon_rate.own_rate, the reading the Volume of
+        Fire step works from). None on a charge or melee weapon's row: no rate there."""
         try:
             import weapon_rate
             tags = m.find_tags(cls, path) or []
@@ -8246,18 +8247,10 @@ class MagnitudeEditorDialog(QDialog):
 
             def name_of(ident):
                 return hp._tag_name_by_id(m, ident)
-            base = tags[0][1]
-            rows = weapon_rate.firing_rows(m, self.game, base, name_of)
-            if not rows or not rows[0]['rates']:
+            rows = weapon_rate.firing_rows(m, self.game, tags[0][1], name_of)
+            if not rows or not rows[0]['rates'] or not rows[0]['weapon']:
                 return None
-            rate = weapon_rate.zero_fills(m, self.game, base, name_of).get(rows[0]['rates'][0])
-            if rate is None and rows[0]['row'] in {
-                    r for r, _e in weapon_rate.shared_rows(
-                        m, self.game, [b for _n, b in tags], name_of)}:
-                # shared with a weapon of another rate: the patch gives the row its own
-                # patterns and steps it from its own weapon
-                rate = weapon_rate.own_rate(m, self.game, rows[0]['weapon'])[0]
-            return rate
+            return weapon_rate.own_rate(m, self.game, rows[0]['weapon'])[0]
         except Exception:
             return None
 
@@ -13034,8 +13027,9 @@ class MagnitudeEditorDialog(QDialog):
                 # was typed)
                 'min': t.get('min'), 'max': t.get('max'),
                 'zero_is': t.get('zero_is'),
-                # an enemy's Rate Of Fire: a stored 0 is read as the weapon's own rate
-                # (weapon_rate.zero_fills, worked out on the map at patch time)
+                # an enemy's Rate Of Fire: the row is a Volume of Fire step, worked out on
+                # the map at patch time from the weapon each firing row names
+                # (halo_patch._volume_of_fire)
                 'zero_from': t.get('zero_from'),
                 # a floor that is a share of the value found (enemy Rate Of Fire: a
                 # shrinking step must not land on 0, the held trigger)

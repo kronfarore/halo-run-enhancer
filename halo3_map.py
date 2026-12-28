@@ -679,8 +679,7 @@ class Halo3Map:
                 off = base + fld['offset']
                 old = hm.raw_to_display(ftype, struct.unpack_from(fmt, self.data, off)[0])
                 if zero_is is not None and not old:
-                    # a number, or a mapping by field offset; see HaloMap.apply_field
-                    old = (zero_is.get(off) or old) if isinstance(zero_is, dict) else zero_is
+                    old = zero_is
                 # operate in the MEANING the magnitude is expressed in, then map back
                 # (see HaloMap.apply_field); defaults are the identity
                 meaning = hm.OP_FUNCS[op](scale * old + offset, value)

@@ -2114,13 +2114,13 @@ def _weap_base(m, name):
 
 
 def _own_firing_patterns(m, game, rows):
-    """Give each firing row of `rows` ([(row offset, [pattern element offsets])], from
-    weapon_rate.shared_rows) its OWN copy of its Firing Patterns block, so that a held 0
-    it shared with a weapon of another rate can be stepped from its own. Halo 2 grows the
-    row's block at the end of the image (Halo2Map.grow_blocks, one region for all); from
-    Halo 3 on the copies come from _h3_reserve in ONE request -- refused, nothing is
-    written, the rows keep the shared block and their held trigger, and the result says
-    so. Returns a result-row fragment, or None when there is nothing to do."""
+    """Give each firing row of `rows` ([(row offset, [pattern element offsets])]: the rows
+    weapon_rate.volume_plan marks 'split') its OWN copy of its Firing Patterns block, so
+    that a row sharing its elements with a weapon that needs another result can be written
+    by itself. Halo 2 grows the row's block at the end of the image (Halo2Map.grow_blocks,
+    one region for all); from Halo 3 on the copies come from _h3_reserve in ONE request --
+    refused, nothing is written, the rows keep the shared block as it is, and the result
+    says so. Returns a result-row fragment, or None when there is nothing to do."""
     if not rows:
         return None
     import weapon_rate
@@ -2139,16 +2139,187 @@ def _own_firing_patterns(m, game, rows):
             for (row, _e), head in zip(rows, heads):
                 m.data[row + p_off:row + p_off + 8] = head
             return {'ok': False, 'reason': 'the shared firing patterns could not be copied (%s: %s): '
-                    'those weapons keep the held trigger' % (type(ex).__name__, ex)}
+                    'those rows stay as they are' % (type(ex).__name__, ex)}
         return {'ok': True, 'old': 'shared', 'new': done}
     got = _h3_reserve(m, [len(b) for b in blobs])
     if not got:
         return {'ok': False, 'reason': 'no free space in the map for %d firing row(s) to get their '
-                'own patterns: those weapons keep the held trigger' % len(rows)}
+                'own patterns: those rows stay as they are' % len(rows)}
     for (row, elems), blob, at in zip(rows, blobs, got):
         m.data[at:at + len(blob)] = blob
         struct.pack_into('<iI', m.data, row + p_off, len(elems), m.off2data(at))
     return {'ok': True, 'old': 'shared', 'new': done}
+
+
+def _tick_heat_reader(m, game, registry):
+    """`weapon path -> heat added each tick its barrel fires`, for weapon_rate.heat_of, where a
+    game has weapons that heat by an object function and not by the per-round field (Reach's
+    Plasma Repeater: function_outputs); None for the other games."""
+    g = str(game).strip()
+    if g not in FUNCTION_GAMES or not hasattr(m, 'resolve_stringid'):
+        return None
+    plug = registry.get('weap') if registry is not None else None
+    if plug is None:
+        return None
+
+    def read(weapon):
+        try:
+            rows = function_outputs(m, g, 'weap', weapon, plug, 'heat_generated_per_round')
+        except Exception:
+            return None
+        return max((hi for _leaf, _lo, hi, _off in rows), default=0.0) or None
+    return read
+
+
+#: the field names a Volume of Fire step reports under
+VOLUME_RATE_FIELD = 'Rate Of Fire'
+VOLUME_BURST_FIELD = 'Burst Duration (in place of the rate)'
+
+
+def _volume_of_fire(m, game, target_difficulty, registry, cls, path, oper, val,
+                    cmin=None, cmax=None, floor_share=None):
+    """An enemy's Rate Of Fire row under a card step: VOLUME OF FIRE (the user, 2026-12-28:
+    where the rate is capped the burst gets longer instead, limited by "two bursts and then
+    overheating", from "the live overheat time if the heat of the weapon was changed").
+
+    The step is worked out per firing row by weapon_rate.volume_plan, from the map as it
+    stands now -- this runs after every other card op, so the run's weapon cards, its burst
+    cards and its difficulty dials are in it: the rate goes up as far as a trigger does (a
+    number is never written above the ceiling), what is left over multiplies Burst Duration
+    of the same pattern element, and a weapon with heat lets its burst grow only as far as
+    two bursts in a row from cold do not overheat it. A held trigger below the ceiling is
+    given the weapon's real rate and stepped; at or above it, it stays held and the burst
+    takes the whole step; a charge or melee weapon's row is not touched.
+
+    Rows that hold the same pattern elements but need different results (the map builder
+    stores identical blocks once) get their own copy of the block first; refused, they
+    stay as they are and a failed row says so. Result rows, one or two a tag: the rate, and
+    the burst where it took part of the step."""
+    import weapon_rate
+    g = str(game).strip()
+    L = weapon_rate.LAYOUT.get(g)
+    tags = m.find_tags(cls, path)
+    if not tags or L is None:
+        return [{'tag': f"{cls} {path}", 'field': VOLUME_RATE_FIELD, 'ok': False,
+                 'reason': 'not present in this map'}]
+
+    def _name_of(ident):
+        return _tag_name_by_id(m, ident)
+
+    def _step(ref):
+        want = hm.OP_FUNCS[oper](ref, val)
+        if cmin is not None:
+            want = max(want, float(cmin))
+        if cmax is not None:
+            want = min(want, float(cmax))
+        if floor_share is not None and ref > 0:
+            want = max(want, float(floor_share) * ref)
+        return want
+
+    rows, (k_rate, _k_pause) = weapon_rate.volume_plan(
+        m, g, _name_of, _step, target_difficulty, _tick_heat_reader(m, g, registry))
+    bases = {b for _t, b in tags}
+    # the card's own rows: the first set of firing rows (Halo 4's set for extreme range is no
+    # card's; where it shares a block with one that is, the plan above speaks for both)
+    mine = [r for r in rows if r['base'] in bases and r['set'] == 0]
+    out = []
+    # ---- rows that share their elements with a row that needs another result
+    split = [r for r in mine if r['split'] and r['changes']]
+    refused = set()
+    if split and L['tag'] != 'actv':
+        note = _own_firing_patterns(m, g, [(r['row'], [e['at'] for e in r['elements']])
+                                           for r in split])
+        if note:
+            out.append({'tag': f"{cls} {path}", 'field': VOLUME_RATE_FIELD + ' (own patterns)',
+                        **note})
+        if note and note.get('ok'):
+            p_off, p_es = L['patterns']
+            for r in split:
+                for e, at in zip(r['elements'], m.follow_all(r['row'], [p_off], [p_es], 'all')):
+                    shift = at - e['at']
+                    e['at'] = at
+                    e['burst_at'] = (e['burst_at'][0] + shift, e['burst_at'][1] + shift)
+        else:
+            refused = {id(r) for r in split}
+    # ---- write, each field once
+    written = set()
+    per_tag = {}
+    for r in mine:
+        st = per_tag.setdefault(r['base'], {'rate': None, 'n_rate': 0, 'burst': None, 'n_burst': 0,
+                                            'limited': 0, 'left': 0, 'norate': 0, 'rows': 0,
+                                            'refused': 0, 'weapon': None})
+        st['rows'] += 1
+        if id(r) in refused:
+            st['refused'] += 1
+            continue
+        if not r['own'] and any(e['number'] == 0 for e in r['elements']):
+            st['norate'] += 1
+        for e in r['elements']:
+            if e['limited']:
+                st['limited'] += 1
+                st['weapon'] = st['weapon'] or r['weapon']
+            if not e['changes'] or e['at'] in written:
+                continue
+            written.add(e['at'])
+            if e['new'] is not None and abs(e['new'] - e['number']) > 1e-9:
+                struct.pack_into('<f', m.data, e['at'], float(e['new']))
+                st['n_rate'] += 1
+                if st['rate'] is None:
+                    # a held trigger is shown as what it fires: the value the step worked on
+                    st['rate'] = (e['number'] if e['number'] > 0 else r['own'], float(e['new']))
+            if abs(e['scale'] - 1.0) > 1e-9:
+                lo, hi = e['burst']
+                struct.pack_into('<f', m.data, e['burst_at'][0], float(lo * e['scale']))
+                struct.pack_into('<f', m.data, e['burst_at'][1], float(hi * e['scale']))
+                st['n_burst'] += 1
+                if st['burst'] is None:
+                    st['burst'] = (hi, float(hi * e['scale']), e['limited'])
+            elif e['factor'] > 1.0 + 1e-9 and not e['limited']:
+                st['left'] += 1             # a burst of no length: nothing to lengthen
+    # ---- one or two rows a tag, in the order the tags were found
+    actv = L['tag'] == 'actv'
+    for tpath, tbase in tags:
+        ref = f"{cls} {tpath}"
+        st = per_tag.get(tbase)
+        if st is None:
+            has = actv or any(m.follow_all(tbase, [off], [es], 'all') for off, es in L['rows'][:1])
+            out.append({'tag': ref, 'field': VOLUME_RATE_FIELD, 'ok': True, 'skip': True,
+                        'reason': 'no weapon of its firing rows is on this level' if has
+                        else 'inherits from base'})
+            continue
+        if st.get('done'):
+            out.append({'tag': ref, 'field': VOLUME_RATE_FIELD, 'ok': True, 'skip': True,
+                        'reason': 'shares this data with a variant already patched'})
+            continue
+        st['done'] = True
+        if st['rate'] is not None:
+            row = {'tag': ref, 'field': VOLUME_RATE_FIELD, 'ok': True,
+                   'old': st['rate'][0], 'new': st['rate'][1]}
+            if st['n_rate'] > 1:
+                row['elements'] = st['n_rate']
+            out.append(row)
+        if st['burst'] is not None:
+            row = {'tag': ref, 'field': VOLUME_BURST_FIELD, 'ok': True,
+                   'old': st['burst'][0], 'new': st['burst'][1]}
+            if st['n_burst'] > 1:
+                row['elements'] = st['n_burst']
+            if st['burst'][2]:
+                row['clamped'] = True
+                row['reason'] = 'two bursts in a row must not overheat the weapon'
+            out.append(row)
+        if st['rate'] is None and st['burst'] is None:
+            if st['refused'] == st['rows']:
+                why = 'its firing rows could not get their own patterns (see the row above)'
+            elif st['limited']:
+                why = ('the trigger is at its fastest and a longer burst would overheat the %s '
+                       'within two bursts' % str(st['weapon'] or 'weapon').rsplit(chr(92), 1)[-1])
+            elif st['norate'] == st['rows']:
+                why = 'a held trigger of a charge or melee weapon: no rate to step'
+            else:
+                why = 'nothing to step on its firing rows'
+            out.append({'tag': ref, 'field': VOLUME_RATE_FIELD, 'ok': True, 'skip': True,
+                        'reason': why})
+    return out
 
 
 def _scnr_base(m):
@@ -12458,34 +12629,12 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         cmax = op.get('max')
         zero_is = op.get('zero_is')
         if op.get('zero_from') == 'weapon':
-            # An enemy's Rate Of Fire: a stored 0 is the held trigger -- the WEAPON's own
-            # rate, a different number on every firing row -- so a multiplying step did
-            # nothing on it. Each such field is read as the rate it stands for
-            # (weapon_rate.zero_table, by field offset); a charge or melee weapon's 0, a
-            # row whose weapon is not in the map and a field whose rows name weapons of
-            # different rates stay 0 -- and so does the 0 of a weapon that fires 15
-            # rounds a second or more held (SMG, SAW, a beam): a trigger is pulled about
-            # 15 times a second at most, so a number there could only slow it
-            # (weapon_rate.fill_rate). Read from the map as it stands NOW: an Armed
-            # pass's own rows are in it.
-            import weapon_rate
-
-            def _name_of(ident):
-                return _tag_name_by_id(m, ident)
-            # ...and a field that weapons of DIFFERENT rates share can be read as no one
-            # rate: the map builder stores identical Firing Patterns blocks once, so the
-            # Assault Rifle's row and the SAW's hold the same zeros. Every such row of this
-            # card's tags whose weapon has a rate to step from gets its own copy of the
-            # block first, then each is read from its own weapon (the user, 2026-12-28).
-            _bases = [tb for part in path.split(' & ')
-                      for _tn, tb in m.find_tags(cls, part.strip())]
-            _note = _own_firing_patterns(
-                m, game, weapon_rate.shared_rows(m, game, _bases, _name_of))
-            if _note:
-                results.append({**base, 'field': field + ' (own patterns)',
-                                'effect': item['name'], **_note})
-            zero_is = weapon_rate.zero_table(m, game, _name_of) or None
-        for r in name_enum_results(
+            # An enemy's Rate Of Fire: not one field write but a step on rate x burst
+            # length, worked out per firing row from the weapon it names (_volume_of_fire).
+            rows_ = _volume_of_fire(m, game, target_difficulty, registry, cls, path, oper, val,
+                                    cmin=cmin, cmax=cmax, floor_share=op.get('floor_share'))
+        else:
+            rows_ = name_enum_results(
                 m.apply_field(cls, path, field, oper, val, plugin,
                               block=op.get('block'), index=op.get('index', 0) or 0,
                               nth=op.get('nth', 0) or 0,
@@ -12495,7 +12644,8 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                               zero_is=zero_is,
                               floor_share=None if op.get('floor_share') is None
                               else float(op['floor_share'])),
-                plugin.find(field, op.get('block'), op.get('nth', 0) or 0)):
+                plugin.find(field, op.get('block'), op.get('nth', 0) or 0))
+        for r in rows_:
             r['effect'] = item['name']
             if op.get('redirected_from'):
                 # say where the write actually landed; a Starting Shield card

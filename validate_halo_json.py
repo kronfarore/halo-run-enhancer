@@ -468,10 +468,11 @@ def check_games():
             # Firing Patterns element from Halo 2 on -- is trigger pulls a second, and a
             # stored 0 is the HELD trigger: the weapon's own rate (seen in game, U5 tests).
             # A multiplying step writes nothing on it, so such a row says `"zero_from":
-            # "weapon"`: the patcher reads each 0 as the rate of the row's weapon
-            # (weapon_rate.zero_fills). No fixed `zero_is` beside it: three rows carried
-            # 1.0 and slowed the Reach Elite's Assault Rifle to an eighth. And the key
-            # belongs nowhere else.
+            # "weapon"`: the patcher works the step out from the row's weapon -- Volume
+            # of Fire, the rate as far as a trigger goes and the rest on the burst
+            # (halo_patch._volume_of_fire, weapon_rate.volume_plan). No fixed `zero_is`
+            # beside it: three rows carried 1.0 and slowed the Reach Elite's Assault
+            # Rifle to an eighth. And the key belongs nowhere else.
             fields = t.get('field')
             fields = set(fields.values()) if isinstance(fields, dict) else {fields}
             enemy_rate = 'Rate Of Fire' in fields and t.get('block') in (
@@ -2068,17 +2069,37 @@ def check_resolution():
                                 if _seeded:     # the patcher grows the block first:
                                     moved[fk] = True    # an ancestor's values arrive
                                 continue
-                            fills = None
+                            if t.get('zero_from') == 'weapon':
+                                # an enemy's Rate Of Fire is a Volume of Fire step (rule 24):
+                                # the rate or, where the trigger is at its fastest, the burst.
+                                # Read as apply_run works it out, on any difficulty.
+                                import weapon_rate
+                                _lo, _hi, _fs = _num(t.get('min')), _num(t.get('max')), \
+                                    _num(t.get('floor_share'))
+
+                                def _step(ref, _z=zop, _lo=_lo, _hi=_hi, _fs=_fs):
+                                    want = hm.OP_FUNCS[_z[0]](ref, _z[1])
+                                    if _lo is not None:
+                                        want = max(want, _lo)
+                                    if _hi is not None:
+                                        want = min(want, _hi)
+                                    if _fs is not None and ref > 0:
+                                        want = max(want, _fs * ref)
+                                    return want
+                                if weapon_rate.volume_moves(
+                                        m, game, b, lambda i: hp._tag_name_by_id(m, i), _step):
+                                    moved[fk] = True
+                                    break
+                                seen = stock.setdefault(fk, [])
+                                for leaf in leaves[:3]:
+                                    old = hm.raw_to_display(f2['type'], struct.unpack_from(
+                                        fmt, m.data, leaf + f2['offset'])[0])
+                                    if len(seen) < 3 and old not in seen:
+                                        seen.append(old)
+                                continue
                             for leaf in leaves:
                                 old = hm.raw_to_display(f2['type'], struct.unpack_from(
                                     fmt, m.data, leaf + f2['offset'])[0])
-                                if t.get('zero_from') == 'weapon' and not old:
-                                    # the held trigger, as apply_run reads it (rule 24)
-                                    if fills is None:
-                                        import weapon_rate
-                                        fills = weapon_rate.zero_fills(
-                                            m, game, b, lambda i: hp._tag_name_by_id(m, i))
-                                    old = fills.get(leaf + f2['offset']) or old
                                 if moves(old, zop, t, f2['type']):
                                     moved[fk] = True
                                     break
