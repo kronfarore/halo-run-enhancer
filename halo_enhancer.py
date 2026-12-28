@@ -11484,21 +11484,68 @@ class MagnitudeEditorDialog(QDialog):
                     up_base in known or db.resolve_weapon(up_base) in known):
                 fielded.add(up)
 
+        ups = weapon_upgrades()
+        # {the upgrade's path: its base's path}, for the placer: where a LEVEL does not
+        # carry the upgrade, the base is placed (halo_patch._spawn_fallbacks)
+        fallback = {}
+
+        def core_of(w):
+            return w[5:] if str(w).startswith('Dual ') else w
+
+        def family(w):
+            """The base weapon a held name stands for: 'Dual ' off, an upgrade -> its
+            base, then the name the weapon's cards carry."""
+            c = core_of(w)
+            return db.resolve_weapon(ups.get(c, c))
+
+        def path_of(name):
+            tag = db.weap_tag_for(name, self.game)
+            if not tag or ' ' not in tag:
+                return None
+            # A tag may join several variants with '&' so one card patches them
+            # all; a placement is ONE object, so take the first.
+            return tag.split(' ', 1)[1].split('&')[0].strip() or None
+
+        def here(name):
+            return not fielded or name in fielded
+
         def paths(names):
-            out, seen = [], set()
-            for w in (names or []):
-                if db.is_equipment(w):
-                    continue                    # abilities have their own marker path
-                base = w[5:] if str(w).startswith('Dual ') else w
-                if fielded and w not in fielded and base not in fielded:
-                    continue
-                tag = db.weap_tag_for(w, self.game)
-                if not tag or ' ' not in tag:
-                    continue
-                # A tag may join several variants with '&' so one card patches them
-                # all; a placement is ONE object, so take the first.
-                pth = tag.split(' ', 1)[1].split('&')[0].strip()
-                if pth and pth not in seen:
+            """AN UPGRADED WEAPON TAKES ITS BASE'S PLACE (review R2b, W3; the user,
+            2026-12-28: "place the Upgraded Weapon. Treat Upgraded Weapons as full
+            replacements IF they exist in a game."). The held names are walked FAMILY by
+            family -- a base, its upgrade and their Duals are one -- and each family is
+            placed once: as the upgrade the player drafted where this game has it,
+            else as the base. Until then this route placed the raw held names: with
+            "place every selected weapon" on, the base AND its upgrade; with it off,
+            the first held weapon, which is the base -- while the profile route has
+            always handed over the upgrade (_upgraded). Where only the LEVEL lacks the
+            upgrade (Halo 2's Sentinel Eliminator Beam is in two of thirteen), the
+            placer puts the base there and says so (`fallback`)."""
+            names = [w for w in (names or []) if w and not db.is_equipment(w)]
+            cores = {core_of(w) for w in names}
+            out, seen, done = [], set(), set()
+            for w in names:
+                fam = family(w)
+                if fam in done:
+                    continue                # its base, its upgrade or its Dual stands there
+                up = next((u for u, b in ups.items()
+                           if u in cores and db.resolve_weapon(b) == fam
+                           and upgrade_allowed_here(self.game, u) and here(u)), None)
+                # the family's base, by the name the player holds, else the one the
+                # upgrade names (an upgrade held alone, or carried into a game without it)
+                base = next((c for c in (core_of(n) for n in names)
+                             if c not in ups and db.resolve_weapon(c) == fam), None)
+                if base is None:
+                    base = ups.get(core_of(w), core_of(w))
+                base_pth = path_of(base) if here(base) else None
+                pth = path_of(up) if up else None
+                if pth and base_pth and base_pth != pth:
+                    fallback[pth] = base_pth
+                pth = pth or base_pth
+                if not pth:
+                    continue                # a weapon this game does not field
+                done.add(fam)
+                if pth not in seen:
                     seen.add(pth)
                     out.append(pth)
                     if first_only:
@@ -11516,10 +11563,15 @@ class MagnitudeEditorDialog(QDialog):
             return None
         # ODST weapons drop where its starting equipment does, mid-mission insertion
         # points included when that option is on (the placer reads it as all_insertions).
-        return {'groups': groups,
+        spec = {'groups': groups,
                 'radius': float(CONFIG.get('reach_placement_radius', 0.25)),
                 'all_insertions': (self.game == 'Halo 3: ODST'
                                    and bool(CONFIG.get('odst_equipment_all_insertions')))}
+        placed = {p for g in groups for p in g}
+        fallback = {u: b for u, b in fallback.items() if u in placed}
+        if fallback:
+            spec['fallback'] = fallback
+        return spec
 
     def _spawn_grenades_spec(self):
         """{'groups': [[Grenades block index, ...] per player]} for the drafted grenade

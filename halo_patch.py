@@ -7421,6 +7421,56 @@ def _apply_spawn_weapons_h2(m, game, spec, registry=None):
                                 radius=0.25 if radius is None else max(0.0, float(radius)))
 
 
+def _weap_in_map(m, path):
+    """Does this map carry the weap tag `path` (case and slash folded)?"""
+    want = str(path).replace('/', chr(92)).lower()
+    tags = getattr(m, 'tags', None) or ()
+    if isinstance(tags, dict):                           # Halo 1: {(class, name): base}
+        return any(c == 'weap' and str(n).replace('/', chr(92)).lower() == want
+                   for c, n in tags)
+    return any(t.get('class') == 'weap'
+               and str(t.get('name') or '').replace('/', chr(92)).lower() == want
+               for t in tags)
+
+
+def _spawn_fallbacks(m, game, spec):
+    """(spec, rows): `spec` with every placed weapon this MAP does not carry replaced by
+    the one its `fallback` names, and a skip row for each that gave way.
+
+    The enhancer places an UPGRADED weapon in its base's place (review R2b, W3; the user,
+    2026-12-28: "Treat Upgraded Weapons as full replacements IF they exist in a game"),
+    and it knows the game, not the level: Halo 2's Sentinel Eliminator Beam is a Halo 2
+    weapon, and its tag is in two of the thirteen maps. Placing only the upgrade would
+    leave the player with nothing on the other eleven ("not in this map"), so the spec
+    names the base beside it -- `fallback`: {upgrade path: base path} -- and the level
+    decides. Every copy of the upgrade in a group gives way together."""
+    fb = {str(k).replace('/', chr(92)).lower(): v
+          for k, v in ((spec or {}).get('fallback') or {}).items() if k and v}
+    if not fb:
+        return spec, []
+    have, rows, groups = {}, [], []
+    for g in spec.get('groups') or []:
+        ng = []
+        for t in g or []:
+            key = str(t).replace('/', chr(92)).lower() if t else None
+            alt = fb.get(key)
+            if alt:
+                if key not in have:
+                    have[key] = _weap_in_map(m, t)
+                    if not have[key]:
+                        rows.append({'effect': 'spawned weapons',
+                                     'field': str(t).rsplit(chr(92), 1)[-1],
+                                     'ok': True, 'skip': True,
+                                     'reason': 'not in this map -- its base weapon, %s, is '
+                                               'placed instead'
+                                               % str(alt).rsplit(chr(92), 1)[-1]})
+                if not have[key]:
+                    t = alt
+            ng.append(t)
+        groups.append(ng)
+    return {**spec, 'groups': groups, 'fallback': None}, rows
+
+
 def _apply_spawn_weapons(m, game, spec, registry=None):
     """Reach: hand a player their weapons by PLACING them at the marker.
 
@@ -7447,9 +7497,15 @@ def _apply_spawn_weapons(m, game, spec, registry=None):
     Profile path does: these weapons are the run's starting weapons, so a Magazine
     card already applied this run has to reach them too. Reading the tag rather than
     copying the template's counts is what makes that work -- the ops run before this.
+
+    An UPGRADED weapon the level does not carry gives way to its base first
+    (_spawn_fallbacks), in every game.
     """
     out = []
     game = str(game).strip()
+    if (spec or {}).get('fallback'):
+        spec, gave_way = _spawn_fallbacks(m, game, spec)
+        return gave_way + _apply_spawn_weapons(m, game, spec, registry)
     if game in ('Halo 3', 'Halo 3: ODST'):
         # ODST's weapon placement is Halo 3's element (0xA8, same flags, same rounds
         # offsets -- checked against both kits' layouts 2026-11-26).
