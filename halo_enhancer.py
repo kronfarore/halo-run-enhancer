@@ -953,6 +953,15 @@ def _backup_before_import(path):
     return dest
 
 
+# Settings first saved by v0.7.2, the version that made placing the starting weapons the
+# default. A save writes every key it knows, so a file that holds one of these was written
+# with placement ON by default, and an 'off' in it is somebody's choice.
+SPAWN_DEFAULT_ON_KEYS = ('weapon_ports_balance', 'weapon_ports_balance_anims',
+                         'difficulty_scaling_pct')
+SPAWN_KEY_GAMES = {'h1': 'Halo 1', 'h2': 'Halo 2', 'h3': 'Halo 3', 'odst': 'Halo 3: ODST',
+                   'reach': 'Halo Reach', 'h4': 'Halo 4'}
+
+
 def import_old_install(info, do_settings=True, do_presets=True):
     """Copy what inspect_old_install found into this version and load it live.
 
@@ -986,13 +995,17 @@ def import_old_install(info, do_settings=True, do_presets=True):
         if rep['settings_error'] is None:
             merged = {k: CONFIG.get(k) for k in SETTINGS_KEYS}
             imported = [k for k in SETTINGS_KEYS if k in old]
-            # Placing the starting weapons became the default in every game (2026-10-31);
-            # settings.json carries no version, so an 'off' from an older file is most
-            # likely the old default, not a choice -- the same rule RunState.from_dict
-            # applies to run files saved before spawn_options_v2. Kept at this version's.
+            # Placing the starting weapons became the default with v0.7.2 (2026-10-31, ODST
+            # apart): an 'off' in a file from BEFORE that is most likely the old default,
+            # not a choice -- the same rule RunState.from_dict applies to run files saved
+            # before spawn_options_v2. Kept at this version's. A later file's 'off' is a
+            # choice (or ODST's own default) and is imported like any other value; it was
+            # dropped too, with a message untrue for ODST (review R2b, I2).
+            before_v072 = not any(k in old for k in SPAWN_DEFAULT_ON_KEYS)
             rep['settings_spawn_default'] = [
-                k for k in imported
-                if k.endswith(('_spawn_starting_weapons', '_spawn_all_weapons')) and old[k] is False]
+                k for k in imported if before_v072 and CONFIG.get(k)
+                and k.endswith(('_spawn_starting_weapons', '_spawn_all_weapons'))
+                and old[k] is False]
             imported = [k for k in imported if k not in rep['settings_spawn_default']]
             # a folder set here is not blanked by a file that never set it (docstring)
             rep['settings_folders_kept'] = [
@@ -7481,9 +7494,11 @@ class StartDialog(QDialog):
                     lines.append("   %d setting(s) the older file did not have keep this "
                                  "version's value." % len(rep['settings_kept']))
                 if rep.get('settings_spawn_default'):
-                    lines.append("   Starting-weapon placement was off in the older file (the old "
-                                 "default); it stays on here. Switch it off in Options if you "
-                                 "want it off.")
+                    games = [n for p, n in SPAWN_KEY_GAMES.items()
+                             if any(k.startswith(p + '_') for k in rep['settings_spawn_default'])]
+                    lines.append("   Starting-weapon placement was off in the older file (the "
+                                 "default before v0.7.2); it stays on here for %s. Switch it "
+                                 "off in Options if you want it off." % ", ".join(games))
                 if rep.get('settings_folders_kept'):
                     lines.append("   Kept as set here (the older install had none): "
                                  + ", ".join("%s = %s" % (k, CONFIG.get(k))
