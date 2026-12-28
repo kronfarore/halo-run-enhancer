@@ -711,7 +711,11 @@ class HaloMap:
                     # before the mapping below so the reported `old` is the value the
                     # operator actually worked on, not the stored 0.
                     if zero_is is not None and not old:
-                        old = zero_is
+                        # a number stands for every stored 0; a MAPPING names the fields
+                        # it speaks for by their offset in the map and leaves the others
+                        # at 0 (weapon_rate.zero_fills: an enemy's held trigger is its
+                        # weapon's own rate, and a charge weapon's stays held)
+                        old = (zero_is.get(off) or old) if isinstance(zero_is, dict) else zero_is
                     # operate in display units (deg for angles), in the MEANING the
                     # magnitude is expressed in, then map back (see the docstring)
                     meaning = OP_FUNCS[op](scale * old + offset, value)

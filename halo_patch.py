@@ -12691,6 +12691,18 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
             # fields at once, which makes overshoot easier to reach by accident.
             cmin = op.get('min')
             cmax = op.get('max')
+            zero_is = op.get('zero_is')
+            if op.get('zero_from') == 'weapon':
+                # An enemy's Rate Of Fire: a stored 0 is the held trigger -- the WEAPON's own
+                # rate, a different number on every firing row -- so a multiplying step did
+                # nothing on it. Each such field is read as the rate it stands for
+                # (weapon_rate.zero_table, by field offset); a charge or melee weapon's 0, a
+                # beam's, a row whose weapon is not in the map and a field whose rows name
+                # weapons of different rates stay 0. Read from the map as it stands NOW: an
+                # Armed pass's own rows are in it.
+                import weapon_rate
+                zero_is = weapon_rate.zero_table(
+                    m, game, lambda ident: _tag_name_by_id(m, ident)) or None
             for r in name_enum_results(
                     m.apply_field(cls, path, field, oper, val, plugin,
                                   block=op.get('block'), index=op.get('index', 0) or 0,
@@ -12698,7 +12710,7 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                                   scale=scale, offset=offset,
                                   clamp_min=None if cmin is None else float(cmin),
                                   clamp_max=None if cmax is None else float(cmax),
-                                  zero_is=op.get('zero_is'),
+                                  zero_is=zero_is,
                                   floor_share=None if op.get('floor_share') is None
                                   else float(op['floor_share'])),
                     plugin.find(field, op.get('block'), op.get('nth', 0) or 0)):

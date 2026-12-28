@@ -8048,8 +8048,32 @@ class MagnitudeEditorDialog(QDialog):
                              target.get('index', 0) or 0, nth=target.get('nth', 0) or 0)
         if v is None:
             return self._why_unreadable(m, cls, path, field, plugin, target)
+        if target.get('zero_from') == 'weapon' and not v:
+            # an enemy's held trigger: shown as the rate the patch steps it from
+            v = self._held_rate(m, cls, path) or v
         v = self._shown_value(target, v)        # stored -> the units shown/typed
         return f"{round(v, 4)}" if isinstance(v, float) else str(v)
+
+    def _held_rate(self, m, cls, path):
+        """What a stored 0 in the FIRST Rate Of Fire field of the first matching tag stands
+        for -- the field _vanilla_str shows -- or None: the weapon's own rate where it has
+        one (weapon_rate.zero_fills, the reading apply_run uses for a `zero_from` row)."""
+        try:
+            import weapon_rate
+            tags = m.find_tags(cls, path) or []
+            if not tags:
+                return None
+            hp = self._hp
+
+            def name_of(ident):
+                return hp._tag_name_by_id(m, ident)
+            base = tags[0][1]
+            rows = weapon_rate.firing_rows(m, self.game, base, name_of)
+            if not rows or not rows[0]['rates']:
+                return None
+            return weapon_rate.zero_fills(m, self.game, base, name_of).get(rows[0]['rates'][0])
+        except Exception:
+            return None
 
     @staticmethod
     def _is_default_step(t, txt):
@@ -12680,6 +12704,9 @@ class MagnitudeEditorDialog(QDialog):
                 # was typed)
                 'min': t.get('min'), 'max': t.get('max'),
                 'zero_is': t.get('zero_is'),
+                # an enemy's Rate Of Fire: a stored 0 is read as the weapon's own rate
+                # (weapon_rate.zero_fills, worked out on the map at patch time)
+                'zero_from': t.get('zero_from'),
                 # a floor that is a share of the value found (enemy Rate Of Fire: a
                 # shrinking step must not land on 0, the held trigger)
                 'floor_share': t.get('floor_share'),
