@@ -31,6 +31,7 @@ Status words used below: **staged** (copy built, values read back), **live** (co
 | `burst` | Halo: Reach, Lone Wolf | mission start | Rate Of Fire on a burst weapon (four stations) | played 2026-12-23: answered; the user's map is back |
 | `camo2g` | Halo 2, Gravemind | mission start | B, seventh copy (the sixth with the Brute model flagged too and the second camo look made stronger) | played 2026-12-25: answered; the user's map is back |
 | `burst2` | Halo: Reach, Lone Wolf | mission start | Rate Of Fire in decimal numbers on the burst weapon (0.25, 1, 1.5, 2.5 pulls a second) | played 2026-12-25: answered; the user's map is back |
+| `beam` | Halo: Reach, Lone Wolf | mission start | a beam at half rate: the stock Focus Rifle under Rate Of Fire 0, 15, 30 and 7.5 | **live** since 2026-12-28, not played yet |
 
 Tests 8 and the Halo 3 copy were added on 2026-12-22 on the card session's request (commits 1e35a440 and 1c30c2db), tests A and B the same day (commit 4dfd6459).
 
@@ -919,9 +920,49 @@ Suggestion: the square root, which is "a bit slower" and grows with the burst si
 - **The floor above 0 is to be built now**, although no inverted Rate Of Fire card can be drafted yet (it is an enemy setting). The card session builds it.
 - **The test session is over;** the work in the enhancer can start. It is the card session's.
 
+## A beam at half rate (the card session's request, 2026-12-28)
+
+The session was reopened for one boot. The card session, with the user's words to it: "Beam: Let's stage a quick test for it with an enemy with the normal fire Rate and one with the halved fire Rate."
+
+**Why it is asked.** Since commit be930061 an Armed Grunt of Halo 3, ODST, Reach and Halo 4 fires a two-handed weapon at half the rate its firing row asks for, and a row at 0 (the held trigger) gets half the weapon's own rate. A beam's own rate is 30, one round a tick, so such a Grunt gets Rate Of Fire 15. Nobody has seen a beam pulled 15 times a second: does it still fire as a beam, does it stutter, does it lose its sound or its damage?
+
+**From data** (Lone Wolf's baseline). The level ships the Focus Rifle: weapon palette entry 9, carried by the Elite Officers of its later waves, so nothing has to be brought in.
+
+| What | Shipped |
+|---|---|
+| Focus Rifle, the weapon | trigger Behavior 0, `Rounds Per Second` 30 / 30, `Shots Per Fire` 0; `Heat Generated Per Round` 0.025 (40 rounds to the overheat), `Heat Loss Per Second` 0.35 |
+| its beam | one projectile a round at 4,000 wu a second; damage 3.0 a round |
+| `ai\generic`'s firing row for it | Rate Of Fire 0 on all four difficulty elements; a beam lasts 0.25 to 0.33 s, 0.7 to 1.0 s, 0.85 to 1.25 s and 0.5 to 0.66 s on the four, with 2.0 to 2.8 s between (1.0 to 1.4 s on the fourth) |
+
+So a stock enemy fires the beam for half a second to a second and then waits two to three.
+
+**Staged** (boot `beam`, Lone Wolf). The four stations of the burst copies, each colour on its spot, each Elite with the Focus Rifle and its own copy of `ai\generic`'s row:
+
+| Station | Rate Of Fire | What it is |
+|---|---|---|
+| white Ultra | 0 | the held trigger: the beam as enemies fire it |
+| gold General | 15 | the half rate as built |
+| red Officer | 30 | one pull a tick: is that the held trigger? |
+| blue Minor | 7.5 | a quarter |
+
+All four fire beams of 1 s with 2.5 s between, on every difficulty element, which is inside what ships and keeps the stock heat below the overheat (a held second makes 0.75 of it at most, the pause loses 0.875). The row's aim fields (burst origin and return, error) stay as shipped. The weapon is stock but for one number, the beam's damage, 3.0 to 0.5 a round: the player keeps the shipped shield (70; it does not refill for 7 s after a hit, so nothing comes back between beams) over a body that cannot run out, and counts the beams until the shield breaks.
+
+What is asked of each station: is the beam one steady line or does it flicker; is the sound steady, chopped or gone; how many beams until the shield breaks.
+
+| If | Then |
+|---|---|
+| gold takes twice white's count | a pull is one round on a beam too, and 15 is a true half |
+| gold takes white's count | the number does not thin a beam; the half rate does nothing on it |
+| red equals white in look, sound and count | 30 and above are the held trigger, so a rate card that steps a beam up changes nothing |
+| blue takes four times white's count | the rule holds down the scale |
+
+If the beam at 15 looks or sounds wrong, a half that needs no boot is at hand for the card session: the row's timing, twice the pause between two beams.
+
+**Where the copy holds its new rows.** The patcher's helper for new blocks was rewritten since the last boot (1a1f986b): it hands out the unused end of a data partition and nothing else. The four private rows lie in the last 1,344 bytes it may use of data partition 2 (ending 0x40 below the partition's end, a placement the patcher's notes call confirmed in game on Reach, level m10). The project's overlap check finds no block on live data in the copy. The played copies before held such rows inside partition 1, in zero runs the review later found to be live data. So this boot is also the first of the new placement for this rig: a level that does not load, or Elites that do not fire, would say something about that and not about beams.
+
 ## The answers, one line each
 
-Every boot is played and no test copy is live (2026-12-25). The user, the same day: "I assume we can start with the enhancer work now." What is to be built from these answers is the card session's work.
+One copy is live since 2026-12-28 and not played yet: `beam` (Lone Wolf), asked for by the card session; the section before this one says what it is to answer. Every other boot is played (2026-12-25). The user, the same day: "I assume we can start with the enhancer work now." What is to be built from these answers is the card session's work.
 
 1. **Recharge (Reach, seen):** the engine reads `Runtime Shield Recharge Velocity`, not `Shield Recharge Time`. The Recharge Time cards need a velocity row (1 / time) to do anything; body pair, delay and the other games not measured.
 2. **Rate Of Fire 0 (Reach, seen and counted):** no gain on one-shot-a-pull weapons; on a charging weapon it silences the enemy; on an automatic 0 fires the weapon's own rate with its ramp, and a number fires one shot a pull, capped neither by the weapon's Rounds Per Second nor by its Fire Recovery Time (5 pulls gave about 4 shots a second on weapons limited to 2). So 0 is slower than any number above the weapon's own rate, and it is not the top of the ladder.
@@ -939,6 +980,6 @@ B. **Assassins in Halo 2 (seen):** the order bit is the cloak, shimmer included,
 
 ## Restoring
 
-**No test copy is live.** Checked by hash on 2026-12-25 after the last restore: each of the eight test levels carries the map it had before its test. Seven equal their baselines (ONI: Sword Base, The Package, Lone Wolf, Quarantine Zone, The Covenant, Cortana, Gravemind; The Covenant's copy was never installed); Halo 4's Requiem is the user's own older build, as it was.
+**One test copy is live since 2026-12-28:** Lone Wolf (`beam`), identical to its staged file by hash; the map that was there is saved and equals its baseline. Every other level carries its own map (checked by hash on 2026-12-25 after the last restore: seven equal their baselines -- ONI: Sword Base, The Package, Lone Wolf, Quarantine Zone, The Covenant, Cortana, Gravemind; The Covenant's copy was never installed -- and Halo 4's Requiem is the user's own older build, as it was).
 
 `sprint_toolkit\u5_ingame_test.cmd restore` puts back every map that was live before its test (saved under `E:\HaloBackups\u5_ingame_tests\live_before`); `... status` says which copies are live. The saved maps of ONI: Sword Base, The Package, Lone Wolf, Quarantine Zone, Cortana and Gravemind were identical to their baselines when they were saved (hashes in the log); Halo 4's Requiem was not (an older build of the user's), and goes back as it was.

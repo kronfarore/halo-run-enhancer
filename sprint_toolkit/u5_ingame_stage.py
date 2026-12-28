@@ -2151,6 +2151,32 @@ B_APART = 13.0                          # between two stations (they fire within
 #:                          (rounds one after another, about 6 a volley) = it is taken as 0
 B2_N = ((R_ELITE, 1.0), (R_GENERAL, 1.5), (R_OFFICER, 2.5), (R_ULTRA, 0.25))
 B2_VOLLEY = (12.0, 12.0, 3.0, 3.0)
+#: Ninth copy (beam). The card session, 2026-12-28, with the user's words to it: 'Beam: Let's stage a
+#: quick test for it with an enemy with the normal fire Rate and one with the halved fire Rate.'
+#: Since be930061 an Armed Grunt of Halo 3 / ODST / Reach / Halo 4 fires a two-handed weapon at half
+#: the rate its firing row asks for, and a row at 0 gets half the weapon's own rate. A beam's own
+#: rate is 30, one round a tick: Reach's Focus Rifle (trigger Behavior 0, Rounds Per Second 30 / 30;
+#: ai\generic's row holds 0 on all four difficulty elements), so such a Grunt gets 15. Nobody has
+#: seen a beam pulled 15 times a second. Lone Wolf ships the weapon (weapon palette entry 9; its
+#: Elite Officers carry it in the later waves), so nothing is brought in. The four stations, each
+#: colour on its spot of the burst copies:
+#:     white Ultra    0     the held trigger: the beam as enemies fire it
+#:     gold General   15    the half rate as built
+#:     red Officer    30    one pull a tick: is that the held trigger?
+#:     blue Minor     7.5   a quarter
+#: Beams of 1 s with 2.5 s between, on every difficulty element: ai\generic ships 0.25 to 1.25 s
+#: over the four elements (0.7 to 1.0 s on the second) and 2.0 to 2.8 s between on three of them.
+#: That also keeps the stock heat below the overheat: a held second makes 0.75 of it at most (0.025
+#: a round), the pause loses 0.875. The row's aim fields (burst origin and return, error) stay as
+#: shipped. The weapon is stock but for the beam's damage, 3.0 -> 0.5 a round: the player keeps the
+#: shipped shield (70; stun 7 s, so nothing refills between beams) over a body that cannot run out,
+#: and counts the beams until the shield breaks: N for white, 2 N for gold if a pull is one round,
+#: N for red if 30 is the held trigger, 4 N for blue.
+R_FOCUS = _p(RW, 'rifle', 'focus_rifle', 'focus_rifle')
+R_FOCUS_BEAM = _p(RW, 'rifle', 'focus_rifle', 'projectiles', 'focus_rifle_beam')
+BM_N = ((R_ELITE, 7.5), (R_GENERAL, 15.0), (R_OFFICER, 30.0), (R_ULTRA, 0.0))
+BM_VOLLEY = (1.0, 1.0, 2.5, 2.5)
+BM_DAMAGE = 0.5
 
 
 def _burst_scripts(m, report):
@@ -2180,13 +2206,22 @@ def stage_burst2(check=False):
     return stage_burst(check, 'burst2', B2_N, B2_VOLLEY)
 
 
-def stage_burst(check=False, kind='burst', rates=None, volley=None):
+def stage_beam(check=False):
+    return stage_burst(check, 'beam', BM_N, BM_VOLLEY, weapon=R_FOCUS, as_burst=False, own_shield=True,
+                       damage=(R_FOCUS_BEAM, BM_DAMAGE))
+
+
+def stage_burst(check=False, kind='burst', rates=None, volley=None, weapon=None, as_burst=True, own_shield=False,
+                damage=None):
+    """The four-station rig. `weapon` is what the stations carry (the Needle Rifle); `as_burst` makes it
+    a burst weapon (the burst copies); `damage` = (damage effect, value) sets a round's damage;
+    `own_shield` leaves the player the shipped shield over a body that cannot run out (else: god shield)."""
     import math
     ew, RT = _reach_modules()
-    rates, volley = rates or A_N, volley or A_BURST
+    rates, volley, weapon = rates or A_N, volley or A_BURST, weapon or B_WEAPON
     src, dst, _live = paths(kind, R_GAME, A_LEVEL)
     if check:
-        return dst, check_burst(dst, rates)
+        return dst, check_burst(dst, rates, weapon, damage)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copyfile(src, dst)
@@ -2196,23 +2231,27 @@ def stage_burst(check=False, kind='burst', rates=None, volley=None):
     rep = F.rows
     BAR = 'Barrels'
     what = 'TEST burst: Needle Rifle, bursts of %d at %g rounds a second, %g s recovery' % (B_SHOTS, B_INSIDE, B_RECOVERY)
-    for f, v in (('Rounds Per Second', B_INSIDE), ('Rounds Per Second Max', B_INSIDE), ('Acceleration Time', 0.0),
-                 ('Rate Of Fire Acceleration Rate', 30.0), ('Deceleration Time', 0.0),
-                 ('Rate Of Fire Deceleration Rate', 30.0), ('Fire Recovery Time', B_RECOVERY)):
-        F.put('weap', B_WEAPON, f, BAR, value=v, note=what)
     wplug = F.reg.get('weap')
-    nb = tag(m, 'weap', B_WEAPON)
-    for f in ('Shots Per Fire', 'Shots Per Fire Max'):
+    nb = tag(m, 'weap', weapon)
+    for f, v in ((('Rounds Per Second', B_INSIDE), ('Rounds Per Second Max', B_INSIDE), ('Acceleration Time', 0.0),
+                  ('Rate Of Fire Acceleration Rate', 30.0), ('Deceleration Time', 0.0),
+                  ('Rate Of Fire Deceleration Rate', 30.0), ('Fire Recovery Time', B_RECOVERY)) if as_burst else ()):
+        F.put('weap', weapon, f, BAR, value=v, note=what)
+    for f in (('Shots Per Fire', 'Shots Per Fire Max') if as_burst else ()):
         fld = wplug.find(f, BAR, 0)
         for e in m.follow_all(nb, fld['block_offsets'], fld['block_sizes'], 'all'):
             was = _i16(m, e + fld['offset'])
             struct.pack_into('<h', m.data, e + fld['offset'], B_SHOTS)
-            rep.append({'tag': 'weap ' + _leaf(B_WEAPON), 'field': f, 'old': was, 'new': B_SHOTS, 'note': what})
+            rep.append({'tag': 'weap ' + _leaf(weapon), 'field': f, 'old': was, 'new': B_SHOTS, 'note': what})
+    if damage:
+        for f in W_DAMAGE_FIELDS:
+            F.put('jpt!', damage[0], f, value=damage[1],
+                  note="aid: a weak round, so that the player's own shield lasts a few volleys and they can be counted")
 
     # ---- the ranks: their rows, immortal, no promotion ----
     cplug = F.reg.get('char')
     for c, rof in rates:
-        _own_firing_rows(m, ew, c, (B_WEAPON,), rof, rep, burst=volley, keep=(c == R_ELITE))
+        _own_firing_rows(m, ew, c, (weapon,), rof, rep, burst=volley, keep=(c == R_ELITE))
         for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
             F.put('char', c, f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
     for c in (R_ELITE, R_OFFICER):
@@ -2220,10 +2259,10 @@ def stage_burst(check=False, kind='burst', rates=None, volley=None):
     fr = cplug.find('Maximum Firing Range', 'Weapons Properties', 0)
     for cpath, cb in m.find_tags('char', '*'):
         for e in m.follow_all(cb, fr['block_offsets'], fr['block_sizes'], 'all'):
-            if (hp._tag_name_by_id(m, m.u32(e + 0x10)) or '').lower() == B_WEAPON.lower():
+            if (hp._tag_name_by_id(m, m.u32(e + 0x10)) or '').lower() == weapon.lower():
                 was = _f32(m, e + fr['offset'])
                 struct.pack_into('<f', m.data, e + fr['offset'], W_RANGE)
-                rep.append({'tag': 'char ' + _leaf(cpath), 'field': 'Maximum Firing Range, ' + _leaf(B_WEAPON),
+                rep.append({'tag': 'char ' + _leaf(cpath), 'field': 'Maximum Firing Range, ' + _leaf(weapon),
                             'old': round(was, 2), 'new': W_RANGE, 'note': 'aid: a station fires only at close range'})
     script_idx = _burst_scripts(m, rep)
 
@@ -2274,7 +2313,7 @@ def stage_burst(check=False, kind='burst', rates=None, volley=None):
         sp = by_name['esc0_%02d' % (j + 1)]
         struct.pack_into('<fff', m.data, sp + 0x14, x, y, z)
         struct.pack_into('<fff', m.data, sp + 0x24, math.atan2(pstart[1] - y, pstart[0] - x), 0.0, 0.0)
-        struct.pack_into('<hhhh', m.data, sp + ew.SP_CHAR, cnames.index(c), wnames.index(B_WEAPON.lower()), -1, -1)
+        struct.pack_into('<hhhh', m.data, sp + ew.SP_CHAR, cnames.index(c), wnames.index(weapon.lower()), -1, -1)
         struct.pack_into('<h', m.data, sp + 0x3E, 0)
         struct.pack_into('<I', m.data, sp + ew.SP_VARIANT, 0)
         struct.pack_into('<I', m.data, sp + 0x5C, script_sid)
@@ -2282,11 +2321,21 @@ def stage_burst(check=False, kind='burst', rates=None, volley=None):
         stations.append('%s/esc0_%02d: %s, %g pulls a second, at (%.0f, %.0f, %.0f), %.0f wu from the start'
                         % (B_SQUAD, j + 1, _leaf(c), rof, x, y, z, math.dist((x, y), pstart[:2])))
 
-    # ---- the player: god shield ----
+    # ---- the player: god shield, or (own_shield) the shipped shield over a body that does not run out ----
     aid = ['emptied (placed whole by the scripts): %d squads' % len(emptied)]
     for leaf in RT.PLAYER_MODELS:
         for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
             for e in m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[:1]:
+                if own_shield:                       # as on the wolf copy
+                    sec = m.follow_all(tb, [HLMT_ROOT_SECTIONS[0]], [HLMT_ROOT_SECTIONS[1]], 'all')[0]
+                    body, share = _f32(m, e + RT.GOD[0][0]), _f32(m, sec + HLMT_SECTION_SHARE)
+                    struct.pack_into('<f', m.data, e + RT.GOD[0][0], body * W_BODY_FACTOR)
+                    struct.pack_into('<f', m.data, sec + HLMT_SECTION_SHARE, share * W_BODY_FACTOR)
+                    aid.append('player %s: body %.0f -> %.0f and its section share %.4f -> %.1f; shield %.0f, stun %.0f s, '
+                               'recharge %.0f s as shipped' % (leaf, body, body * W_BODY_FACTOR, share, share * W_BODY_FACTOR,
+                                                                _f32(m, e + RT.GOD[1][0]), _f32(m, e + RT.GOD[2][0]),
+                                                                _f32(m, e + RT.GOD[3][0])))
+                    continue
                 for off, v in RT.GOD:
                     struct.pack_into('<f', m.data, e + off, v)
                 struct.pack_into('<f', m.data, tb + RT.HLMT_ROOT_VITALITY, 1e6)
@@ -2298,26 +2347,29 @@ def stage_burst(check=False, kind='burst', rates=None, volley=None):
         print('   station ' + st)
     for a in aid:
         print('   aid: ' + a)
-    chk = check_burst(dst, rates)
+    chk = check_burst(dst, rates, weapon, damage)
     log({'event': 'staged', 'kind': kind, 'game': R_GAME, 'level': 'm70_bonus Lone Wolf', 'map': dst, 'baseline': src,
          'writes': rep, 'stations': stations, 'emptied': emptied, 'aids': aid, 'read_back': chk})
     return dst, chk
 
 
-def check_burst(dst, rates=None):
+def check_burst(dst, rates=None, weapon=None, damage=None):
     import math
     import hud_titles as ht
     ew, RT = _reach_modules()
+    weapon = weapon or B_WEAPON
     m = open_quiet(dst, R_GAME, readonly=True)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     wplug = F.reg.get('weap')
-    out = {_leaf(B_WEAPON): {f: round(F.get('weap', B_WEAPON, f, 'Barrels')[0], 4) for f in
-                             ('Rounds Per Second', 'Rounds Per Second Max', 'Fire Recovery Time')}}
-    nb = tag(m, 'weap', B_WEAPON)
+    out = {_leaf(weapon): {f: round(F.get('weap', weapon, f, 'Barrels')[0], 4) for f in
+                           ('Rounds Per Second', 'Rounds Per Second Max', 'Fire Recovery Time', 'Heat Generated Per Round')}}
+    nb = tag(m, 'weap', weapon)
     for f in ('Shots Per Fire', 'Shots Per Fire Max'):
         fld = wplug.find(f, 'Barrels', 0)
-        out[_leaf(B_WEAPON)][f] = [_i16(m, e + fld['offset']) for e in m.follow_all(nb, fld['block_offsets'], fld['block_sizes'], 'all')]
+        out[_leaf(weapon)][f] = [_i16(m, e + fld['offset']) for e in m.follow_all(nb, fld['block_offsets'], fld['block_sizes'], 'all')]
+    if damage:
+        out['damage effect ' + _leaf(damage[0])] = {f: round(F.get('jpt!', damage[0], f)[0], 4) for f in W_DAMAGE_FIELDS}
     base = hp._scnr_base(m)
     t = ht.Tree(m, R_GAME, hp._block_base, base)
     so, se, ro, _k = ht.SCRIPTS[R_GAME]
@@ -2347,7 +2399,7 @@ def check_burst(dst, rates=None):
     out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
     for c, _n in rates or A_N:
         for e in m.follow_all(tag(m, 'char', c), [ew.GEN_FPP], [0x1C], 'all'):
-            if _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC))) == _leaf(B_WEAPON):
+            if _leaf(hp._tag_name_by_id(m, m.u32(e + 0xC))) == _leaf(weapon):
                 els = m.follow_all(e, [0x10], [0x40], 'all')
                 out[_leaf(c)] = 'pulls %s, volley %s s, pause %s s' % (sorted({round(_f32(m, x), 3) for x in els}),
                                                                          sorted({round(_f32(m, x + 0x20), 2) for x in els}),
@@ -2355,7 +2407,8 @@ def check_burst(dst, rates=None):
     for leaf in RT.PLAYER_MODELS:
         for _n, tb in m.find_tags('hlmt', _p(RC, leaf)):
             e = m.follow_all(tb, [RT.HLMT_DAMAGE], [RT.HLMT_DAMAGE_ES], 'all')[0]
-            out['player ' + leaf] = {'body': _f32(m, e + RT.GOD[0][0]), 'shield': _f32(m, e + RT.GOD[1][0])}
+            out['player ' + leaf] = {'body': _f32(m, e + RT.GOD[0][0]), 'shield': _f32(m, e + RT.GOD[1][0]),
+                                     'shield stun': _f32(m, e + RT.GOD[2][0]), 'shield recharge': _f32(m, e + RT.GOD[3][0])}
     for k2, v in out.items():
         print('   read back %-46s %s' % (k2, json.dumps(v)))
     return out
@@ -3707,7 +3760,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'camo2f': (stage_camo2f, 'Halo 2, Gravemind, sixth copy: camo2e with the model flag on the Infection Form'),
          'camo2g': (stage_camo2g, 'Halo 2, Gravemind, seventh copy: camo2f with the Brute model flagged too and the Hyper-Stealth look made stronger'),
          'burst': (stage_burst, 'Halo: Reach, Lone Wolf, seventh copy: Rate Of Fire on a burst weapon, four stations'),
-         'burst2': (stage_burst2, 'Halo: Reach, Lone Wolf, eighth copy: decimal Rate Of Fire numbers (0.25, 1, 1.5, 2.5) on the burst weapon')}
+         'burst2': (stage_burst2, 'Halo: Reach, Lone Wolf, eighth copy: decimal Rate Of Fire numbers (0.25, 1, 1.5, 2.5) on the burst weapon'),
+         'beam': (stage_beam, 'Halo: Reach, Lone Wolf, ninth copy: the stock Focus Rifle under Rate Of Fire 0, 15, 30 and 7.5 (a beam at half rate)')}
 
 
 def observe(argv):
