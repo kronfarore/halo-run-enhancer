@@ -5876,9 +5876,25 @@ class ModifierDatabase:
         Halo 2 'Map Presence: Sniper Rifle' (a Weapon Identity half) and all twelve
         Armed cards from Halo 3 on, though every game has a sniper rifle and Armed
         cards. Rebuilt only where the card means something: the game has the weapon /
-        equipment, and for Armed its Armed cards are on and the species can hold
-        weapons there. Otherwise the card keeps its old stamp and is dropped as
-        before. The run-time marks a card carries beside its definition are KEPT
+        equipment, and for Armed the species can hold weapons there. Otherwise the card
+        keeps its old stamp and is dropped as before.
+
+        AN OPTION THAT SWITCHES AN OFFER OFF DOES NOT SWITCH A PICKED CARD OFF (the
+        user, 2026-12-28, on review R2b's item D4: "Keeps the offer out, doesn't turn
+        the card off. If the user wants to turn off the picked card, they can remove it
+        in the patching step."). So nothing here asks whether a card is still OFFERED:
+        not Options -> weapon_swap_cards for a weapon's Map Presence (it never did), and
+        not the game's "Offer 'Armed: <weapon>' enemy cards" for an Armed card. Until
+        that day the Armed branch did ask, and the two halves of one rule disagreed: a
+        card picked in THIS game kept patching with the option off (its stamp already
+        fits, nothing is rebuilt), while one carried from an earlier game was dropped
+        -- also when it had been patching here and the option went off afterwards. Do
+        not add a patch-time test of an offer option, here or in on_patch_map: the
+        review proposed one and the user chose the other way. (A piece of equipment
+        whose every card waits on a setting that is off -- Sprint with Halo 4's sprint
+        mode off -- is a different matter and unchanged: map_equip_mod.)
+
+        The run-time marks a card carries beside its definition are KEPT
         (RESYNTH_KEEPS): who picked it, its count, and that it is a Bane. `bane` was
         not in that list, and on_patch_map calls this on every generated card, also in
         the game the card was drafted in -- so a Bane that was an Armed card was patched
@@ -5905,9 +5921,12 @@ class ModifierDatabase:
             t0 = next(t for t in ts if t.get('enemy_weapon'))
             weapon, kind = t0['enemy_weapon'], t0.get('enemy_type')
             ally = bool(mod.get('ally_enemy'))
-            opts = self.ARMED_OPTIONS.get(game)
             who = self.ARMED_ENEMIES.get(game) or ()
-            if (opts and CONFIG.get(opts[0], True) and kind
+            # NOT whether this game's Armed cards are on (ARMED_OPTIONS): that switch
+            # keeps the OFFER out (armed_cards) and leaves a picked card alone -- see
+            # the docstring. `game in ARMED_OPTIONS` is all that is left of the test:
+            # a game with Armed cards at all.
+            if (game in self.ARMED_OPTIONS and kind
                     and (ally or kind in who)
                     and self.weap_tag_for(weapon, game)
                     and self.armed_weapon_fielded(weapon, game)):
@@ -5932,8 +5951,13 @@ class ModifierDatabase:
         # An item whose every card here waits on an Options setting that is off (Halo
         # 4's Sprint with h4_sprint_mode off) is switched off in this game, so it gets
         # no Map Presence either: the card would scatter it over the level anyway.
-        # _resynth_for_game asks here too, so an old pick of it stops patching
-        # (equipment lines plan, Phase 0 #4).
+        # resynth_for_game asks here too, so a pick of it CARRIED from another game is
+        # not rebuilt for this one and stops patching (equipment lines plan, Phase 0
+        # #4). A pick made IN this game while the setting was on is already stamped for
+        # it, is not rebuilt and so keeps patching after the setting goes off. The
+        # review (R2b, D4) proposed to stop that one too; the user's answer of
+        # 2026-12-28 is that a picked card is not turned off by its option -- whoever
+        # wants it gone removes it in the patch window. So nothing was added.
         cards = [m for m in self.equipment_mods.get(self.resolve_equipment(name), [])
                  if m.get('name') != 'Map Presence' and self._game_ok(m, game)]
         if cards and not any(self._config_ok(m, game) for m in cards):
@@ -7691,6 +7715,13 @@ def is_operator_box(widget):
 
 # Map Presence, per pick: this share of the level's placements (0.1 = 10%).
 MAP_PRESENCE_STEP = '+0.1'
+
+# The last paragraph of every game's "Offer 'Armed: <weapon>' enemy cards" tooltip: what
+# switching it OFF does and does not do (ModifierDatabase.resynth_for_game; the user's
+# rule of 2026-12-28).
+ARMED_OFF_NOTE = ("\n\nSwitching this off only stops the offer. An Armed card that is "
+                  "already in the run keeps working, in this game and in the later ones; "
+                  "if you want it gone, remove it in the patch window.")
 
 # A kind added after a user's settings were saved has no stored weight; fall back to
 # its shipped default rather than 1.0.
@@ -14933,6 +14964,7 @@ class OptionsDialog(QDialog):
             "Energy Sword and Gravity Hammer stay with Elites and Brutes. A Jackal with a "
             "two-handed weapon loses its arm shield.\n\nApplied to the map when you patch; "
             "nothing to rebuild.")
+        self.h3_armed_cards_cb.setToolTip(self.h3_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         form.addRow("Enemy weapons:", self.h3_armed_cards_cb)
         self.h3_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
         self.h3_armed_all_cb.setChecked(bool(CONFIG.get('h3_armed_all_weapons')))
@@ -15373,6 +15405,7 @@ class OptionsDialog(QDialog):
             "one it has; only the Energy Sword and Gravity Hammer stay with Elites and Brutes. "
             "A Jackal with a two-handed weapon loses its arm shield where it has a spawn point "
             "of its own.\n\nApplied to the map when you patch; nothing to rebuild.")
+        self.odst_armed_cards_cb.setToolTip(self.odst_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         odform.addRow("Enemy weapons:", self.odst_armed_cards_cb)
         self.odst_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
         self.odst_armed_all_cb.setChecked(bool(CONFIG.get('odst_armed_all_weapons')))
@@ -15507,6 +15540,7 @@ class OptionsDialog(QDialog):
             "For every weapon the players hold, each armed enemy on the level gets a card "
             "that moves 10% more of them onto that weapon per pick. Marines get the same "
             "cards through the Ally slot, at the lowest priority.")
+        self.h1_armed_cards_cb.setToolTip(self.h1_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         h1form.addRow("Enemy weapons:", self.h1_armed_cards_cb)
         self.h1_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
         self.h1_armed_all_cb.setChecked(bool(CONFIG.get('h1_armed_all_weapons')))
@@ -15789,6 +15823,7 @@ class OptionsDialog(QDialog):
             "has; only the Energy Sword and Gravity Hammer stay with Elites and Brutes. A Jackal "
             "with a two-handed weapon loses its arm shield.\n\nApplied to the map when you "
             "patch; nothing to rebuild.")
+        self.reach_armed_cards_cb.setToolTip(self.reach_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         rcform.addRow("Enemy weapons:", self.reach_armed_cards_cb)
         self.reach_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
         self.reach_armed_all_cb.setChecked(bool(CONFIG.get('reach_armed_all_weapons')))
@@ -15931,6 +15966,7 @@ class OptionsDialog(QDialog):
             "with Elites and the Gravity Hammer is not handed out yet. A Jackal with a two-handed "
             "weapon loses its arm shield.\n\nApplied to the map when you patch; nothing to "
             "rebuild.")
+        self.h4_armed_cards_cb.setToolTip(self.h4_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         h4form.addRow("Enemy weapons:", self.h4_armed_cards_cb)
         self.h4_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
         self.h4_armed_all_cb.setChecked(bool(CONFIG.get('h4_armed_all_weapons')))
@@ -16245,6 +16281,7 @@ class OptionsDialog(QDialog):
             "the Ally slot, at the lowest priority. A Jackal with a two-handed weapon "
             "loses its arm shield; Grunts fire two-handed weapons at half rate.\n\n"
             "Applied to the map when you patch; nothing to rebuild.")
+        self.h2_armed_cards_cb.setToolTip(self.h2_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         h2form.addRow("Enemy weapons:", self.h2_armed_cards_cb)
         self.h2_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
         self.h2_armed_all_cb.setChecked(bool(CONFIG.get('h2_armed_all_weapons')))
