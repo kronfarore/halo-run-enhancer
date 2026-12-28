@@ -59,14 +59,20 @@ that copy plus our glyphs (every other glyph identical): a copy that no longer m
 live package is stale (the package was replaced since -- an MCC update) and is left alone,
 as is a package with no copy at all (a Steam verify puts the stock file back); a package
 without a port glyph is already stock and, when it has no copy yet, becomes its own.
+
+THE COPY FOLLOWS THE GAME (review R2c-u4 G2): a live file that is whole (_h2_sound /
+_pack_sound) and holds none of our glyphs IS the stock file, whatever the copy beside it
+says -- an MCC update replaced it. ensure() and restore() then make it the new copy; the old
+one stays as `<copy>.replaced-<time>`. Nothing else ever becomes a copy: not a file that
+holds a port glyph, not a damaged one (that one is refused, not patched).
 """
 import argparse
 import base64
 import json
 import os
-import shutil
 import struct
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 for _p in (os.path.join(HERE, 'sprint_toolkit'), getattr(sys, '_MEIPASS', '')):
@@ -140,6 +146,24 @@ def _h2_glyphs(d):
     return out
 
 
+def _h2_sound(d):
+    """Is `d` a WHOLE Halo 2 font: the table fits, the payloads start where it ends and each
+    lies inside the file? (_h2_glyphs reads a file cut off inside its payloads without an
+    error: the slices only come out short.)"""
+    if len(d) <= _H2_GLYPHS:
+        return False
+    count = struct.unpack_from('<I', d, _H2_HEADER + 0x0C)[0]
+    end = _H2_GLYPHS + count * _H2_RECORD
+    if not count or end > len(d) or struct.unpack_from('<I', d, _H2_GLYPHS + 12)[0] != end:
+        return False
+    for i in range(count):
+        at = _H2_GLYPHS + i * _H2_RECORD
+        off = struct.unpack_from('<I', d, at + 12)[0]
+        if off < end or off + struct.unpack_from('<H', d, at + 2)[0] > len(d):
+            return False
+    return True
+
+
 def _h2_add(d, cp, rec12, pay):
     """`d` with `cp` mapped to a NEW glyph (h2_font_add.add's layout, the real payload)."""
     count = struct.unpack_from('<I', d, _H2_HEADER + 0x0C)[0]
@@ -158,30 +182,55 @@ def _h2_add(d, cp, rec12, pay):
     return bytes(out)
 
 
-def _swap_in(path, out, keep):
-    """The rebuilt file into place: the stock copy first (once, `keep`), then a temp file
+def _keep_stock(keep, stock, renew=True):
+    """`stock`, the bytes of a live file that IS the stock one, as the stock copy `keep`.
+    A copy that differs is an older game version's: it is renamed (never overwritten) and
+    replaced, unless `renew` is off. True when a copy was written. The caller answers for
+    `stock` being whole and free of port glyphs, and catches what this raises."""
+    if os.path.exists(keep):
+        if not renew:
+            return False
+        with open(keep, 'rb') as f:
+            if f.read() == stock:
+                return False
+    os.makedirs(os.path.dirname(keep), exist_ok=True)
+    fresh, old = keep + '.new', None
+    try:
+        _put_back(fresh, stock)
+        if os.path.exists(keep):
+            old = base = keep + '.replaced-' + time.strftime('%Y%m%d-%H%M%S')
+            n = 1
+            while os.path.exists(old):
+                n += 1
+                old = '%s-%d' % (base, n)
+            os.replace(keep, old)
+        os.replace(fresh, keep)
+    except BaseException:
+        if old and os.path.exists(old) and not os.path.exists(keep):
+            os.replace(old, keep)
+        if os.path.exists(fresh):
+            os.remove(fresh)
+        raise
+    return True
+
+
+def _not_whole(name):
+    return ('%s holds no port glyph but is not a whole font file (cut off?); left alone -- a '
+            'Steam verify puts the stock file back' % name)
+
+
+def _swap_in(path, out, keep, stock, renew=True):
+    """The rebuilt file into place: the stock copy first (`stock` = the live bytes when they
+    are the stock file, else None: _keep_stock), then a temp file
     beside the live one, flushed + fsynced, swapped in by os.replace. On ANY failure the
     temp file is removed and the live file is untouched; the error is the caller's to
     report. (Review U4 N3: the write sat outside the try, so a PermissionError -- MCC
     holds a game's fonts while one of its levels is loaded -- escaped the row loop,
     aborted the game's remaining packages, left <name>.port_glyphs_tmp beside the live
     file and made the enhancer report 'port glyphs not checked' over a check that ran.)"""
-    if not os.path.exists(keep):
-        os.makedirs(os.path.dirname(keep), exist_ok=True)
-        shutil.copyfile(path, keep)
-    tmp = path + '.port_glyphs_tmp'
-    try:
-        with open(tmp, 'wb') as f:
-            f.write(out)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, path)
-    except BaseException:
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
-        raise
+    if stock is not None:
+        _keep_stock(keep, stock, renew)
+    _put_back(path, out)
 
 
 def _held(name, game):
@@ -224,6 +273,10 @@ def _h2_ensure(mcc_root, write=True, backup_dir=None, data=None):
         if not missing:
             rows.append(dict(row, ok=True, skip=True, reason='glyphs present'))
             continue
+        ours = len(missing) < len(want)
+        if not ours and not _sound(_h2_sound, d):
+            rows.append(dict(row, ok=False, reason=_not_whole(name)))
+            continue
         labels = ', '.join('U+%04X %s' % (g['cp'], g.get('port', '')) for g, _r, _p in missing)
         try:
             out = d
@@ -247,7 +300,8 @@ def _h2_ensure(mcc_root, write=True, backup_dir=None, data=None):
             keep = (os.path.join(backup_dir, 'halo2', name) if backup_dir
                     else path + '.port_glyphs_stock')
             try:
-                _swap_in(path, out, keep)
+                _swap_in(path, out, keep, d if backup_dir or not ours else None,
+                         renew=not backup_dir)
             except PermissionError:
                 rows.append(dict(row, ok=False, reason=_held(name, 'halo2')))
                 continue
@@ -350,6 +404,26 @@ def _present(d, block):
     return _with_block(block, lambda: {(c, f): r for c, f, r, _s in fr.entries(d)[1]})
 
 
+def _pack_sound(d, block):
+    """Is `d` a WHOLE package: header +0x410 is the block index's offset, +0x414 the number of
+    blocks (h3_font_repack.assemble), the file is exactly that long and the index agrees.
+    check_index alone passes a package cut off at any point: it compares the blocks that are
+    there with the first of the index."""
+    if len(d) <= block:
+        return False
+    at, blocks = struct.unpack_from('<II', d, 0x410)
+    return (len(d) == (1 + blocks) * block and fr.index_at(d) == at
+            and _with_block(block, fr.check_index, d)[0])
+
+
+def _sound(fn, d, *a):
+    """`fn(d)`, with a file it cannot even read counted as not whole."""
+    try:
+        return bool(fn(d, *a))
+    except (SystemExit, Exception):
+        return False
+
+
 def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
     """Make `game`'s live icon packages carry every port glyph. Returns patcher-style rows
     ({'effect', 'field', 'ok', 'skip', 'old', 'new', 'reason'}); never raises for a bad
@@ -391,6 +465,10 @@ def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
         if not missing:
             rows.append(dict(row, ok=True, skip=True, reason='glyphs present'))
             continue
+        ours = len(missing) < len(want)
+        if not ours and not _sound(_pack_sound, d, block):
+            rows.append(dict(row, ok=False, reason=_not_whole(name)))
+            continue
         labels = ', '.join('U+%04X %s' % (g['cp'], g.get('port', '')) for g in missing)
         try:
             out, ok = _add(d, missing, block, hdr)
@@ -404,7 +482,8 @@ def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
             keep = (os.path.join(backup_dir, game, name) if backup_dir
                     else path + '.port_glyphs_stock')
             try:
-                _swap_in(path, out, keep)
+                _swap_in(path, out, keep, d if backup_dir or not ours else None,
+                         renew=not backup_dir)
             except PermissionError:
                 rows.append(dict(row, ok=False, reason=_held(name, game)))
                 continue
@@ -442,16 +521,26 @@ def _put_back(path, stock):
         raise
 
 
-def _restore_one(path, game, name, ours_live, live_glyphs, stock_glyphs_fn, index_ok_fn, want, write, row):
-    """One package / font: `ours_live` = our code points present in it, `live_glyphs` = {key:
-    record} of the live file, `stock_glyphs_fn(bytes)` the same for a candidate stock copy,
-    `index_ok_fn(bytes)` its structural check, `want` our keys. A row like ensure()'s."""
+def _restore_one(path, game, name, live, ours_live, live_glyphs, stock_glyphs_fn, index_ok_fn, want,
+                 write, row):
+    """One package / font: `live` = its bytes, `ours_live` = our code points present in it,
+    `live_glyphs` = {key: record} of it, `stock_glyphs_fn(bytes)` the same for a candidate stock
+    copy, `index_ok_fn(bytes)` the structural check, `want` our keys. A row like ensure()'s."""
     src = _stock_copy_for(path, game, name)
     if not ours_live:
-        if src is None and write:
-            # already stock and no copy yet: it becomes its own stock copy for a later restore
-            shutil.copyfile(path, path + '.port_glyphs_stock')
-        return dict(row, ok=True, skip=True, reason='already stock (no port glyph)')
+        if not _sound(index_ok_fn, live):
+            return dict(row, ok=False, reason=_not_whole(name))
+        keep, note = path + '.port_glyphs_stock', ''
+        if write and src in (None, keep):
+            # already stock: it becomes its own stock copy for a later restore, also in place
+            # of a copy an MCC update has made stale (review R2c-u4 G2)
+            try:
+                if _keep_stock(keep, live) and src:
+                    note = '; the stock copy beside it was another version and is renewed'
+            except Exception as e:
+                return dict(row, ok=False, reason='already stock (no port glyph), but its stock '
+                                                  'copy could not be written: %s' % e)
+        return dict(row, ok=True, skip=True, reason='already stock (no port glyph)' + note)
     if src is None:
         return dict(row, ok=False, reason='no stock copy beside the file -- a Steam verify puts '
                                           'the stock file back')
@@ -511,12 +600,13 @@ def restore(game, mcc_root, write=True, data=None):
                 rows.append(dict(row, ok=True, skip=True, reason='font not installed'))
                 continue
             try:
-                have = _h2_glyphs(open(path, 'rb').read())
+                live = open(path, 'rb').read()
+                have = _h2_glyphs(live)
             except Exception as e:
                 rows.append(dict(row, ok=False, reason='unreadable font: %s' % e))
                 continue
-            rows.append(_restore_one(path, 'halo2', name, want & set(have), have, _h2_glyphs,
-                                     lambda d: len(d) > _H2_GLYPHS, want, write, row))
+            rows.append(_restore_one(path, 'halo2', name, live, want & set(have), have, _h2_glyphs,
+                                     _h2_sound, want, write, row))
         return rows
     if game not in GAMES or game not in data.get('games', {}):
         return []
@@ -532,13 +622,14 @@ def restore(game, mcc_root, write=True, data=None):
             rows.append(dict(row, ok=True, skip=True, reason='package not installed'))
             continue
         try:
-            have = _present(open(path, 'rb').read(), block)
+            live = open(path, 'rb').read()
+            have = _present(live, block)
         except (SystemExit, Exception) as e:
             rows.append(dict(row, ok=False, reason='unreadable package: %s' % e))
             continue
-        rows.append(_restore_one(path, game, name, want & set(have), have,
+        rows.append(_restore_one(path, game, name, live, want & set(have), have,
                                  lambda d: _present(d, block),
-                                 lambda d: _with_block(block, fr.check_index, d)[0], want, write, row))
+                                 lambda d: _pack_sound(d, block), want, write, row))
     return rows
 
 
