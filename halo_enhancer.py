@@ -12263,12 +12263,34 @@ class MagnitudeEditorDialog(QDialog):
             player crosses between every mission was rebuilt with Bungie's vitality and
             without the run's Armed weapons, under a row that said "patched with this
             run". Both calls take this one dict now, so the next keyword cannot be
-            forgotten for one of them. ONLY what the hub is meant to share belongs here:
-            starting weapons, Map Presence swaps, placed weapons and equipment, cutscenes,
-            the kept HUD and the par time stay the mission's own (whether any of them
-            should reach the hub is the user's to say). Built once per call: each call
-            gets its own objects, as before."""
+            forgotten for one of them.
+
+            Since 2026-12-28 that is also what the review had left to the user (R2b, H1's
+            open question; the answer: "Map Presence swaps, starting weapons, the kept HUD
+            and the par time should all work on Mombasa Streets"): the Map Presence swaps
+            of weapons and equipment, the starting loadout as a whole -- the profile
+            write, the weapons, equipment and grenades placed at the player's markers and
+            the two "clear the profile" options that belong to them -- the kept HUD and
+            the par time's map half. Mombasa Streets has markers of its own for exactly
+            this (halo_patch.player_marker_slots: three a player, plus the shared drops at
+            the re-entry teleports), so a player coming back from a mission finds the
+            loadout there; until then the hub was rebuilt with Bungie's weapons on the
+            ground and the stock loadout while the mission carried the run's. What stays
+            the mission's own is what belongs to one level or one other game: the
+            cutscene removal, the softlock fixes, Halo 2's and Halo 4's passes below.
+            Built once per call: each call gets its own objects (the specs are copied, so
+            nothing the mission's patch does to one can reach the hub's)."""
             return dict(
+                starting=copy.deepcopy(starting),
+                weapon_swaps=copy.deepcopy(weapon_swaps),
+                equipment_swaps=copy.deepcopy(equip_swaps) or None,
+                spawn_equipment=copy.deepcopy(spawn_equipment),
+                spawn_weapons=copy.deepcopy(spawn_weapons),
+                spawn_grenades=self._spawn_grenades_spec(),
+                clear_profile_equipment=bool(CONFIG.get('clear_profile_equipment')),
+                clear_profile_grenades=bool(CONFIG.get('clear_profile_grenades')),
+                par_time_scale=float(CONFIG.get('par_time_scale') or 1.0),
+                keep_title_hud=bool(CONFIG.get('keep_title_hud')),
                 zoom_ui=zoom_ui, zoom_donor=self._zoom_donor_spec(plan),
                 turret_first_person=turret_fp,
                 keep_reticle=bool(CONFIG.get('keep_reticle_zoomed', True)),
@@ -12301,19 +12323,14 @@ class MagnitudeEditorDialog(QDialog):
                 map_path, plan, self.registry,
                 self.target_difficulty, game=self.game,
                 **baseline_args(self.game),
-                starting=starting, weapon_swaps=weapon_swaps,
                 equipment_drop=bool(CONFIG.get(
                     {'Halo Reach': 'reach_equipment_drop',
                      'Halo 4': 'h4_equipment_drop'}.get(self.game, ''))),
-                par_time_scale=float(CONFIG.get('par_time_scale') or 1.0),
                 keep_loadout=bool(CONFIG.get('reach_keep_loadout')),
                 skip_space=bool(CONFIG.get('reach_skip_space')),
                 skip_flight=bool(CONFIG.get('h4_skip_flight')),
                 h4_keep_loadout=bool(CONFIG.get('h4_keep_loadout', True)),
                 h3_keep_loadout=bool(CONFIG.get('h3_keep_loadout', True)),
-                clear_profile_equipment=bool(CONFIG.get('clear_profile_equipment')),
-                clear_profile_grenades=bool(CONFIG.get('clear_profile_grenades')),
-                spawn_grenades=self._spawn_grenades_spec(),
                 h4_ability_visibility=CONFIG.get('h4_ability_visibility') or None,
                 h1_enemy_weapons=self._h1_enemy_weapons_spec(armed_picks),
                 h2_enemy_weapons=self._h2_enemy_weapons_spec(armed_picks),
@@ -12325,14 +12342,10 @@ class MagnitudeEditorDialog(QDialog):
                            else None),
                 hostile_sentinels=bool(CONFIG.get('h4_hostile_sentinels')),
                 remove_cutscenes=remove_cutscenes,
-                keep_title_hud=bool(CONFIG.get('keep_title_hud')),
                 fix_h4_dead_grenades=(bool(CONFIG.get('bugfix_h4_dead_grenades'))
                                       and self.game == 'Halo 4'),
                 softlock_l300=bool(CONFIG.get('softlock_l300_hunter_waves', True)),
                 softlock_m20=bool(CONFIG.get('softlock_m20_target_locator', True)),
-                equipment_swaps=equip_swaps or None,
-                spawn_equipment=spawn_equipment,
-                spawn_weapons=spawn_weapons,
                 sprint=sprint,
                 h4_sprint=({'mode': h4_sprint_mode()}
                            if self.game == 'Halo 4' else None),
@@ -15423,7 +15436,10 @@ class OptionsDialog(QDialog):
             "ODST returns to Mombasa Streets between every story mission, so a run "
             "that only patches the mission leaves the hub — often the level you spend "
             "the most time in — completely vanilla.\n\nWith this on, patching any ODST "
-            "mission writes the same plan into Mombasa Streets too. Effects for enemies "
+            "mission writes the same plan into Mombasa Streets too, and with it the "
+            "rest of the run: your starting weapons, equipment and grenades at the "
+            "hub's own markers and re-entry points, the Map Presence swaps, the kept "
+            "HUD and the par time. Effects for enemies "
             "the hub does not field are harmless no-ops, and because patching runs from "
             "the .bak baseline the hub always carries the CURRENT run rather than "
             "accumulating older ones.\n\nIMPORTANT: MCC keeps Mombasa Streets RESIDENT "
