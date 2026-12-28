@@ -13563,7 +13563,8 @@ class OptionsDialog(QDialog):
                 "Baselines folder are not touched.\n\nA .bak that is still the ONLY "
                 "pristine copy of its map (no copy in the Baselines folder) is kept "
                 "unless you say otherwise: without it the next patch would take the "
-                "live, already patched map as the original."
+                "live, already patched map as the original. So is a map's only stock "
+                "copy (a lone .vanilla.bak, say)."
                 % (_game, " (and its _bak folder)" if _game == 'Halo 2' else ""))
             b.clicked.connect(lambda _=False, g=_game: self._delete_bak_maps(g))
             self.delete_bak_btns[_game] = b
@@ -17979,7 +17980,9 @@ class OptionsDialog(QDialog):
         that job; where a map has no copy there yet, the .bak still is the only one
         (halo_patch.existing_baseline reads it), and deleting it would make the next
         patch seed the baseline from the live -- patched -- map. Those are listed apart
-        and kept by default; deleting them too is a separate, explicit choice.
+        and kept by default; deleting them too is a separate, explicit choice. So is a
+        map's only STOCK copy (a lone .vanilla.bak, Halo 2's _bak folder), which restore
+        and archive read and the patcher does not (review R2b, C3).
         """
         title = "Delete .bak maps — %s" % game
         map_vault = self._vault_module(title)
@@ -17999,7 +18002,8 @@ class OptionsDialog(QDialog):
             return "%.1f GB" % (n / 1e9) if n >= 1e9 else "%d MB" % round(n / 1e6)
 
         spare = [(pth, n) for pth, n, only in found if not only]
-        only = [(pth, n) for pth, n, o in found if o]
+        only = [(pth, n) for pth, n, o in found if o == 'patcher']
+        stock = [(pth, n) for pth, n, o in found if o == 'stock']
 
         def listing(rows):
             names = ["    %s  (%s)" % (os.path.basename(pth), mb(n)) for pth, n in rows[:25]]
@@ -18017,19 +18021,24 @@ class OptionsDialog(QDialog):
                      "live, already patched map as the original. Kept unless you choose "
                      "'Delete all'.\n\n" % (len(only), mb(sum(n for _p, n in only)),
                                                listing(only)))
+        if stock:
+            text += ("%d backup map(s) the only STOCK copy of their map, %s:\n%s\nThe patcher "
+                     "does not read them; 'Restore all .bak' and the archive do. Kept unless "
+                     "you choose 'Delete all'.\n\n"
+                     % (len(stock), mb(sum(n for _p, n in stock)), listing(stock)))
         text += "Deleting cannot be undone (the files do not go to the Recycle Bin)."
         box = QMessageBox(QMessageBox.Warning, title, text, parent=self)
         del_spare = (box.addButton("Delete %d" % len(spare), QMessageBox.AcceptRole)
                      if spare else None)
         del_all = (box.addButton("Delete all %d" % len(found), QMessageBox.DestructiveRole)
-                   if only else None)
+                   if only or stock else None)
         cancel = box.addButton(QMessageBox.Cancel)
         box.setDefaultButton(cancel)
         box.exec()
         hit = box.clickedButton()
         if hit is None or hit is cancel:
             return
-        paths = [pth for pth, _n in (spare + only if hit is del_all else spare)]
+        paths = [pth for pth, _n in (spare + only + stock if hit is del_all else spare)]
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             done, failed = map_vault.delete_bak_maps(paths)

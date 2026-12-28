@@ -218,10 +218,17 @@ def bak_maps(game, root=None, folder=None):
     Halo 2, its parallel `<folder>_bak`. `.shipped` / `.og` copies and the Baselines
     folder are not .bak maps and are never listed.
 
-    Returns [(path, size, only_baseline)], sorted by path. only_baseline is True when
-    that file is what the patcher would READ as the map's pristine copy
-    (halo_patch.existing_baseline): no copy in the Baselines folder `root`, so deleting
-    it makes the next patch take the LIVE map -- perhaps already patched -- as pristine.
+    Returns [(path, size, only)], sorted by path. `only` is '' for a spare file, else why
+    it is not one:
+      'patcher'  what the patcher would READ as the map's pristine copy
+                 (halo_patch.existing_baseline): no copy in the Baselines folder `root`,
+                 so deleting it makes the next patch take the LIVE map -- perhaps already
+                 patched -- as pristine.
+      'stock'    what restore and archive take as the shipped map (originals()), with no
+                 equal copy outside this list: a lone .vanilla.bak, a file in Halo 2's
+                 _bak folder. The patcher reads neither, so they counted as spare and
+                 went without a warning (review R2b, C3). One of several is enough: the
+                 first, by originals()' order, is the one kept.
     `folder` overrides the game's map folder (tests).
     """
     d = folder or map_dir(game)
@@ -235,7 +242,7 @@ def bak_maps(game, root=None, folder=None):
             p = os.path.join(dd, fn)
             if not (low.endswith('.bak') and '.map' in low) or not os.path.isfile(p):
                 continue
-            only = False
+            only = ''
             if dd == d and low.endswith('.map.bak'):
                 live = p[:-len('.bak')]
                 try:
@@ -243,10 +250,34 @@ def bak_maps(game, root=None, folder=None):
                                                MAP_FOLDER.get(game) if folder is None else None)
                 except OSError:
                     cur = p          # Baselines drive missing: this IS the only copy now
-                only = (cur is not None and os.path.normcase(os.path.abspath(cur))
-                        == os.path.normcase(os.path.abspath(p)))
+                if cur is not None and _same(cur, p):
+                    only = 'patcher'
+            if not only and _only_stock(game, os.path.join(d, fn[:low.index('.map') + 4]), p,
+                                        root if folder is None else None):
+                only = 'stock'
             out.append((p, os.path.getsize(p), only))
     return out
+
+
+def _same(a, b):
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def _only_stock(game, live, p, root):
+    """Is backup `p` the one copy of `live`'s shipped map that must stay? It is the first
+    candidate of originals(), and no candidate with an equal claim survives a deletion of
+    every .bak map: a .shipped beside a .vanilla.bak, a Baselines copy beside a .bak."""
+    cands = originals(game, live, root or None)
+    if not cands or not _same(cands[0][0], p):
+        return False
+
+    def claims_shipped(kind):
+        return kind.split('/')[-1] in ('vanilla.bak', 'shipped')
+    dirs = [os.path.dirname(live), os.path.dirname(live) + '_bak']
+    return not any(claims_shipped(k) == claims_shipped(cands[0][1])
+                   and not (c.lower().endswith('.bak')
+                            and any(_same(os.path.dirname(c), x) for x in dirs))
+                   for c, k in cands[1:])
 
 
 def delete_bak_maps(paths):
