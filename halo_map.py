@@ -687,6 +687,12 @@ class HaloMap:
                     results.append({'tag': f"{cls} {tpath}", 'field': field,
                                     'ok': False, 'reason': 'no populated block element'})
                     continue
+                # Two elements of the chain can hold ONE sub-block: the map builder stores
+                # identical blocks once, so two firing rows of ai\generic share a Firing Patterns
+                # block. The walk then names its elements twice and the operator landed twice on
+                # one field (x1.1 as x1.21: Halo 3's General Firing Patterns on the Carbine row).
+                # Each element once, in the order found.
+                leaves = list(dict.fromkeys(leaves))
                 fresh = [b for b in leaves if (b + fld['offset']) not in written]
                 if not fresh:
                     results.append({'tag': f"{cls} {tpath}", 'field': field,
