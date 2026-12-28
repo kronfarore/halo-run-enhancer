@@ -2113,6 +2113,44 @@ def _weap_base(m, name):
     return None
 
 
+def _own_firing_patterns(m, game, rows):
+    """Give each firing row of `rows` ([(row offset, [pattern element offsets])], from
+    weapon_rate.shared_rows) its OWN copy of its Firing Patterns block, so that a held 0
+    it shared with a weapon of another rate can be stepped from its own. Halo 2 grows the
+    row's block at the end of the image (Halo2Map.grow_blocks, one region for all); from
+    Halo 3 on the copies come from _h3_reserve in ONE request -- refused, nothing is
+    written, the rows keep the shared block and their held trigger, and the result says
+    so. Returns a result-row fragment, or None when there is nothing to do."""
+    if not rows:
+        return None
+    import weapon_rate
+    g = str(game).strip()
+    p_off, p_es = weapon_rate.LAYOUT[g]['patterns']
+    blobs = [b''.join(bytes(m.data[o:o + p_es]) for o in elems) for _row, elems in rows]
+    done = '%d firing row(s) given their own patterns' % len(rows)
+    if g == 'Halo 2':
+        heads = [bytes(m.data[row + p_off:row + p_off + 8]) for row, _e in rows]
+        try:
+            for row, _e in rows:
+                struct.pack_into('<i', m.data, row + p_off, 0)      # grown from empty: a fresh block
+            m.grow_blocks([(row, p_off, p_es, [blob[i:i + p_es] for i in range(0, len(blob), p_es)])
+                           for (row, _e), blob in zip(rows, blobs)])
+        except Exception as ex:
+            for (row, _e), head in zip(rows, heads):
+                m.data[row + p_off:row + p_off + 8] = head
+            return {'ok': False, 'reason': 'the shared firing patterns could not be copied (%s: %s): '
+                    'those weapons keep the held trigger' % (type(ex).__name__, ex)}
+        return {'ok': True, 'old': 'shared', 'new': done}
+    got = _h3_reserve(m, [len(b) for b in blobs])
+    if not got:
+        return {'ok': False, 'reason': 'no free space in the map for %d firing row(s) to get their '
+                'own patterns: those weapons keep the held trigger' % len(rows)}
+    for (row, elems), blob, at in zip(rows, blobs, got):
+        m.data[at:at + len(blob)] = blob
+        struct.pack_into('<iI', m.data, row + p_off, len(elems), m.off2data(at))
+    return {'ok': True, 'old': 'shared', 'new': done}
+
+
 def _scnr_base(m):
     if hasattr(m, 'scenario_tag'):                          # H2
         t = m.scenario_tag()
@@ -12701,8 +12739,22 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 # weapons of different rates stay 0. Read from the map as it stands NOW: an
                 # Armed pass's own rows are in it.
                 import weapon_rate
-                zero_is = weapon_rate.zero_table(
-                    m, game, lambda ident: _tag_name_by_id(m, ident)) or None
+
+                def _name_of(ident):
+                    return _tag_name_by_id(m, ident)
+                # ...and a field that weapons of DIFFERENT rates share can be read as no one
+                # rate: the map builder stores identical Firing Patterns blocks once, so the
+                # Assault Rifle's row and the SAW's hold the same zeros. Every such row of this
+                # card's tags gets its own copy of the block first, then each is read from its
+                # own weapon (the user, 2026-12-28).
+                _bases = [tb for part in path.split(' & ')
+                          for _tn, tb in m.find_tags(cls, part.strip())]
+                _note = _own_firing_patterns(
+                    m, game, weapon_rate.shared_rows(m, game, _bases, _name_of))
+                if _note:
+                    results.append({**base, 'field': field + ' (own patterns)',
+                                    'effect': item['name'], **_note})
+                zero_is = weapon_rate.zero_table(m, game, _name_of) or None
             for r in name_enum_results(
                     m.apply_field(cls, path, field, oper, val, plugin,
                                   block=op.get('block'), index=op.get('index', 0) or 0,

@@ -8075,7 +8075,14 @@ class MagnitudeEditorDialog(QDialog):
             rows = weapon_rate.firing_rows(m, self.game, base, name_of)
             if not rows or not rows[0]['rates']:
                 return None
-            return weapon_rate.zero_fills(m, self.game, base, name_of).get(rows[0]['rates'][0])
+            rate = weapon_rate.zero_fills(m, self.game, base, name_of).get(rows[0]['rates'][0])
+            if rate is None and rows[0]['row'] in {
+                    r for r, _e in weapon_rate.shared_rows(
+                        m, self.game, [b for _n, b in tags], name_of)}:
+                # shared with a weapon of another rate: the patch gives the row its own
+                # patterns and steps it from its own weapon
+                rate = weapon_rate.own_rate(m, self.game, rows[0]['weapon'])[0]
+            return rate
         except Exception:
             return None
 

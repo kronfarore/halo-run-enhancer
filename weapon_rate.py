@@ -248,6 +248,49 @@ def zero_fills(m, game, tag_base, name_of, table=None):
             for o in row['rates'] if o in table}
 
 
+def shared_rows(m, game, tag_bases, name_of):
+    """[(row offset, [its Rate Of Fire field offsets])]: the firing rows of these tags whose
+    weapon has a rate of its own, but whose held (0) fields `zero_table` must leave alone
+    because the Firing Patterns block is shared with a row that reads it otherwise -- a
+    weapon of another rate, or one whose 0 has to stay the held trigger. Such a row can be
+    stepped once it holds its OWN copy of the block (the patcher makes one, halo_patch.
+    _own_firing_patterns): 128 to 256 bytes. Every such row of the tags is named, not all
+    but one: the block may be shared with characters outside the tags as well. Halo 1 has
+    no shared rows."""
+    L = LAYOUT.get(_game(game))
+    if L is None or L['tag'] == 'actv':
+        return []
+
+    def usable(weapon):
+        rate = own_rate(m, game, weapon)[0]
+        return rate if rate and rate < TICK else None
+
+    want, clash = {}, set()
+    for _name, base in m.find_tags(L['tag'], '*'):
+        for row in firing_rows(m, game, base, name_of):
+            if not row['weapon']:
+                continue
+            zeros = [o for o in row['rates'] if _f32(m, o) == 0.0]
+            if not zeros:
+                continue
+            rate = usable(row['weapon'])
+            for o in zeros:
+                if o not in want:
+                    want[o] = rate
+                elif (want[o] is None) != (rate is None) or (
+                        rate is not None and abs(want[o] - rate) > 1e-6):
+                    clash.add(o)
+    out, seen = [], set()
+    for base in tag_bases:
+        for row in firing_rows(m, game, base, name_of):
+            if row['row'] in seen or not row['weapon'] or not row['rates']:
+                continue
+            seen.add(row['row'])
+            if usable(row['weapon']) and any(o in clash for o in row['rates']):
+                out.append((row['row'], list(row['rates'])))
+    return out
+
+
 def check_layout(game, plugin_of):
     """Problems (a list of strings) where LAYOUT disagrees with the Assembly plugins.
     `plugin_of(tag class)` returns the game's plugin object (its `.fields` are dicts with
