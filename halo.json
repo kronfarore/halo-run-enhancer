@@ -18326,8 +18326,9 @@
 			},
 			"General Firing Patterns": {
 				"color": "aggressive",
-				"desc": "General enemy rate of fire via the shared generic AI base. Exceptions: the Flood combat forms, Hunters and turrets, which define their own.",
-				"game": "Halo 3",
+				"desc": "General enemy rate of fire via the shared generic AI base. Exceptions: enemies that define their own firing rows for a weapon (in Halo 3 the Flood combat forms, Hunters and turrets).",
+				"debug_desc": "Steps the Rate Of Fire of every firing row of ai\\generic. A character with no row of its own for a weapon reads generic's, in every game from Halo 2 on. Halo 3 / ODST only until 2026-12-28; offered in Halo 2, Reach and Halo 4 as well since then (the user's word): generic holds the rows there too -- 38 fields with a number in Halo 2, 94 in Reach, 146 in Halo 4 -- and in Halo 4 it is the only rate card that reaches the regular Elites and Grunts, who own no firing rows. A row at 0 is the held trigger and is stepped from the weapon's own rate (zero_from); a charge or melee weapon's 0 and a beam's stay.",
+				"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 				"tag": "char ai\\generic",
 				"targets": [
 					{ "step": "*1.1", "field": "Rate Of Fire", "zero_from": "weapon", "floor_share": 0.1, "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "harder_when": "increased" }
