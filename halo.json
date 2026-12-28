@@ -7674,6 +7674,18 @@
 						{ "field": "Rounds Total Maximum", "block": "Magazines", "derived": ["Rounds Inventory Maximum", "Rounds Loaded Maximum"], "games": ["Halo 2"] }
 					]
 				},
+				"Dual Weapon Error": {
+					"desc": "Weapon Spread while dual wielding",
+					"debug_desc": "Halo 2 only. The ported Mauler spreads its pellets by the barrel's error cone there, and the cone used while two are held is a set of numbers of its own (4 degrees, widening to 10-12: the same as the single one, which the Error Angle card steps). Halo 3's Mauler spreads its pellets on the projectile and has no dual error.",
+					"game": ["Halo 2"],
+					"tag": { "Halo 2": "weap objects\\weapons\\pistol\\excavator\\excavator" },
+					"targets": [
+						{ "step": "*0.8", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 2"] },
+						{ "step": "*0.8", "field": "Error Angle", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 2"] },
+						{ "step": "*0.8", "field": "Error Angle Max", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased", "games": ["Halo 2"] }
+					],
+					"dual_only": true
+				},
 				"Dual Weapon Damage": {
 					"desc": "Damage scale while dual wielding",
 					"game": ["Halo 3", "Halo 2"],
