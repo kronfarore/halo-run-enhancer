@@ -5735,7 +5735,11 @@ class ModifierDatabase:
                'firing from ai\\generic' % weapon_name) if game == 'Halo 2' else (
                'the %s: their %s are handed it (every unit of '
                'the type, dropship and vehicle squads too); a species without animations for '
-               'it is taught to hold it like a weapon it has; firing from ai\\generic'
+               'it is taught to hold it like a weapon it has; firing from ai\\generic. Grunts '
+               'fire a two-handed weapon (the heavy \'missile\' class excepted) at half the '
+               'rate its firing row asks for -- one row of their own on the Grunt character, '
+               'the ranks below inherit it; a row at 0 is the held trigger, the weapon\'s own '
+               'rate, and the Grunt gets half of that'
                % (weapon_name, 'cells and spawn points' if game in ('Halo 3: ODST', 'Halo Reach')
                   else 'fire-teams and starting locations'))
         return {
