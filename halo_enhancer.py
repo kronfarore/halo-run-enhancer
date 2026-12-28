@@ -1794,12 +1794,14 @@ CONFIG = {
     "camo_duration_s": 5.0,
     "camo_cooldown_s": 30.0,      # starts when the camo window ends
     # #7: one-handed weapons that can be offered as "Dual <Weapon>" in the
-    # New Weapon card (only once the player already owns the base weapon).
+    # New Weapon card (only once the player already owns the base weapon). These are
+    # the weapons a game has BY ITSELF. A PORTED weapon does not go by this list: its
+    # port says whether it can be held two at a time (weapon_ports_catalog.json,
+    # 'dual_wield') -- see dual_here.
     # The Mauler and the Spike Rifle are Halo 3's own two (the user, 2026-12-28: "Yes,
     # please add them."): both weap tags carry 'Can Be Dual Wielded' in all nine Halo 3
     # maps, and both have had their dual-only cards all along -- which no draw could
-    # reach, since no Dual of them was ever offered. Kept to Halo 3 by
-    # weapon_only_in_games below.
+    # reach, since no Dual of them was ever offered.
     "one_handed_weapons": ["Pistol", "Plasma Pistol", "Plasma Rifle", "Needler", "SMG", "Brute Plasma Rifle",
                            "Mauler", "Spike Rifle"],
     # Dual wield and weapon upgrades only unlock from these games onward
@@ -1854,15 +1856,12 @@ CONFIG = {
     # Upgrades / dual-wields that exist in only SOME games, beyond the blanket
     # *_from_game gates above. Key = the offered weapon, value = the games where it
     # may be offered. Halo 3 dropped the Brute Plasma Rifle and made the Needler
-    # two-handed, so neither should ever be offered there. The Mauler and the Spike
-    # Rifle pair up in Halo 3, the game they come from: in Halo 2 both are ports, whose
-    # tags carry the dual flag too, but the question put to the user named Halo 3, no
-    # port is marked dual-wieldable in the catalog and neither has a dual-only card
-    # there -- lifting these two lines is the user's call.
+    # two-handed, so neither should ever be offered there. (The Mauler and the Spike
+    # Rifle need no line: Halo 3 has them by itself, in Halo 2 they are ports, and a
+    # port's Dual goes by the port -- dual_here. Two lines kept them to Halo 3 for a
+    # few hours on 2026-12-28, until the user's word on ported weapons.)
     "weapon_only_in_games": {"Brute Plasma Rifle": ["Halo 2"],
                              "Dual Needler": ["Halo 2"],
-                             "Dual Mauler": ["Halo 3"],
-                             "Dual Spike Rifle": ["Halo 3"],
                              "Sentinel Eliminator Beam": ["Halo 2"]},
 
     "blacklist_label_separator": ": ",
@@ -2085,9 +2084,8 @@ def strip_upgrades(pool):
 
 def upgrade_allowed_here(game, weapon):
     """False if `weapon` is restricted to games other than `game`. Covers weapons
-    that simply don't exist in a later game (the Brute Plasma Rifle), stopped being
-    dual-wieldable (the Halo 3 Needler) or pair up in one game only (the Mauler and
-    the Spike Rifle, Halo 3)."""
+    that simply don't exist in a later game (the Brute Plasma Rifle) or stopped
+    being dual-wieldable (the Halo 3 Needler)."""
     allowed = CONFIG.get('weapon_only_in_games', {}).get(weapon)
     if not allowed:
         return True
@@ -2114,36 +2112,92 @@ def dual_wield_allowed(db, game):
             and game_at_least(db, game, CONFIG.get('dual_wield_from_game', 'Halo 2')))
 
 
-def dual_here(db, game, weapon):
-    """Can `weapon` (X, or 'Dual X') be held two at a time in `game`? The game has the
-    mechanic (dual_wield_allowed: Halo 2 and Halo 3), X is one of the one-handed weapons
-    and neither it nor its Dual is kept to other games (the Needler pairs up in Halo 2
-    only, the Mauler and the Spike Rifle in Halo 3 only, the Brute Plasma Rifle exists
-    in Halo 2 only). The rule unlocked_offer_items
-    offers a Dual by, asked again for a Dual the run CARRIES into another game: there
-    it is not a weapon of its own -- no turn in the draw, no second pickup."""
+def _port_here(game, weapon):
+    """(the catalog entry that ports `weapon` into `game`, whether the run has that port
+    switched on) -- (None, False) for a weapon the game has by itself or not at all, and
+    when the catalog cannot be read."""
+    try:
+        import weapon_ports
+        port = weapon_ports.port_for(game, weapon)
+        if port is None:
+            return None, False
+        return port, any(p.get('weapon') == weapon for p in _enabled_ports(game))
+    except Exception:
+        return None, False
+
+
+def dual_here(db, game, weapon, if_on=False):
+    """Can `weapon` (X, or 'Dual X') be held two at a time in `game`? The ONE rule: the
+    Dual offer (unlocked_offer_items), a held Dual's own turn in the draw and its second
+    pickup at the marker all ask here.
+
+    The game has the mechanic (dual_wield_allowed: Halo 2 and Halo 3) and neither X nor
+    its Dual is kept to other games (the Needler pairs up in Halo 2 only, the Brute
+    Plasma Rifle exists in Halo 2 only). Then:
+      * a weapon the game has BY ITSELF: X is in CONFIG one_handed_weapons;
+      * a PORTED weapon (the catalog ports X into this game): the port says so --
+        'dual_wield' in weapon_ports_catalog.json, which records the game's own flag on
+        the port's weap tag ('can be dual wielded') -- and only while that port is
+        switched on. The user, 2026-12-28: "any ported weapon dual wieldable should have
+        that offer." Halo 2's Spike Rifle and Mauler are the two today; its other 21
+        ports and Halo 3's SAW have the flag clear. A port that is switched off leaves
+        what the game has by itself, if it has the weapon at all.
+    validate_halo_json rule 27 holds both the catalog mark and the list against the
+    flag on every baseline that carries the weapon.
+
+    `if_on`: answer as if the port were switched on -- the validator's question, "can
+    this ever be a Dual here", whatever today's switches say.
+
+    Asked again for a Dual the run CARRIES into another game: there it is not a weapon
+    of its own -- no turn in the draw, no second pickup."""
     core = weapon[5:] if str(weapon).startswith('Dual ') else weapon
-    return bool(core and dual_wield_allowed(db, game)
-                and core in CONFIG.get('one_handed_weapons', [])
-                and upgrade_allowed_here(game, core)
-                and upgrade_allowed_here(game, 'Dual ' + core))
+    if not (core and dual_wield_allowed(db, game)
+            and upgrade_allowed_here(game, core)
+            and upgrade_allowed_here(game, 'Dual ' + core)):
+        return False
+    port, on = _port_here(game, core)
+    if port is not None:
+        if on or if_on:
+            return bool(port.get('dual_wield'))
+        # switched off: the weapon is here only if the game has it by itself as well
+        try:
+            fielded = db._fielded_weapons(game)
+        except Exception:
+            return False
+        if core not in fielded and db.resolve_weapon(core) not in fielded:
+            return False
+    return core in CONFIG.get('one_handed_weapons', [])
 
 
-def unlocked_offer_items(db, game, owned, blacklist, duals=True, upgrades=True):
+def unlocked_offer_items(db, game, owned, blacklist, duals=True, upgrades=True,
+                         mission_id=None):
     """The items a player unlocks by what they ALREADY own: 'Dual <W>' for each
     owned one-handed weapon (#7), and upgrade weapons whose base is owned (#3).
     Both only from their configured game onward. `owned` is that player's weapons;
-    `blacklist` is the run blacklist (labels)."""
+    `blacklist` is the run blacklist (labels); `mission_id` the level the offer is
+    made on (both offer paths give it)."""
     owned = set(owned)
     out = []
     if duals and dual_wield_allowed(db, game):
-        one_handed = CONFIG.get('one_handed_weapons', [])
         for w in owned:
-            if w in one_handed and not w.startswith('Dual '):
-                dual = f"Dual {w}"
-                if (dual not in owned and db.weapon_label(dual) not in blacklist
-                        and upgrade_allowed_here(game, dual)):
-                    out.append(dual)
+            # dual_here is the one rule: a weapon of the game's own goes by the
+            # one-handed list, a ported one by its port. It also asks whether the BASE
+            # exists here, which this loop did not: a Brute Plasma Rifle carried into
+            # Halo 3 was offered a 'Dual Brute Plasma Rifle' there -- a pick that was no
+            # weapon of its own, no turn in the draw and no pickup.
+            if w.startswith('Dual ') or not dual_here(db, game, w):
+                continue
+            # A PORTED weapon's Dual only on a level whose map carries the port -- the
+            # rule the port itself is offered by (get_level_weapons) and its Armed
+            # cards are dealt by. A Mauler carried from Halo 1 into Cairo Station (the
+            # Halo 2 port is in six of the thirteen maps until they are rebuilt) is no
+            # pickup there, and its Dual would be a second one that fails.
+            if (mission_id is not None and _port_here(game, w)[0] is not None
+                    and w not in db.ports_on_level(mission_id)):
+                continue
+            dual = f"Dual {w}"
+            if dual not in owned and db.weapon_label(dual) not in blacklist:
+                out.append(dual)
     if upgrades and game_at_least(db, game, CONFIG.get('upgrades_from_game', 'Halo 2')):
         # Compare bases through resolve_weapon: a player owns the CANONICAL name, and
         # an upgrade's base may be an alias of it. ODST's Auto Magnum bases on "Magnum",
@@ -14998,7 +15052,10 @@ class OptionsDialog(QDialog):
         self.auto_nw_duals_cb.setChecked(bool(CONFIG.get('auto_new_weapon_duals')))
         self.auto_nw_duals_cb.setToolTip("Halo 2 onward. Same rule the New Weapon button uses: "
                                          "a 'Dual <Weapon>' turns up only once the player holds "
-                                         "that one-handed weapon.\n\nA Dual you hold is a weapon "
+                                         "that one-handed weapon. A ported weapon counts where "
+                                         "the game lets it be held two at a time (Halo 2's Spike "
+                                         "Rifle and Mauler), while its port is switched on."
+                                         "\n\nA Dual you hold is a weapon "
                                          "of its own in the card draw: it gets its own turn, with "
                                          "the weapon's cards and the dual-only ones. And with "
                                          "starting weapons placed at your marker, a second one "
@@ -19863,7 +19920,8 @@ class HaloGUI(QMainWindow):
         # The button always offers both; the automatic rolls gate them behind the
         # auto_new_weapon_* options. Same rule, one definition.
         pool += unlocked_offer_items(self.db, self._current_game(), owned,
-                                     self.run_state.blacklist)
+                                     self.run_state.blacklist,
+                                     mission_id=self.run_state.mission_id)
         # The NEW WEAPON button draws from here, not from RunEnhancer._new_weapon_pool
         # (which only feeds the automatic per-pair rolls) — equipment has to be added
         # to BOTH or the button never offers any.
@@ -22464,7 +22522,8 @@ class RunEnhancer:
         # behaving as before unless the option is turned on.
         pool += unlocked_offer_items(self.db, game, owned, bl,
                                      duals=bool(CONFIG.get('auto_new_weapon_duals')),
-                                     upgrades=bool(CONFIG.get('auto_new_weapon_upgrades')))
+                                     upgrades=bool(CONFIG.get('auto_new_weapon_upgrades')),
+                                     mission_id=self.run_state.mission_id)
         pool = [w for w in pool if w not in owned and self.db.weapon_label(w) not in bl]
         pool = strip_denied_equipment(self.db, pool)
         # The automatic rolls do not go through _build_weapon_choices, so they need the

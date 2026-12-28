@@ -8677,6 +8677,7 @@
    "source": "Halo 3",
    "donor": "SMG",
    "default_on": true,
+   "dual_wield": true,
    "desc": "Spike Rifle carried from Halo 3 into Halo 2 with its own model, textures, sounds, blade melee and its own Halo 3 first-person animations for both species -- dual wield included -- balanced through the SMG.",
    "skip_cards": [
     "Recoil"
@@ -9477,6 +9478,7 @@
    "source": "Halo 3",
    "donor": "Shotgun",
    "default_on": true,
+   "dual_wield": true,
    "desc": "Mauler carried from Halo 3 into Halo 2 with its own model, textures, sounds, blade melee and its own Halo 3 first-person animations for both species -- dual wield included -- balanced through the Shotgun.",
    "balance": [
     {

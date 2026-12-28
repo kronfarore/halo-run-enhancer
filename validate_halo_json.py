@@ -535,12 +535,14 @@ def check_offered():
 def check_dual_only():
     """26. A `dual_only` card is dealt only on the turn of a held 'Dual <weapon>'
     (ModifierDatabase.card_turns), and a Dual is offered only where the app lets the weapon
-    be held two at a time: he.dual_here -- the game has dual wielding, the weapon is in
-    CONFIG one_handed_weapons, and weapon_only_in_games does not keep it or its Dual to
-    other games. A dual-only card whose weapon is dual in NONE of the games the card is
-    offered in can never be dealt. Halo 3's Mauler / Dual Weapon Damage and Spike Rifle /
-    Dual Weapon Error and Dual Weapon Damage were three such cards from the day they were
-    written until 2026-12-28 (neither weapon was on the list) while this validator printed
+    be held two at a time: he.dual_here -- the game has dual wielding, weapon_only_in_games
+    does not keep the weapon or its Dual to other games, and the weapon is in CONFIG
+    one_handed_weapons or, where it is a PORT, its catalog entry says `dual_wield` (asked
+    as if the port were switched on: what can be, whatever today's switches say). A
+    dual-only card whose weapon is dual in NONE of the games the card is offered in can
+    never be dealt. Halo 3's Mauler / Dual Weapon Damage and Spike Rifle / Dual Weapon
+    Error and Dual Weapon Damage were three such cards from the day they were written
+    until 2026-12-28 (neither weapon was on the list) while this validator printed
     0 problems.
 
     A game where the card cannot be dealt BESIDE one where it can is no fault: ODST
@@ -551,11 +553,12 @@ def check_dual_only():
                 or card_ignored(eff):
             continue
         games = [g for g in declared_games(eff) if g in GAMES]
-        if games and not any(he.dual_here(_APP, g, weapon) for g in games):
+        if games and not any(he.dual_here(_APP, g, weapon, if_on=True) for g in games):
             report(f'{label}: a dual-only card that can NEVER BE DEALT -- {weapon} cannot be '
                    f'held two at a time in any game the card is offered in '
-                   f'({", ".join(games)}): it is missing from one_handed_weapons, or '
-                   f'weapon_only_in_games keeps its Dual to other games')
+                   f'({", ".join(games)}): it is missing from one_handed_weapons (a port: '
+                   f'its catalog entry lacks "dual_wield"), or weapon_only_in_games keeps '
+                   f'its Dual to other games')
 
 
 def _num(v):
@@ -1367,6 +1370,99 @@ def check_lists(game, mid, m):
             list_unfielded.append(line)
 
 
+# ---- rule 27: the Dual offer against the game's own flag ------------------------------
+DUAL_BIT = 'can be dual wielded'        # the weap flag, as the plugins name it
+_dual_bit, _dual_tags, _dual_seen = {}, {}, {}
+
+
+def dual_flag_bit(game):
+    """(offset, bit index, struct format) of the weap flag 'can be dual wielded' in the
+    game's plugin, or None: a game whose weapon tag has no such bit has nothing to hold
+    the offer against."""
+    if game not in _dual_bit:
+        hit, plug = None, plugin(game, 'weap')
+        for f in (plug.fields if plug is not None else ()):
+            if not f['block_chain'] and DUAL_BIT in (f.get('bits') or {}):
+                hit = (f['offset'], f['bits'][DUAL_BIT], hm.TYPE_FMT[f['type']][0])
+                break
+        _dual_bit[game] = hit
+    return _dual_bit[game]
+
+
+def dual_weapon_tags(game):
+    """{weapon: (its weap tag path in `game`, is it a port)} for every weapon the game can
+    field, by the name a player holds: a port's own tag from the catalog (whatever its
+    switch says), any other weapon's from the app (weap_tag_for)."""
+    if game not in _dual_tags:
+        out = {}
+        for name, port in (_PORTS.get(game) or {}).items():
+            path = _wp.weap_path(port)
+            if path:
+                out[name] = (path, True)
+        for raw in sorted(_FIELDED.get(game) or ()):
+            name = _APP.resolve_weapon(raw) or raw
+            if name in out:
+                continue
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    tag = _APP.weap_tag_for(name, game)
+            except Exception:
+                tag = None
+            if isinstance(tag, str) and tag.startswith('weap '):
+                out[name] = (tag[5:].split(' & ')[0].strip(), False)
+        _dual_tags[game] = out
+    return _dual_tags[game]
+
+
+def check_dual_flag(game, mid, m):
+    """27, per map: where each weapon's tag carries 'can be dual wielded' and where it
+    does not. Judged once every map is read (judge_dual_flags)."""
+    if not he.dual_wield_allowed(_APP, game):
+        return
+    bit = dual_flag_bit(game)
+    if bit is None:
+        return
+    off, idx, fmt = bit
+    for name, (path, _is_port) in dual_weapon_tags(game).items():
+        want = path.lower()
+        hit = [b for tp, b in m.find_tags('weap', path) if str(tp).lower() == want]
+        if not hit:
+            continue
+        on = bool(struct.unpack_from(fmt, m.data, hit[0] + off)[0] & (1 << idx))
+        _dual_seen.setdefault((game, name), {True: [], False: []})[on].append(mid)
+
+
+def judge_dual_flags():
+    """27. In a game with dual wielding the Dual offer has to agree with the game's own
+    data: the weap tag's 'can be dual wielded' bit, read on every baseline that carries
+    the weapon. The offer is he.dual_here, asked as if a port were switched on.
+
+      * flag set, no Dual offered: a weapon the player can hold two of and is never
+        given two of. Halo 3's Mauler and Spike Rifle until b14cc1e0 (missing from
+        one_handed_weapons), Halo 2's Spike Rifle and Mauler PORTS until the commit after
+        it (no `dual_wield` in the catalog; the user, 2026-12-28: "any ported weapon dual
+        wieldable should have that offer") -- four weapons, and this validator printed
+        0 problems.
+      * Dual offered, flag clear: the game will not let the player hold the second one.
+
+    A weapon on no baseline (a port awaiting its rebuild) is not judged: nothing can be
+    read, and nothing can be held."""
+    for (game, name), seen in sorted(_dual_seen.items()):
+        offered = he.dual_here(_APP, game, name, if_on=True)
+        is_port = dual_weapon_tags(game)[name][1]
+        if seen[True] and not offered:
+            report(f'{name} [{game}]: the game lets it be held two at a time ("{DUAL_BIT}" '
+                   f'is set on its weap tag: {", ".join(seen[True])}) but no Dual of it is '
+                   f'ever offered -- '
+                   + ('mark its port "dual_wield": true in weapon_ports_catalog.json'
+                      if is_port else 'add it to one_handed_weapons (and see '
+                                      'weapon_only_in_games)'))
+        elif offered and seen[False]:
+            report(f'{name} [{game}]: a Dual of it is offered, but its weap tag does not '
+                   f'carry "{DUAL_BIT}" on {", ".join(seen[False])} -- the game will not '
+                   f'let the player hold two')
+
+
 _ladder_cards = {}
 
 
@@ -1900,6 +1996,7 @@ def check_resolution():
             check_camo(game, mn, m)         # rule 20
             check_twins(game, mn, m)        # rule 21
             check_lists(game, mn, m)        # rule 23
+            check_dual_flag(game, mn, m)    # rule 27
             hits = {}
 
             def tags_for(cls, path):
@@ -2410,6 +2507,7 @@ if __name__ == '__main__':
         check_lead()
         check_rate_layout()             # rule 25
         check_functions()
+        judge_dual_flags()              # rule 27
     else:
         print(f'  (skipping resolution checks — plugins not found at {PLUGINS})')
     print(f'\n===== {len(problems)} problem(s) =====')

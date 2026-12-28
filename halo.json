@@ -7676,7 +7676,7 @@
 				},
 				"Dual Weapon Damage": {
 					"desc": "Damage scale while dual wielding",
-					"game": "Halo 3",
+					"game": ["Halo 3", "Halo 2"],
 					"tag": "weap objects\\weapons\\pistol\\excavator\\excavator",
 					"targets": [
 						{ "step": "*1.2", "field": "Dual Wield Damage Scale", "block": "Barrels", "min": "0", "easier_when": "increased" }
@@ -8106,7 +8106,7 @@
 				},
 				"Dual Weapon Error": {
 					"desc": "Weapon error while dual wielding",
-					"game": ["Halo 3"],
+					"game": ["Halo 3", "Halo 2"],
 					"tag": "weap objects\\weapons\\rifle\\spike_rifle\\spike_rifle",
 					"targets": [
 						{ "step": "*0.8", "field": "Minimum Error", "block": "Barrels", "group": "Error Angle", "easier_when": "decreased" },
@@ -8117,7 +8117,7 @@
 				},
 				"Dual Weapon Damage": {
 					"desc": "Damage scale while dual wielding",
-					"game": "Halo 3",
+					"game": ["Halo 3", "Halo 2"],
 					"tag": "weap objects\\weapons\\rifle\\spike_rifle\\spike_rifle",
 					"targets": [
 						{ "step": "*1.2", "field": "Dual Wield Damage Scale", "block": "Barrels", "min": "0", "easier_when": "increased" }
