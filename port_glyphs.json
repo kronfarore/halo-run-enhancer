@@ -1581,5 +1581,97 @@
     "MSLCD-14": 10029
    }
   }
+ },
+ "replaced": {
+  "halo2": {
+   "conduit-9": {
+    "U+E13D": [
+     "c9ad6748c23bab3ecc39a8a4a2647da8"
+    ],
+    "U+E13E": [
+     "f05c7c2513231932ff389e139d07d9b7"
+    ],
+    "U+E140": [
+     "1b8947ea4a84db3a80c5e40b6a9abdc3"
+    ]
+   },
+   "conduit-12": {
+    "U+E13D": [
+     "4164aeb7a811c9c12c4d443cbe3790ab"
+    ],
+    "U+E13E": [
+     "44900598049bfcad7345206e719aa5b7"
+    ],
+    "U+E140": [
+     "28e7ee9a8ea541c5d084e1140234db32"
+    ]
+   },
+   "conduit-13": {
+    "U+E13D": [
+     "c16156a38044bb77b52d831e3ba41dbc"
+    ],
+    "U+E13E": [
+     "672784b919f77deced87bafa44e66544"
+    ],
+    "U+E140": [
+     "7e844ce0d93d8a409da917ff15846a80"
+    ]
+   },
+   "fixedsys-9": {
+    "U+E13D": [
+     "c9cd0c4ac0359ecdf7792edbbce73e93"
+    ],
+    "U+E13E": [
+     "0f886702e8e30e1bad18c2b90cb54186"
+    ],
+    "U+E140": [
+     "3f4f5fe7f48a7b7e47a0531c95eb98ce"
+    ]
+   },
+   "handel_gothic-11": {
+    "U+E13D": [
+     "9c812b7d02c7dda14389974d950b2597"
+    ],
+    "U+E13E": [
+     "82d3d19e68d85e45a1bd4bfa7df06723"
+    ],
+    "U+E140": [
+     "0ae0bc0be380ab2c6849a40ab4dd8b07"
+    ]
+   },
+   "handel_gothic-13": {
+    "U+E13D": [
+     "355814f1ecf9f717629fff08c7aecb43"
+    ],
+    "U+E13E": [
+     "806c0e8838af361af3ad14d2f6edc772"
+    ],
+    "U+E140": [
+     "bf51c444ce97548b9e0c9abd46c196fb"
+    ]
+   },
+   "handel_gothic-24": {
+    "U+E13D": [
+     "fe5eeddfe5e1bf0ee90fc783ad180f92"
+    ],
+    "U+E13E": [
+     "b01056f5f611f3552af9a32ef0b26634"
+    ],
+    "U+E140": [
+     "d47da6210afb5c647fa017fa7b490e54"
+    ]
+   },
+   "MSLCD-14": {
+    "U+E13D": [
+     "fc7c0ec31daccb8a4fee7e2538ad3d19"
+    ],
+    "U+E13E": [
+     "788b226b529976c00a57b5eccccea7c9"
+    ],
+    "U+E140": [
+     "827acbe50524fd6c6778b485ecaa3d05"
+    ]
+   }
+  }
  }
 }

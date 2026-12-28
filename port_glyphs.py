@@ -24,7 +24,8 @@ added glyphs and rewrites its block index.
                fonts BYTE FOR BYTE. `--capture --game halo2` after a new H2 port glyph.
 
 SAFETY: a package is only written when every glyph is missing or identical; a different
-glyph at a port's code point is reported and left alone. Every rebuilt package must pass
+glyph at a port's code point is reported and left alone -- unless it is an OLDER glyph of
+our own (below). Every rebuilt package must pass
 the index check and read back with the added records before it replaces the live file
 (written to a temp file, flushed to disk, then swapped in; a file MCC holds -- a level of
 that game loaded -- is reported as a row and left alone, temp removed). The original is
@@ -60,6 +61,14 @@ live package is stale (the package was replaced since -- an MCC update) and is l
 as is a package with no copy at all (a Steam verify puts the stock file back); a package
 without a port glyph is already stock and, when it has no copy yet, becomes its own.
 
+A GLYPH OF OURS REDRAWN (review R2c-u4 G1): v0.7.1 shipped another Halo 2 SAW glyph at
+U+E13D than every release since; a font it wrote kept that glyph, was taken for foreign and
+got none of the later ones. port_glyphs.json `replaced` = {game: {file: {code point: [digest
+of each record the project has replaced]}}}. When every different glyph in a file is one of
+those, the file is built again from its stock copy, under the tests of RESTORE, with all of
+today's glyphs. A foreign glyph still leaves the whole file alone. `--capture` keeps the
+list: it adds the digest of any record it replaces.
+
 THE COPY FOLLOWS THE GAME (review R2c-u4 G2): a live file that is whole (_h2_sound /
 _pack_sound) and holds none of our glyphs IS the stock file, whatever the copy beside it
 says -- an MCC update replaced it. ensure() and restore() then make it the new copy; the old
@@ -68,6 +77,7 @@ holds a port glyph, not a damaged one (that one is refused, not patched).
 """
 import argparse
 import base64
+import hashlib
 import json
 import os
 import struct
@@ -233,6 +243,46 @@ def _swap_in(path, out, keep, stock, renew=True):
     _put_back(path, out)
 
 
+def _h2_digest(glyph):
+    """The digest of one _h2_glyphs() value: what the comparison in _h2_ensure looks at (the
+    record's size field, bytes 2-3, is the payload's own)."""
+    rec, pay = glyph
+    return hashlib.sha256(rec[:2] + rec[4:] + pay).hexdigest()[:32]
+
+
+def _pack_digest(rec, hdr):
+    """The digest of one package record, without the padding that may follow it."""
+    return hashlib.sha256(rec[:hdr + len(_payload(rec, hdr)[0])]).hexdigest()[:32]
+
+
+def _cp_key(cp, font=None):
+    return 'U+%04X' % cp if font is None else 'U+%04X f%d' % (cp, font)
+
+
+def _spec_digests(game, glyphs):
+    """{code point key: digest} of one file's list in port_glyphs.json."""
+    if game == 'halo2':
+        return {_cp_key(g['cp']): _h2_digest((base64.b64decode(g['record']),
+                                              base64.b64decode(g['payload']))) for g in glyphs}
+    return {_cp_key(g['cp'], g['font']): _pack_digest(base64.b64decode(g['record']), GAMES[game][1])
+            for g in glyphs}
+
+
+def _note_replaced(out, game, before, after):
+    """--capture: the digest of every record `after` replaces goes on out['replaced'], which
+    sits beside `games` because capture() writes a game's section anew."""
+    for name, glyphs in after.items():
+        if name.startswith('_'):
+            continue
+        was = _spec_digests(game, before.get(name) or [])
+        for key, now in _spec_digests(game, glyphs).items():
+            old = ((out.get('replaced') or {}).get(game, {}).get(name, {}).get(key) or [])
+            new = [x for x in old + ([was[key]] if was.get(key) not in [None] + old else [])
+                   if x != now]
+            if new != old:
+                out.setdefault('replaced', {}).setdefault(game, {}).setdefault(name, {})[key] = new
+
+
 def _held(name, game):
     return ('could not write: MCC holds %s while a %s level is loaded -- leave the level '
             'and patch again' % (name, {'halo2': 'Halo 2', 'halo3': 'Halo 3', 'halo3odst': 'ODST',
@@ -258,18 +308,32 @@ def _h2_ensure(mcc_root, write=True, backup_dir=None, data=None):
         except Exception as e:
             rows.append(dict(row, ok=False, reason='unreadable font: %s' % e))
             continue
-        missing, clash = [], []
+        missing, clash, older = [], [], []
+        known = (data.get('replaced') or {}).get('halo2', {}).get(name, {})
         for g in want:
             rec, pay = base64.b64decode(g['record']), base64.b64decode(g['payload'])
             got = have.get(g['cp'])
             if got is None:
                 missing.append((g, rec, pay))
             elif (got[0][:2] + got[0][4:], got[1]) != (rec[:2] + rec[4:], pay):
-                clash.append('U+%04X' % g['cp'])
+                (older if _h2_digest(got) in known.get(_cp_key(g['cp']), ()) else clash).append(g)
         if clash:
-            rows.append(dict(row, ok=False, reason='a different glyph already sits at %s; '
-                             'left alone' % ', '.join(clash)))
+            rows.append(dict(row, ok=False, reason=_foreign(clash)))
             continue
+        keep = (os.path.join(backup_dir, 'halo2', name) if backup_dir
+                else path + '.port_glyphs_stock')
+        base = None
+        if older:
+            cps = {g['cp'] for g in want}
+            base, why = _stock_base(path, 'halo2', name, cps & set(have), have, _h2_glyphs,
+                                    _h2_sound, cps, keep)
+            if base is None:
+                rows.append(dict(row, ok=False, reason=_no_base(older, why)))
+                continue
+            was = _older_text(older, missing and [g for g, _r, _p in missing])
+            missing = [(g, base64.b64decode(g['record']), base64.b64decode(g['payload']))
+                       for g in want]
+            d, have = base, _h2_glyphs(base)
         if not missing:
             rows.append(dict(row, ok=True, skip=True, reason='glyphs present'))
             continue
@@ -277,7 +341,7 @@ def _h2_ensure(mcc_root, write=True, backup_dir=None, data=None):
         if not ours and not _sound(_h2_sound, d):
             rows.append(dict(row, ok=False, reason=_not_whole(name)))
             continue
-        labels = ', '.join('U+%04X %s' % (g['cp'], g.get('port', '')) for g, _r, _p in missing)
+        labels = _labels(g for g, _r, _p in missing)
         try:
             out = d
             for g, rec, pay in missing:
@@ -297,8 +361,6 @@ def _h2_ensure(mcc_root, write=True, backup_dir=None, data=None):
             rows.append(dict(row, ok=False, reason='the rebuilt font failed its read-back; left alone'))
             continue
         if write:
-            keep = (os.path.join(backup_dir, 'halo2', name) if backup_dir
-                    else path + '.port_glyphs_stock')
             try:
                 _swap_in(path, out, keep, d if backup_dir or not ours else None,
                          renew=not backup_dir)
@@ -308,7 +370,7 @@ def _h2_ensure(mcc_root, write=True, backup_dir=None, data=None):
             except Exception as e:
                 rows.append(dict(row, ok=False, reason='could not write: %s' % e))
                 continue
-        rows.append(dict(row, ok=True, old='without %s' % labels,
+        rows.append(dict(row, ok=True, old='without %s' % labels if base is None else was,
                          new='%s added%s' % (labels, '' if write else ' (dry run)')))
     return rows
 
@@ -451,17 +513,31 @@ def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
         except (SystemExit, Exception) as e:
             rows.append(dict(row, ok=False, reason='unreadable package: %s' % e))
             continue
-        missing, clash = [], []
+        missing, clash, older = [], [], []
+        known = (data.get('replaced') or {}).get(game, {}).get(name, {})
         for g in want:
             r = have.get((g['cp'], g['font']))
             if r is None:
                 missing.append(g)
             elif r[:len(g['rec'])] != g['rec']:
-                clash.append('U+%04X' % g['cp'])
+                (older if _pack_digest(r, hdr) in known.get(_cp_key(g['cp'], g['font']), ())
+                 else clash).append(g)
         if clash:
-            rows.append(dict(row, ok=False, reason='a different glyph already sits at %s; '
-                             'left alone' % ', '.join(clash)))
+            rows.append(dict(row, ok=False, reason=_foreign(clash)))
             continue
+        keep = (os.path.join(backup_dir, game, name) if backup_dir
+                else path + '.port_glyphs_stock')
+        base = None
+        if older:
+            keys = {(g['cp'], g['font']) for g in want}
+            base, why = _stock_base(path, game, name, keys & set(have), have,
+                                    lambda x: _present(x, block),
+                                    lambda x: _pack_sound(x, block), keys, keep)
+            if base is None:
+                rows.append(dict(row, ok=False, reason=_no_base(older, why)))
+                continue
+            was = _older_text(older, missing)
+            missing, d = list(want), base
         if not missing:
             rows.append(dict(row, ok=True, skip=True, reason='glyphs present'))
             continue
@@ -469,7 +545,7 @@ def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
         if not ours and not _sound(_pack_sound, d, block):
             rows.append(dict(row, ok=False, reason=_not_whole(name)))
             continue
-        labels = ', '.join('U+%04X %s' % (g['cp'], g.get('port', '')) for g in missing)
+        labels = _labels(missing)
         try:
             out, ok = _add(d, missing, block, hdr)
         except (SystemExit, Exception) as e:
@@ -479,8 +555,6 @@ def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
             rows.append(dict(row, ok=False, reason='rebuilt package failed its check; left alone'))
             continue
         if write:
-            keep = (os.path.join(backup_dir, game, name) if backup_dir
-                    else path + '.port_glyphs_stock')
             try:
                 _swap_in(path, out, keep, d if backup_dir or not ours else None,
                          renew=not backup_dir)
@@ -490,9 +564,37 @@ def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
             except Exception as e:
                 rows.append(dict(row, ok=False, reason='could not write: %s' % e))
                 continue
-        rows.append(dict(row, ok=True, old='without %s' % labels,
+        rows.append(dict(row, ok=True, old='without %s' % labels if base is None else was,
                          new='%s added%s' % (labels, '' if write else ' (dry run)')))
     return rows
+
+
+def _labels(glyphs):
+    return ', '.join('U+%04X %s' % (g['cp'], g.get('port', '')) for g in glyphs)
+
+
+def _foreign(clash):
+    return ('a different glyph already sits at %s; left alone'
+            % ', '.join('U+%04X' % g['cp'] for g in clash))
+
+
+def _older_text(older, missing):
+    return ('an older glyph of ours at %s' % _labels(older)
+            + (', without %s' % _labels(missing) if missing else ''))
+
+
+def _no_base(older, why):
+    """The row of a file that holds an older glyph of ours and cannot be built again. The one
+    remedy left is Steam: 'Revert engine patches' asks the same stock copy."""
+    return ('an older glyph of ours sits at %s, and the file cannot be built again: %s. Verify the '
+            'game files in Steam, then patch again'
+            % (', '.join('U+%04X' % g['cp'] for g in older), why))
+
+
+def _absent(row):
+    """What a dry row of ensure() says is not there, for problems()."""
+    old = row['old']
+    return 'missing ' + old[len('without '):] if old.startswith('without ') else old
 
 
 def _stock_copy_for(path, game, name):
@@ -521,6 +623,41 @@ def _put_back(path, stock):
         raise
 
 
+def _stock_base(path, game, name, ours_live, live_glyphs, stock_glyphs_fn, index_ok_fn, want,
+                src=None):
+    """(the stock bytes, None) when the stock copy of `path` is whole, free of port glyphs and
+    the live file is that copy plus our glyphs (`ours_live`), else (None, the reason). The
+    arguments are _restore_one's; `src`: a copy to prefer when it exists."""
+    src = src if src and os.path.exists(src) else _stock_copy_for(path, game, name)
+    if src is None:
+        return None, 'no stock copy beside the file -- a Steam verify puts the stock file back'
+    try:
+        with open(src, 'rb') as f:
+            stock = f.read()
+        sg = stock_glyphs_fn(stock)
+        if not index_ok_fn(stock):
+            raise ValueError('fails the index check')
+    except (SystemExit, Exception) as e:
+        return None, ('the stock copy %s is not readable as a stock file (%s); '
+                      'left alone' % (os.path.basename(src), e))
+    if any(k in sg for k in want):
+        return None, 'the stock copy %s holds a port glyph itself; left alone' % os.path.basename(src)
+    rest = {k: v for k, v in live_glyphs.items() if k not in ours_live}
+    unknown = sorted(set(rest) - set(sg))
+    if unknown:
+        # glyphs neither the stock copy nor port_glyphs.json knows: a port glyph the dev tools
+        # put in before --capture ran (problems() names them); restoring would lose it
+        return None, ('the live file holds %d glyph(s) port_glyphs.json does not '
+                      'know (U+%s): run `port_glyphs.py --capture` first; left alone'
+                      % (len(unknown), ', U+'.join('%04X' % (k[0] if isinstance(k, tuple) else k)
+                                                     for k in unknown[:6])))
+    if rest != sg:
+        return None, ('the stock copy %s is stale: the live file is not that copy '
+                      'plus our glyphs (replaced since -- an MCC update?); left alone'
+                      % os.path.basename(src))
+    return stock, None
+
+
 def _restore_one(path, game, name, live, ours_live, live_glyphs, stock_glyphs_fn, index_ok_fn, want,
                  write, row):
     """One package / font: `live` = its bytes, `ours_live` = our code points present in it,
@@ -541,33 +678,9 @@ def _restore_one(path, game, name, live, ours_live, live_glyphs, stock_glyphs_fn
                 return dict(row, ok=False, reason='already stock (no port glyph), but its stock '
                                                   'copy could not be written: %s' % e)
         return dict(row, ok=True, skip=True, reason='already stock (no port glyph)' + note)
-    if src is None:
-        return dict(row, ok=False, reason='no stock copy beside the file -- a Steam verify puts '
-                                          'the stock file back')
-    try:
-        stock = open(src, 'rb').read()
-        sg = stock_glyphs_fn(stock)
-        if not index_ok_fn(stock):
-            raise ValueError('fails the index check')
-    except (SystemExit, Exception) as e:
-        return dict(row, ok=False, reason='the stock copy %s is not readable as a stock file (%s); '
-                                          'left alone' % (os.path.basename(src), e))
-    if any(k in sg for k in want):
-        return dict(row, ok=False, reason='the stock copy %s holds a port glyph itself; left alone'
-                                          % os.path.basename(src))
-    rest = {k: v for k, v in live_glyphs.items() if k not in ours_live}
-    unknown = sorted(set(rest) - set(sg))
-    if unknown:
-        # glyphs neither the stock copy nor port_glyphs.json knows: a port glyph the dev tools
-        # put in before --capture ran (problems() names them); restoring would lose it
-        return dict(row, ok=False, reason='the live file holds %d glyph(s) port_glyphs.json does not '
-                                          'know (U+%s): run `port_glyphs.py --capture` first; left alone'
-                                          % (len(unknown), ', U+'.join('%04X' % (k[0] if isinstance(k, tuple) else k)
-                                                                         for k in unknown[:6])))
-    if rest != sg:
-        return dict(row, ok=False, reason='the stock copy %s is stale: the live file is not that copy '
-                                          'plus our glyphs (replaced since -- an MCC update?); left alone'
-                                          % os.path.basename(src))
+    stock, why = _stock_base(path, game, name, ours_live, live_glyphs, stock_glyphs_fn, index_ok_fn, want)
+    if stock is None:
+        return dict(row, ok=False, reason=why)
     labels = ', '.join('U+%04X' % (k[0] if isinstance(k, tuple) else k) for k in sorted(ours_live))
     if write:
         try:
@@ -645,8 +758,8 @@ def problems(mcc_root, data=None):
         if not r.get('ok'):
             out.append('glyph %s: %s' % (r['field'], r.get('reason')))
         elif not r.get('skip'):
-            out.append('glyph %s: missing %s -- run `python port_glyphs.py --write` '
-                       '(or patch)' % (r['field'], r['old'].replace('without ', '')))
+            out.append('glyph %s: %s -- run `python port_glyphs.py --write` '
+                       '(or patch)' % (r['field'], _absent(r)))
     if os.path.isdir(H2_STOCK):
         known = {name: {g['cp'] for g in (data.get('games', {}).get('halo2') or {}).get(name, [])}
                  for name in H2_FONTS}
@@ -669,8 +782,8 @@ def problems(mcc_root, data=None):
             if not r.get('ok'):
                 out.append('glyph %s: %s' % (r['field'], r.get('reason')))
             elif not r.get('skip'):
-                out.append('glyph %s: missing %s -- run `python port_glyphs.py --write` '
-                           '(or patch)' % (r['field'], r['old'].replace('without ', '')))
+                out.append('glyph %s: %s -- run `python port_glyphs.py --write` '
+                           '(or patch)' % (r['field'], _absent(r)))
         stock_dir = STOCK.get(game)
         if not stock_dir or not os.path.isdir(stock_dir):
             continue
@@ -712,7 +825,9 @@ def capture(mcc_root, games=None):
                      if (p.get('reservations') or {}).get('glyph')}
         except Exception:
             pass
+        before = out['games'].get('halo2') or {}
         out['games']['halo2'] = _h2_capture(mcc_root, names)
+        _note_replaced(out, 'halo2', before, out['games']['halo2'])
     for game, (block, hdr, names) in GAMES.items():
         if games is not None and game not in games:
             continue
@@ -739,7 +854,9 @@ def capture(mcc_root, games=None):
             if not (same and ok):
                 raise SystemExit('capture refused: %s %s does not rebuild' % (game, name))
             spec[name] = glyphs
+        before = out['games'].get(game) or {}
         out['games'][game] = spec
+        _note_replaced(out, game, before, spec)
     with open(os.path.join(HERE, DATA), 'w', encoding='utf-8') as f:
         json.dump(out, f, indent=1)
     print('wrote', os.path.join(HERE, DATA))
