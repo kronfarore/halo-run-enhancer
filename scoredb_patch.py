@@ -754,6 +754,23 @@ def apply(scoredb, multipliers, cap=None, dry_run=False, notes=None):
     return changed, patched
 
 
+def differs_from_stock(scoredb):
+    """True when a stock copy exists and the live file is not that copy, character for
+    character: an earlier patch's scaled values or flipped rows are still in it, or the
+    file was replaced underneath (an MCC update). False with no .bak -- nothing was ever
+    written from one -- and False when the file IS the copy: then a patch with score
+    scaling off has nothing to put back, and the score step stays out of it (review
+    R2c-u4, D3, second half). A file that cannot be read counts as different, so the
+    step that would name the fault still runs."""
+    bak = backup_path(scoredb)
+    if not os.path.exists(bak):
+        return False
+    try:
+        return mcc_textfile.read_text(scoredb) != mcc_textfile.read_text(bak)
+    except (OSError, UnicodeError):
+        return True
+
+
 def restore(scoredb):
     """The stock copy back into place: 'restored', or 'refreshed' when the live file turned
     out to be a NEWER stock file (it then IS the stock copy; nothing to put back), or False

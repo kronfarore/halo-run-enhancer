@@ -9487,6 +9487,23 @@ class MagnitudeEditorDialog(QDialog):
         except Exception as e:
             return {'ok': False, 'reason': str(e)}
 
+    @staticmethod
+    def _score_step_due():
+        """Does this patch run the score step (_apply_score_scaling)? With score scaling
+        on, always. With it off, only while scoredb.xml differs from its stock copy --
+        an earlier patch's scaled values or flipped rows are still in it and have to
+        come out. NOT "once a .bak exists", as it was until 2026-12-28: an install that
+        holds a .bak -- a stray one the old vehicle step seeded, or one from a time
+        scaling was on -- then rewrote the file with stock values on every patch and
+        pushed them into a running MCC, a memory scan of up to a minute after each MCC
+        start (review R2c-u4, D3, second half). With the file already stock there is
+        nothing to put back, and no .bak means nothing was ever written from one."""
+        import scoredb_patch
+        if CONFIG.get('score_scaling'):
+            return True
+        return scoredb_patch.differs_from_stock(
+            os.path.join(mcc_root(), scoredb_patch.SCOREDB_REL))
+
     def _apply_score_scaling(self):
         """Rescale <mcc_root>\\Data\\UI\\scoredb.xml from this run's enemy effects.
 
@@ -9495,11 +9512,14 @@ class MagnitudeEditorDialog(QDialog):
         failed because a side file could not be written (missing MCC root, the file
         read-only after a Steam verify, and so on).
 
-        Runs with the option OFF too, once a .bak exists (the gate in _apply): the file is
-        then regenerated from the pristine .bak with no multipliers, so switching the
-        option off -- or a run with nothing to score -- really puts the stock values back
-        instead of leaving the previous run's scaled file in place (review U4 B1; the
-        careerdb half has always worked this way)."""
+        Runs with the option OFF too, while the file differs from its stock copy (the gate
+        in _apply): the file is then regenerated from the pristine .bak with no
+        multipliers, so switching the option off -- or a run with nothing to score --
+        really puts the stock values back instead of leaving the previous run's scaled
+        file in place (review U4 B1; the careerdb half has always worked this way). Once
+        the file IS the stock copy the step is not run again (review R2c-u4, D3, second
+        half), so a restoring patch whose live push failed is the last word: its failed
+        row says that MCC has to be restarted (the user's choice, 2026-12-28)."""
         import scoredb_patch
         rows = []
         path = os.path.join(mcc_root(), scoredb_patch.SCOREDB_REL)
@@ -9541,9 +9561,16 @@ class MagnitudeEditorDialog(QDialog):
                 pushed = self._push_scores_live(path) if CONFIG.get('score_live_push') else None
                 if pushed and not pushed.get('ok'):
                     closed = pushed.get('reason') == 'MCC is not running'
+                    # A failed push here is not tried again: the file is the stock copy
+                    # now, so the next patch with scaling off leaves the score step out
+                    # (the gate in _apply). The running game keeps the earlier scores
+                    # until it reads the file again -- at its next start.
                     rows.append({'tag': 'MCC process', 'effect': 'Metagame scores',
                                  'field': 'live push', 'ok': closed, 'skip': closed,
-                                 'reason': pushed.get('reason')})
+                                 'reason': pushed.get('reason') if closed else
+                                 '%s -- the running game still has the earlier scores: '
+                                 'RESTART MCC to get the stock ones'
+                                 % pushed.get('reason')})
                 return rows
             changed, _ = scoredb_patch.apply(path, mults, cap=None, notes=notes)
         except Exception as e:
@@ -12361,12 +12388,12 @@ class MagnitudeEditorDialog(QDialog):
         # Metagame scores last, and never fatally: it writes a different file than the
         # map patch, so a failure here must not make a SUCCESSFUL map patch look failed.
         # Reported as a normal result row so the summary and the patch log both record it.
-        # Also with the option OFF once a .bak exists -- the step then puts the stock
-        # values back, as the careerdb gate below does for par times; before this,
-        # switching scaling off left the previous run's scaled file in place (U4 B1).
+        # Also with the option OFF while the file differs from its stock copy -- the step
+        # then puts the stock values back, as the careerdb gate below does for par
+        # times; before this, switching scaling off left the previous run's scaled file
+        # in place (U4 B1). The gate is _score_step_due.
         import scoredb_patch
-        _sdb = os.path.join(mcc_root(), scoredb_patch.SCOREDB_REL)
-        if CONFIG.get('score_scaling') or os.path.exists(scoredb_patch.backup_path(_sdb)):
+        if self._score_step_due():
             # Its own busy dialog. This runs AFTER the patch dialog has closed, and with
             # the live push on it scans MCC's whole address space for the score table --
             # tens of seconds during which the window sat there with no bar and looked
