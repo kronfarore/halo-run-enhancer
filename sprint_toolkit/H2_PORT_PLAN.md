@@ -2807,6 +2807,9 @@ neither has this port: over water a bomblet should bounce, not seen in game); th
 incineration dissolve'. **For a port cloned from the fuel rod or the Brute Shot: read Halo 4's / Reach's `liquid` row and decide it**
 (the Grenade Launcher's two grenades have none either and its config does not say so). Left uncommitted until now: two measuring scripts
 the records lean on, saved and tested against the recorded numbers (h2_fp_glow_view.py, h4_effect_emitters.py), and one cached offset.
+**The backup had a hole:** port_backup knew five fixed HUD names a port, so 22 HUD tags in use by eight finished ports (scope masks and
+blanks, the Binary Rifle's zoomed reticle, the Needle Rifle's glyphs) were in NO Halo 2 backup. It now takes every file under ui\hud that
+carries a port's name; first full one: F:\HaloPortBackups\2026-12-29_h2-all-ports.
 
 ## The Forerunner scopes redone: what they taught (2026-12-29; LightRifle, Binary Rifle, Incineration Cannon)
 

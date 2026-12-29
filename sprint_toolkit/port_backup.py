@@ -491,6 +491,17 @@ def h2_port_items():
                 one(os.path.join(H2EK, 'data', *t.split('\\')), 'data/' + rel(t))
         for x in (p.get('backup') or {}).get('extra', ()):
             one(x, 'source/' + os.path.basename(x))
+        # every other HUD file under the port's own name: owned_files knows five fixed names, and the scope masks, zoomed
+        # reticles and glyph shaders of eight ports were in no backup (found 2026-12-29)
+        r = p.get('reservations') or {}
+        own = tuple(n.lower() for n in (r.get('hud_bitmap_prefix'), r.get('hud') and os.path.basename(
+            r['hud'].replace('\\', '/')) + '_') if n)
+        for root in ('tags', 'data'):
+            for d, _dirs, files in os.walk(os.path.join(H2EK, root, 'ui', 'hud')) if own else ():
+                for f in files:
+                    if f.lower().startswith(own) and not f.lower().endswith(('.bak', '.tmp')):
+                        q = os.path.join(d, f)
+                        one(q, root + '/' + rel(os.path.relpath(q, os.path.join(H2EK, root))))
     for lvl in ports_h2.LEVELS:
         base = os.path.join(H2EK, 'tags', 'scenarios', 'solo', lvl)
         for f, d in ((os.path.join(base, 'resources', lvl + '.scenario_weapons_resource'),
