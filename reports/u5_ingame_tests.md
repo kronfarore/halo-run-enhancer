@@ -1197,6 +1197,12 @@ Where the build goes beyond the user's words (each is flagged in its commit):
 
 Not handled, put to the user: a written 9 came out as about 8.3 pulls in Halo 2, Halo 3 and ODST, so a held row that is given a number there may fire about a tenth less than written; Halo 1's enemies reload inside a burst, which the step does not know; and the General Rate of Fire card and the Rate of Fire dial write a scale that nothing reads from Halo 2 on.
 
+**Decided by the user on those three** (2026-12-29, in the card session).
+
+- **The card and the dial:** "Keep the General Rate of Fire card only in H1 and mark it as such. Remove the Rate of Fire dials from the Options." Built: the card is a Halo 1 card and its text says so (1e455e41); the difficulty baseline has three dials a game and three scaling percentages (2e3ac66a). The dial went for Halo 1 as well, where it did act; that reading is the card session's.
+- **A written number in Halo 2, Halo 3 and ODST:** "Take the number as human inaccuracy and treat it as the written 9 proven instead, until disproven." So a written number counts as written in every game from Halo 2 on, and nothing is corrected for the 8.2 to 8.4 read off the overheat times.
+- **Halo 1's magazines:** left as they are, on the card session's advice (a longer burst never fires fewer shots); the user raised no objection.
+
 ## The difficulty table, and whether enemy weapons overheat (the user's request, 2026-12-28)
 
 The user to the card session, after Volume of Fire was built (passed on by that session): "Let's do a test for the difficulty table and also a test in every game to see if enemy weapons overheat at all."
