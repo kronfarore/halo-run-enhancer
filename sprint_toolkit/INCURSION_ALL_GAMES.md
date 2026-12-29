@@ -1186,3 +1186,33 @@ test on it needs the characters (`tool build-cache-file environments\solo\<m>\<m
 install as the baseline). The KIT IS CHANGED: any Halo 4 build from now on (a port session's too)
 carries these characters -- residency only, nothing fields them until a card does.
 Patch time still owes: Watcher squads' half-lifted airborne positions (Halo 4 flyer design).
+
+## HALO REACH (user, 2026-12-29: "Start Reach")
+
+### TEST A BUILT AND DEPLOYED (2026-12-29, ONI Sword Base / m20): `reach_incursion_test.py`, `.cmd`
+
+**Step 1, kit residency on one level:** h3_loosetag cannot read Reach scenarios (a string-id field
+holds a `tgst` chunk), so `h4_dz_add.py` gained `--kit reach` (ManagedBlam bound to HREK, scenarios
+under levels\solo); Reach's designer zones have no `references` list (Halo 4's Sapien mirror) and
+the tool now skips it. m20 is one scenario (merged character palette 28 = the built map's); Reach
+has no master AI resource. Added Brute / Captain / Chieftain armour / Chieftain weapon, the five
+Drones, the Engineer (palette 28 -> 38) and the Hunter's dz index. Built in 1,317 s: all 11
+resident in all 8 zone sets. Kit scenario and kit map put back (md5 = backup / E: baseline);
+backups E:\HaloBackups\reach_incursion_test\20261229_131825, h4_dz_add\20261229_131834.
+
+**Step 2, the layout** -- two traps on the way:
+- the courtyard's Covenant squads have NO spawn points: their cells spawn at SPAWN FORMATIONS (squad
+  +0x30, 0x54, position +0x10), ODST Kikowani's trap; positions now come from both;
+- Sword Base is stacked: the base interior's squads (sq_sword_*, sq_garage_*) sit as close to the
+  start as the courtyard's, so only `sq_court_*` / `sq_intro_*` are dealt (12 squads), groups cycling:
+  Brutes (own team), Drones, Brutes on team BRUTE (4), Hunters, the Engineer, native, hostile
+  Troopers on team SPARE (6 = Reach's Betrayal team). Allies at the start (sq_court_marine_init_2):
+  Brute, Elite, Grunt, Drone on team Human. Cheat: the Magnum (no squad holds one; the DMR is
+  held), x1000, placed at enhancer_marker1/2. God shield, run x2. Live m20 kept as m20.map.pre_incursion.
+- Reach's airborne marker (measured): firing position (zones +0x3A4 / 0x40, positions +0x24 / 0x28)
+  +0x18 = -1 with flags bit 0x40 clear -- New Alexandria 2,419, Sword Base 117: the Drones may sit
+  still, like Halo 4's Watchers before their lift.
+
+Questions: do Brutes, Drones, Hunters and the Engineer spawn and act; do Brute-team Brutes fight the
+Elites / Grunts (Reach has no Flood or Sentinels, so a second hostile side needs a spare team); do
+Drones fly; do hostile Troopers attack; do the allies stay on the player's side (and follow).

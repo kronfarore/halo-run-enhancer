@@ -57,8 +57,17 @@ import sys
 KEY = 'bl_ext.user_default.io_scene_foundry'
 HERE = os.path.dirname(os.path.abspath(__file__))
 H4EK = r'F:\SteamLibrary\steamapps\common\H4EK'
+#: Reach (Incursion, 2026-12-29): `--kit reach` binds ManagedBlam to HREK instead; its scenarios
+#: are levels\solo\<m>\<m>.scenario (h3_loosetag cannot read Reach scenarios: string ids).
+#: Must be chosen before bind(): one ManagedBlam per Blender process.
+HREK = r'F:\SteamLibrary\steamapps\common\HREK'
+REACH_MAPS = ('m10', 'm20', 'm30', 'm35', 'm45', 'm50', 'm52', 'm60', 'm70', 'm70_bonus')
+if '--kit' in sys.argv and sys.argv[sys.argv.index('--kit') + 1].lower() == 'reach':
+    H4EK, ROOT_DIR = HREK, 'levels'
+else:
+    ROOT_DIR = 'environments'
 TAGS = os.path.join(H4EK, 'tags')
-MAPS = ('m10_crash', 'm020', 'm30_cryptum', 'm40_invasion', 'm60_rescue', 'm70_liftoff',
+MAPS = REACH_MAPS if H4EK == HREK else ('m10_crash', 'm020', 'm30_cryptum', 'm40_invasion', 'm60_rescue', 'm70_liftoff',
         'm80_delta', 'm90_sacrifice')
 ZONE = 'dz_enhancer'
 DEFAULT_TAG = r'objects\equipment\sprint\sprint.equipment'
@@ -94,8 +103,8 @@ def bind():
         u.setup_projects_list()
     if not mb.mb_active:
         mb.mb_init(os.path.join(TAGS, 'globals', 'globals.globals'))
-    if 'h4ek' not in str(getattr(mb, 'mb_path', '') or '').lower():
-        raise SystemExit('ManagedBlam is bound to %r, not H4EK' % getattr(mb, 'mb_path', ''))
+    if os.path.basename(H4EK).lower() not in str(getattr(mb, 'mb_path', '') or '').lower():
+        raise SystemExit('ManagedBlam is bound to %r, not %s' % (getattr(mb, 'mb_path', ''), H4EK))
 
     class T(mb.Tag):
         pass
@@ -173,7 +182,8 @@ def inspect(t, T, root, tag, kind):
     in_pal = want in pal
     index = pal.index(want) if in_pal else len(pal)
     return {'zone_index': di, 'refs_b': refs_b, 'kind_b': kind_b, 'idx': idx,
-            'refs': _refs(refs_b), 'in_refs': want in _refs(refs_b), 'merged': len(pal),
+            # Reach's designer zones have no `references` list (Halo 4's Sapien mirror): nothing to add
+            'refs': _refs(refs_b), 'in_refs': refs_b is None or want in _refs(refs_b), 'merged': len(pal),
             'in_palette': in_pal, 'index': index, 'in_idx': index in idx, 'leaf': leaf,
             'scenarios': len(order)}
 
@@ -213,7 +223,7 @@ def one(T, tag, kind, maps, write, dest, stamp):
                                                  'WRITE' if write else 'dry run'))
     changed = []
     for name in maps:
-        root = os.path.join('environments', 'solo', name, name + '.scenario')
+        root = os.path.join(ROOT_DIR, 'solo', name, name + '.scenario')
         path = os.path.join(TAGS, root)
         if not os.path.exists(path):
             say('%-14s no scenario %s' % (name, path))
