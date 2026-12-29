@@ -5219,6 +5219,187 @@ def check_heat4(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo 1, The Silent Cartographer: does an enemy's weapon overheat, and what the difficulty
+# table's two scales do
+# --------------------------------------------------------------------------------------------
+#: What the map data says before the boot (2026-12-29):
+#:   * Halo 1 keeps an enemy's firing data on its actor variant (actv): Rate Of Fire (0 = the held
+#:     trigger), Burst Duration, Burst Separation, and three sets of multipliers for a new target (the
+#:     first New-Target Firing Pattern Time seconds), for moving and for berserk. No pattern elements.
+#:   * The Difficulty block ships a Rate of Fire scale of 0.8 / 1 / 1.2 / 1.5 and a Burst Separation
+#:     scale of 1.2 / 1 / 0.8 / 0.5: both differ from 1 on Legendary, so the table needs no edit.
+#:   * The Plasma Rifle: 7 rising to 10 rounds a second over 1.8 s, 0.08 heat a round, 0.3 lost a second;
+#:     over 1.0 it is overheated until 0.25 (Halo 1 has no second loss rate).
+#:   * The beach: (ai_place beach_lz) and (ai_place beach_lz_marine) at the landing. Two Elite squads
+#:     stand within 17 wu of the player start, 14.4 wu apart: camp_elite and last_elite, one Elite each.
+#:     Minors are promoted by difficulty (squad Major Upgrade 0 = normal), and both minor variants
+#:     promote into the Plasma Rifle major; a major has no promotion.
+#:   * An Elite's 18 move animations carry its root motion (run 2.99 wu a second).
+HT1_GAME, HT1_LEVEL = 'Halo 1', 'b30'
+HT1_PR_MINOR = _p('characters', 'elite', 'elite minor', 'elite minor plasma rifle')
+HT1_PR_MAJOR = _p('characters', 'elite', 'elite major', 'elite major plasma rifle')
+HT1_NE_MINOR = _p('characters', 'elite', 'elite minor', 'elite minor needler')
+HT1_NE_MAJOR = _p('characters', 'elite', 'elite major', 'elite major needler')
+HT1_ANTR = _p('characters', 'elite', 'elite')
+HT1_MOVE = 0.01
+#: (encounter, squad) -> the variant it fields; every OTHER squad of HT1_EMPTY's encounters fields nobody
+HT1_KEEP = {('beach_lz', 'camp_elite'): HT1_PR_MINOR, ('beach_lz', 'last_elite'): HT1_NE_MAJOR}
+HT1_EMPTY = ('beach_lz', 'beach_lz_marine')
+HT1_NO_UPGRADE = 3                          # squad Major Upgrade: normal 0, few 1, many 2, none 3, all 4
+#: Rate Of Fire, then Burst Duration lower / upper and Burst Separation lower / upper
+HT1_HEAT = (0.0, (30.0, 30.0, 4.0, 4.0))    # the held trigger, until it overheats
+HT1_COUNT = (1.0, (6.0, 6.0, 4.0, 4.0))     # one pull a second: six needles a burst
+HT1_PATTERNS = ((HT1_PR_MINOR, HT1_HEAT), (HT1_PR_MAJOR, HT1_HEAT), (HT1_NE_MAJOR, HT1_COUNT), (HT1_NE_MINOR, HT1_COUNT))
+HT1_ONES = ('New-Target Burst Duration', 'New-Target Burst Separation', 'New-Target Rate Of Fire',
+            'Moving Burst Duration', 'Moving Burst Separation', 'Moving Rate Of Fire',
+            'Berserk Burst Duration', 'Berserk Burst Separation', 'Berserk Rate Of Fire')
+HT1_FIXED = (('New-Target Firing Pattern Time', 0.0), ('Maximum Firing Distance', 6.0),
+             ('Melee Range', 0.0), ('Melee Abort Range', 0.0), ('Berserk Melee Range', 0.0), ('Berserk Melee Abort Range', 0.0),
+             ('Body Vitality', 1e6), ('Shield Vitality', 1e6))
+HT1_PATTERN_FIELDS = ('Rate Of Fire', 'Burst Duration', 'Burst Duration Max', 'Burst Separation', 'Burst Separation Max')
+#: the player's collision model, as h1_enemy_test_map.god_shield writes it (Assembly Halo1 coll.xml):
+#: maximum body, maximum shield, leak through a failing shield, stun, recharge time
+HT1_COLL = _p('characters', 'cyborg', 'cyborg')
+HT1_GOD = ((0x8, 1e6), (0xCC, 1e6), (0xF4, 0.0), (0x10C, 0.0), (0x110, 0.1))
+
+
+def _h1_beach(m):
+    """(palette paths, [(encounter name, squad name, squad offset, [location offsets])]) of HT1_EMPTY's encounters."""
+    import enemy_count as ec
+    s = hp._scnr_base(m)
+    pal = [(hp._tag_name_by_id(m, m.u32(e + ec.H1_PAL_ID)) or '') for e in m.follow_all(s, [ec.H1_PALETTE], [ec.H1_PAL_SZ], 'all')]
+    out = []
+    for e in m.follow_all(s, [ec.H1_ENCOUNTERS], [ec.H1_ENC_SZ], 'all'):
+        en = bytes(m.data[e:e + 32]).split(b'\0')[0].decode('latin-1')
+        if en not in HT1_EMPTY:
+            continue
+        for sq in m.follow_all(e, [ec.H1_SQUADS], [ec.H1_SQ_SZ], 'all'):
+            sn = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+            out.append((en, sn, sq, m.follow_all(sq, [ec.H1_LOCS], [ec.H1_LOC_SZ], 'all')))
+    return pal, out
+
+
+def stage_heat1(check=False):
+    import enemy_count as ec
+    import weapon_rate as wr
+    import halo3_reload as hr
+    src, dst, _live = paths('heat1', HT1_GAME, HT1_LEVEL)
+    if check:
+        return dst, check_heat1(dst)
+    print('## %s %s <- %s' % (HT1_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, HT1_GAME)
+    F = Fields(m, HT1_GAME)
+    rep = F.rows
+    L = wr.LAYOUT[HT1_GAME]
+    reg = F.reg.get('actv')
+    if reg.find('Rate Of Fire', None, 0)['offset'] != L['actv_rate'] or reg.find('Burst Duration', None, 0)['offset'] != L['burst'][0]:
+        raise SystemExit('actv: Rate Of Fire / Burst Duration are not where weapon_rate reads them')
+    mu = F.reg.get('scnr').find('Major Upgrade', 'Squads', 0)
+    if mu is None or mu.get('options', {}).get('none') != HT1_NO_UPGRADE:
+        raise SystemExit('scnr: Major Upgrade "none" is not %d' % HT1_NO_UPGRADE)
+
+    # ---- the beach: two Elites, nobody else ----
+    pal, squads = _h1_beach(m)
+    low = [x.lower() for x in pal]
+    seen = set()
+    for en, sn, sq, locs in squads:
+        normal, insane = _i16(m, sq + ec.H1_NORMAL), _i16(m, sq + ec.H1_INSANE)
+        want = HT1_KEEP.get((en, sn))
+        if want is None:
+            if normal or insane:
+                struct.pack_into('<hh', m.data, sq + ec.H1_NORMAL, 0, 0)
+                old = _i16(m, sq + ec.H1_ACTOR)
+                rep.append({'tag': 'scnr %s/%s' % (en, sn), 'field': 'Normal / Insane Difficulty Count', 'old': [normal, insane], 'new': [0, 0],
+                            'note': 'aid: fields nobody (%s)' % (_leaf(pal[old]) if 0 <= old < len(pal) else old)})
+            continue
+        seen.add((en, sn))
+        if (normal, insane) != (1, 1) or not locs:
+            raise SystemExit('%s/%s: counts %d/%d, %d locations' % (en, sn, normal, insane, len(locs)))
+        idx = low.index(want.lower())
+        was = (_leaf(pal[_i16(m, sq + ec.H1_ACTOR)]), [_i16(m, l + ec.H1_LOC_ACTOR) for l in locs], _i16(m, sq + mu['offset']))
+        struct.pack_into('<h', m.data, sq + ec.H1_ACTOR, idx)
+        for l in locs:
+            struct.pack_into('<h', m.data, l + ec.H1_LOC_ACTOR, -1)
+        struct.pack_into('<h', m.data, sq + mu['offset'], HT1_NO_UPGRADE)
+        rep.append({'tag': 'scnr %s/%s' % (en, sn), 'field': 'actor variant; its locations\' own variants; Major Upgrade', 'old': list(was),
+                    'new': [_leaf(want), [-1] * len(locs), HT1_NO_UPGRADE],
+                    'note': 'TEST heat1: one Elite, no promotion; at %s' % ', '.join('(%.1f, %.1f, %.1f)' % struct.unpack_from('<fff', m.data, l) for l in locs)})
+    if seen != set(HT1_KEEP):
+        raise SystemExit('squads not found: %s' % sorted(set(HT1_KEEP) - seen))
+
+    # ---- the firing data, on the variant and on the one it could be promoted into ----
+    for path, (rate, burst) in HT1_PATTERNS:
+        tag(m, 'actv', path)
+        for field, v in zip(HT1_PATTERN_FIELDS, (rate,) + burst):
+            F.put('actv', path, field, None, value=v, note='TEST heat1: the pattern')
+        for field in HT1_ONES:
+            F.put('actv', path, field, None, value=1.0, note='TEST heat1: no other pattern for a new target, moving or berserk')
+        for field, v in HT1_FIXED:
+            F.put('actv', path, field, None, value=v, note='aid: fires within 6 wu only, does not strike, cannot die')
+
+    # ---- the Elites stay where they stand ----
+    before = hr.move_speeds(m, HT1_ANTR, HT1_GAME)
+    got = hr.scale_move_speed(m, HT1_ANTR, HT1_MOVE, HT1_GAME)
+    if not got.get('ok') or got.get('skip'):
+        raise SystemExit('root motion of %s: %s' % (HT1_ANTR, got))
+    after = hr.move_speeds(m, HT1_ANTR, HT1_GAME)
+    rep.append({'tag': 'antr ' + _leaf(HT1_ANTR), 'field': 'root motion of the %d move animations, x%s (run, wu a second)' % (got['animations'], HT1_MOVE),
+                'old': [round(v, 3) for _n, v in before], 'new': [round(v, 4) for _n, v in after], 'note': 'aid: an Elite stays where it stands'})
+
+    # ---- the player's god shield ----
+    coll = tag(m, 'coll', HT1_COLL)
+    was = [round(_f32(m, coll + off), 3) for off, _v in HT1_GOD]
+    for off, v in HT1_GOD:
+        struct.pack_into('<f', m.data, coll + off, v)
+    aid = ['god shield: cyborg collision model body / shield / leak / stun / recharge %s -> %s' % (was, [v for _o, v in HT1_GOD])]
+    m.save(dst)
+    for r in rep:
+        if 'no other pattern' in r.get('note', '') or 'fires within' in r.get('note', ''):
+            continue
+        print('   %-34s %-58s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    print('   ... and %d writes of multipliers and aids on the four variants' % sum(1 for r in rep if 'no other pattern' in r.get('note', '') or 'fires within' in r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_heat1(dst)
+    log({'event': 'staged', 'kind': 'heat1', 'game': HT1_GAME, 'level': 'b30 The Silent Cartographer', 'map': dst,
+         'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_heat1(dst):
+    import enemy_count as ec
+    import weapon_rate as wr
+    import halo3_reload as hr
+    m = open_quiet(dst, HT1_GAME, readonly=True)
+    F = Fields(m, HT1_GAME)
+    out = {'difficulty table (rate, pause)': {d: [round(x, 3) for x in wr.difficulty_scales(m, HT1_GAME, d)] for d in wr.DIFFICULTIES}}
+    for path, _pat in HT1_PATTERNS:
+        out[_leaf(path)] = {f: round(F.get('actv', path, f)[0], 3) for f in HT1_PATTERN_FIELDS + HT1_ONES + tuple(f for f, _v in HT1_FIXED)}
+    pr = _p('weapons', 'plasma rifle', 'plasma rifle')
+    h = wr.heat_of(m, HT1_GAME, pr)
+    out['plasma rifle'] = {'heat': None if h is None else {k: round(v, 3) for k, v in h.items()},
+                           'back at': round(F.get('weap', pr, 'Heat Recovery Threshold')[0], 3),
+                           'rounds a second, ramp': [round(F.get('weap', pr, f, 'Triggers')[0], 3) for f in ('Rounds Per Second', 'Rounds Per Second Max', 'Acceleration Time')]}
+    pal, squads = _h1_beach(m)
+    mu = registry(HT1_GAME).get('scnr').find('Major Upgrade', 'Squads', 0)
+    sq_out = {}
+    for en, sn, sq, locs in squads:
+        n, i = _i16(m, sq + ec.H1_NORMAL), _i16(m, sq + ec.H1_INSANE)
+        if n or i or (en, sn) in HT1_KEEP:
+            a = _i16(m, sq + ec.H1_ACTOR)
+            sq_out['%s/%s' % (en, sn)] = [_leaf(pal[a]) if 0 <= a < len(pal) else a, [n, i], [_i16(m, l + ec.H1_LOC_ACTOR) for l in locs], _i16(m, sq + mu['offset'])]
+    out['squads of the beach that field anybody (variant, counts, location variants, Major Upgrade)'] = sq_out
+    out['run of the Elite, wu a second'] = [round(v, 4) for _n, v in hr.move_speeds(m, HT1_ANTR, HT1_GAME)]
+    coll = tag(m, 'coll', HT1_COLL)
+    out['player collision model'] = [_f32(m, coll + off) for off, _v in HT1_GOD]
+    for k, v in out.items():
+        print('   read back %-34s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -5249,7 +5430,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'heat3': (stage_heat3, 'Halo 3, Sierra 117: does an enemy\'s weapon overheat (the first enemy group: a Brute and two Grunts held in place)'),
          'heato': (stage_heato, 'Halo 3: ODST, Tayari Plaza: does an enemy\'s weapon overheat (the Brute Captains of the first Phantom drop, all with the red Plasma Rifle)'),
          'heat4': (stage_heat4, 'Halo 4, Dawn: does an enemy\'s weapon overheat (Legendary); the difficulty table\'s scales (Heroic)'),
-         'heat4b': (stage_heat4b, 'Halo 4, Dawn again: does an enemy\'s weapon overheat (the held trigger in every element of the row)')}
+         'heat4b': (stage_heat4b, 'Halo 4, Dawn again: does an enemy\'s weapon overheat (the held trigger in every element of the row)'),
+         'heat1': (stage_heat1, 'Halo 1, The Silent Cartographer: does an enemy\'s weapon overheat (a Plasma Rifle Elite); the difficulty table\'s scales (a Needler Elite)')}
 
 
 def observe(argv):
