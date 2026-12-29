@@ -493,6 +493,7 @@ PORT.update({
                 # Halo 4's scope screen with its own tint and opacity, ADDED as Halo 4 does (h1_zoom_picture). The quadrant
                 # glyphs of October (one flat colour, two thirds of the triangles missing) are gone; the notes above are theirs:
                 #   python h4_polyart_scope.py "<SCOPE>" ui\hud\weapons\forerunner\forerunner_rifle\forerunner_rifle_scope.cui_screen --cui --h1 --xform 1.039,1.0,0,-117.5
+                #     --vignette 1.17   (boot 1, user: 'they can all be slightly darker compared to the H2 versions': there 1.0)
                 'zoom_picture': {'dir': SCOPE, 'name': 'light rifle scope', 'levels': 1,
                                  'colours': ((255, 47, 0), (0, 152, 0), (35, 4, 0)),
                                  # the side brackets Halo 4 shows only while zoomed (CUI `sniper_zoom_in`, its end state)

@@ -649,7 +649,8 @@ PORT.update({
                 # REDONE 2026-12-29 (the user: all Forerunner scopes 'look bad right now'; the Halo 2 set approved): every layer of
                 # Halo 4's scope screen with its own tint and opacity, ADDED as Halo 4 does (h1_zoom_picture). The quadrant
                 # glyphs of October (one flat colour, two thirds of the triangles missing) are gone; the notes above are theirs:
-                #   python h4_polyart_scope.py "<SCOPE>" ui\hud\weapons\forerunner\forerunner_incineration_cannon\incinerationcannon_scope.cui_screen --cui --h1 --xform 1.039,1.0,0,-117.5 --vignette 0.78
+                #   python h4_polyart_scope.py "<SCOPE>" ui\hud\weapons\forerunner\forerunner_incineration_cannon\incinerationcannon_scope.cui_screen --cui --h1 --xform 1.039,1.0,0,-117.5 --vignette 0.86
+                #   (boot 1, user: 'they can all be slightly darker compared to the H2 versions': there 0.78)
                 'zoom_picture': {'dir': SCOPE, 'name': 'incineration cannon scope', 'levels': 1,
                                  'colours': ((255, 50, 0), (0, 99, 0), (49, 6, 0)),
                                  'index': [88, 89, 90, 91, 103, 104, 105, 106, 107]},

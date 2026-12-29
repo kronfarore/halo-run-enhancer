@@ -4,7 +4,9 @@ h1_pickable_weapons make_hud, HUD key `zoom_picture`; it replaces `zoom_glyphs` 
 HOW HALO 1 DRAWS A ZOOM OVERLAY, measured on the user's own test shots of October (LightRifle boots 4 and 6, Cannon boot 3):
     seen = sprite BRIGHTNESS x overlay colour + scene x (1 - sprite OPACITY)      brightness and opacity are independent
   * a white sprite with a faint opacity therefore ADDS its full colour ('MCC draws every non-zero texel near-opaque')
-  * classic graphics read the grey a8y8 `hud_reticles`: one colour an overlay; Anniversary the 32-bit `_r` twin
+  * classic graphics read the grey a8y8 `hud_reticles`: one colour an overlay. The 32-bit `_r` twin is Anniversary's (its crosshairs
+    hold white at opacity 0 all round, a solid square by this rule, never seen in classic), and Anniversary does not work in rebuilt
+    levels (the user): these pictures' slots stay EMPTY there, two thirds of their size saved
   * the sprite is smoothed when magnified (simulated against boot 4: smoothed fits twice as well as pixel by pixel)
   * a HUD unit = 1.125 px at 1080p (1080 / 480 / 2), a sheet px = 0.5625 px x the overlay scale; the sprite sits CENTRED on
     960, 540 + offset x 1.125, its registration point ignored; offsets are whole units
@@ -167,4 +169,6 @@ def add(d, Z, write):
     if write:
         for sheet in ('hud_reticles', 'hud_reticles_r'):
             for part, frames in done.items():
+                if sheet.endswith('_r'):
+                    frames = [(blank, (2, 2))] * len(frames)
                 h1_hud_sheet.put_frames(sheet, '%s %s' % (Z['name'], part), frames, AR.TEMPLATE_SEQ, index[part])

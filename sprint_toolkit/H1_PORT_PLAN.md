@@ -1352,8 +1352,12 @@ rocket template. Everything in "C1" - "C8" held; what is new:
 ## The Forerunner scopes redone (2026-12-29; LightRifle, Binary Rifle, Incineration Cannon)
 
 The user (Incineration Cannon, Halo 2 boot 1): 'we might want to revisit all scope masks for the forerunner weapons and improve them
-all, because they all look bad right now'. Halo 2 first (H2_PORT_PLAN, same heading: how Halo 4 draws a scope screen), then here. State:
-in the kit, a test level built; NOT SEEN IN GAME YET.
+all, because they all look bad right now'. Halo 2 first (H2_PORT_PLAN, same heading: how Halo 4 draws a scope screen), then here.
+BOOT 1 (Halo, classic, all three at the enhancer marker): 'All three zooms look much better than before, they can all be slightly darker
+compared to the H2 versions.' -> the world outside the lens 15 % dimmer on each: `--vignette` LightRifle 1.17 (Halo 2: 1), Binary Rifle
+0.88 (0.6), Incineration Cannon 0.86 (0.78). Boot 2 with these: not seen yet.
+**Cross-checked** on the three shots against Halo 4's layers: size within 0.1 %, 51 places, one off by more than 1 px; panels, lines and
+brightest parts within 4 levels of 255 (red, green) of Halo 4's; no seam at the centre lines (what is there is Halo 4's own art).
 
 **How Halo 1 draws a zoom overlay, MEASURED** on the user's own October test shots (LightRifle boots 4 and 6, Cannon boot 3):
 `seen = sprite brightness x overlay colour + scene x (1 - sprite opacity)`. Brightness and opacity are independent: that is why a
@@ -1367,6 +1371,9 @@ everything 1.4 % too large).
   and shines above 1, where only green still grows: two layers, tint and green;
 - four quarters a layer that fade into each other: added pictures sum up exactly, so no seam at the centre lines;
 - offline (`simulate`) against Halo 4's formula: mean error 0.5 of 255 (Halo 2's blend: about 3).
+- the 32-bit `hud_reticles_r` twin keeps EMPTY slots for these pictures: only Anniversary graphics read it, and they do not work in
+  rebuilt levels (the user: 'neither in H1 nor H2'). Proof that classic does not: every port crosshair is white at opacity 0 all round
+  in the twin, which by the rule above would show as a solid square.
 October's quadrant glyphs were one flat colour and lacked two thirds of the triangles (h4_polyart read the strips as lists).
 
 hud_reticles used beyond the reservations: LightRifle 68-71 + 92-97, Binary Rifle 76-79 + 98-102, Incineration Cannon 88-91 + 103-107.
