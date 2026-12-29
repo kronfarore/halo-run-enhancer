@@ -44,6 +44,7 @@ so sq_intro_cov_4 (dealt 'native') and sq_garage_cov_elbow_1 got Engineers too.
 
     python reach_incursion_test.py layout --test b    # test B from the same build (no rebuild)
     python reach_incursion_test.py layout --test c    # test C: which team fights the Covenant (no rebuild)
+    python reach_incursion_test.py layout --test d    # test D: the mule team only (no rebuild)
 
 TEST B: the shared block is copied once per squad and both lists point at the copy; every kept weapon
 a dealt species refuses is TAUGHT the Armed way (h3_enemy_weapons.teach + borrow_firing, as
@@ -140,7 +141,13 @@ GROUPS_C = (
     ('hostile Troopers', SPARE, (('hostile Trooper', TROOPER, KEEP),)),
     ('native', None, ()),
 )
-LAYOUTS = {'a': GROUPS, 'b': GROUPS_B, 'c': GROUPS_C}
+#: test D (user, 2026-12-29: "we can stage a last test for them"): in C the mule Brutes seemed to fight
+#: for the Covenant; every second opening squad plain Brutes on mule, each beside a native one
+GROUPS_D = (
+    ('Brutes (team mule)', MULE, BRUTES[:1]),
+    ('native', None, ()),
+)
+LAYOUTS = {'a': GROUPS, 'b': GROUPS_B, 'c': GROUPS_C, 'd': GROUPS_D}
 #: test B: every second ground position of these zones made airborne
 LIFT_ZONES, LIFT = ('zones_courtyard',), 3.0
 ALLIES = ('allies of other species', HUMAN, (('allied Brute', BRUTE, KEEP), ('allied Elite', ELITE, KEEP),
@@ -411,7 +418,7 @@ def layout(path, test='a'):
     report.append('hostile ground squads, nearest the first enhancer marker first (groups cycle):')
     hostile = [s for s in squads if not s[5] and not s[6]]
     groups = LAYOUTS[test]
-    for i, entry in enumerate(hostile[:2 * len(groups)]):
+    for i, entry in enumerate(hostile[:max(2 * len(groups), 12)]):
         gname, team, cases = groups[i % len(groups)]
         if not cases:
             report.append('  %-34s %5.0f wu  native (kept)' % (entry[1], entry[0]))

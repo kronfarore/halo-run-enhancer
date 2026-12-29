@@ -1282,6 +1282,13 @@ minimum."
 
 - **covenant_player (7) fights the Covenant** -- a third hostile side in Reach.
 - **spare (6) fights the Covenant**, not only the player: Covenant vs Insurrection infighting works.
-- mule (5): not reported (plain Brutes) -- unknown, not needed.
+- mule (5), user: "The mule team seems to have fought for the Covenant, I didn't see them attack
+  other Covenant. But we can stage a last test for them."
 - Reach's faction teams, settled: Covenant 3, Human (allies) 2, Insurrection 6, and 7 free for a
   further side (Halo 1's Flood / Sentinels have no Reach species).
+
+### TEST D BUILT AND DEPLOYED (2026-12-29, same build): `reach_incursion_test.py layout --test d`
+
+The mule team alone: every second opening squad plain Brutes on team mule (5), each beside a native
+Covenant squad (6 and 6), kept weapons taught, no lift. Question: do the mule Brutes attack the
+Covenant beside them (and the player)?
