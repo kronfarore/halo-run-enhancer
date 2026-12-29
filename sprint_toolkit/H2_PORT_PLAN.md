@@ -2809,7 +2809,10 @@ incineration dissolve'. **For a port cloned from the fuel rod or the Brute Shot:
 the records lean on, saved and tested against the recorded numbers (h2_fp_glow_view.py, h4_effect_emitters.py), and one cached offset.
 **The backup had a hole:** port_backup knew five fixed HUD names a port, so 22 HUD tags in use by eight finished ports (scope masks and
 blanks, the Binary Rifle's zoomed reticle, the Needle Rifle's glyphs) were in NO Halo 2 backup. It now takes every file under ui\hud that
-carries a port's name; first full one: F:\HaloPortBackups\2026-12-29_h2-all-ports.
+carries a port's name; first full one: F:\HaloPortBackups\2026-12-29_h2-all-ports. **And one worse:** extra files were saved under
+their bare name, so the ten characters' pristine animation graphs (E:\HaloBackups\h2_graph_teach) overwrote the kit's CURRENT ones (the
+ports' third-person weapon sets) in every Halo 2 backup from 2026-10-30 on: never restore `source\*.model_animation_graph` from one of
+those. Fixed (the second file goes under its own full path; port_backup now stops when two files want one place).
 
 ## The Forerunner scopes redone: what they taught (2026-12-29; LightRifle, Binary Rifle, Incineration Cannon)
 

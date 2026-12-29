@@ -475,9 +475,16 @@ def h2_port_items():
             seen.add(src.lower())
             trees.append((src, '%s/%s' % (root, rel(d)), True))
 
+    taken = set()
+
     def one(src, dst):
         if src.lower() not in seen:
             seen.add(src.lower())
+            if dst.lower() in taken:
+                # two sources of one name: the second used to OVERWRITE the first, and every Halo 2 backup from 2026-10-30 to
+                # 12-29 holds the pristine character graphs (E:) in place of the kit's -- it goes under its own full path
+                dst = 'source/' + rel(src).replace(':', '')
+            taken.add(dst.lower())
             shared.append((src, dst))
 
     for _key, p in ports_h2.all_ports():
@@ -610,6 +617,12 @@ def main():
     maps, scripts = prof['maps'], prof['scripts']
     if a.label is None:
         a.label = prof['label']
+    used = {}
+    for src, rel in shared + files + ([] if a.no_maps else maps):
+        used.setdefault(rel.replace(B, '/').lower(), []).append(src)
+    clash = ['%s <- %s' % (k, ', '.join(v)) for k, v in used.items() if len({x.lower() for x in v}) > 1]
+    if clash:                              # a second file of one name would silently replace the first
+        raise SystemExit('two files for ONE place in the backup:\n  ' + '\n  '.join(clash))
     stamp = datetime.datetime.now().strftime('%Y-%m-%d')
     out = os.path.join(ROOT, '%s_%s' % (stamp, a.label))
     os.makedirs(out, exist_ok=True)
