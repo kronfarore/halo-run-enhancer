@@ -4475,6 +4475,253 @@ def check_heat2(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo 3, Sierra 117, heat3: does an enemy's weapon overheat in Halo 3 (the first enemy group,
+# one Brute and two Grunts held in place)
+# --------------------------------------------------------------------------------------------
+#: The heat question of 2026-12-28 in the third game. Reach and Halo 2 overheat by the tags'
+#: numbers (boots `table`, `heat2`). Halo 3 ships a difficulty rate scale of 1 on every difficulty,
+#: so only the heat is asked. Sierra 117 is the proven Halo 3 test level (five Armed boots): its
+#: first enemy squad, sq_jw_u_cov_01, is a Brute Captain and four Grunts 50 to 57 wu from the start.
+#: Here: the Brute with a Plasma Rifle and two Grunts, one with its Plasma Pistol and one with a
+#: Needler, all three on the level's command script cs_crouch_walk, which no starting location and
+#: no script call uses, cut down by two relinks to
+#:     (cs_enable_targeting true) (cs_enable_looking true) (sleep_forever)
+#: the stand-and-shoot script of the Reach rig. The second Grunt squad of the place and the four
+#: Phantoms of the section are emptied; the allies of the start and of the jungle walk keep their
+#: places but carry no weapon; the stations cannot die; the god shield. The rows are ai\generic's
+#: own (the Grunt and Brute characters hold none), two elements each, written in place:
+#:     Plasma Rifle   9 pulls, bursts of 30 s   0.15 a round, 0.853 lost: off after 1.5 to 1.8 s at 9
+#:                                              pulls (2.3 to 2.5 s at 8, as Halo 2's came out), back after 2.6 s
+#:     Plasma Pistol  9 pulls, bursts of 30 s   0.14 a round, 0.6 lost: off after 1.2 to 1.3 s, back after 2.0 s
+#:     Needler        5 pulls, bursts of 30 s   no heat: the control
+HT3_GAME, HT3_LEVEL = 'Halo 3', '010_jungle'
+HT3_SQUAD, HT3_SCRIPT = 'sq_jw_u_cov_01', 'cs_crouch_walk'
+HT3_EMPTY = ('sq_jw_u_grunts_01', 'sq_jw_phantom_01', 'sq_jw_phantom_02', 'sq_jw_phantom_04', 'sq_jw_phantom_05')
+HT3_ALLIES = ('sq_johnson_marines', 'sq_training', 'sq_marines', 'sq_arbiter', 'sq_jw_johnson_marines', 'sq_jw_marines', 'sq_jw_arbiter')
+H3W_ = _p('objects', 'weapons')
+HT3_PLASMA_RIFLE = _p(H3W_, 'rifle', 'plasma_rifle', 'plasma_rifle')
+HT3_PLASMA_PISTOL = _p(H3W_, 'pistol', 'plasma_pistol', 'plasma_pistol')
+HT3_NEEDLER = _p(H3W_, 'pistol', 'needler', 'needler')
+HT3_ROWS = ((HT3_PLASMA_RIFLE, 9.0), (HT3_PLASMA_PISTOL, 9.0), (HT3_NEEDLER, 5.0))
+HT3_LONG = (30.0, 30.0, 4.0, 4.0)
+#: fire team of HT3_SQUAD, how many of it, the weapon of each location kept (None = the fire team's)
+HT3_TEAMS = ((0, 1, (HT3_PLASMA_RIFLE, HT3_PLASMA_RIFLE)), (1, 2, (None, HT3_NEEDLER)))
+H3_FT_COUNT, H3_LOC_SCRIPT, H3_LOC_SCRIPT_IDX, H3_LOC_SECONDARY = 0x4, 0x4C, 0x6C, 0x2C
+H3_GOD_MODEL = _p('objects', 'characters', 'masterchief', 'masterchief')
+HT3_IMMORTAL = (_p('objects', 'characters', 'grunt', 'ai', 'grunt'), _p('objects', 'characters', 'brute', 'ai', 'brute_captain_major'))
+
+
+def _h3_script_names(m, base):
+    import hud_titles as ht
+    so, se, _ro, _k = ht.SCRIPTS[HT3_GAME]
+    return [bytes(m.data[e:e + 32]).split(b'\0')[0].decode('latin-1') for e in m.follow_all(base, [so], [se], 'all')]
+
+
+def _h3_statements(m, name):
+    """(tree, script index, function-name record, [(statement, verb)]) of the named script."""
+    import hud_titles as ht
+    base = hp._scnr_base(m)
+    t = ht.Tree(m, HT3_GAME, hp._block_base, base)
+    if not t.ok():
+        raise SystemExit('no compiled scripts')
+    so, se, ro, _k = ht.SCRIPTS[HT3_GAME]
+    idx = _h3_script_names(m, base).index(name)
+    fn, st = _statements(t, m.u32(m.follow_all(base, [so], [se], 'all')[idx] + ro))
+    return t, idx, fn, [(g, _verb(t, g)[0]) for g in st]
+
+
+def _h3_hold_script(m, report):
+    """Cut HT3_SCRIPT down to (cs_enable_targeting) (cs_enable_looking) (sleep_forever): its first
+    statement, cs_enable_moving, is left out and the third leads on to a bare (sleep_forever) call that
+    exists in the map. Returns the script's index."""
+    import reach_scripts as rs
+    t, idx, fn, st = _h3_statements(m, HT3_SCRIPT)
+    verbs = [v for _g, v in st]
+    if verbs[:3] != ['cs_enable_moving', 'cs_enable_targeting', 'cs_enable_looking']:
+        raise SystemExit('%s does not open as expected: %s' % (HT3_SCRIPT, verbs))
+    parent, _pred = rs._index(t)
+    bare = [g for g, args in rs._calls(t, 'sleep_forever', parent) if not args]
+    if not bare:
+        raise SystemExit('no bare (sleep_forever) call to reuse')
+    chain = [st[1][0], st[2][0], bare[0]]
+    prev = fn
+    for g in chain:
+        t.set_next(prev, (t.at(g)['salt'] << 16) | g)
+        prev = g
+    report.append({'tag': 'scnr script ' + HT3_SCRIPT, 'field': 'statements', 'old': ' '.join('(%s ...)' % v for v in verbs),
+                   'new': '(cs_enable_targeting ...) (cs_enable_looking ...) (sleep_forever)',
+                   'note': 'aid: a stand-and-shoot command script, moving never enabled; no starting location and no script call used it'})
+    return idx
+
+
+def stage_heat3(check=False):
+    import math
+    import weapon_rate as wr
+    import h3_enemy_weapons as ew
+    import h3_armed_test as A3
+    src, dst, _live = paths('heat3', HT3_GAME, HT3_LEVEL)
+    if check:
+        return dst, check_heat3(dst)
+    print('## %s %s <- %s' % (HT3_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, HT3_GAME)
+    ew.bind(HT3_GAME, m, hp)
+    F = Fields(m, HT3_GAME)
+    rep = F.rows
+    base = hp._scnr_base(m)
+    cnames = [hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '' for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wpaths = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower() for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    p0 = struct.unpack_from('<fff', m.data, m.follow_all(base, [A3.PSTART], [A3.PSTART_ES], 'all')[0])
+
+    # ---- the firing rows: ai\generic's own, both elements, in place ----
+    L = wr.LAYOUT[HT3_GAME]
+
+    def name_of(ident):
+        return hp._tag_name_by_id(m, ident)
+    users, mine = {}, {}
+    for path, tb in m.find_tags('char', '*'):
+        for row in wr.firing_rows(m, HT3_GAME, tb, name_of):
+            w = (row['weapon'] or '').lower()
+            for o in row['rates']:
+                users.setdefault(o, set()).add(w)
+            if path.lower() == H2_GENERIC and w:
+                mine[w] = row['rates']
+            elif w in [x.lower() for x, _r in HT3_ROWS] and _leaf(path) in ('grunt', 'brute_captain_major_no_grenade'):
+                raise SystemExit('%s owns a firing row for %s: not handled' % (path, w))
+    for weapon, rof in HT3_ROWS:
+        offs = mine.get(weapon.lower())
+        if not offs:
+            raise SystemExit('ai\\generic has no firing row for %s' % weapon)
+        shared = sorted({_leaf(w) for o in offs for w in users[o]} - {_leaf(weapon)})
+        if set(shared) & {_leaf(w) for w, _r in HT3_ROWS}:
+            raise SystemExit('%s shares its patterns with %s: not handled' % (_leaf(weapon), shared))
+        was = [(round(_f32(m, o), 3), [round(_f32(m, o + x), 2) for x in L['burst']]) for o in offs]
+        for o in offs:
+            struct.pack_into('<f', m.data, o, rof)
+            for x, v in zip(L['burst'], HT3_LONG):
+                struct.pack_into('<f', m.data, o + x, v)
+        rep.append({'tag': 'char generic', 'field': 'firing row for %s: Rate Of Fire; Burst Duration, Burst Separation' % _leaf(weapon),
+                    'old': was, 'new': [rof, list(HT3_LONG)],
+                    'note': 'TEST heat3: %d elements, in place%s' % (len(offs), '; shared with ' + ', '.join(shared) if shared else '')})
+    for c in HT3_IMMORTAL:                 # the Brute Captain's own character holds no vitality: its parent's counts
+        for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+            F.put('char', c, f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
+    script_idx = _h3_hold_script(m, rep)
+
+    # ---- the squads ----
+    squads = {bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1'): sq for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all')}
+    sname = HT3_SCRIPT.encode('latin-1')
+    stations = []
+    fts = m.follow_all(squads[HT3_SQUAD], [ew.FT], [ew.FT_ES], 'all')
+    for fi, count, weapons in HT3_TEAMS:
+        ft = fts[fi]
+        locs = m.follow_all(ft, [ew.LOCS], [ew.LOC_ES], 'all')
+        if len(locs) < len(weapons):
+            raise SystemExit('%s fire team %d: %d locations' % (HT3_SQUAD, fi, len(locs)))
+        was = 'count %d, %d locations, %s + %s' % (_i16(m, ft + H3_FT_COUNT), len(locs), _leaf(cnames[_i16(m, ft + ew.FT_CHAR)]),
+                                                   _leaf(wpaths[_i16(m, ft + ew.FT_WEAP)]))
+        struct.pack_into('<h', m.data, ft + H3_FT_COUNT, count)
+        struct.pack_into('<i', m.data, ft + ew.LOCS, len(weapons))            # the block keeps its first locations only
+        here = []
+        for l, w in zip(locs, weapons):
+            wi = wpaths.index(w.lower()) if w else -1
+            struct.pack_into('<hhh', m.data, l + ew.LOC_CHAR, -1, wi, -1)
+            m.data[l + H3_LOC_SCRIPT:l + H3_LOC_SCRIPT + 32] = sname + bytes(32 - len(sname))
+            struct.pack_into('<h', m.data, l + H3_LOC_SCRIPT_IDX, script_idx)
+            pos = struct.unpack_from('<fff', m.data, l + A3.LOC_POS)
+            here.append('%s + %s at (%.1f, %.1f, %.1f), %.0f wu from the start' % (
+                _leaf(cnames[_i16(m, ft + ew.FT_CHAR)]), _leaf(w or wpaths[_i16(m, ft + ew.FT_WEAP)]), pos[0], pos[1], pos[2], math.dist(pos, p0)))
+        stations += here
+        rep.append({'tag': 'scnr squad ' + HT3_SQUAD, 'field': 'fire team %d' % fi, 'old': was,
+                    'new': 'count %d, %d locations on %s: %s' % (count, len(weapons), HT3_SCRIPT, '; '.join(here)),
+                    'note': 'TEST heat3: held in place, one weapon each'})
+    for name in HT3_EMPTY:
+        sq = squads[name]
+        was = m.i32(sq + ew.FT)
+        struct.pack_into('<i', m.data, sq + ew.FT, 0)
+        rep.append({'tag': 'scnr squad ' + name, 'field': 'fire teams', 'old': was, 'new': 0, 'note': 'aid: nobody else joins the place'})
+    for name in HT3_ALLIES:
+        n = 0
+        for ft in m.follow_all(squads[name], [ew.FT], [ew.FT_ES], 'all'):
+            struct.pack_into('<hh', m.data, ft + ew.FT_WEAP, -1, -1)
+            for l in m.follow_all(ft, [ew.LOCS], [ew.LOC_ES], 'all'):
+                struct.pack_into('<hh', m.data, l + ew.LOC_WEAP, -1, -1)
+                n += 1
+        rep.append({'tag': 'scnr squad ' + name, 'field': 'weapons', 'old': 'armed', 'new': 'none (%d locations)' % n, 'note': 'aid: the allies carry no weapon'})
+    aid = []
+    for _n, tb in m.find_tags('hlmt', H3_GOD_MODEL):
+        for e in m.follow_all(tb, [A3.HLMT_DAMAGE], [A3.HLMT_DAMAGE_ES], 'all')[:1]:
+            for off, v in A3.GOD:
+                struct.pack_into('<f', m.data, e + off, v)
+            aid.append('god shield: masterchief body + shield 1e6, no shield stun')
+    if not aid:
+        raise SystemExit('no player model')
+    m.save(dst)
+    for r in rep:
+        print('   %-30s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_heat3(dst)
+    log({'event': 'staged', 'kind': 'heat3', 'game': HT3_GAME, 'level': '010_jungle Sierra 117', 'map': dst,
+         'baseline': src, 'writes': rep, 'stations': stations, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_heat3(dst):
+    import math
+    import weapon_rate as wr
+    import h3_enemy_weapons as ew
+    import h3_armed_test as A3
+    m = open_quiet(dst, HT3_GAME, readonly=True)
+    ew.bind(HT3_GAME, m, hp)
+    base = hp._scnr_base(m)
+    L = wr.LAYOUT[HT3_GAME]
+
+    def name_of(ident):
+        return hp._tag_name_by_id(m, ident)
+    out = {'difficulty table (rate, pause)': {d: [round(x, 3) for x in wr.difficulty_scales(m, HT3_GAME, d)] for d in wr.DIFFICULTIES}}
+    gen = tag(m, 'char', H2_GENERIC)
+    rows = {(r['weapon'] or '').lower(): r['rates'] for r in wr.firing_rows(m, HT3_GAME, gen, name_of)}
+    for weapon, _rof in HT3_ROWS:
+        h = wr.heat_of(m, HT3_GAME, weapon)
+        out[_leaf(weapon)] = {'rows (Rate Of Fire; burst lower / upper, pause lower / upper)':
+                              [[round(_f32(m, o), 3)] + [round(_f32(m, o + x), 2) for x in L['burst']] for o in rows[weapon.lower()]],
+                              'heat': None if h is None else {k: round(v, 3) for k, v in h.items()}}
+    _t, idx, _fn, st = _h3_statements(m, HT3_SCRIPT)
+    out['script %s (#%d)' % (HT3_SCRIPT, idx)] = [v for _g, v in st]
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '') for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '') for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    p0 = struct.unpack_from('<fff', m.data, m.follow_all(base, [A3.PSTART], [A3.PSTART_ES], 'all')[0])
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        if name not in (HT3_SQUAD,) + HT3_EMPTY + HT3_ALLIES:
+            continue
+        teams = []
+        for ft in m.follow_all(sq, [ew.FT], [ew.FT_ES], 'all'):
+            fc, fw = _i16(m, ft + ew.FT_CHAR), _i16(m, ft + ew.FT_WEAP)
+            locs = []
+            for l in m.follow_all(ft, [ew.LOCS], [ew.LOC_ES], 'all'):
+                lw = _i16(m, l + ew.LOC_WEAP)
+                pos = struct.unpack_from('<fff', m.data, l + A3.LOC_POS)
+                locs.append('%s, %.0f wu from the start, script %r #%d' % (
+                    wnames[lw] if lw >= 0 else '(team weapon)', math.dist(pos, p0),
+                    bytes(m.data[l + H3_LOC_SCRIPT:l + H3_LOC_SCRIPT + 32]).split(b'\0')[0].decode('latin-1'), _i16(m, l + H3_LOC_SCRIPT_IDX)))
+            teams.append({'count': _i16(m, ft + H3_FT_COUNT), 'character': cnames[fc] if fc >= 0 else fc,
+                          'weapon': wnames[fw] if fw >= 0 else 'NONE', 'locations': locs if name == HT3_SQUAD else len(locs)})
+        out[name] = teams
+    vf = registry(HT3_GAME).get('char').find('Legendary Body Vitality', 'Vitality Properties', 0)
+    for c in HT3_IMMORTAL:
+        out[_leaf(c) + ' body vitality'] = [_f32(m, e + vf['offset']) for e in m.follow_all(tag(m, 'char', c), vf['block_offsets'], vf['block_sizes'], 'all')]
+    for _n, tb in m.find_tags('hlmt', H3_GOD_MODEL):
+        e = m.follow_all(tb, [A3.HLMT_DAMAGE], [A3.HLMT_DAMAGE_ES], 'all')[0]
+        out['player masterchief'] = [_f32(m, e + off) for off, _v in A3.GOD]
+    for k, v in out.items():
+        print('   read back %-40s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -4501,7 +4748,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'beam': (stage_beam, 'Halo: Reach, Lone Wolf, ninth copy: the stock Focus Rifle under Rate Of Fire 0, 15, 30 and 7.5 (a beam at half rate)'),
          'pulls': (stage_pulls, 'Halo: Reach, Lone Wolf, tenth copy: the Focus Rifle under 31, 60, 120 and 1000; a Plasma Rifle at a tag rate of 20 under 0, 10, 13 and 30'),
          'table': (stage_table, 'Halo: Reach, Lone Wolf, eleventh copy: the difficulty table\'s Rate of Fire and Burst Separation scales (two difficulties), and whether an enemy\'s weapon overheats'),
-         'heat2': (stage_heat2, 'Halo 2, Gravemind, eighth copy: does an enemy\'s weapon overheat, and does the table\'s Rate of Fire scale multiply a written number (three Brutes that stand)')}
+         'heat2': (stage_heat2, 'Halo 2, Gravemind, eighth copy: does an enemy\'s weapon overheat, and does the table\'s Rate of Fire scale multiply a written number (three Brutes that stand)'),
+         'heat3': (stage_heat3, 'Halo 3, Sierra 117: does an enemy\'s weapon overheat (the first enemy group: a Brute and two Grunts held in place)')}
 
 
 def observe(argv):
