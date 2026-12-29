@@ -362,6 +362,9 @@
  "effect@effects\\objects\\weapons\\rifle\\spike_rifle\\spike_rifle_fire": {
   "particle systems[2].camera mode": 675
  },
+ "effect@effects\\objects\\weapons\\support_high\\incineration_cannon\\incineration_cannon_reload": {
+  "events[0].duration bounds": 203
+ },
  "effect@effects\\objects\\weapons\\support_high\\spartan_laser\\spartan_laser_fire": {
   "particle systems[3].camera mode": 1461,
   "particle systems[6].camera mode": 1665,
@@ -741,13 +744,13 @@
   "sound references[9].flags": 2433
  },
  "model_animation_graph@objects\\characters\\dervish\\fp\\weapons\\support_high\\fp_incineration_cannon\\fp_incineration_cannon": {
-  "animations[10].production flags": 4118,
-  "animations[11].production flags": 4242,
+  "animations[10].production flags": 4126,
+  "animations[11].production flags": 4250,
   "animations[12].production flags": 4366,
-  "animations[2].production flags": 3126,
-  "animations[6].production flags": 3622,
-  "animations[7].production flags": 3746,
-  "animations[9].production flags": 3994,
+  "animations[2].production flags": 3134,
+  "animations[6].production flags": 3630,
+  "animations[7].production flags": 3754,
+  "animations[9].production flags": 4002,
   "sound references[1].flags": 2467,
   "sound references[2].flags": 2487
  },
@@ -1068,13 +1071,13 @@
   "sound references[9].flags": 2697
  },
  "model_animation_graph@objects\\characters\\masterchief\\fp\\weapons\\support_high\\fp_incineration_cannon\\fp_incineration_cannon": {
-  "animations[10].production flags": 4370,
-  "animations[11].production flags": 4494,
+  "animations[10].production flags": 4374,
+  "animations[11].production flags": 4498,
   "animations[12].production flags": 4618,
-  "animations[2].production flags": 3378,
-  "animations[6].production flags": 3874,
-  "animations[7].production flags": 3998,
-  "animations[9].production flags": 4246,
+  "animations[2].production flags": 3382,
+  "animations[6].production flags": 3878,
+  "animations[7].production flags": 4002,
+  "animations[9].production flags": 4250,
   "sound references[2].flags": 2666,
   "sound references[3].flags": 2686
  },
@@ -2315,16 +2318,18 @@
   "magazines[0].rounds total maximum": 2624
  },
  "weapon@objects\\weapons\\support_high\\incineration_cannon\\incineration_cannon": {
-  "barrels[0].firing noise": 2960,
-  "barrels[0].first person offset": 3030,
+  "barrels[0].firing noise": 3091,
+  "barrels[0].first person offset": 3161,
+  "barrels[0].illumination recovery time": 3213,
+  "barrels[1].illumination recovery time": 3469,
   "magazines[0].reload time": 2548,
-  "magazines[0].rounds loaded maximum": 2549,
-  "magazines[0].rounds reloaded": 2559,
-  "magazines[0].rounds total initial": 2545,
-  "magazines[0].rounds total maximum": 2547,
-  "new triggers[0].behavior": 2784,
+  "magazines[0].rounds loaded maximum": 2596,
+  "magazines[0].rounds reloaded": 2606,
+  "magazines[0].rounds total initial": 2592,
+  "magazines[0].rounds total maximum": 2594,
+  "new triggers[0].behavior": 2915,
   "new triggers[0].secondary action": 2795,
-  "new triggers[0].secondary barrel": 2788
+  "new triggers[0].secondary barrel": 2919
  },
  "weapon@objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher": {
   "active camo ding": 996,
