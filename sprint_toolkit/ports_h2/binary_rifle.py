@@ -47,7 +47,7 @@ NEW_HUD = r'ui\hud\bitmaps\new_hud'
 BIUI = r'ui\hud\weapons\forerunner\attach_beam\bitmap' + '\\'   # Halo 4's Binary HUD art (CUI attach_beam)
 # the scope picture's shader (a widget_gradient_flash clone) and its three colours
 SCF = r'ui\hud\binary_rifle_scope_frame.shader'
-SCOPE_RGB = ((52, 9, 0), (255, 19, 10), (255, 174, 108))
+SCOPE_RGB = ((55, 7, 0), (255, 28, 22), (255, 165, 70))
 # widget_simple_flash_red's normal_color (the HUD blue: Chief 117, 186, 255 / Elite 237, 166, 255), BGR bytes each
 NORMAL = '00200000%s000000000000000000%s00'
 HUD = r'ui\hud\binary_rifle.new_hud_definition'
@@ -236,14 +236,14 @@ PORT = {
         'function_edits': [(BI + r'\shaders\binary_rifle_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
                             '02200300527dffff0000000000000000ffffffff000000000000803f000000000000803f'),
-                           # the scope picture's three colours (h4_polyart_scope --cui prints them): dark 52/9/0 -> orange 255/19/10 ->
-                           # pale 255/174/108, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
-                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000934', '000934')),
-                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010934', '010934')),
-                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('0a13ff', '0a13ff')),
-                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('0b13ff', '0b13ff')),
-                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '002000006caeffff00000000000000006caeff00'),
-                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('6caeff', '6caeff'))],
+                           # the scope picture's three colours (h4_polyart_scope --cui prints them): dark 55/7/0 -> orange 255/28/22 ->
+                           # pale 255/165/70, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
+                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000737', '000737')),
+                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010737', '010737')),
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('161cff', '161cff')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('171cff', '171cff')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '0020000046a5ffff000000000000000046a5ff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('46a5ff', '46a5ff'))],
         'string_id_fills': [(BI + r'\shaders\binary_rifle_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination')],
         # GLASS OVERPENETRATES (Halo 4's Binary, Halo 2's sniper bullet): the Beam Rifle beam's brittle_glass row reads

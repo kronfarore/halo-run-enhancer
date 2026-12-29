@@ -2802,7 +2802,8 @@ levels restored. Left for its own session (the user's wish): the Forerunner weap
 
 User 2026-12-25: 'they all look bad right now'; 2026-12-29: 'Outside of the scope lens, everything is clearly visible.' State: all
 three seen in game on Outskirts. Cannon: 'That looks awesome', then 'Show me the corrected colours'; Binary Rifle: 'should be a bit lighter
-outside the lens'; LightRifle: shown without a remark. The corrected Cannon and the lighter Binary Rifle are built, not seen yet.
+outside the lens'; then 'they are all approved by me, if you find no issues'. The cross-check below did find three; the fixed set is
+built, not seen yet.
 
 **Why they looked bad:** (1) a polyart index buffer is a triangle STRIP; read as a list, about two thirds of the triangles were missing
 (h4_polyart, fixed; Halo 1's pictures still have the defect); (2) one flat orange for 20 - 24 layers that each have their own tint and
@@ -2817,8 +2818,18 @@ bottom corners. **Halo 4's own darkness is too much in Halo 2's darker rooms:** 
 the approved picture covered), LightRifle 1.
 
 **Measured in game against the kit's pictures (three shots, the overlay fitted to each):** match 0.974 - 0.978, within 0.7 % of its size, both
-halves meet at the crosshair (inner edges 0 - 0.4 px apart), nothing clipped. Nearly opaque places come out a little paler than the picture
-(+8 - 10 red, +17 - 19 green and blue of 255) on all three weapons: Halo 2's own doing, cause not looked for, not corrected.
+halves meet at the crosshair (inner edges 0 - 0.4 px apart), nothing clipped. Colours come out about 19 of 255 above the written ones
+everywhere: NOT the shader -- the user's Halo 4 screenshots have the same lifted black (18 - 21), so it cancels out; nothing to correct.
+
+**CROSS-CHECK the Halo 2 shot against the HALO 4 shot, not only against the own picture** (the user asked for it; fitting the shot to the
+kit's picture had found nothing wrong). LightRifle: nine parts of the frame each 0 px off, but three faults:
+- **the crosshair's side brackets were missing.** They have opacity 0 at rest and the CUI's `sniper_zoom_in` animation shows them; C4 had
+  read that as 'not drawn'. Read a CUI screen's zoom animation too, not only its resting state. Now `scope` images `layout`
+  (h2_port_scope.layout_image) on the BR HUD's `scope_mask` widget: drawn BEFORE the red wash, so they take the crosshair's tint;
+- **pink instead of orange** (bright lines 97 blue, Halo 4 54): one texel cannot add, it is fitted over a range of worlds, and that range was
+  brighter than Halo 2's rooms (measured 0.09 - 0.13 behind the scope; now 0.05 - 0.3);
+- **faint bands across the lens:** the opacity search had 48 steps, 5 of 255 each; now the 1/255 grid.
+Left as they are: the Cannon crosshair's two middle dashes and dim outer arcs, and the tiny range numbers in the lens.
 
 **The recipe:** `h4_polyart_scope.py <out> <screen> --cui --xform 1.039,1.0,0,-117.5` (the three scopes share ONE camera: x 1.039,
 y 1.000 - 1.004, 117.5 - 118.1 px up; a new one is still fitted to a screenshot) prints the three colours for h2_port_scope's `gradient`

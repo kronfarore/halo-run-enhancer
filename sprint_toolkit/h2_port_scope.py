@@ -33,7 +33,8 @@ The config's `scope` section:
                        = coverage ^ gamma x alpha, on its own widget (a widget_simple_flash shader clone colours it);
                        'gradient': (min, max, foreground) RGB 0..255 (opt-in, 2026-12-29): `png` is a COLOURED picture
                        (h4_polyart_scope --cui's scope_rgba.png) for a widget_gradient_flash shader clone holding these three
-                       colours: green = min -> max, blue = that -> foreground, each texel the nearest mix; its own alpha}
+                       colours: green = min -> max, blue = that -> foreground, each texel the nearest mix; its own alpha;
+                       'layout' (no png): Halo 4 crosshair art shown only while zoomed, see layout_image}
 
     python h2_port_scope.py <key> [--write]
 """
@@ -248,6 +249,9 @@ def image_art(a):
     os.makedirs(data, exist_ok=True)
     own = {}
     for im in a.get('images', ()):
+        if im.get('layout'):
+            own[im['widget']] = layout_image(im, data)
+            continue
         src = Image.open(im['png'])
         if im.get('gradient'):
             own[im['widget']] = gradient_image(im, src, data)
@@ -268,6 +272,40 @@ def image_art(a):
         own[im['widget']] = B.join([REL, im['name']])
         print('   image %s on %s: screen box %s -> %dx%d px' % (im['name'], im['widget'], im['box'], w, h))
     return own
+
+
+def layout_image(im, data):
+    """An `images` entry with `layout` (the LightRifle's zoom brackets, 2026-12-29): Halo 4 crosshair art that shows only
+    while zoomed, laid out like h2_port_reticle's ([(art tag, left, top, width, height, flip x, flip y, opacity)] in CUI units
+    from the centre, `px_per_unit`), 'size' (w, h) px around the centre, flat `rgb`: the widget's own shader colours it (the
+    crosshair's). Its widget offset is (-w / 2, -h / 2). The bitmap path."""
+    import numpy as np
+    from PIL import Image
+    import h4_tags
+    w, h = im['size']
+    ss, k = 8, float(im['px_per_unit'])
+    cov = np.zeros((h * ss, w * ss), np.float32)
+    for art, left, top, bw, bh, fx, fy, opacity in im['layout']:
+        a = h4_tags.bitmap_images(art + '.bitmap')[0].convert('RGBA').getchannel('A')
+        a = a.transpose(Image.FLIP_LEFT_RIGHT) if fx else a
+        a = a.transpose(Image.FLIP_TOP_BOTTOM) if fy else a
+        a = np.asarray(a.resize((int(round(bw * k * ss)), int(round(bh * k * ss))), Image.LANCZOS)).astype(np.float32) / 255
+        x, y = int(round((w / 2 + left * k) * ss)), int(round((h / 2 + top * k) * ss))
+        if min(x, y) < 0 or x + a.shape[1] > w * ss or y + a.shape[0] > h * ss:
+            raise SystemExit('%s: %s does not fit in %s px' % (im['name'], art, im['size']))
+        part = cov[y:y + a.shape[0], x:x + a.shape[1]]
+        part += a * opacity * (1 - part)
+    cov = cov.reshape(h, ss, w, ss).mean((1, 3))
+    px = np.zeros((h, w, 4), np.uint8)
+    px[:, :, :3] = im.get('rgb', (0, 0, 202))
+    px[:, :, 3] = np.clip(cov * 255 + 0.5, 0, 255).astype(np.uint8)
+    Image.fromarray(px, 'RGBA').save(os.path.join(data, im['name'] + '.tif'), compression=None)
+    dest = os.path.join(TAGS, REL, im['name'] + '.bitmap')
+    if not os.path.exists(dest):
+        shutil.copy(os.path.join(TAGS, DONOR + '.bitmap'), dest)
+    print('   image %s on %s: %d pieces of Halo 4 art, %dx%d px, strongest %d' % (im['name'], im['widget'], len(im['layout']),
+                                                                                w, h, px[:, :, 3].max()))
+    return B.join([REL, im['name']])
 
 
 def gradient_image(im, src, data):

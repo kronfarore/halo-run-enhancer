@@ -48,7 +48,8 @@ NEW_HUD = r'ui\hud\bitmaps\new_hud'
 LRUI = r'ui\hud\weapons\forerunner\forerunner_rifle\bitmap' + '\\'   # Halo 4's LightRifle HUD art (CUI)
 # the scope picture's shader (a widget_gradient_flash clone) and its three colours
 SCF = r'ui\hud\lightrifle_scope_frame.shader'
-SCOPE_RGB = ((19, 3, 0), (254, 28, 10), (255, 185, 123))
+H4_ART = r'ui\hud\weapons\forerunner\forerunner_rifle\bitmap' + '\\'      # Halo 4's crosshair art
+SCOPE_RGB = ((19, 3, 0), (255, 27, 9), (255, 149, 82))
 # widget_simple_flash_red's normal_color (the HUD blue: Chief 117, 186, 255 / Elite 237, 166, 255), BGR bytes each
 NORMAL = '00200000%s000000000000000000%s00'
 LR_JMS = H2EK + r'\data' + '\\' + LR + r'\render\light_rifle.jms'     # the mesh the HUD art is drawn from
@@ -258,14 +259,14 @@ PORT = {
                    + [(BSFX + r'\boltshot_fire.effect', FX + r'\light_rifle_scoped_fire.effect')]
                    # the scope picture's colours (the Incineration Cannon's recipe)
                    + [(r'ui\hud\shaders\widget_gradient_flash.shader', SCF)]),
-        'function_edits': [# the scope picture's three colours (h4_polyart_scope --cui prints them): dark 19/3/0 -> orange 254/28/10 ->
-                           # pale 255/185/123, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
+        'function_edits': [# the scope picture's three colours (h4_polyart_scope --cui prints them): dark 19/3/0 -> orange 255/27/9 ->
+                           # pale 255/149/82, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
                            (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000313', '000313')),
                            (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010313', '010313')),
-                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('0a1cfe', '0a1cfe')),
-                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('0b1cfe', '0b1cfe')),
-                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '002000007bb9ffff00000000000000007bb9ff00'),
-                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('7bb9ff', '7bb9ff')),
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('091bff', '091bff')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('0a1bff', '0a1bff')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '002000005295ffff00000000000000005295ff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('5295ff', '5295ff')),
                            # the firing glow cards (C3's recipe): the compass clone's CONSTANT white -> a type-2 transition,
                            # input 0 black (additive: nothing), input 1 Halo 4's orange 255, 140, 20 (BGRA)
                            (LR + r'\shaders\light_rifle_fire_glow.shader',
@@ -443,6 +444,11 @@ PORT = {
             # corner): offsets in bitmap px from the screen centre (the Needle Rifle's picture at -512, -512)
             (r'ui\hud\lightrifle.new_hud_definition', 'fullscreen offset', 'bitmap widgets', 4, 0, [-859, -483]),
             (r'ui\hud\lightrifle.new_hud_definition', 'fullscreen offset', 'bitmap widgets', 5, 0, [0, -483]),
+            # the zoom brackets (step 7, `scope` images: 180 x 72 px around the centre) on `scope_mask` (0: four-way mirrored,
+            # registered at its bottom-right corner) -> unmirrored, by its top-left corner (the Incineration Cannon's way)
+            (r'ui\hud\lightrifle.new_hud_definition', 'flags', 'bitmap widgets', 0, 0, 0),
+            (r'ui\hud\lightrifle.new_hud_definition', 'fullscreen registration point', 'bitmap widgets', 0, 0, [0.0, 0.0]),
+            (r'ui\hud\lightrifle.new_hud_definition', 'fullscreen offset', 'bitmap widgets', 0, 0, [-90, -36], {'anchor': ('[y] unit flags', 60)}),
         ],
         'skipped': [
             ("barrel 1's rounds per second 2.5", "the Carbine's barrel-1 rate 0 kept: under a latch the 0.4 s recovery is "
@@ -615,8 +621,8 @@ PORT = {
     # Halo 4's crosshair, read off its CUI screen (ui\hud\weapons\forerunner\forerunner_rifle\forerunner_rifle.cui_screen,
     # h4_cusc_dump overlay 0; Halo 1's reading, boot 1 'crosshair is good'): four `outer_l` corners 16 x 8 at opacity
     # 0.85 -- top_left (-22, -14), top_right (6.5, -14) flip x, bottom_left (-22, 7) flip x, bottom_right (6.5, 7) --
-    # and `inner` top (-8, -8) / bottom (-8, 0) flip y at 0.6. The side / chip ticks are opacity 0 (animated in Halo
-    # 4, not drawn at rest). SIZE: C1's px_per_unit 1.343
+    # and `inner` top (-8, -8) / bottom (-8, 0) flip y at 0.6. The side / chip ticks are opacity 0 at rest and
+    # shown while ZOOMED (`scope` images, lightrifle_scope_marks). SIZE: C1's px_per_unit 1.343
     'reticle': {
         'rel': NEW_HUD + r'\crosshairs',
         'donor': NEW_HUD + r'\crosshairs\hud_reticles',
@@ -654,8 +660,19 @@ PORT = {
                     {'widget': 'left_crosshair', 'name': 'lightrifle_scope_l', 'png': SRC + r'scope\scope_rgba.png',
                      'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB},
                     {'widget': 'right_crosshair', 'name': 'lightrifle_scope_r', 'png': SRC + r'scope\scope_rgba.png',
-                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB}],
-                'shaders': {'left_crosshair': r'ui\hud\lightrifle_scope_frame',
+                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB},
+                    # the crosshair's side brackets, there only while zoomed: the end state of the CUI's `sniper_zoom_in` (at
+                    # rest their opacity is 0; missing until the user's Halo 4 / Halo 2 pair of 2026-12-29). `scope_mask` is gated
+                    # to both zoom levels and drawn before the scope halves: their red wash tints it like the crosshair
+                    {'widget': 'scope_mask', 'name': 'lightrifle_scope_marks', 'size': (180, 72), 'px_per_unit': 1.343, 'rgb': (0, 0, 202),
+                     'layout': [(H4_ART + 'side', -59, -15, 32, 16, False, False, 0.55),
+                                (H4_ART + 'side', 28, -15, 32, 16, True, False, 0.55),
+                                (H4_ART + 'chip_lg', -48, -19, 16, 16, False, False, 0.8),
+                                (H4_ART + 'chip_lg', 33, -19, 16, 16, True, False, 0.8),
+                                (H4_ART + 'chip_sm', -56, -18, 16, 16, False, False, 0.5),
+                                (H4_ART + 'chip_sm', 41, -18, 16, 16, True, False, 0.5)]}],
+                'shaders': {'scope_mask': r'ui\hud\shaders\widget_simple_flash_red',       # the crosshair's
+                            'left_crosshair': r'ui\hud\lightrifle_scope_frame',
                             'right_crosshair': r'ui\hud\lightrifle_scope_frame'}},
     },
 

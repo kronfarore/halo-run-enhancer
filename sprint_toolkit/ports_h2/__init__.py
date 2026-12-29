@@ -129,8 +129,9 @@ def owned_files(p):
                 nh + r'\crosshairs\%sreticle.bitmap' % pre, nh + r'\%sbackpack.bitmap' % pre,
                 nh + r'\scope_masks\%sblank.bitmap' % pre]
     art = (p.get('scope') or {}).get('art') or {}
-    if any(im.get('gradient') for im in art.get('images', ())):      # the coloured scope pictures and their shader
-        out += [sh + '.shader' for sh in (art.get('shaders') or {}).values()]
+    coloured = [im['widget'] for im in art.get('images', ()) if im.get('gradient')]
+    if coloured:                                        # the coloured scope pictures and their shader
+        out += [sh + '.shader' for w, sh in (art.get('shaders') or {}).items() if w in coloured]
         out += [p['scope']['rel'] + r'\%s.bitmap' % im['name'] for im in art['images']]
     return list(dict.fromkeys(out))
 

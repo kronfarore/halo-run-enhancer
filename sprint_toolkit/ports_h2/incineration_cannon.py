@@ -36,7 +36,7 @@ BO = IC + r'\projectiles\ic_bomblet'                          # the bomblet
 HUD = r'ui\hud\incineration_cannon.new_hud_definition'
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
 SCF = r'ui\hud\incineration_cannon_scope_frame.shader'    # the scope picture's colours (widget_gradient_flash)
-SCOPE_RGB = ((5, 0, 0), (254, 43, 3), (255, 159, 115))
+SCOPE_RGB = ((5, 0, 0), (255, 42, 3), (255, 139, 89))
 ICUI = r'ui\hud\weapons\forerunner\forerunner_incineration_cannon\bitmap'   # Halo 4's CUI art
 IC_JMS = H2EK + r'\data' + '\\' + IC + r'\render\incineration_cannon.jms'   # the mesh the HUD art is drawn from
 NORMAL = '00200000%s000000000000000000%s00'                    # a widget_simple_flash colour function (C4's)
@@ -193,14 +193,14 @@ PORT = {
         'function_edits': [(IC + r'\shaders\incineration_cannon_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
                             '022003003875ffff0000000000000000ffffffff000000000000803f000000000000803f'),
-                           # the scope frame's three colours (h4_polyart_scope --cui's fit: dark 5/0/0 -> orange 254/43/3 ->
-                           # pale 255/159/115; BGR), both species; the flash one step off (the edit is only verified when its new bytes are unique)
+                           # the scope frame's three colours (h4_polyart_scope --cui's fit: dark 5/0/0 -> orange 255/42/3 ->
+                           # pale 255/139/89; BGR), both species; the flash one step off (the edit is only verified when its new bytes are unique)
                            (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000005', '000005')),
                            (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010005', '010005')),
-                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('032bfe', '032bfe')),
-                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('042bfe', '042bfe')),
-                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '00200000739fffff0000000000000000739fff00'),
-                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('739fff', '739fff'))],
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('032aff', '032aff')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('042aff', '042aff')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '00200000598bffff0000000000000000598bff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('598bff', '598bff'))],
         'string_id_fills': [(IC + r'\shaders\incineration_cannon_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination'),
                             # the muzzle light follows the illumination (the Fuel Rod's own light; the RL's has no scale)

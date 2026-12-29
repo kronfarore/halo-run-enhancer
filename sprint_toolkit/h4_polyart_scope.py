@@ -146,11 +146,12 @@ def cui_picture(rel, xf, pad=200, ss=2, vignette=1.0):
     return rgba, vig
 
 
-def one_texel(keep, add, worlds=(0.1, 0.2, 0.3, 0.4), steps=48):
+def one_texel(keep, add, worlds=(0.05, 0.13, 0.21, 0.3)):
     """The straight-alpha RGBA that, laid over the world, comes closest to world x keep + add (all in gamma space) over a
-    range of worlds as dark as Halo 2's (0.1 - 0.55 left the fills pale there). Opacity and colour are solved together:
-    a colour above 1 cannot be drawn, so a weak opacity loses the red and the frame turns yellow (the first try,
-    2026-12-29)."""
+    range of worlds as dark as Halo 2's (its rooms measured 0.09 - 0.13 behind the scope; a brighter range, 0.1 - 0.4,
+    mixed that brightness into the frame and turned Halo 4's orange pink). Opacity and colour are solved together: a colour
+    above 1 cannot be drawn, so a weak opacity loses the red and the frame turns yellow (the first try, 2026-12-29).
+    The opacity is searched on the picture's own 1/255 grid: 48 steps showed as faint bands across the lens."""
     h, w = keep.shape
     k, e = keep.reshape(-1), add.reshape(-1, 3)
     live = np.flatnonzero((k < 0.999) | (e.max(1) > 0.002))
@@ -159,13 +160,19 @@ def one_texel(keep, add, worlds=(0.1, 0.2, 0.3, 0.4), steps=48):
     mean, wm = want.mean(0), float(np.mean(worlds))
     best = np.full(len(live), np.inf, np.float32)
     A, C = np.zeros(len(live), np.float32), np.zeros((len(live), 3), np.float32)
-    for a in np.linspace(1.0 / steps, 1.0, steps, dtype=np.float32):
+
+    def attempt(a):                                         # one opacity for all texels, or one each
         c = np.clip((mean - (1 - a) * wm) / a, 0, 1)
         d = np.zeros(len(live), np.float32)
         for x, o in zip(worlds, want):
             d += ((x * (1 - a) + c * a - o) ** 2).sum(1)
         m = d < best
-        best[m], A[m], C[m] = d[m], a, c[m]
+        best[m], A[m], C[m] = d[m], (a[m, 0] if np.ndim(a) else a), c[m]
+    for n in range(5, 256, 5):
+        attempt(np.float32(n / 255))
+    coarse = A.copy()
+    for n in (-4, -3, -2, -1, 1, 2, 3, 4):
+        attempt(np.clip(coarse + np.float32(n / 255), np.float32(1 / 255), 1)[:, None])
     out, err = np.zeros((h * w, 4), np.float32), np.zeros(h * w, np.float32)
     out[live, :3], out[live, 3] = C, A
     err[live] = np.sqrt(best / (3 * len(worlds)))
