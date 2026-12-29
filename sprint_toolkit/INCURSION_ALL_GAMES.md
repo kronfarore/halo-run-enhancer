@@ -1274,3 +1274,14 @@ vs Insurrection (spare 6) -- and whether team 6 fights the Covenant, not only th
 seen. Test C asks both, each squad beside a native Covenant one: plain Brutes on team mule (5),
 Brute Captains on team covenant_player (7), hostile Troopers on spare (6), twice; kept weapons taught,
 no lift. Team default (0) left out: a squad team 0 reads as the character's own team.
+
+### TEST C RESULT (user, 2026-12-29)
+
+"The Brute Captains and the Hostile Troopers fight other teams, so we have 3 working factions at
+minimum."
+
+- **covenant_player (7) fights the Covenant** -- a third hostile side in Reach.
+- **spare (6) fights the Covenant**, not only the player: Covenant vs Insurrection infighting works.
+- mule (5): not reported (plain Brutes) -- unknown, not needed.
+- Reach's faction teams, settled: Covenant 3, Human (allies) 2, Insurrection 6, and 7 free for a
+  further side (Halo 1's Flood / Sentinels have no Reach species).
