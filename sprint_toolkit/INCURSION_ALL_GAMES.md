@@ -1251,3 +1251,16 @@ Read in the map afterwards:
   w1_3 native Jackals. Allies: Brute, Elite, Grunt on team Human. Native squads checked intact.
 - Questions: are the Brutes armed; do the Brute-team Brutes fight the Grunts beside them; do the
   Engineers float and follow now; still the same Drones.
+
+### TEST B RESULT (user, 2026-12-29)
+
+"Brutes are armed. The Brutes are fighting with the other species and not against them. Engineers
+float around, sometimes fall to the ground, but get back up again."
+
+- Teaching the kept weapons works for brought-in Brutes (held as the Assault Rifle).
+- **Team Brute (4) is ALLIED with the Covenant in Reach** (on Sword Base; by the engine or the
+  level's script, not read). Halo 4's team 4 is hostile to all (Betrayal's team there); Reach's
+  Betrayal team is SPARE (6). A Brute faction against the Covenant needs another team: mule (5),
+  default (0) or covenant_player (7) untried.
+- The airborne lift moves the Engineers; they already carry "Only Use Aerial Firing Positions"
+  (bit 17). Their falls to the ground and recovery: cause not read.
