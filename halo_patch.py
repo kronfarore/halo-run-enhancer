@@ -917,19 +917,21 @@ def apply_difficulty(field, op, target_difficulty):
     return field
 
 
-# The four whole-game dials in `matg globals\globals` -> Difficulty. Each is stored
-# per difficulty ("Normal Enemy Damage", "Impossible Rate Of Fire", ...), which is what
+# The three whole-game dials in `matg globals\globals` -> Difficulty. Each is stored
+# per difficulty ("Normal Enemy Damage", "Impossible Enemy Shield", ...), which is what
 # `apply_difficulty` builds, so the baseline only ever touches the tier being played.
+# A fourth, 'rof' -> Rate Of Fire, was removed on the user's word (2026-12-29): only
+# Halo 1 reads that scale (seen in play in Halo 2, Reach and Halo 4, which ignore it),
+# and there the General Rate of Fire card steps it.
 DIFFICULTY_BASELINE_FIELDS = {
     'vitality': 'Enemy Vitality',
     'shield': 'Enemy Shield',
     'damage': 'Enemy Damage',
-    'rof': 'Rate Of Fire',
 }
 
 
 def read_difficulty_baseline(m, registry, target_difficulty):
-    """{key: current value} for the four dials at this difficulty, or None per key."""
+    """{key: current value} for the dials at this difficulty, or None per key."""
     plugin = registry.get('matg')
     out = {}
     for key, field in DIFFICULTY_BASELINE_FIELDS.items():
@@ -1017,8 +1019,9 @@ def apply_odst_body_recharge(m, game, registry, spec):
 def apply_difficulty_baseline(m, registry, target_difficulty, spec):
     """Set the whole-game enemy dials BEFORE any effect runs.
 
-    `spec` = {'vitality'|'shield'|'damage'|'rof': absolute value or None}. A None (or a
-    value equal to what is already there) leaves the field alone.
+    `spec` = {'vitality'|'shield'|'damage': absolute value or None}. A None (or a
+    value equal to what is already there) leaves the field alone. A key that is no dial
+    is not read.
 
     SCALING DIFFICULTY (opt-in, user 2026-10-25): spec['scale'] = {key: percent per level}
     and spec['steps'] = levels completed in the run. A dial starts from its value (the

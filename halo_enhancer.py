@@ -3680,22 +3680,28 @@ GAME_SHORT = {'Halo 1': 'H1', 'Halo 2': 'H2', 'Halo 3': 'H3', 'Halo 3: ODST': 'O
 # parse. The names here must match the keys halo.json's Missions section uses, which
 # is why Reach is 'Halo Reach' (no colon).
 BASELINE_GAMES = ['Halo 1', 'Halo 2', 'Halo 3', 'Halo 3: ODST', 'Halo Reach', 'Halo 4']
-BASELINE_COLS = [('vitality', 'Vitality'), ('shield', 'Shield'),
-                 ('damage', 'Damage'), ('rof', 'Rate of Fire')]
+#: The dials of the difficulty baseline. A fourth, Rate of Fire, left the Options on the
+#: user's word (2026-12-29: "Remove the Rate of Fire dials from the Options."): the scale it
+#: wrote is read by Halo 1 alone -- Halo 2, Reach and Halo 4 were played with it changed and
+#: ignore it (reports/u5_ingame_tests.md, answer 14). In Halo 1 the General Rate of Fire
+#: card still steps that scale.
+BASELINE_COLS = [('vitality', 'Vitality'), ('shield', 'Shield'), ('damage', 'Damage')]
 #: Scaling difficulty (opt-in, user 2026-10-25): percent added to each dial PER LEVEL
 #: completed in the run, linear (+2 % a level -> +10 % after five levels). One set for
-#: every game (user 2026-10-27: 1 / 1 / 2 / 0, no per-game rows)
-DIFFICULTY_SCALING_DEFAULT = {'vitality': 1.0, 'shield': 1.0, 'damage': 2.0, 'rof': 0.0}
+#: every game (user 2026-10-27: 1 / 1 / 2, no per-game rows; the fourth, Rate of Fire at 0,
+#: went with its dial on 2026-12-29)
+DIFFICULTY_SCALING_DEFAULT = {'vitality': 1.0, 'shield': 1.0, 'damage': 2.0}
 
 
 def difficulty_scaling_pct():
     """The saved scaling percentages {dial: pct}. The per-game form of 2026-10-25
     ({game: {dial: pct}}) is dropped for the one shared default."""
     saved = CONFIG.get('difficulty_scaling_pct')
-    if isinstance(saved, dict) and saved and all(
-            k in DIFFICULTY_SCALING_DEFAULT and not isinstance(v, dict)
-            for k, v in saved.items()):
-        return {**DIFFICULTY_SCALING_DEFAULT, **saved}
+    if isinstance(saved, dict) and saved and not any(isinstance(v, dict) for v in saved.values()):
+        # a key that is no dial (the settings file still holds 'rof' until Options is
+        # saved again) is passed over; it must not void the other percentages
+        return {**DIFFICULTY_SCALING_DEFAULT,
+                **{k: v for k, v in saved.items() if k in DIFFICULTY_SCALING_DEFAULT}}
     return dict(DIFFICULTY_SCALING_DEFAULT)
 
 
@@ -9620,7 +9626,8 @@ class MagnitudeEditorDialog(QDialog):
         key = ('difficulty_baseline_balanced' if CONFIG.get('difficulty_baseline_use_balanced')
                else 'difficulty_baseline')
         cfg = (CONFIG.get(key) or {}).get(self.game) or {}
-        spec = {k: float(v) for k, v in cfg.items() if v}
+        dials = {k for k, _t in BASELINE_COLS}
+        spec = {k: float(v) for k, v in cfg.items() if v and k in dials}
         # Scaling difficulty: + pct per level completed, from the shared run state so both
         # co-op machines patch the same values (halo_patch.apply_difficulty_baseline)
         if CONFIG.get('difficulty_scaling'):
@@ -13987,7 +13994,7 @@ class OptionsDialog(QDialog):
         form.addRow("Starting Health/Shield cards:", self.no_vit_cards_cb)
 
         # ---- Difficulty baseline ----
-        # These four live in `matg globals\globals` -> Difficulty and scale EVERY enemy
+        # These three live in `matg globals\globals` -> Difficulty and scale EVERY enemy
         # in the game, so they are the floor a run's own enemy cards then build on. They
         # are set before any effect runs, and because a patch always rebuilds from the
         # pristine .bak the baseline never compounds.
@@ -18677,7 +18684,7 @@ class OptionsDialog(QDialog):
             "your own set changes; the balanced set stays as it is.")
 
     def _refresh_baseline_vanilla(self):
-        """Show what each game ships for the four dials, at the selected difficulty.
+        """Show what each game ships for the dials, at the selected difficulty.
 
         Read from the PATCHER'S baseline -- `<map>.map.bak` where one exists, else the
         live map -- because that is what a patch actually starts from. Reading the live
