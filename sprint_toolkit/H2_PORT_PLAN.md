@@ -2735,3 +2735,65 @@ on the floor'), 4b decided row by row (30 decisions after the close-out re-check
 scales, the zeroed attached slot and impact), 5b reports/h2_sticky_detonator_5b.txt (hand-corrected), the fire rule (does
 not bind: one charge a magazine, 30-tick recovery), catalog 11 rows, AI entry (the Brute Shot's), port_backup
 F:\HaloPortBackups\2026-12-24_sticky-detonator-h2-final, enhancer hand-off in the shared notes.
+
+## C9: what the Incineration Cannon taught (2026-12-24 / 12-29, Step 17 alone, the Halo 4 route's first cluster weapon, DONE) -- the LAST Halo 2 port
+
+Halo 4's Incineration Cannon is a complete Halo 2 port: `ports_h2/incineration_cannon.py`. Tested in game, CLASSIC, 4 boots:
+Outskirts (Original, boots 1-2: the cluster, FP position, muzzle flash, the glow, the reload effect; Marine trade, Marines fire it),
+The Arbiter (Balanced, boot 3: Armed Elite / Grunt / Sentinel at share 1; boot 3b: the Arbiter's hands, shieldless Jackals, Brutes,
+Drones, Flood at share 1, the Elite trade). Every item confirmed by the user. Residency: palette entry in all 13. PORTING "Halo 2:
+the Incineration Cannon, wave C9" is the recipe; the shared notes' `c9_incineration_cannon_progress.md` the log and the enhancer
+hand-off. **With it every planned Halo 2 port is in the kit (23 with S1 and the SAW rework); the 13-level rebuild has NOT run: it
+waits for the user's go.**
+
+**Step 4a (user):** the ROCKET ratio per PART: shell impact 150 + burst 33..200 (0.833 -> 1.6) = 350 a direct hit = Halo 2's own
+rocket; a bomblet 150 on touch + 25..100 (0.678 -> 1.0); magazine 1, ammo 4 / 8, reload 3.88 s, autoaim range 45. For a cluster
+weapon show shell impact, burst and ONE bomblet as separate rows, then 0 / 1 / 3 / 5 bomblets hitting (`h2_ic_ttk_4a.py`).
+
+**THE CLUSTER (user: B of the options, bouncing bomblets).** Halo 2 CAN release projectiles from a burst: Bungie's own
+`effects\design\mortar_emitter.effect` throws one as an effect PART (class proj). The clone sits in the shell's `impact effect`
+slot, 0.2 s after the burst. What the boots settled about B4 rule 1 (an effect-spawned projectile runs no fuse): a bomblet needs none --
+it bursts on a unit at once, when it slows below `minimum velocity`, or at `maximum range` (7 wu). Seen: they come out on the ground
+AND on a direct hit, 'move and explode quickly'. NOT measured, the user's own words: the count ('might be 5') and the kill credit
+('I think' they credit the player); nor whether the written 0.6 - 1.0 s timer runs. The part's velocity is wu per SECOND (tool.exe's
+help text; Halo 1's is per tick). `minimum velocity` 0.5, not Halo 4's 3: a steep throw drops under 3 at the top of its arc.
+
+**Earlier rules, exercised here -- all HELD:** pin the FP base; the C6 seams; `overlay_resolve` (C7); h4_bank with fire at gain -9
+(the SIXTH port); C5's shot marker at the muzzle face (3.9 cm forward); B4 rule 4 (low clip 0); B6 rule 2 on the shell AND the
+bomblet (no freeze reported); the scope measured with h4_scope_bands.py against the user's Halo 4 screenshot BEFORE its first boot:
+right the first time (Halo 1 lost 4 boots to eyeballed fits); the ROCKET ratio per part (C7).
+
+**New observations (one port each):**
+- **The magazine's `reloading effect` slot draws FIRST-PERSON particles** at the FP marker (stock uses it for sound and third-person
+  particles only), and Halo 2's `implode` emission shape is Halo 4's 'energy suck': boot 2, 'the reload effect looks great!'.
+- **A one-tick flash shows only the sprite's BIRTH size:** fire_burst_center is born at 0.02 of its size and grows to 0.06, so a
+  one-tick flash is 3 - 4 cm ('muzzle flash seems too small'). Core x2, plus systems that live longer (the Rocket Launcher's own fire
+  puff 0.2 - 0.35 s, a soft flare of 3 ticks). C2 - C8's one-tick flashes are small for the same reason; none was reported.
+- **A glow that fades over the reload** = `illumination recovery time` at the reload's length (3.0 s) on both barrels, the glow
+  shader going from the flash colour to its rest colour. The same function on the muzzle LIGHT was not seen while reloading.
+- **Measure the hands by SURFACE, not by vertices.** h2_fp_hand_check counts hand VERTICES inside the gun; the Elite's hands have few,
+  so whole faces cut through the gun while the count stayed BELOW the Chief's, and the user saw it on boot 3. NEW h2_fp_hand_fit.py
+  `depth` (the share of the hand's surface inside the gun; the approved grips at idle: Dervish left 0 - 2.1 %, right 8.4 - 16.6 %)
+  and `fit` (wrist shift + finger turns by a distance field). Here left 7.4 -> 0.8 %, right 19.1 -> 2.9 %. Run `depth` on BOTH hands
+  of the Arbiter before the first boot that shows them.
+- **port_field_audit.py exports to ONE fixed temp file per kit: never run two at once.** Parallel runs fail or, worse, read EACH
+  OTHER'S tag (295 rows of a projectile in the impact's audit).
+- **The glyph capture is easy to miss:** U+E152 worked in every boot on this machine and was in no commit until the re-check
+  (`port_glyphs.py --capture`; validate_halo_json's GLYPHS section flags it). Do it the day the glyph is made.
+- **A failed step ends the run before the wiring:** a string id fill that finds no record aborted h2_port_weapon with the new effect
+  slot still empty. After any FAILED line re-run until the log ends in the 'what the port now owns' list.
+- **Tool gaps, worked round by hand:** h2_role_compare models the impact alone and reads the RAW autoaim (60, the Balanced row is 45);
+  rof_balance_check has no Halo 2 chain for C7 - C9.
+
+**New to the kit:** h2_effect_build.py + the opt-in h2_port_weapon `effect_builds` (particle systems of stock effects appended to a
+clone, with their own rate / life / size / tint / shape); h2_fp_hand_fit.py (read-only); h2_ic_ttk_4a.py (read-only); port_volume
+'Incineration Cannon' 0.23; port_backup's H2 list carries C9's.
+
+**Closed (the CLOSE-OUT RE-CHECK of Step 17 done 2026-12-29):** (a) the config has every section of railgun.py / sticky_detonator.py
+(the Railgun's `field_audit_blast` alone does not apply), h2_port_weapon and h2_port_numbers re-run: every row 'already', 0 FAILED;
+(b) 4b re-run for shell, impact and bomblet, lists 2 to 5 read row by row: 46 decisions, six of them for rows nothing had named (the
+object flags, the fields Halo 2 does not have, the timers); (c) every script a record names is committed. On the built The Arbiter:
+refs 0 problems, sounds all OWN, headroom 3.23 dB; glyph U+E152 captured, validate_halo_json GLYPHS 0 problems; 5b
+reports/h2_incineration_cannon_5b.txt (hand-corrected); fire rule k 1; catalog 20 rows + reload x1.293 (90 frames as built); AI entry
+(Halo 4's m020 over the Rocket Launcher's); port_backup F:\HaloPortBackups\2026-12-29_incineration-cannon-h2-final; both test
+levels restored. Left for its own session (the user's wish): the Forerunner weapons' scope masks, all of them.

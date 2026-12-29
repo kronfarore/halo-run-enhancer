@@ -4788,6 +4788,40 @@ Elite trade; the Arbiter's hands). Every point confirmed by the user.
   rule k 1 (does not bind), catalog 11 rows (reload x1.25: the reload plays 60 frames after the cut), AI entry, port_backup
   F:\HaloPortBackups\2026-12-24_sticky-detonator-h2-final, port_volume 'Sticky Detonator' 0.22 (the next port 0.23).
 
+### Halo 2: the Incineration Cannon, wave C9 (2026-12-24 / 12-29) -- the Halo 4 route's first cluster weapon: bomblets as effect parts, a first-person reload effect, the Elite's hands measured by surface
+
+Halo 4's Incineration Cannon (`ports_h2/incineration_cannon.py`), alone, on the C1-C8 route; the last Halo 2 port. Weapon donor Halo
+2's ROCKET LAUNCHER (rocket-launcher type, 1.8x zoom, latch-rocketlauncher -> latch, tracking off, magazine 2 -> 1). The shell and the
+bomblet = two clones of the FUEL ROD's bolt turned orange; the bursts its banshee-bomb detonation; damage the rocket's impact and
+explosion clones (explosion_large). Halo 4's model, FP animations (both species), Wwise sounds, polyart scope, HUD art and numbers.
+4 boots, CLASSIC: Outskirts (1-2, Original), The Arbiter (3-3b, Balanced). Every point confirmed by the user.
+
+* **Step 4a (user):** the ROCKET ratio per part (reports/h2_incineration_cannon_4a.md, h2_ic_ttk_4a.py): shell 150 + 33..200 over
+  0.833 -> 1.6 = 350 = Halo 2's rocket; a bomblet 150 on touch + 25..100 over 0.678 -> 1.0; ammo 4 / 8, reload 3.88 s, recovery 0.8,
+  21 wu/s flat, autoaim range 45. Original = Halo 4's (200 + 40..240, 200 + 30..120, 4 / 6, 3.00 s, 60).
+* **THE CLUSTER (user: bouncing bomblets, then the burst):** `--cluster` writes the port's own effect from Bungie's
+  `effects\design\mortar_emitter.effect` (a projectile as an effect part, velocity in wu per second) into the shell's `impact effect`
+  slot (0xB0 past `maximum range`; an empty reference, pinned by `record_from`): five bomblets 0.2 s after the burst. `--bounce` writes
+  the material response (the Brute Shot grenade's offsets: response +28, flags +30, chance +32, angles +36 / +40, frictions +104 /
+  +108): bounce off the world at any angle, never off units. A bomblet ends on a unit, below 0.5 wu/s, or after 7 wu. No dll patch and no
+  script. The bomblet's own contrail is invisible; the trails the user wants kept are its embers.
+* **The look:** the gun's glow red at rest (255 / 84 / 20; boot 1's 255 / 53 / 13 'can't see the red'), the flash colour after a shot,
+  fading over the reload (illumination recovery 3.0 s). The flash = the Scattershot's Forerunner fire with its core x2 + the rocket's own
+  fire puff + a soft flare. The RELOAD EFFECT = Halo 4's energy suck: `implode` streaks and wisps on the muzzle, in the magazine's
+  `reloading effect` slot (h2_effect_build.py, h2_port_weapon `effect_builds`).
+* **The FP:** 3 units down after boot 1; the seams of fire / ready / throw eased into idle; shot marker at the muzzle face. THE ARBITER:
+  both hands sat inside the gun on boot 3 although the vertex count was below the Chief's; by surface (h2_fp_hand_fit.py) left 7.4 %,
+  right 19.1 %. Both wrists 0.6 cm off the gun (`retarget.hand_offset`), eight digits turned (`finger_turn`): 0.8 % / 2.9 %.
+* **The scope:** Halo 4's polyart rasterized and fitted by h4_scope_bands.py (x1.02 / y1.025 / 105 px up, alpha x2.1), good on boot 1.
+  Halo 4 has one reticle here, no pair.
+* **The AI:** Halo 4's m020 entry over the Rocket Launcher's, minimum firing range 0.5, danger radius 0 on shell and bomblet. Elites,
+  Grunts, Sentinels, shieldless Jackals, Brutes, Drones, Flood and Marines fire it and hold it right. They hit themselves with the
+  bomblets at times: accepted by the user.
+* **Closed:** refs 0 problems, sounds all OWN, headroom 3.23 dB, glyph U+E152 captured (7c293c0b), palette entry in all 13, 4b decided
+  row by row (46 decisions over shell, impact and bomblet), 5b reports/h2_incineration_cannon_5b.txt (hand-corrected), fire rule k 1,
+  catalog 20 rows + reload x1.293, port_backup F:\HaloPortBackups\2026-12-29_incineration-cannon-h2-final, port_volume 'Incineration
+  Cannon' 0.23.
+
 ## Halo Reach
 
 **COMPLETE 2026-09-30 -- all nine steps built and confirmed in game** on m20: world model

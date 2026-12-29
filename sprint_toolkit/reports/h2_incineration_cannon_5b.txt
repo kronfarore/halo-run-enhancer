@@ -1,0 +1,34 @@
+Incineration Cannon -- DEFAULT (the kit's tags), legendary, body shots (ttk_halo2); not a Halo 2 weapon here: Flak Cannon, Flak Cannon
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Incineration Cannon (por    200 1.25-1.25 1.25-1.25  250.0    1   3.00      4/6       21/21   175         0-0      5/60     
+Rocket Launcher             150 1.25-1.25 1.25-1.25  187.5    2   5.00      4/8        8/20   175         0-0      5/45     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Incineration Cannon (por       2 / 3.00 s       2 / 3.00 s       1 / 0.00 s       1 / 0.00 s
+Rocket Launcher                2 / 0.80 s       2 / 0.80 s       1 / 0.00 s       1 / 0.00 s
+
+=== BALANCED
+Incineration Cannon -- BALANCED (catalog rows on the ports), legendary, body shots (ttk_halo2); not a Halo 2 weapon here: Flak Cannon, Flak Cannon
+weapon                      dmg    rate/s   fires/s    dps  mag reload init/max         vel range       error   autoaim dual
+Incineration Cannon (por    150 1.25-1.25 1.25-1.25  187.5    1   3.88      4/8       21/21   175         0-0      5/60     
+Rocket Launcher             150 1.25-1.25 1.25-1.25  187.5    2   5.00      4/8        8/20   175         0-0      5/45     
+
+time to kill (shots / seconds):
+                              Elite minor      Brute minor      Grunt minor     Jackal minor
+Incineration Cannon (por       2 / 3.88 s       2 / 3.88 s       1 / 0.00 s       1 / 0.00 s
+Rocket Launcher                2 / 0.80 s       2 / 0.80 s       1 / 0.00 s       1 / 0.00 s
+
+=== HAND-CORRECTED (h2_role_compare models the impact alone; the shell also bursts and throws five bomblets, and the
+=== autoaim column reads the raw tag: the Balanced catalog row is 45, the Rocket Launcher's), from h2_ic_ttk_4a.py
+=== (reports/h2_incineration_cannon_4a.txt), Legendary, SHELLS to kill on a direct hit, no bomblet counted:
+DEFAULT  (Original, Halo 4's own): impact 200 + burst 40..240 over 0.75-2.0 = 440; a bomblet 200 on touch + 30..120 over
+   0.61-1.25; magazine 1 (4 / 6), reload 3.00 s
+   Elite minor 1, major 1, ultra 2 | Brute 1 | Grunt 1 | Jackal 1 | Hunter 1 | Flood 1 | Drone 1 | Sentinel 1
+BALANCED (the Rocket ratio per part): impact 150 + burst 33.3..200 over 0.833-1.6 = 350; a bomblet 150 on touch + 25..100
+   over 0.678-1.0; magazine 1 (4 / 8), reload 3.88 s (x1.293 on the 90-frame reload)
+   Elite minor 1, major 2 (3.9 s), ultra 3 (7.8 s) | Brute 1 | Grunt 1 | Jackal 1 | Hunter 2 | Flood 1 | Drone 1 | Sentinel 1
+   with one bomblet bursting beside: Elite major 1, ultra 2, Hunter 1
+Peer (Halo 2, direct hits): Rocket Launcher the same counts (350 a hit) with two rounds 0.8 s apart: one shell kills what one
+   rocket kills, the cluster pays for the single round.
+FIRE RULE: one round a magazine, recovery 0.8 s = 24 ticks exactly -> k 1 (does not bind)

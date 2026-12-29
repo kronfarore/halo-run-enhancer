@@ -61,7 +61,7 @@ PORT = {
     'wave': 'C9',
     'name': 'Incineration Cannon',
     'source': 'Halo 4',
-    'status': 'in progress',
+    'status': 'done',
     'source_tag': 'objects\\weapons\\support_high\\storm_forerunner_incineration_launcher\\storm_forerunner_incineration_launcher',
     'reservations': {
         'message_prefix': 'ic2',
@@ -741,6 +741,11 @@ PORT = {
             'shell material responses, ai velocity scales, leading times (list 3)': "the fuel rod's one element (detonate on everything) = "
                 "Halo 4's default; its fizzle / overpenetrate rows name materials Halo 2 has not; the ai scales have no field",
             'shell attachments / sweetener / shadow mode (list 3)': "the fuel rod clone's",
+            # (the close-out re-check, 2026-12-29: the rows no decision had named yet)
+            'shell object flags 131072 (list 3)': "not carried: 'effects created by this object do not spawn objects in multiplayer', no campaign meaning",
+            'shell acceleration scales, change colors, functions, guided at rest / error radius, max lead time (list 3)':
+                'not carried: no such field in Halo 2 (nothing guides the shell)',
+            'shell timer 0 / air gravity 0 (list 3)': "equal to Halo 4's: the clone's timer 0, gravity 0 written (the fuel rod's 0.025)",
             'burst radius / core 0.75 / damage / acceleration 3 (list 2 / 4)': "Original = Halo 4's (written); Balanced = the 4a rows",
             'burst AI stun radius 6 / shake radius 6.4 (list 2)': "the ratio's, written",
             'burst flags / lower bound (list 3)': "the rocket explosion's flags (explosion_large, the 4a group); lower bound 40 written",
@@ -777,6 +782,11 @@ PORT = {
             'burst radius / core / damage / acceleration (list 2)': "Original = Halo 4's (written); Balanced = the 4a rows",
             'burst AI stun radius 2.5 / shake radius 6.4 (list 2)': "the ratio's, written",
             'burst flags / lower bound (list 3)': "as the shell's: explosion_large; lower bound 30 written",
+            # (the close-out re-check, 2026-12-29: the rows no decision had named yet)
+            'object flags 32769 (list 3)': "not carried: 'does not cast shadow' (the clone is a glowing ball, the lightmap shadow mode default) and 'always on ceiling'",
+            'acceleration scales, change colors, functions, guided at rest / error radius, max lead time, ai velocity scales (list 3)':
+                'not carried: no such field in Halo 2; no actor throws a bomblet itself',
+            'attachments / sweetener / shadow mode / water damage range / reporting type (list 3)': "the fuel rod clone's, as the shell's",
         },
     },
 
