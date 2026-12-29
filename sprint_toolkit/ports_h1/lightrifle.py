@@ -150,7 +150,7 @@ PORT = reserved(
 PORT.update({
     # 2026-10-15: tested on a30 over 7 dry boots, balanced and 2 Armed boots (grunt, jackal, elite) -- all
     # confirmed by the user; the ten-map rebuild is BATCHED (the user's go)
-    'status': 'done',
+    'status': 'rework',
     # CLOSE-OUT RECORD (2026-10-15, re-checked on the final weapon at the user's request):
     # STEP 4b (port_field_audit --port lightrifle): weapon list 2 = 0 (error deceleration 0.28, active camo
     #   ding 0.27, illumination recovery 0.08 written; the rest covered by balance rows); projectile and
@@ -462,7 +462,7 @@ PORT.update({
         # four `outer_l` corners 16 x 8 at opacity 0.85 -- top_left (-22, -14), top_right (6.5, -14)
         # flip x, bottom_left (-22, 7) flip x, bottom_right (6.5, 7) -- and `inner` top (-8, -8) /
         # bottom (-8, 0) flip y at 0.6; offsets = widget centres, the Suppressor's calibration). The
-        # side / chip ticks are opacity 0 (animated in Halo 4, not drawn at rest). Boot 1: 'crosshair is
+        # side / chip ticks are opacity 0 at rest and shown while ZOOMED (`zoom_picture` marks). Boot 1: 'crosshair is
         # good'.
         # THE SCOPE (boot 2, user: 'orange overlays'): Halo 4's zoomed scope is POLYART (3D vector
         # frames, forerunner_rifle_scope), drawn orange with translucent panels and no darkening /
@@ -484,30 +484,26 @@ PORT.update({
                 # box 1.453 px a texel wide: h1_h3_scope) blurred outside 244 x 315 texels
                 'scope': {'out': LR + 'bitmaps\\scope_mask', 'size': 1024, 'alpha': 0,
                           'blur_outside': (244, 315), 'blur_edge': 14,
-                          # BOOT 5 (user: 'too large' -- the gamma erased the 1/255 corner pixels that
-                          # pin each quadrant's crop: the top sprites shrank, their art drew ~250 px low;
-                          # corners now 10/255 -- and 'darken the top and bottom area'): from 300 px off
-                          # the centre (275 texels) to half dark over 120 px (110 texels)
-                          'dark_bands': (275, 110, 0.5)},
+                          'dark_picture': SCOPE + 'scope_vignette.png'},     # Halo 4's own surround (was dark_bands)
                 # BOOT 4 (user: 'it somewhat replicates the original, but it doesn't look good' --
                 # solid opaque panels, stair-stepped edges): MCC draws every non-zero texel near-opaque
                 # (the Needle Rifle's glyph lesson) -> `normalize`: the coverage ^1.6 in RGB as well,
                 # x 0.6; the holo panels at 0.45 (h4_polyart_scope --fill-alpha 0.45)
-                'zoom_glyphs': [{'image': SCOPE + q + '.png', 'reg': reg, 'name': 'light rifle scope ' + q,
-                                 'index': i, 'scale': (1.0, 1.0), 'overlay': 3.604, 'offset': off,
-                                 'rgb': (255, 120, 30), 'alpha': 0.6, 'normalize': True, 'gamma': 1.6}
-                                # BOOT 3 (user's zoomed screenshot): all four quadrants drew ON TOP of each
-                                # other, centred -- MCC draws a zoom overlay centred on its SPRITE (the
-                                # registration point is ignored). Now each quadrant's crop is the whole
-                                # 480 x 270 (corner pixels: h4_polyart_scope), a 512 x 512 sprite with the
-                                # quadrant at sheet px 2..482; a quadrant px = 960/480 screen px = 1.802
-                                # HUD units (1.11 px a unit: the Needle Rifle's calibration) -> overlay
-                                # 1.802 / 0.5 = 3.604; offset = the quadrant's screen corner / 1.11 -
-                                # (2 - 256) x 1.802 units (y down)
-                                for q, reg, i, off in (('tl', (480, 270), 68, (-407, -29)),
-                                                       ('tr', (0, 270), 69, (458, -29)),
-                                                       ('bl', (480, 0), 70, (-407, 458)),
-                                                       ('br', (0, 0), 71, (458, 458)))],
+                # REDONE 2026-12-29 (the user: all Forerunner scopes 'look bad right now'; the Halo 2 set approved): every layer of
+                # Halo 4's scope screen with its own tint and opacity, ADDED as Halo 4 does (h1_zoom_picture). The quadrant
+                # glyphs of October (one flat colour, two thirds of the triangles missing) are gone; the notes above are theirs:
+                #   python h4_polyart_scope.py "<SCOPE>" ui\hud\weapons\forerunner\forerunner_rifle\forerunner_rifle_scope.cui_screen --cui --h1 --xform 1.039,1.0,0,-117.5
+                'zoom_picture': {'dir': SCOPE, 'name': 'light rifle scope', 'levels': 1,
+                                 'colours': ((255, 47, 0), (0, 152, 0), (35, 4, 0)),
+                                 # the side brackets Halo 4 shows only while zoomed (CUI `sniper_zoom_in`, its end state)
+                                 'marks': {'px_per_unit': 1.5, 'layout': [
+                                     (LRUI + 'side', -59, -15, 32, 16, False, False, 0.55),
+                                     (LRUI + 'side', 28, -15, 32, 16, True, False, 0.55),
+                                     (LRUI + 'chip_lg', -48, -19, 16, 16, False, False, 0.8),
+                                     (LRUI + 'chip_lg', 33, -19, 16, 16, True, False, 0.8),
+                                     (LRUI + 'chip_sm', -56, -18, 16, 16, False, False, 0.5),
+                                     (LRUI + 'chip_sm', 41, -18, 16, 16, True, False, 0.5)]},
+                                 'index': [68, 69, 70, 71, 92, 93, 94, 95, 96, 97]},
                 'reticle': (H4 + LRUI + 'outer_l', 0, 'light rifle'),
                 'reticle_xform': {'offset': (-14.0, -10.0), 'gain': 0.85},
                 'reticle_layers': [(H4 + LRUI + 'outer_l', 0, 1.0, {'flip_x': True, 'offset': (14.5, -10.0), 'gain': 0.85}),

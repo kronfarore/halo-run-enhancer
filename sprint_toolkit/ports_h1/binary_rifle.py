@@ -123,7 +123,7 @@ PORT = reserved(
 PORT.update({
     # 2026-10-16: tested on a30 over 4 dry boots, balanced and Armed (grunt, jackal, elite) -- all confirmed by
     # the user; the ten-map rebuild is BATCHED (the user's go)
-    'status': 'done',
+    'status': 'rework',
     # CLOSE-OUT RECORD (2026-10-16). STEP 4b (port_field_audit --port binary_rifle): weapon list 2 = 7, all
     #   decided (illumination recovery 0.2 written; aim = the zoomed modes + zoomed-only flag; max rounds = the
     #   balanced row; error 4 deg, user); list 4 = the deliberate settings (aim 1/25 1.6/25, deviation 0.4,
@@ -458,7 +458,7 @@ PORT.update({
                 # (the LightRifle's approved values)
                 'scope': {'out': BI + 'bitmaps\\scope_mask', 'size': 1024, 'alpha': 0,
                           'blur_outside': (244, 315), 'blur_edge': 14,
-                          'dark_bands': (275, 110, 0.5)},
+                          'dark_picture': SCOPE + 'scope_vignette.png'},     # Halo 4's own surround (was dark_bands)
                 # each quadrant a coloured zoom glyph at the reserved hud_reticles 76-79 (pair 5), its crop
                 # pinned to the full 480 x 270 (MCC centres a zoom overlay on its sprite), placed by
                 # `offset` (the LightRifle's calibration: quadrant corner / 1.11 - (2 - 256) x 1.802 units)
@@ -468,14 +468,13 @@ PORT.update({
                 # 1.025 / 1.0, -8 -120 -- Halo 4's two stages differ only slightly). BOOT 2 (user: 'stage 2
                 # looks like it's simply shifting slightly to the right -- use the exact same layout as
                 # stage 1'): sprite 2 = the stage-1 quadrant (scope\z2 kept, unused)
-                'zoom_glyphs': [{'image': SCOPE + q + '.png', 'levels': [SCOPE + q + '.png'],
-                                 'reg': reg, 'name': 'binary rifle scope ' + q,
-                                 'index': i, 'scale': (1.0, 1.0), 'overlay': 3.604, 'offset': off,
-                                 'rgb': (255, 110, 30), 'alpha': 0.6, 'normalize': True, 'gamma': 1.6}
-                                for q, reg, i, off in (('tl', (480, 270), 76, (-407, -29)),
-                                                       ('tr', (0, 270), 77, (458, -29)),
-                                                       ('bl', (480, 0), 78, (-407, 458)),
-                                                       ('br', (0, 0), 79, (458, 458)))],
+                # REDONE 2026-12-29 (the user: all Forerunner scopes 'look bad right now'; the Halo 2 set approved): every layer of
+                # Halo 4's scope screen with its own tint and opacity, ADDED as Halo 4 does (h1_zoom_picture). The quadrant
+                # glyphs of October (one flat colour, two thirds of the triangles missing) are gone; the notes above are theirs:
+                #   python h4_polyart_scope.py "<SCOPE>" ui\hud\weapons\forerunner\attach_beam\attach_beam_scope.cui_screen --cui --h1 --xform 1.039,1.004,0,-118 --vignette 0.6
+                'zoom_picture': {'dir': SCOPE, 'name': 'binary rifle scope', 'levels': 2,
+                                 'colours': ((255, 50, 0), (0, 106, 0), (41, 5, 0)),
+                                 'index': [76, 77, 78, 79, 98, 99, 100, 101, 102]},
                 # the SNIPER HUD's zoom overlays (crosshairs2, _sm, caption, two zoom crosshairs): all but
                 # #0 dropped (the DMR's); its reticle draws from its OWN sheet -> the shared hud_reticles;
                 # the zoom angle ticks / distance / elevation numbers dropped

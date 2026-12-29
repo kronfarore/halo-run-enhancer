@@ -311,7 +311,7 @@ PORT = reserved(
 )
 
 PORT.update({
-    'status': 'done',
+    'status': 'rework',
     # CLOSE-OUT RECORD (2026-10-17): port_refs_audit on the built b30 test copy 0 problems (own shell, impact,
     # melee; the rocket's melee response + trigger feedback GLOBAL); port_sound_refs: every sound own but the
     # drop + ammo pickup (KEEP, below); port_sounds --check 0; validate_halo_json 0; check 6
@@ -643,25 +643,16 @@ PORT.update({
                 'screen_effect_clear': ('night_vision', 'desaturation'),
                 'scope': {'out': IC + 'bitmaps\\scope_mask', 'size': 1024, 'alpha': 0,
                           'blur_outside': (244, 315), 'blur_edge': 14,
-                          'dark_bands': (275, 110, 0.5)},
+                          'dark_picture': SCOPE + 'scope_vignette.png'},     # Halo 4's own surround (was dark_bands)
                 # each quadrant a coloured zoom glyph at the reserved hud_reticles 88-91 (pair 6), the LightRifle's
                 # calibration (crop pinned to the full 480 x 270, placed by `offset`)
-                'zoom_glyphs': [{'image': SCOPE + q + '.png', 'reg': reg, 'name': 'incineration cannon scope ' + q,
-                                 'index': i, 'scale': (1.0, 1.0), 'overlay': 3.604, 'offset': off,
-                                 # BOOT 2 (user: 'not symmetrical, and a bit less transparent'): the right
-                                 # quadrants = the left ones MIRRORED (tr = tl, br = bl flipped; the fitted
-                                 # run kept as *_fit.png), alpha 0.6 -> 0.9, coverage gamma 1.6 -> 1.2
-                                 'rgb': (255, 110, 30), 'alpha': 0.9, 'normalize': True, 'gamma': 1.2}
-                                # BOOT 3 moved the glyphs 81 units up -- BOOT 4 (user: 'cut off again, repeating the past
-                                # mistakes'): the hard edges were the SPRITES' own borders (bottom at y 920, sides at x
-                                # 77 / 1835): each quadrant must cover exactly its screen quarter (the LightRifle's
-                                # calibration) -- position goes INTO THE RASTER, the offsets stay calibrated. Measured on
-                                # the boot-4 shot by the orange band profiles: the same 1.2 : 1 ring as Halo 4's at 0.89x
-                                # its size, centred at y 507 vs Halo 4's 531 -> raster x1.0, shifted -95 px
-                                for q, reg, i, off in (('tl', (480, 270), 88, (-407, -29)),
-                                                       ('tr', (0, 270), 89, (458, -29)),
-                                                       ('bl', (480, 0), 90, (-407, 458)),
-                                                       ('br', (0, 0), 91, (458, 458)))],
+                # REDONE 2026-12-29 (the user: all Forerunner scopes 'look bad right now'; the Halo 2 set approved): every layer of
+                # Halo 4's scope screen with its own tint and opacity, ADDED as Halo 4 does (h1_zoom_picture). The quadrant
+                # glyphs of October (one flat colour, two thirds of the triangles missing) are gone; the notes above are theirs:
+                #   python h4_polyart_scope.py "<SCOPE>" ui\hud\weapons\forerunner\forerunner_incineration_cannon\incinerationcannon_scope.cui_screen --cui --h1 --xform 1.039,1.0,0,-117.5 --vignette 0.78
+                'zoom_picture': {'dir': SCOPE, 'name': 'incineration cannon scope', 'levels': 1,
+                                 'colours': ((255, 50, 0), (0, 99, 0), (49, 6, 0)),
+                                 'index': [88, 89, 90, 91, 103, 104, 105, 106, 107]},
                 # (the rocket HUD's two zoom-typed crosshairs, the sniper scope reticle, go with the scope step's
                 # zoom-type drop: Halo 4 keeps its normal crosshair inside the polyart frame)
                 # BOOT 1 (user: 'it uses the generic ammo tick meter -- import its own'): Halo 4's CUI

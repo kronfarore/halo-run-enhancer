@@ -25,6 +25,7 @@ user's three zoom screenshots (2026-12-29; LightRifle 4 / 1 / 2 levels of 255 of
   * blend 15 (the black `vignette`) lies over EVERYTHING, wherever the screen lists it
 --xform moves the frame; the screen colour and the vignette stay centred. Writes scope_rgba.png (1920 x 1080, straight alpha:
 laid over the world it gives Halo 4's picture within the error printed) and scope_vignette.png (the vignette alone, L).
+--h1 writes the layers apart for Halo 1, which can add them: h1_frame.png, h1_wash.png, scope_vignette.png and their colours.
 --vignette scales the darkness: Halo 4's own is too much in Halo 2's darker rooms (Binary Rifle 0.6, Cannon 0.78 there).
 """
 import argparse
@@ -120,10 +121,11 @@ def _piece(job):
     return h4_polyart.raster(h4_polyart.load(ref), W, H, ss=ss, pad=pad, add=True)
 
 
-def cui_picture(rel, xf, pad=200, ss=2, vignette=1.0):
-    """(RGBA 0..1 straight alpha, vignette 0..1) of a scope .cui_screen on the 1920 x 1080 screen; `vignette` scales the
-    darkness outside the lens (1 = Halo 4's own)."""
-    add = np.zeros((H, W, 3), np.float32)
+def cui_layers(rel, xf, pad=200, ss=2, vignette=1.0):
+    """(frame, wash, vignette) of a scope .cui_screen on the 1920 x 1080 screen, float32: what Halo 4 ADDS (RGB, before the
+    vignette dims it) as the frame's lines and panels and as the smooth `screen_color`, and the darkness 0..1 (`vignette`
+    scales it, 1 = Halo 4's own)."""
+    add, wash = np.zeros((H, W, 3), np.float32), np.zeros((H, W, 3), np.float32)
     vig = np.zeros((H, W), np.float32)
     rows = cui_pieces(rel)
     with multiprocessing.Pool(3) as pool:                     # 23 pieces: 25 s one after the other
@@ -134,13 +136,19 @@ def cui_picture(rel, xf, pad=200, ss=2, vignette=1.0):
         a = place(a, x[0], x[1], int(round(x[2])), int(round(x[3])), pad) * opacity
         print('   %-30s blend %-2d tint %.2f %.2f %.2f  opacity %.2f  scale %.2f' % ((name, blend) + tint + (opacity, scale)))
         if blend == 1:
-            add += a[..., None] * np.array(tint, np.float32)
+            (add if frame else wash)[...] += a[..., None] * np.array(tint, np.float32)
         else:                                       # laid over everything, whatever its place in the list
             if max(tint) > 0:
                 raise SystemExit('%s: a tint laid over is read as black only' % name)
             vig = np.maximum(vig, np.clip(a, 0, 1) * vignette)
+    return add, wash, vig
+
+
+def cui_picture(rel, xf, pad=200, ss=2, vignette=1.0):
+    """(RGBA 0..1 straight alpha, vignette 0..1): cui_layers in one picture for an alpha blend (Halo 2)."""
+    add, wash, vig = cui_layers(rel, xf, pad, ss, vignette)
     keep = 1 - vig
-    add *= keep[..., None]
+    add = (add + wash) * keep[..., None]
     rgba, err = one_texel(keep, add)
     print('   error of the one texel against the layers: mean %.3f, 99 %% below %.3f (0..1)' % (err.mean(), np.percentile(err, 99)))
     return rgba, vig
@@ -198,9 +206,35 @@ def three_colours(rgba, n=20000):
     return [tuple(int(round(x * 255)) for x in r.x[i:i + 3]) for i in (0, 3, 6)], (r.fun / 3) ** 0.5
 
 
+def h1_layers(rel, xf, pad=200, ss=2, vignette=1.0):
+    """(frame H x W x 3 uint8, wash uint8, vignette, colours) for Halo 1, which adds pictures of one colour each
+    (h1_zoom_picture): frame R = the tint's brightness, up to 1; frame G = the green beyond it; the wash."""
+    add, wash, vig = cui_layers(rel, xf, pad, ss, vignette)
+    keep = (1 - vig)[..., None]
+    add, wash = add * keep, wash * keep
+    if max(add[..., 2].max(), wash[..., 2].max()) > 0.002:
+        raise SystemExit('a blue part: not one orange tint')
+    ratio = float((add[..., 1] * add[..., 0]).sum() / (add[..., 0] ** 2).sum())
+    one = np.clip(add[..., 0], 0, 1)
+    rest = np.clip(add[..., 1] - ratio * one, 0, 1)
+    top, low = float(rest.max()), float(wash[..., 0].max())
+    frame = np.dstack([one, rest / top, np.zeros_like(one)])
+    c = lambda *v: tuple(int(round(x * 255)) for x in v)
+    return ((frame * 255 + 0.5).astype(np.uint8), (wash[..., 0] / low * 255 + 0.5).astype(np.uint8), vig,
+            (c(1, ratio, 0), c(0, top, 0), c(low, low * float(wash[..., 1].sum() / wash[..., 0].sum()), 0)))
+
+
 def cui_main(a):
-    rgba, vig = cui_picture(a.folder, [float(x) for x in a.xform.split(',')], a.pad or 200, vignette=a.vignette)
+    xf = [float(x) for x in a.xform.split(',')]
     os.makedirs(a.out, exist_ok=True)
+    if a.h1:
+        frame, wash, vig, colours = h1_layers(a.folder, xf, a.pad or 200, vignette=a.vignette)
+        Image.fromarray(frame).save(os.path.join(a.out, 'h1_frame.png'))
+        Image.fromarray(wash).save(os.path.join(a.out, 'h1_wash.png'))
+        Image.fromarray((vig * 255 + 0.5).astype(np.uint8)).save(os.path.join(a.out, 'scope_vignette.png'))
+        print("wrote h1_frame.png / h1_wash.png / scope_vignette.png in %s\nh1_zoom_picture 'colours': %s" % (a.out, colours))
+        return
+    rgba, vig = cui_picture(a.folder, xf, a.pad or 200, vignette=a.vignette)
     Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(a.out, 'scope_rgba.png'))
     Image.fromarray((vig * 255 + 0.5).astype(np.uint8)).save(os.path.join(a.out, 'scope_vignette.png'))
     print('wrote scope_rgba.png / scope_vignette.png in', a.out)
@@ -215,6 +249,7 @@ def main():
     ap.add_argument('--cui', action='store_true', help='<folder> is a scope .cui_screen: every layer as Halo 4 lists it')
     ap.add_argument('--vignette', type=float, default=1.0,
                     help="--cui: the darkness outside the lens, 1 = Halo 4's (Halo 2's Binary Rifle: 0.6, user)")
+    ap.add_argument('--h1', action='store_true', help='--cui: the layers for Halo 1 (h1_zoom_picture) instead of one RGBA')
     ap.add_argument('--fills', default='')
     ap.add_argument('--wire-alpha', type=float, default=1.0)
     ap.add_argument('--fill-alpha', type=float, default=0.35)

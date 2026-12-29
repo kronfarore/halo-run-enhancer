@@ -353,6 +353,10 @@ def make_hud(w, key, write):
             # sniper's zoom overlays carry 0xFF / 0x78) -- `a` 0-255, the sprite's own alpha on top
             o.default_color = (G.get('a', 255) << 24) | (r << 16) | (g << 8) | b
             o.type.data = 0                                      # not 'flashes when active'
+    if 'zoom_picture' in h:
+        # a Halo 4 scope screen as added layers (the Forerunner scopes, 2026-12-29): replaces zoom_glyphs
+        import h1_zoom_picture
+        h1_zoom_picture.add(d, h['zoom_picture'], write)
     if 'charge_crosshair' in h:
         # a CHARGE indicator (the Spartan Laser, test 1: Halo 3's triangle sweeping round the
         # reticle as it charges): Halo 1's `charge` crosshair type -- no stock HUD uses it --
@@ -413,6 +417,10 @@ def make_hud(w, key, write):
                 y0, ramp, k = S['dark_bands']
                 yy = np.abs(np.mgrid[0:n, 0:n][0] + 0.5 - n / 2.0)
                 dark = k * np.clip((yy - y0) / float(ramp), 0.0, 1.0)
+            if S.get('dark_picture'):
+                # `dark_picture`: the source's own vignette as a screen picture (h4_polyart_scope --cui --h1)
+                import h1_zoom_picture
+                dark = h1_zoom_picture.dark_mask(S['dark_picture'], n)
             h1_h3_scope.write(dark, S['out'], alpha=S.get('alpha', 0), blur=blur)
             print('   scope: clear mask (no chud)%s' % (', blurred outside %s' % (S['blur_outside'],)
                                                      if blur is not None else ''))
@@ -436,7 +444,7 @@ def make_hud(w, key, write):
         if 'blur_radius' in S:
             se.convolution.radius_out_bounds[0], se.convolution.radius_out_bounds[1] = S['blur_radius']
         xs = d.crosshairs.STEPTREE
-        keep = len(xs) - 1 if 'zoom_glyphs' in h else None      # the glyphs' own (above)
+        keep = len(xs) - 1 if 'zoom_glyphs' in h or 'zoom_picture' in h else None      # the glyphs' own (above)
         for i in range(len(xs) - 1, -1, -1):
             if xs[i].crosshair_type.enum_name == 'zoom' and i != keep:
                 xs.pop(i)

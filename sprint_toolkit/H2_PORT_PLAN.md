@@ -2802,8 +2802,10 @@ levels restored. Left for its own session (the user's wish): the Forerunner weap
 
 User 2026-12-25: 'they all look bad right now'; 2026-12-29: 'Outside of the scope lens, everything is clearly visible.' State: all
 three seen in game on Outskirts. Cannon: 'That looks awesome', then 'Show me the corrected colours'; Binary Rifle: 'should be a bit lighter
-outside the lens'; then 'they are all approved by me, if you find no issues'. The cross-check below did find three; the fixed set is
-built, not seen yet.
+outside the lens'; then 'they are all approved by me, if you find no issues'. The cross-check below did find three; the fixed set
+(LightRifle + Cannon on Outskirts): 'These both look good. No need to check the Binary Rifle' -> ALL THREE APPROVED 2026-12-29. They reach
+the levels with the 13-level rebuild (the user's go). TESTS: 'Placing them at the enhancer marker is the way to go and is not restricted
+by how many' -- not the starting profile, which holds two.
 
 **Why they looked bad:** (1) a polyart index buffer is a triangle STRIP; read as a list, about two thirds of the triangles were missing
 (h4_polyart, fixed; Halo 1's pictures still have the defect); (2) one flat orange for 20 - 24 layers that each have their own tint and

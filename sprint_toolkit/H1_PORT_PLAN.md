@@ -1349,6 +1349,29 @@ rocket template. Everything in "C1" - "C8" held; what is new:
 6. **Backup:** port_backup.py --game h1 lists each new weapon's folders from its config,
    automatically.
 
+## The Forerunner scopes redone (2026-12-29; LightRifle, Binary Rifle, Incineration Cannon)
+
+The user (Incineration Cannon, Halo 2 boot 1): 'we might want to revisit all scope masks for the forerunner weapons and improve them
+all, because they all look bad right now'. Halo 2 first (H2_PORT_PLAN, same heading: how Halo 4 draws a scope screen), then here. State:
+in the kit, a test level built; NOT SEEN IN GAME YET.
+
+**How Halo 1 draws a zoom overlay, MEASURED** on the user's own October test shots (LightRifle boots 4 and 6, Cannon boot 3):
+`seen = sprite brightness x overlay colour + scene x (1 - sprite opacity)`. Brightness and opacity are independent: that is why a
+white sprite with a faint opacity drew 'near-opaque' (it ADDS its whole colour), and why `normalize` helped. Classic graphics read the
+grey `hud_reticles` (one colour an overlay), the sprite is smoothed, a HUD unit is 1.125 px at 1080p (the 1.11 used so far drew
+everything 1.4 % too large).
+
+**So Halo 4's rule can be drawn as it is**, `(world + frame + wash) x (1 - vignette)`, where Halo 2 needs a fitted blend:
+- the vignette is the zoom mask's darkness (`scope` `dark_picture`): it dims the world, not the HUD; the blur outside the lens stays;
+- frame and wash are ADDED overlays (`zoom_picture`, h1_zoom_picture.py; pictures: `h4_polyart_scope --cui --h1`). The frame has one tint
+  and shines above 1, where only green still grows: two layers, tint and green;
+- four quarters a layer that fade into each other: added pictures sum up exactly, so no seam at the centre lines;
+- offline (`simulate`) against Halo 4's formula: mean error 0.5 of 255 (Halo 2's blend: about 3).
+October's quadrant glyphs were one flat colour and lacked two thirds of the triangles (h4_polyart read the strips as lists).
+
+hud_reticles used beyond the reservations: LightRifle 68-71 + 92-97, Binary Rifle 76-79 + 98-102, Incineration Cannon 88-91 + 103-107.
+A port's scopes are looked at with `h1_all_ports_test_map.py --source kit --keys a,b,c --god`: any number of weapons at the enhancer marker.
+
 ## The order
 
 The pipeline decides the order. Halo 3's first-person arm skeleton IS Halo 1's, so

@@ -270,20 +270,23 @@ def _put_frames(sheet, name, frames, template_seq, index):
     while len(sq.sprites.STEPTREE):
         sq.sprites.STEPTREE.pop()
     first = len(bms)
+    placed = {}                                   # the SAME image object again (a second zoom level): its bitmap shared
     for img, (rx, ry) in frames:
         W, H = img.size
-        bms.append(copy.deepcopy(tb))
-        nb = bms[len(bms) - 1]
-        nb.width, nb.height, nb.mipmaps = W, H, 0
-        nb.pixels_offset = len(pix)
-        pix += _pixels(img, fmt, W, H)
+        if id(img) not in placed:
+            bms.append(copy.deepcopy(tb))
+            nb = bms[len(bms) - 1]
+            nb.width, nb.height, nb.mipmaps = W, H, 0
+            nb.pixels_offset = len(pix)
+            pix += _pixels(img, fmt, W, H)
+            placed[id(img)] = len(bms) - 1
         sq.sprites.STEPTREE.append(copy.deepcopy(sprite))
         sp = sq.sprites.STEPTREE[len(sq.sprites.STEPTREE) - 1]
-        sp.bitmap_index = len(bms) - 1
+        sp.bitmap_index = placed[id(img)]
         sp.left_side, sp.right_side, sp.top_side, sp.bottom_side = 0.0, 1.0, 0.0, 1.0
         sp.registration_point_x, sp.registration_point_y = rx / float(W), ry / float(H)
     sq.sequence_name = name[:31]
-    sq.first_bitmap_index, sq.bitmap_count = first, len(frames)
+    sq.first_bitmap_index, sq.bitmap_count = first, len(placed)
     _compact(d, pix)
     t.filepath = p
     t.serialize(temp=False, backup=False)

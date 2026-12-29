@@ -53,6 +53,7 @@ def main():
     ap.add_argument('--radius', type=float, default=1.0)
     ap.add_argument('--no-stage', action='store_true')
     ap.add_argument('--source', help="'kit' (the kit's own build of the level, h1_rebuild_all --no-ship) or a map path")
+    ap.add_argument('--god', action='store_true', help='unbreakable player shield (the user: in every port test)')
     ap.add_argument('--keys', help='comma list of port keys, any status (default: every done port)')
     a = ap.parse_args()
     cwd = os.getcwd()
@@ -83,6 +84,9 @@ def main():
         print('   %-24s %s' % (r.get('field'), r.get('new') if r.get('ok') else 'FAILED: ' + r.get('reason', '')))
     if bad:
         raise SystemExit('%d port(s) not placed' % len(bad))
+    if a.god:
+        import h1_enemy_test_map
+        h1_enemy_test_map.god_shield(m)
     out_dir = os.path.join(paths.HCEEK, 'maps', 'all_ports_test')
     os.makedirs(out_dir, exist_ok=True)
     out = os.path.join(out_dir, a.level + '.map')
