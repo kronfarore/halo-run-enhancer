@@ -2842,6 +2842,7 @@ twice, the flash copy one step off, because an edit is only proved when its byte
 halo2.dll (+82A1D0 -> +82E4C0 loads the mask texture); the drawing routine (+828F70 / +828C80) walks the bitmap and the text widgets, and
 no other code reads the block. The Cannon's boot agrees: detail outside the lens as fine as inside. The tool for it (h2_scope_blur.py,
 commit 826bd611) is removed again. Not tried: a bitmap widget with an own shader pass that samples the frame; a halo2.dll patch.
+CLOSED by the user (2026-12-29): the scopes are fine as they look, no further investigation.
 
 **Traps:** the kit compiles tags\rasterizer\pixel_shaders_dx9\<pass>_0.psh, not the program text in the shader_pass tag;
 h2_port_weapon.py has no dry run, it writes when called; h2_tagfield.export resolves a `...\tags\...` path INSIDE the kit, so a backup
