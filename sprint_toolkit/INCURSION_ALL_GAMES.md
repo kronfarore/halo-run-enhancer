@@ -1299,3 +1299,16 @@ Reach's teams, settled: Covenant 3; Human 2 (allies); hostile sides that fight t
 (Insurrection, also fights the player), covenant_player 7, mule 5 -- four hostile factions at most.
 Team Brute 4 is allied with the Covenant. Test C's reading of mule (seemed to fight for the Covenant)
 was a single squad pair; D's six pairs answer it.
+
+### KIT PASS (2026-12-29, user: "Restore and continue"): `reach_incursion_kit.py`
+
+Live m20 restored first (md5 eb42270b = E: and F: baselines), the test map deleted.
+`reach_incursion_kit.py` puts 34 characters (the §4.4 species and ladders: Grunt 5, Jackal /
+Skirmisher 8, Elite 6, Brute 4, Drone 5, Hunter, Engineer, Trooper / Sergeant / ODST / ODST jetpack)
+into each level's palette + dz_enhancer through `h4_dz_add.py --kit reach`.
+- **m20 WRITTEN** (read back: 34 of 34 held; backup E:\HaloBackups\h4_dz_add\20261229_192440).
+- **The other nine have no dz_enhancer** -- the user's part, as for ODST: the designer zone, the
+  enhancer_marker1/2 placements, the dz_enhancer tick in every zone set. Then
+  `python reach_incursion_kit.py <levels> --write`.
+- **No rebuild before the weekend** (user, 2026-12-29: "Reach won't need to be rebuild until the
+  weekend."). Afterwards `--check-built` must read ALL OK before a build becomes a baseline.
