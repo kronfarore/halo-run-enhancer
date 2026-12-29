@@ -500,9 +500,19 @@ PORT = {
                 'finger_from': {'l_pinky': 'l_index'},
                 # the cannon has a slanted FOREGRIP: the Elite's index and ring stood off it, pointing forward -> turned round it
                 # (h2_fp_hand_check swing: index 5 -> 0 vertices inside at 30 deg, ring 12 at 15); the thumb C6's 15 deg
+                # BOOT 3 (user, The Arbiter: 'The Arbiters hands are currently inside the weapon'): counting VERTICES had passed it
+                # (the Elite's coarse mesh cuts through with whole faces); the SURFACE inside the gun (h2_fp_hand_fit, idle) was
+                # left 7.4 % / right 19.1 % (thumb 49 %) against the approved ports' 0-2.1 / 8.4-16.6 -> both wrists 0.6 cm off
+                # the gun + the digits turned: left 1 %, right 2 %, the palms as near the grip as the Chief's
                 'finger_turn': {'l_thumb': ((0.5693, -0.8075, -0.1545), 15.0),
-                                'l_index': ((-0.4889, -0.1815, -0.8532), 30.0),
-                                'l_ring': ((-0.4889, -0.1815, -0.8532), 15.0)}}},
+                                'l_index': ((-0.1869, -0.1453, -0.9716), 25.5),
+                                'l_ring': ((-0.0826, 0.2177, -0.9725), 18.0),
+                                'l_pinky': ((0.4889, 0.1815, 0.8532), 30.0),
+                                'r_thumb': ((-0.5204, 0.6563, 0.5463), 30.0),
+                                'r_index': ((0.4614, -0.6472, 0.6068), 20.0),
+                                'r_ring': ((0.4614, -0.6472, 0.6068), 30.0),
+                                'r_pinky': ((0.051, -0.0079, -0.9987), 30.0)},
+                'retarget': {'hand_offset': {'l': (0.0, 0.006, 0.0), 'r': (-0.003, -0.006, 0.003)}}}},
         'weapon_dir': IC + r'\fp_incineration_cannon',
     },
 
