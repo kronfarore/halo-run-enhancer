@@ -2557,7 +2557,8 @@ recipe, `zoom_glyphs` `image`) at hud_reticles 68-71 over a CLEAR mask (`scope` 
 - Solid opaque panels / hard edges (boot 4) = MCC's near-opaque non-zero texels: `normalize` + gamma 1.6,
   x 0.6, the holo panels 0.45 (user: 'much better').
 - The H1 blur outside the lens: `blur_outside` (an ellipse in mask texels: 1.09 px a texel tall, the 4:3
-  box 1.453 wide); the top / bottom shade: `dark_bands`. An orange band fill in the glyphs (`--band`) was
+  box 1.453 wide); the top / bottom shade: `dark_bands`, or the source game's own vignette: `dark_picture`, darkened with
+  `dark_power` (light left ^ power; three strengths in one test level, the user picks: 2026-12-29). An orange band fill in the glyphs (`--band`) was
   tried and reverted (user).
 
 **The rest:** body = the colour map (grey, solid alpha) in the Boltshot's colour mode with the control

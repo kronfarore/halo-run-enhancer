@@ -150,7 +150,7 @@ PORT = reserved(
 PORT.update({
     # 2026-10-15: tested on a30 over 7 dry boots, balanced and 2 Armed boots (grunt, jackal, elite) -- all
     # confirmed by the user; the ten-map rebuild is BATCHED (the user's go)
-    'status': 'rework',
+    'status': 'done',
     # CLOSE-OUT RECORD (2026-10-15, re-checked on the final weapon at the user's request):
     # STEP 4b (port_field_audit --port lightrifle): weapon list 2 = 0 (error deceleration 0.28, active camo
     #   ding 0.27, illumination recovery 0.08 written; the rest covered by balance rows); projectile and
@@ -484,7 +484,8 @@ PORT.update({
                 # box 1.453 px a texel wide: h1_h3_scope) blurred outside 244 x 315 texels
                 'scope': {'out': LR + 'bitmaps\\scope_mask', 'size': 1024, 'alpha': 0,
                           'blur_outside': (244, 315), 'blur_edge': 14,
-                          'dark_picture': SCOPE + 'scope_vignette.png'},     # Halo 4's own surround (was dark_bands)
+                          'dark_picture': SCOPE + 'scope_vignette.png',      # Halo 4's own surround (was dark_bands)
+                          'dark_power': 1.34},      # strength 1 of three (12 % less light): the user's pick at boot 4
                 # BOOT 4 (user: 'it somewhat replicates the original, but it doesn't look good' --
                 # solid opaque panels, stair-stepped edges): MCC draws every non-zero texel near-opaque
                 # (the Needle Rifle's glyph lesson) -> `normalize`: the coverage ^1.6 in RGB as well,

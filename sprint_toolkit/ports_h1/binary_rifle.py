@@ -123,7 +123,7 @@ PORT = reserved(
 PORT.update({
     # 2026-10-16: tested on a30 over 4 dry boots, balanced and Armed (grunt, jackal, elite) -- all confirmed by
     # the user; the ten-map rebuild is BATCHED (the user's go)
-    'status': 'rework',
+    'status': 'done',
     # CLOSE-OUT RECORD (2026-10-16). STEP 4b (port_field_audit --port binary_rifle): weapon list 2 = 7, all
     #   decided (illumination recovery 0.2 written; aim = the zoomed modes + zoomed-only flag; max rounds = the
     #   balanced row; error 4 deg, user); list 4 = the deliberate settings (aim 1/25 1.6/25, deviation 0.4,
@@ -458,7 +458,8 @@ PORT.update({
                 # (the LightRifle's approved values)
                 'scope': {'out': BI + 'bitmaps\\scope_mask', 'size': 1024, 'alpha': 0,
                           'blur_outside': (244, 315), 'blur_edge': 14,
-                          'dark_picture': SCOPE + 'scope_vignette.png'},     # Halo 4's own surround (was dark_bands)
+                          'dark_picture': SCOPE + 'scope_vignette.png',      # Halo 4's own surround (was dark_bands)
+                          'dark_power': 2.16},      # strength 2 of three (25 % less light): the user's pick at boot 4
                 # each quadrant a coloured zoom glyph at the reserved hud_reticles 76-79 (pair 5), its crop
                 # pinned to the full 480 x 270 (MCC centres a zoom overlay on its sprite), placed by
                 # `offset` (the LightRifle's calibration: quadrant corner / 1.11 - (2 - 256) x 1.802 units)

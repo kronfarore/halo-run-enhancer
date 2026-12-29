@@ -1360,7 +1360,12 @@ smoother, or is that a H1 restriction?' No restriction: the mask was too narrow 
 'The Incineration Cannon is good. The others could be darker yet.' -> the Cannon APPROVED. BOOT 4: three strengths each of the other two in
 one level (`scope` `dark_power`: the light left outside the lens ^ power; `h1_scope_variant.py <key> s1 --dark-power P`, the reserve ammo as
 the label: LightRifle 101-103, Binary Rifle 011-013): 12 / 25 / 37 % less light than boot 3 = power 1.34 / 1.86 / 2.54 and 1.48 / 2.16 /
-3.0. The frame keeps its brightness. The user picks; not seen yet.
+3.0. The frame keeps its brightness. The user: 'LightRifle 1, Binary Rifle 2.' -> `dark_power` 1.34 and 2.16 in the configs; ALL THREE
+APPROVED. The kit's masks are byte for byte the picked ones of that level, so no further boot. In the ten levels only after their rebuild
+(the user's go). **Closing proof:** the weapon step of the 25 other done ports (the SAW has none), the tools before this work against today's, in
+scratch kits: 494 files written a side, 0 differ (three compiled source bitmaps in their header only); today's tools reproduce the kit (the
+shared HUD sheet stores the same pictures in another order); the real kit untouched. The kit's drive is a USB hard disk: ONE scratch kit at a
+time, compare only files whose size or time moved (eleven side by side: 37 minutes of copying, the comparison over an hour).
 **The mask's size on screen, EXACT:** Halo 1 lays 1280 x 960 mask texels over the whole screen (1.5 x 1.125 px a texel at 1080p; the
 edges of the 1024 mask lay at 192 and 1725 px in three shots, the Cannon's darkness fits best at 1.5 x 1.12; the old 1.453 x 1.09 was
 3 % too small), width and height each by themselves, and repeats the edge texels beyond. A square 1024 mask ends 192 px before the
