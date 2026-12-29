@@ -30,7 +30,10 @@ The config's `scope` section:
                        [{'widget', 'name', 'png': a 1920 x 1080 screen-space picture (Halo 1's h4_polyart_scope
                        full.png: coverage in L / alpha), 'box': (x0, y0, x1, y1) the screen px it cuts, 'screen_px'
                        screen px a bitmap px (1.117), 'rgb', 'alpha', 'gamma'}]: each cut drawn flat `rgb`, alpha
-                       = coverage ^ gamma x alpha, on its own widget (a widget_simple_flash shader clone colours it)}
+                       = coverage ^ gamma x alpha, on its own widget (a widget_simple_flash shader clone colours it);
+                       'gradient': (min, max, foreground) RGB 0..255 (opt-in, 2026-12-29): `png` is a COLOURED picture
+                       (h4_polyart_scope --cui's scope_rgba.png) for a widget_gradient_flash shader clone holding these three
+                       colours: green = min -> max, blue = that -> foreground, each texel the nearest mix; its own alpha}
 
     python h2_port_scope.py <key> [--write]
 """
@@ -246,6 +249,9 @@ def image_art(a):
     own = {}
     for im in a.get('images', ()):
         src = Image.open(im['png'])
+        if im.get('gradient'):
+            own[im['widget']] = gradient_image(im, src, data)
+            continue
         cov = np.asarray(src.getchannel('A') if 'A' in src.getbands() else src.convert('L')).astype(float) / 255.0
         x0, y0, x1, y1 = im['box']
         k = float(im.get('screen_px', 1.117))
@@ -262,6 +268,39 @@ def image_art(a):
         own[im['widget']] = B.join([REL, im['name']])
         print('   image %s on %s: screen box %s -> %dx%d px' % (im['name'], im['widget'], im['box'], w, h))
     return own
+
+
+def gradient_image(im, src, data):
+    """An `images` entry with `gradient`: the coloured picture as widget_gradient_flash texels; the bitmap path."""
+    import numpy as np
+    x0, y0, x1, y1 = im['box']
+    k = float(im.get('screen_px', 1.117))
+    w, h = int(round((x1 - x0) / k)), int(round((y1 - y0) / k))
+    v = np.asarray(src.convert('RGBA')).astype(np.float32)[y0:y1, x0:x1] / 255.0
+    v[..., :3] *= v[..., 3:]                                  # premultiplied while resizing: no colour from clear texels
+    v = np.dstack([np.asarray(Image.fromarray(v[..., i]).resize((w, h), Image.LANCZOS)) for i in range(4)]).clip(0, 1)
+    alpha = v[..., 3]
+    want = np.clip(v[..., :3] / np.maximum(alpha, 1e-3)[..., None], 0, 1)
+    lo, hi, fg = (np.array(c, np.float32) / 255.0 for c in im['gradient'])
+    # the shader: mix(mix(min, max, green), foreground, blue) -- the nearest mix on min -> max, then on max -> foreground
+    g = np.clip(((want - lo) * (hi - lo)).sum(-1) / ((hi - lo) ** 2).sum(), 0, 1)
+    b = np.clip(((want - hi) * (fg - hi)).sum(-1) / ((fg - hi) ** 2).sum(), 0, 1)
+    one = lo + (hi - lo) * g[..., None]
+    two = hi + (fg - hi) * b[..., None]
+    second = ((two - want) ** 2).sum(-1) < ((one - want) ** 2).sum(-1)
+    g, b = np.where(second, 1.0, g), np.where(second, b, 0.0)
+    got = (lo + (hi - lo) * g[..., None]) * (1 - b[..., None]) + fg * b[..., None]
+    err = np.abs(got - want).max(-1) * alpha
+    px = np.zeros((h, w, 4), np.uint8)
+    for i, c in ((1, g), (2, b), (3, alpha)):
+        px[..., i] = np.round(c * 255.0).astype(np.uint8)
+    Image.fromarray(px, 'RGBA').save(os.path.join(data, im['name'] + '.tif'), compression=None)
+    dest = os.path.join(TAGS, REL, im['name'] + '.bitmap')
+    if not os.path.exists(dest):
+        shutil.copy(os.path.join(TAGS, DONOR + '.bitmap'), dest)
+    print('   image %s on %s: %dx%d px, three-colour error mean %.3f, 99 %% below %.3f (0..1, as drawn)' % (
+        im['name'], im['widget'], w, h, err.mean(), np.percentile(err, 99)))
+    return B.join([REL, im['name']])
 
 
 def meter_image(m):

@@ -35,6 +35,8 @@ SH = IC + r'\projectiles\ic_shell'                            # the shell: proje
 BO = IC + r'\projectiles\ic_bomblet'                          # the bomblet
 HUD = r'ui\hud\incineration_cannon.new_hud_definition'
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
+SCF = r'ui\hud\incineration_cannon_scope_frame.shader'    # the scope picture's colours (widget_gradient_flash)
+SCOPE_RGB = ((18, 0, 0), (255, 111, 33), (255, 164, 170))
 ICUI = r'ui\hud\weapons\forerunner\forerunner_incineration_cannon\bitmap'   # Halo 4's CUI art
 IC_JMS = H2EK + r'\data' + '\\' + IC + r'\render\incineration_cannon.jms'   # the mesh the HUD art is drawn from
 NORMAL = '00200000%s000000000000000000%s00'                    # a widget_simple_flash colour function (C4's)
@@ -167,7 +169,7 @@ PORT = {
                    (r'effects\design\mortar_emitter\mortar_emitter.effect', FX + r'\ic_cluster.effect'),
                    (r'sound\weapons\flak_cannon\flak_projectile_loop\flak_projectile_loop.sound_looping',
                     FX + r'\ic_projectile.sound_looping'),
-                   (r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\incineration_cannon_scope_art.shader')]
+                   (r'ui\hud\shaders\widget_gradient_flash.shader', r'ui\hud\incineration_cannon_scope_frame.shader')]
                   + [row for pj, n, imp, exp in ((SH, 'ic_shell', 'ic_shell_impact', 'ic_shell_burst'),
                                                  (BO, 'ic_bomblet', 'ic_bomblet_impact', 'ic_bomblet_burst')) for row in (
                       (FC + r'\projectiles\flak_bolt\flak_bolt.projectile', pj + '.projectile'),
@@ -191,8 +193,14 @@ PORT = {
         'function_edits': [(IC + r'\shaders\incineration_cannon_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
                             '022003003875ffff0000000000000000ffffffff000000000000803f000000000000803f'),
-                           # the scope's orange 255 / 110 / 30 (Halo 1's C9; BGR 1e6eff), both species
-                           (r'ui\hud\incineration_cannon_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e6eff', '1e6eff'))],
+                           # the scope frame's three colours (h4_polyart_scope --cui's fit: dark 18/0/0 -> orange 255/111/33 ->
+                           # pale 255/164/170; BGR), both species; the flash one step off (the edit is only verified when its new bytes are unique)
+                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000012', '000012')),
+                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010012', '010012')),
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('216fff', '216fff')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('226fff', '226fff')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '00200000aaa4ffff0000000000000000aaa4ff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('aaa4ff', 'aaa4ff'))],
         'string_id_fills': [(IC + r'\shaders\incineration_cannon_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination'),
                             # the muzzle light follows the illumination (the Fuel Rod's own light; the RL's has no scale)
@@ -634,10 +642,14 @@ PORT = {
                    ('incin_range', -32, 4, 64, 16, False, True, 0.3)],
         'preview': 'incineration_cannon_reticle_preview.png',
     },
-    # THE SCOPE: Halo 4's POLYART frame, rasterized (h4_polyart_scope --xform 1.02,1.025,0,-105 --pad 200) and MEASURED against
-    # the user's zoom-1 screenshot (h4_zoom1.png, 2026-12-24): top band y 75-212 / port 81-218, bottom 836-996 / 859-971,
-    # left x 396-507 / 396-510, right 1413-1516 / 1404-1522. OPACITY measured too: Halo 4's frame 0.6 - 1.0 where the raster
-    # holds 0.29 - 0.42 -> alpha 2.1, no gamma. C4's / C6's route: the left and right halves on two zoom widgets
+    # THE SCOPE (redone 2026-12-29, user: 'they all look bad right now'): Halo 4's whole scope screen as it lists it, 24 polyart
+    # pieces with their own tint and opacity ADDED in linear light, the black `vignette` outside the lens under them:
+    #   python h4_polyart_scope.py "<SRC>scope" ui\hud\weapons\forerunner\forerunner_incineration_cannon\incinerationcannon_scope.cui_screen
+    #     --cui --xform 1.039,1.0,0,-117.5
+    # The first picture had two thirds of its triangles missing (h4_polyart read a strip as a list) and was fitted around the
+    # holes. FITTED to the user's zoom-1 screenshot (h4_zoom1.png) as two free groups (a_ / b_, 8 numbers): both landed on x 1.039,
+    # y 1.000, 117.5 px up; correlation 0.654 -> 0.792. Colour checked on the ring: 218 / 139 / 101 worked out, 225 / 141 / 92 seen.
+    # The left and right halves on two zoom widgets (C4), one widget_gradient_flash clone: three colours mixed a texel
     'scope': {
         'rel': NEW_HUD + r'\scope_masks',
         'donor': NEW_HUD + r'\scope_masks\battle_rifle_scope_mask',
@@ -646,12 +658,24 @@ PORT = {
         'widgets': ('scope_mask', '2x'),
         'size': (8, 8),
         'art': {'images': [
-                    {'widget': 'scope_mask', 'name': 'incineration_cannon_scope_l', 'png': SRC + r'scope\full.png',
-                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 2.1},
-                    {'widget': '2x', 'name': 'incineration_cannon_scope_r', 'png': SRC + r'scope\full.png',
-                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 2.1}],
-                'shaders': {'scope_mask': r'ui\hud\incineration_cannon_scope_art',
-                            '2x': r'ui\hud\incineration_cannon_scope_art'}},
+                    {'widget': 'scope_mask', 'name': 'incineration_cannon_scope_l', 'png': SRC + r'scope\scope_rgba.png',
+                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB},
+                    {'widget': '2x', 'name': 'incineration_cannon_scope_r', 'png': SRC + r'scope\scope_rgba.png',
+                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB}],
+                'shaders': {'scope_mask': r'ui\hud\incineration_cannon_scope_frame',
+                            '2x': r'ui\hud\incineration_cannon_scope_frame'}},
+    },
+
+    # step 7b -- blur outside the lens while zoomed (user 2026-12-29); where Halo 4's vignette covers the world
+    'scope_blur': {
+        'hud': HUD,
+        'name': r'ui\hud\incineration_cannon_scope_blur',
+        'mask': NEW_HUD + r'\scope_masks\incineration_cannon_scope_blur',
+        'donor': NEW_HUD + r'\scope_masks\battle_rifle_scope_mask',
+        'png': SRC + r'scope\scope_vignette.png',
+        'range': (0.15, 0.6),
+        'radius': 12.0,
+        'like': '2x',
     },
 
     # step 8 -- the pickup icon at the reserved U+E152 (H2 ICON RULE) and the messages (rl_* -> ic2_*)

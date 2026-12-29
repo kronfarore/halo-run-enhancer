@@ -1,7 +1,7 @@
 r"""Halo 4 POLYART (the 3D vector HUD art of a .cui_screen, e.g. a scope frame) rasterized to an image.
 Read-only research / art tool (the LightRifle, C4 2026-10-15: Halo 4's zoomed scope has no bitmaps).
 
-A .polyart_asset holds half-float vertices (x, y, z, alpha, u, v), a triangle index list and a camera
+A .polyart_asset holds half-float vertices (x, y, z, alpha, u, v), a triangle STRIP of indices and a camera
 (`placement data`: horizontal / vertical fov, camera position). Each triangle is projected through
 that camera onto a W x H canvas (the screen) and filled with the vertex alpha interpolated
 (per-pixel barycentric), 4x supersampled. The CUI screen tints it (a colour) -- applied by the caller.
@@ -22,10 +22,6 @@ sys.path.insert(0, HERE)
 import h4_tags  # noqa: E402
 
 
-def _half(v):
-    return float(np.array([int(v) & 0xFFFF], np.uint16).view(np.float16)[0])
-
-
 def load(rel):
     """{'cam': (hfov, vfov, (x, y, z)), 'verts': N x 4 (x, y, z, a), 'tris': M x 3}"""
     t = open(h4_tags.export_xml(rel + '.polyart_asset'), encoding='utf-8', errors='replace').read()
@@ -34,13 +30,15 @@ def load(rel):
     cp = tuple(float(x) for x in re.search(r'name="camera position" value="([^"]+)"', t).group(1).split(','))
     vb = t[t.index('<block name="vertices"'):t.index('<block name="indices"')]
     vals = re.findall(r'name="half (x|y|z|alpha)" value="(-?\d+)"', vb)
-    V = []
-    for i in range(0, len(vals), 4):
-        V.append([_half(vals[i + j][1]) for j in range(4)])
+    V = (np.array([int(v) for _n, v in vals]) & 0xFFFF).astype(np.uint16).view(np.float16).astype(float).reshape(-1, 4)
     ib = t[t.index('<block name="indices"'):]
     idx = [int(x) for x in re.findall(r'name="index" value="(-?\d+)"', ib)]
-    T = np.array(idx[:len(idx) // 3 * 3]).reshape(-1, 3)
-    return {'cam': (hf, vf, cp), 'verts': np.array(V), 'tris': T}
+    # a triangle STRIP (2026-12-29; read as a LIST until then: two thirds of the triangles missing, rings broken into
+    # teeth, lines into dashes): counts that 3 does not divide, repeated indices where the strip jumps to a new piece
+    i = np.array(idx)
+    T = np.stack([i[:-2], i[1:-1], i[2:]], 1)
+    T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
+    return {'cam': (hf, vf, cp), 'verts': V, 'tris': T}
 
 
 def project(P, cam, W, H):

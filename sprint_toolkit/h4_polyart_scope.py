@@ -13,9 +13,19 @@ the coloured frame is drawn as zoom-type crosshair overlays (h1_pickable_weapons
 
     python h4_polyart_scope.py <out dir> <polyart folder> --wires a,b,.. --fills c,d,.. [--fit shot.png]
         [--xform sx,sy,dx,dy] [--down 2]
+
+THE WHOLE SCREEN AS HALO 4 LISTS IT (2026-12-29; the pieces picked by hand above draw one flat colour, no dark surround):
+    python h4_polyart_scope.py <out dir> <..._scope.cui_screen> --cui --xform sx,sy,dx,dy
+Every visible polyart widget of the CUI screen in its order, with its OWN tint, opacity, scale and blend mode: blend 1
+ADDS tint x opacity x coverage in LINEAR light (22 layers of 1 / 0.196 / 0 pile up red -> orange -> yellow), blend 15 lays
+the tint over (the black `vignette` outside the lens). --xform moves the frame; the screen colour and the vignette stay
+centred. Writes scope_rgba.png (1920 x 1080, straight alpha: laid over the world in gamma space it gives Halo 4's picture
+within the error printed) and scope_vignette.png (the vignette alone, L: where the world outside the lens is covered).
 """
 import argparse
+import multiprocessing
 import os
+import re
 import sys
 
 import numpy as np
@@ -64,11 +74,139 @@ def fit(img, shot):
     return best[1:]
 
 
+def cui_pieces(rel, theme='resolution_widescreen theme_default'):
+    """[(widget, polyart tag, tint (r, g, b), opacity, scale, blend mode)] of a .cui_screen, in its drawing order.
+    A screen holds one overlay a resolution + theme (the scopes: six); the others hold other values: only `theme` is read.
+    A tint of 0 / 0 / 0 is usually BOUND to another widget's (`property bindings`: the LightRifle's and Binary Rifle's
+    layers all copy one): followed here."""
+    import h4_tags
+    t = open(h4_tags.export_xml(rel), encoding='utf-8', errors='replace').read()
+    bound = {}
+    i = t.find('<block name="property bindings"')
+    for part in re.split(r'\n +<element index="\d+"', t[i:t.index('</block>', i)])[1:] if i >= 0 else ():
+        v = re.findall(r'<field name="[^"]+" value="([^"]*)"', part)
+        for k in range(len(v) - 3):
+            if v[k + 1] == v[k + 3] == 'prop_tint_color':
+                bound[v[k + 2]] = v[k]
+    t = t[t.index('<block name="overlays"'):]
+    t = t[t.index('name="%s">' % theme):]
+    t = re.split(r'\n {12}</element>', t, maxsplit=1)[0]
+    out, tints = [], {}
+    for part in re.split(r'\n {20}<element index="\d+" name="', t)[1:]:
+        props = dict(re.findall(r'<field name="name" value="prop_([^"]*)" type="string id"/>\s*'
+                                r'<field name="value" value="([^"]*)"', part))
+        name = part[:part.index('"')]
+        tints[name] = tuple(float(x) for x in props.get('tint_color', '1,1,1,1').split(',')[1:])
+        ref = props.get('polyart_reference')
+        if not ref or props.get('visible', '1') == '0':
+            continue
+        out.append((name, ref.split(',')[0], None, float(props.get('opacity', 1)),
+                    float(props.get('scale', 1)), int(props.get('alpha_blend_mode', 1))))
+    if not out:
+        raise SystemExit('no polyart widgets read from ' + rel)
+
+    def tint(name, depth=0):
+        return tint(bound[name], depth + 1) if name in bound and depth < 8 else tints[name]
+    return [(r[0], r[1], tint(r[0])) + r[3:] for r in out]
+
+
+def linear(v):
+    v = np.clip(v, 0.0, 1.0)
+    return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
+
+
+def gamma(v):
+    v = np.clip(v, 0.0, 1.0)
+    return np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)
+
+
+def _piece(job):
+    ref, ss, pad = job
+    return h4_polyart.raster(h4_polyart.load(ref), W, H, ss=ss, pad=pad)
+
+
+def cui_picture(rel, xf, pad=200, ss=2):
+    """(RGBA 0..1 straight alpha, vignette 0..1) of a scope .cui_screen on the 1920 x 1080 screen."""
+    keep, add = np.ones((H, W), np.float32), np.zeros((H, W, 3), np.float32)
+    vig = np.zeros((H, W), np.float32)
+    rows = cui_pieces(rel)
+    with multiprocessing.Pool(3) as pool:                     # 23 pieces: 25 s one after the other
+        drawn = pool.map(_piece, [(ref, ss, pad) for _n, ref, _t, _o, _s, _b in rows], chunksize=1)
+    for (name, ref, tint, opacity, scale, blend), a in zip(rows, drawn):
+        frame = blend == 1 and not ref.endswith('screen_color')
+        x = xf if frame else (scale, scale, 0, 0)
+        a = place(a, x[0], x[1], int(round(x[2])), int(round(x[3])), pad) * opacity
+        print('   %-30s blend %-2d tint %.2f %.2f %.2f  opacity %.2f  scale %.2f' % ((name, blend) + tint + (opacity, scale)))
+        if blend == 1:
+            add += a[..., None] * np.array(tint, np.float32)
+        else:                                       # laid over everything drawn so far
+            keep *= 1 - a
+            add = add * (1 - a[..., None]) + a[..., None] * np.array(tint, np.float32)
+            vig = np.maximum(vig, a)
+    rgba, err = one_texel(keep, add)
+    print('   error of the one texel against the layers: mean %.3f, 99 %% below %.3f (0..1)' % (err.mean(), np.percentile(err, 99)))
+    return rgba, vig
+
+
+def one_texel(keep, add, worlds=(0.1, 0.25, 0.4, 0.55), steps=48):
+    """The straight-alpha RGBA that, laid over the world in GAMMA space, comes closest to world x keep + add in LINEAR
+    light over a dark, a middle and a light world. Opacity and colour are solved together: a colour above 1 cannot be
+    drawn, so a weak opacity loses the red and the frame turns yellow (the first try, 2026-12-29)."""
+    h, w = keep.shape
+    k, e = keep.reshape(-1), add.reshape(-1, 3)
+    live = np.flatnonzero((k < 0.999) | (e.max(1) > 0.002))
+    k, e = k[live], e[live]
+    want = np.stack([gamma(linear(np.float32(x)) * k[:, None] + e) for x in worlds]).astype(np.float32)
+    mean, wm = want.mean(0), float(np.mean(worlds))
+    best = np.full(len(live), np.inf, np.float32)
+    A, C = np.zeros(len(live), np.float32), np.zeros((len(live), 3), np.float32)
+    for a in np.linspace(1.0 / steps, 1.0, steps, dtype=np.float32):
+        c = np.clip((mean - (1 - a) * wm) / a, 0, 1)
+        d = np.zeros(len(live), np.float32)
+        for x, o in zip(worlds, want):
+            d += ((x * (1 - a) + c * a - o) ** 2).sum(1)
+        m = d < best
+        best[m], A[m], C[m] = d[m], a, c[m]
+    out, err = np.zeros((h * w, 4), np.float32), np.zeros(h * w, np.float32)
+    out[live, :3], out[live, 3] = C, A
+    err[live] = np.sqrt(best / (3 * len(worlds)))
+    return out.reshape(h, w, 4), err.reshape(h, w)
+
+
+def three_colours(rgba, n=20000):
+    """(min, max, foreground) RGB 0..255 that Halo 2's widget_gradient_flash mixes nearest to the picture
+    (h2_port_scope `gradient`): min -> max, then max -> foreground; and the rms error (0..1)."""
+    from scipy.optimize import minimize
+    a, c = rgba[..., 3].ravel(), rgba[..., :3].reshape(-1, 3)
+    m = np.flatnonzero(a > 0.03)
+    c = c[np.random.default_rng(1).choice(m, n, p=a[m] / a[m].sum())]
+
+    def off(p):
+        lo, hi, fg = p.reshape(3, 3)
+        g = np.clip(((c - lo) @ (hi - lo)) / (((hi - lo) ** 2).sum() + 1e-9), 0, 1)[:, None]
+        b = np.clip(((c - hi) @ (fg - hi)) / (((fg - hi) ** 2).sum() + 1e-9), 0, 1)[:, None]
+        return np.minimum(((lo + (hi - lo) * g - c) ** 2).sum(1), ((hi + (fg - hi) * b - c) ** 2).sum(1)).mean()
+
+    r = minimize(off, [0, 0, 0, 1, .48, 0, 1, .8, .16], method='Powell', bounds=[(0, 1)] * 9,
+                 options={'maxiter': 40, 'xtol': 1e-3, 'ftol': 1e-5})
+    return [tuple(int(round(x * 255)) for x in r.x[i:i + 3]) for i in (0, 3, 6)], (r.fun / 3) ** 0.5
+
+
+def cui_main(a):
+    rgba, vig = cui_picture(a.folder, [float(x) for x in a.xform.split(',')], a.pad or 200)
+    os.makedirs(a.out, exist_ok=True)
+    Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(a.out, 'scope_rgba.png'))
+    Image.fromarray((vig * 255 + 0.5).astype(np.uint8)).save(os.path.join(a.out, 'scope_vignette.png'))
+    print('wrote scope_rgba.png / scope_vignette.png in', a.out)
+    print("h2_port_scope 'gradient': %s   (rms error %.3f)" % three_colours(rgba))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('out')
     ap.add_argument('folder')
-    ap.add_argument('--wires', required=True)
+    ap.add_argument('--wires')
+    ap.add_argument('--cui', action='store_true', help='<folder> is a scope .cui_screen: every layer as Halo 4 lists it')
     ap.add_argument('--fills', default='')
     ap.add_argument('--wire-alpha', type=float, default=1.0)
     ap.add_argument('--fill-alpha', type=float, default=0.35)
@@ -79,6 +217,10 @@ def main():
     ap.add_argument('--down', type=int, default=2)
     ap.add_argument('--band', help='y0,ramp,alpha: an orange fill beyond y0 px from the centre')
     a = ap.parse_args()
+    if a.cui:
+        return cui_main(a)
+    if not a.wires:
+        ap.error('--wires is needed without --cui')
     wires = render(a.folder, a.wires.split(','), a.pad)
     fills = render(a.folder, [x for x in a.fills.split(',') if x], a.pad)
     img = np.maximum(wires * a.wire_alpha, fills * a.fill_alpha)
