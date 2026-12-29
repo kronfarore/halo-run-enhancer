@@ -23,7 +23,8 @@ screenshots): a centred 4:3 box whose size follows the TEXTURE -- about 1.09 px 
 tall (512 -> 558 px, 1024 -> ~1116 px), x 4/3 wide; beyond it the edge texels repeat.
 Hence `aspect` 4/3 (pre-squashed round) and a `span` chosen for the screen size wanted:
 ring px = 369 units x size/span x 1.09 (the BR: span 660 on 1024 -> 623 px = Halo 3's 58%).
-OBSERVATIONS from one weapon at one resolution -- check them on the next scope port. make_hud (h1_pickable_weapons, hud['scope']) points the
+OBSERVATIONS from one weapon at one resolution. EXACT (2026-12-29, the edges of a 1024 mask in three screenshots): 1.5 x 1.125 px a
+texel, 1280 x 960 texels over the whole screen, width and height each by themselves (the stock sniper's mask is 1024 x 512). make_hud (h1_pickable_weapons, hud['scope']) points the
 weapon's HUD at it and drops the donor's zoom crosshairs (the pistol's readouts).
 
     python h1_h3_scope.py "ui\chud\battle_rifle" "weapons\battle rifle\bitmaps\scope_mask" [--preview out.png]
@@ -47,6 +48,7 @@ import h1_fp_retarget  # noqa: E402  (export_xml, cached)
 
 TAGS = os.path.join('F:' + os.sep, 'SteamLibrary', 'steamapps', 'common', 'HCEEK', 'tags')
 TEMPLATE = r'ui\hud\bitmaps\pistol\pistol_scope_mask'      # 512x512 a8r8g8b8, no mips
+WIDE = r'ui\hud\bitmaps\sniper\sniper_scope_mask2'        # 1024x512 a8y8 (grey, alpha: half the bytes), the stock sniper's
 
 
 def widgets(chud):
@@ -247,18 +249,19 @@ def write(dark, out, alpha=255, blur=None):
     Test 4: alpha 255 with the donor's own convolution -- what it shows decides whether
     255 is sharp or blurred (an open question until then)."""
     from reclaimer.hek.defs.bitm import bitm_def
-    size = dark.shape[0]
-    t = bitm_def.build(filepath=os.path.join(TAGS, TEMPLATE + '.bitmap'))
+    size, wide = dark.shape                      # wider than tall: the sniper's kind (h1_zoom_picture.dark_mask)
+    kind = 'a8r8g8b8' if wide == size else 'a8y8'
+    t = bitm_def.build(filepath=os.path.join(TAGS, (TEMPLATE if wide == size else WIDE) + '.bitmap'))
     d = t.data.tagdata
     b = d.bitmaps.STEPTREE[0]
-    if (b.format.enum_name, b.mipmaps) != ('a8r8g8b8', 0):
+    if (b.format.enum_name, b.mipmaps) != (kind, 0):
         raise SystemExit('the template is %s +%d mips' % (b.format.enum_name, b.mipmaps))
-    if size & (size - 1):
-        raise SystemExit('size %d is not a power of 2' % size)
-    b.width = b.height = size                    # the template's 512, or larger (BR test 3: 1024)
-    b.registration_point_x = b.registration_point_y = size // 2
+    if size & (size - 1) or wide & (wide - 1):
+        raise SystemExit('size %d x %d is not a power of 2' % (wide, size))
+    b.width, b.height = wide, size               # the template's 512, or larger (BR test 3: 1024)
+    b.registration_point_x, b.registration_point_y = wide // 2, size // 2
     v = np.clip(np.round(dark * 255), 0, 255).astype(np.uint8)
-    if alpha == 'outside':
+    if alpha == 'outside':                       # (square masks only)
         # Halo 1's own style (BR test 5, user: 'keep it' -- every stock zoom does it: pistol,
         # rocket launcher, sniper): blurred OUTSIDE the lens only. Outside = the VIGNETTE
         # region connected to the texture border (flood fill over the vignette's own grey,
@@ -276,7 +279,7 @@ def write(dark, out, alpha=255, blur=None):
         a = np.full_like(v, alpha)
     if blur is not None:                 # widgets turned into blur (bake_maps 'blur')
         a = np.maximum(a, np.clip(np.round(blur * 255), 0, 255).astype(np.uint8))
-    bgra = np.stack([v, v, v, a], axis=-1)
+    bgra = np.stack([v, v, v, a] if wide == size else [v, a], axis=-1)
     d.processed_pixel_data.data = bytearray(bgra.tobytes())
     p = os.path.join(TAGS, out + '.bitmap')
     os.makedirs(os.path.dirname(p), exist_ok=True)

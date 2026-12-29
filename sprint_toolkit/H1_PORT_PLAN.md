@@ -1355,7 +1355,14 @@ The user (Incineration Cannon, Halo 2 boot 1): 'we might want to revisit all sco
 all, because they all look bad right now'. Halo 2 first (H2_PORT_PLAN, same heading: how Halo 4 draws a scope screen), then here.
 BOOT 1 (Halo, classic, all three at the enhancer marker): 'All three zooms look much better than before, they can all be slightly darker
 compared to the H2 versions.' -> the world outside the lens 15 % dimmer on each: `--vignette` LightRifle 1.17 (Halo 2: 1), Binary Rifle
-0.88 (0.6), Incineration Cannon 0.86 (0.78). Boot 2 with these: not seen yet.
+0.88 (0.6), Incineration Cannon 0.86 (0.78). BOOT 2 with these: 'I can see the dimness as a block to the left and right. Can we make it
+smoother, or is that a H1 restriction?' No restriction: the mask was too narrow (next paragraph). Boot 3: not seen yet.
+**The mask's size on screen, EXACT:** Halo 1 lays 1280 x 960 mask texels over the whole screen (1.5 x 1.125 px a texel at 1080p; the
+edges of the 1024 mask lay at 192 and 1725 px in three shots, the Cannon's darkness fits best at 1.5 x 1.12; the old 1.453 x 1.09 was
+3 % too small), width and height each by themselves, and repeats the edge texels beyond. A square 1024 mask ends 192 px before the
+screen's sides: fine for a flat surround, a visible step for a real vignette. `dark_picture` therefore writes 2048 x 1024 in the
+stock sniper's format (a8y8, its mask is 1024 x 512): the same bytes as 1024 x 1024 a8r8g8b8. The game applies ~0.88 of the darkness
+in the mask (three shots alike).
 **Cross-checked** on the three shots against Halo 4's layers: size within 0.1 %, 51 places, one off by more than 1 px; panels, lines and
 brightest parts within 4 levels of 255 (red, green) of Halo 4's; no seam at the centre lines (what is there is Halo 4's own art).
 

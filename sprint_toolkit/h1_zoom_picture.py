@@ -123,16 +123,17 @@ def simulate(Z, world, dark):
     return out
 
 
-def dark_mask(path, n, off=1.0):
-    """`scope` `dark_picture`: the vignette PNG (screen px) on the n x n mask, which spans 1488 x 1116 px (1.453 x 1.09 px a
-    texel of 1024: h1_h3_scope) and repeats its edge beyond: the edge columns hold the mean darkness out to the screen's edge."""
+MASK_X, MASK_Y = 1.5, 1.125     # screen px a mask texel: Halo 1 lays 1280 x 960 texels over the whole screen, whatever the mask's size
+
+
+def dark_mask(path, n):
+    """`scope` `dark_picture`: the vignette PNG (screen px) as a mask n texels tall and 2 n wide, the stock sniper's shape. 1024 x
+    1024 ended at 192 and 1728 px, its last column repeated out to the screen's edge (seen by the user as 'a block to the left
+    and right', boot 2); 2048 x 1024 covers the screen."""
     v = np.asarray(Image.open(path)).astype(np.float32) / 255
-    kx, ky = 1.453 * 1024 / n, 1.09 * 1024 / n
-    d = sample(v, W / 2.0, H / 2.0, n, n, kx, ky)
-    y = np.clip((H / 2.0 + (np.arange(n) + .5 - n / 2.0) * ky).astype(int), 0, H - 1)
-    x = int(W / 2.0 - n / 2.0 * kx)
-    d[:, 0], d[:, -1] = v[y, :x].mean(1), v[y, W - x:].mean(1)
-    return d * off
+    if 2 * n * MASK_X < W or n * MASK_Y < H:
+        raise SystemExit('dark_picture: a mask of %d x %d texels does not cover the screen (size 1024)' % (2 * n, n))
+    return sample(v, W / 2.0, H / 2.0, 2 * n, n, MASK_X, MASK_Y)
 
 
 def add(d, Z, write):

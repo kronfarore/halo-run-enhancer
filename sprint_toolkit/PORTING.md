@@ -683,7 +683,8 @@ zoom-only bitmap widgets bake into one mask (widget origin in half-extents, imag
 origin offset y down; mirror = a copy reflected about the anchor; extend border). The
 donor's zoom crosshairs are dropped; the HUD's reticle stays (as in Halo 3).
 Observations: the mask is drawn in a centred 4:3 box ~1.09 px a TEXEL at 1080p (512 ->
-558 px, 1024 -> ~1116) -- so `aspect` 4/3 and `span` set the size (BR: span 660 on 1024 =
+558 px, 1024 -> ~1116; EXACT since 2026-12-29: 1.5 x 1.125 px, 1280 x 960 texels = the screen, H1_PORT_PLAN 'The Forerunner
+scopes redone') -- so `aspect` 4/3 and `span` set the size (BR: span 660 on 1024 =
 Halo 3's 58% of the height); a convolution radius of 0 SMEARS the whole view (not 'off');
 every stock zoom (pistol, rocket launcher, sniper) blurs OUTSIDE the lens only, and the
 user keeps that: alpha 'outside' (flood fill of the vignette grey from the border, so

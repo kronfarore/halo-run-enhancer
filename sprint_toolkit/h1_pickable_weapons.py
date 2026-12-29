@@ -405,7 +405,9 @@ def make_hud(w, key, write):
                 # ellipse round the lens (user, LightRifle boot 4: 'apply the H1 blur outside the
                 # central circle') -- the mask's alpha, the donor's convolution
                 rx, ry = S['blur_outside']
-                yy, xx = np.mgrid[0:n, 0:n] + 0.5 - n / 2.0
+                wide = 2 * n if S.get('dark_picture') else n
+                yy, xx = np.mgrid[0:n, 0:wide] + 0.5
+                yy, xx = yy - n / 2.0, xx - wide / 2.0
                 r = np.sqrt((xx / rx) ** 2 + (yy / ry) ** 2)
                 edge = S.get('blur_edge', 12.0) / float(min(rx, ry))
                 blur = np.clip((r - 1.0) / edge, 0.0, 1.0)
