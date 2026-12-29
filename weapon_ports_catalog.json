@@ -9450,56 +9450,6 @@
      "card": "Heat Loss",
      "original": 0.44,
      "note": "user 2026-10-23: the Plasma Rifle ratio (0.35 / 0.30) on Halo 1's 0.44"
-    },
-    {
-     "class": "jpt!",
-     "tag": "objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame",
-     "field": "Rider Direct Damage Scale",
-     "block": null,
-     "value": 0.75,
-     "card": "Rider Damage",
-     "original": 0.75,
-     "note": "the port's own number, as built into the tag on 2026-12-21 (the Halo 2 Plasma Rifle bolt's); Halo 1 has no rider fields, so Original is the same"
-    },
-    {
-     "class": "jpt!",
-     "tag": "objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame",
-     "field": "Rider Maximum Transfer Damage Scale",
-     "block": null,
-     "value": 0.75,
-     "card": "Rider Damage",
-     "original": 0.75,
-     "note": "the port's own number, as built into the tag on 2026-12-21 (the Halo 2 Plasma Rifle bolt's); Halo 1 has no rider fields, so Original is the same"
-    },
-    {
-     "class": "jpt!",
-     "tag": "objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame_burn",
-     "field": "Rider Direct Damage Scale",
-     "block": null,
-     "value": 1.0,
-     "card": "Rider Damage",
-     "original": 1.0,
-     "note": "the port's own number, as built into the tag on 2026-12-21 (that of the Halo 2 plasma grenade's attached explosion); Halo 1 has no rider fields, so Original is the same"
-    },
-    {
-     "class": "jpt!",
-     "tag": "objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame_burn",
-     "field": "Rider Maximum Transfer Damage Scale",
-     "block": null,
-     "value": 1.0,
-     "card": "Rider Damage",
-     "original": 1.0,
-     "note": "the port's own number, as built into the tag on 2026-12-21 (that of the Halo 2 plasma grenade's attached explosion); Halo 1 has no rider fields, so Original is the same"
-    },
-    {
-     "class": "jpt!",
-     "tag": "objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame_burn",
-     "field": "Rider Minimum Transfer Damage Scale",
-     "block": null,
-     "value": 0.5,
-     "card": "Rider Damage",
-     "original": 0.5,
-     "note": "the port's own number, as built into the tag on 2026-12-21 (that of the Halo 2 plasma grenade's attached explosion); Halo 1 has no rider fields, so Original is the same"
     }
    ],
    "fp_animations": "objects\\characters\\*\\fp\\weapons\\support_low\\fp_flamethrower\\fp_flamethrower",
