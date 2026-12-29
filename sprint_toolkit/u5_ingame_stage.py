@@ -4924,6 +4924,11 @@ HT4_ELEMENTS = ((1.0, (5.0, 5.0, 4.0, 4.0)),        # Easy and Normal: a marker,
                 (2.0, (6.0, 6.0, 4.0, 4.0)),        # Heroic: a counted number, 12 shots a burst
                 (0.0, (30.0, 30.0, 4.0, 4.0)))      # Legendary: the held trigger, until it overheats
 HT4_TABLE = {2: (0.5, 0.25)}                # difficulty index -> (Rate of Fire scale, Burst Separation scale)
+#: heat4b, after the first copy was played (2026-12-29): the game read the first or the second element on
+#: Heroic AND on Legendary, so the four are not one a difficulty. Every element holds the held trigger now,
+#: as in every other game's copy; the table stays as shipped (its answer is in); the bolt cannot hurt.
+HT4B_ELEMENTS = ((0.0, (30.0, 30.0, 4.0, 4.0)),) * 4
+HT4B_HARMLESS = (('storm_assault_carbine_bolt', 0.01),)
 #: the branches of the start dispatcher that a normal start may take, and where both lead now
 HT4_FROM = (('def_insertion_index_cinematic', 'ins_cine'), ('def_insertion_index_cryo', 'ins_cryo'))
 HT4_TO = ('def_insertion_index_observatory', 'ins_observatory')
@@ -5013,11 +5018,17 @@ def _h4_fade_link(m):
     return tr, hs._stmt_pred(tr, ig, pred), ig, g, direct
 
 
-def stage_heat4(check=False):
+def stage_heat4b(check=False):
+    return stage_heat4(check, kind='heat4b', elements=HT4B_ELEMENTS, table={}, harmless=HT4B_HARMLESS)
+
+
+def stage_heat4(check=False, kind='heat4', elements=None, table=None, harmless=()):
     import weapon_rate as wr
     import h4_armed_test as H4
     import halo3_reload as hr
-    src, dst, _live = paths('heat4', HT4_GAME, HT4_LEVEL)
+    elements = HT4_ELEMENTS if elements is None else elements
+    table = HT4_TABLE if table is None else table
+    src, dst, _live = paths(kind, HT4_GAME, HT4_LEVEL)
     if check:
         return dst, check_heat4(dst)
     print('## %s %s <- %s' % (HT4_GAME, os.path.basename(dst), src), flush=True)
@@ -5043,31 +5054,31 @@ def stage_heat4(check=False):
                 mine.append(row)
             elif w == HT4_WEAPON_LEAF and path.lower() == HT4_CHAR:
                 raise SystemExit('%s owns a firing row for %s: not handled' % (path, w))
-    if len(mine) != 1 or mine[0]['set'] != 0 or len(mine[0]['rates']) != len(HT4_ELEMENTS):
+    if len(mine) != 1 or mine[0]['set'] != 0 or len(mine[0]['rates']) != len(elements):
         raise SystemExit('ai\\generic: expected one ordinary row of %d elements for %s, found %s'
-                         % (len(HT4_ELEMENTS), HT4_WEAPON_LEAF, [(r['set'], len(r['rates'])) for r in mine]))
+                         % (len(elements), HT4_WEAPON_LEAF, [(r['set'], len(r['rates'])) for r in mine]))
     els = mine[0]['rates']
     shared = sorted({u for o in els for u in users[o]} - {'generic/' + HT4_WEAPON_LEAF})
     if any(not u.endswith('/' + HT4_WEAPON_LEAF) for u in shared):
         raise SystemExit('the row\'s pattern block is shared with another weapon: %s' % ', '.join(shared))
     was = [[round(_f32(m, o), 3)] + [round(_f32(m, o + x), 2) for x in L['burst']] for o in els]
-    for o, (rate, burst) in zip(els, HT4_ELEMENTS):
+    for o, (rate, burst) in zip(els, elements):
         struct.pack_into('<f', m.data, o, rate)
         for x, v in zip(L['burst'], burst):
             struct.pack_into('<f', m.data, o + x, v)
     rep.append({'tag': 'char generic', 'field': 'firing row for %s: per element Rate Of Fire; Burst Duration, Burst Separation' % HT4_WEAPON_LEAF,
-                'old': was, 'new': [[r] + list(b) for r, b in HT4_ELEMENTS],
-                'note': 'TEST heat4: four elements, in place; nothing else in the element is touched'
+                'old': was, 'new': [[r] + list(b) for r, b in elements],
+                'note': 'TEST %s: four elements, in place; nothing else in the element is touched' % kind
                         + ('; the same block is the row of %s' % ', '.join(shared) if shared else '')})
 
     # ---- the difficulty table: Heroic's two scales ----
     el, r_off, p_off, diffs = _table_scales(m, HT4_GAME)
-    for d, (rate, pause) in sorted(HT4_TABLE.items()):
+    for d, (rate, pause) in sorted(table.items()):
         for what, off, v in (('Rate of Fire', r_off, rate), ('Burst Separation', p_off, pause)):
             old = _f32(m, el + off + 4 * d)
             struct.pack_into('<f', m.data, el + off + 4 * d, v)
             rep.append({'tag': 'matg globals', 'field': 'Difficulty: %s %s' % (diffs[d], what), 'old': round(old, 3), 'new': v,
-                        'note': 'TEST heat4: the table'})
+                        'note': 'TEST %s: the table' % kind})
 
     # ---- the Elite: cannot die, keeps its shield, does not dodge, strike or throw ----
     for blk, field, v in HT4_ELITE_FIELDS:
@@ -5138,16 +5149,27 @@ def stage_heat4(check=False):
         for e in m.follow_all(tb, [H4.HLMT_DAMAGE], [H4.HLMT_DAMAGE_ES], 'all')[:1]:
             for off, v in H4.GOD:
                 struct.pack_into('<f', m.data, e + off, v)
-            aid.append('god shield: %s body + shield 1e6, no shield stun' % _leaf(H4.PLAYER_MODEL))
+            # the model's root Maximum Vitality as well: the armed test writes it, the first copy of this
+            # boot did not, and the user could die (2026-12-29)
+            root = _f32(m, tb + H4.HLMT_ROOT_VITALITY)
+            struct.pack_into('<f', m.data, tb + H4.HLMT_ROOT_VITALITY, 1e6)
+            aid.append('god shield: %s body + shield 1e6, no shield stun, root Maximum Vitality %g -> 1e6' % (_leaf(H4.PLAYER_MODEL), root))
     if not aid:
         raise SystemExit('no player model')
+    for leaf, v in harmless:
+        path = by_leaf(m, 'jpt!', leaf)
+        tb = tag(m, 'jpt!', path)
+        was = [round(_f32(m, tb + off), 3) for off in H4.JPT_DAMAGE]
+        for off in H4.JPT_DAMAGE:
+            struct.pack_into('<f', m.data, tb + off, v)
+        rep.append({'tag': 'jpt! ' + leaf, 'field': 'damage lower / upper bounds', 'old': was, 'new': v, 'note': 'aid: the bolt cannot hurt'})
     m.save(dst)
     for r in rep:
         print('   %-30s %-60s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
         print('   aid: ' + a)
     chk = check_heat4(dst)
-    log({'event': 'staged', 'kind': 'heat4', 'game': HT4_GAME, 'level': 'm10_crash Dawn', 'map': dst,
+    log({'event': 'staged', 'kind': kind, 'game': HT4_GAME, 'level': 'm10_crash Dawn', 'map': dst,
          'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
     return dst, chk
 
@@ -5190,6 +5212,8 @@ def check_heat4(dst):
     for _n, tb in m.find_tags('hlmt', H4.PLAYER_MODEL):
         e = m.follow_all(tb, [H4.HLMT_DAMAGE], [H4.HLMT_DAMAGE_ES], 'all')[0]
         out['player ' + _leaf(H4.PLAYER_MODEL)] = [_f32(m, e + off) for off, _v in H4.GOD]
+        out['player root Maximum Vitality'] = _f32(m, tb + H4.HLMT_ROOT_VITALITY)
+    out['bolt damage'] = {leaf: [round(_f32(m, tag(m, 'jpt!', by_leaf(m, 'jpt!', leaf)) + off), 3) for off in H4.JPT_DAMAGE] for leaf, _v in HT4B_HARMLESS}
     for k, v in out.items():
         print('   read back %-46s %s' % (k, json.dumps(v)))
     return out
@@ -5224,7 +5248,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'heat2': (stage_heat2, 'Halo 2, Gravemind, eighth copy: does an enemy\'s weapon overheat, and does the table\'s Rate of Fire scale multiply a written number (three Brutes that stand)'),
          'heat3': (stage_heat3, 'Halo 3, Sierra 117: does an enemy\'s weapon overheat (the first enemy group: a Brute and two Grunts held in place)'),
          'heato': (stage_heato, 'Halo 3: ODST, Tayari Plaza: does an enemy\'s weapon overheat (the Brute Captains of the first Phantom drop, all with the red Plasma Rifle)'),
-         'heat4': (stage_heat4, 'Halo 4, Dawn: does an enemy\'s weapon overheat (Legendary); the difficulty table\'s scales (Heroic)')}
+         'heat4': (stage_heat4, 'Halo 4, Dawn: does an enemy\'s weapon overheat (Legendary); the difficulty table\'s scales (Heroic)'),
+         'heat4b': (stage_heat4b, 'Halo 4, Dawn again: does an enemy\'s weapon overheat (the held trigger in every element of the row)')}
 
 
 def observe(argv):
