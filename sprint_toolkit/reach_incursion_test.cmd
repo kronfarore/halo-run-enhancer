@@ -1,5 +1,5 @@
 @echo off
-rem Halo Reach Incursion test A (reach_incursion_test.py: Brutes, Drones, Hunters, an Engineer, hostile Troopers and allies at the start of ONI Sword Base, god shield, cheat at the markers, run x2).
+rem Halo Reach Incursion tests A / B (reach_incursion_test.py, the map its last layout wrote: Brutes, Drones, Hunters, an Engineer, hostile Troopers and allies at the start of ONI Sword Base, god shield, cheat at the markers, run x2).
 rem   reach_incursion_test.cmd deploy    put m20_incursion_test.map in place
 rem   reach_incursion_test.cmd restore   put the live map back
 rem The live map is kept aside as m20.map.pre_incursion.

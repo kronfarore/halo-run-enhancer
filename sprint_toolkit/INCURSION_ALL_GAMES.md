@@ -1216,3 +1216,38 @@ backups E:\HaloBackups\reach_incursion_test\20261229_131825, h4_dz_add\20261229_
 Questions: do Brutes, Drones, Hunters and the Engineer spawn and act; do Brute-team Brutes fight the
 Elites / Grunts (Reach has no Flood or Sentinels, so a second hostile side needs a spare team); do
 Drones fly; do hostile Troopers attack; do the allies stay on the player's side (and follow).
+
+### TEST A RESULT (user, 2026-12-29)
+
+"The allied Brute works. Drones work. Hunters work. A group of Brutes spawned in with no weapons.
+Engineers were sitting on the ground and not moving, their shield pulse works. The allied Elite and
+Brute seems to act like a Marine would. The Drones occasionally fly around. Enemy Troopers attack
+(with Plasma Pistols). Not seen: Brutes fighting other Elites or Grunts."
+
+Read in the map afterwards:
+- **Unarmed Brutes:** the Brute graph refuses the Plasma Rifle, Plasma Pistol and Needler (the gate
+  h3_enemy_weapons replays), and every hostile Brute kept one of them; test A taught nothing. So the
+  Brute-team squads were unarmed too and the infighting could not be judged. In the feature the Armed
+  teaching covers this: a species that is brought in must be taught the weapons it keeps.
+- **Engineers sitting:** the Engineer character has Movement Flags bit 17 "Only Use Aerial Firing
+  Positions" (plus 9, flying mode); zones_courtyard holds ONE airborne position of 654. The Drone has
+  9 + Perch + Hop and no aerial-only bit: it perches on ground positions by design, which is what the
+  user saw. Reach's airborne position, as the level's own: flags 0 (bit 8 at most), +0x18 = -1.
+- **Layout fault:** a squad's designer (+0x54) and templated (+0x60) cell lists point at ONE block;
+  the copy guard copied it for the first list and wrote the second in place, so a native squad
+  (sq_intro_cov_4) and a far one (sq_garage_cov_elbow_1) got Engineers too. Fixed for test B (one copy
+  a block, both lists pointed at it).
+- Troopers on team 6 attack the player: Betrayal's team is hostile in Reach as in the other games.
+
+### TEST B BUILT AND DEPLOYED (2026-12-29, same build, no rebuild): `reach_incursion_test.py layout --test b`
+
+- Kept weapons the species refuses are TAUGHT the Armed way (teach + borrow_firing, as
+  reach_armed_test): Brute -- Needler, Plasma Pistol, Plasma Rifle, each held as the Assault Rifle.
+- zones_courtyard: every second ground position of each area lifted +3 wu and made airborne
+  (313 of 653, 45 areas).
+- Layout, nearest first: init_4 Brutes on team Brute (4) / init_2 native Grunts / init_1 Engineers /
+  init_3 Brutes (Covenant) / intro_cov_1 native / intro_cov_4 Drones / elbow_2 hostile Troopers (6) /
+  intro_cov_3 Brutes on team Brute / elbow_1 native Skirmishers / intro_cov_2 Engineers / w1_4 Brutes /
+  w1_3 native Jackals. Allies: Brute, Elite, Grunt on team Human. Native squads checked intact.
+- Questions: are the Brutes armed; do the Brute-team Brutes fight the Grunts beside them; do the
+  Engineers float and follow now; still the same Drones.

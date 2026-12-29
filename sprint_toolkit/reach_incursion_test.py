@@ -29,6 +29,27 @@ player, human, covenant 3, brute 4, mule, spare 6 (= Reach's Betrayal team), cov
   native        the level's Elites / Grunts / Jackals / Skirmishers
   hostile Troopers  trooper on team SPARE (6) = Insurrection
   allies (start)    Brute, Elite, Grunt, Drone on team Human (2)
+
+TEST A RESULT (user, 2026-12-29): allied Brute, Drones, Hunters work; hostile Troopers attack (with the
+Grunts' Plasma Pistols they kept); allied Elite and Brute act like Marines. A Brute group spawned
+UNARMED, the Engineers sat on the ground (shield pulse works), the Drones fly only now and then, no
+Brute was seen fighting an Elite or a Grunt. Read in the map: (1) the Brute graph refuses the Plasma
+Rifle, Plasma Pistol and Needler every hostile Brute kept (the gate h3_enemy_weapons replays: refused
+= unarmed spawn), and test A taught nothing -- the Brute-team squads could not fight; (2) the Engineer
+character has Movement Flags bit 17 'Only Use Aerial Firing Positions' (and 9, flying mode) and
+zones_courtyard holds ONE airborne position of 654; the Drone has 9 + perch + hop, no aerial-only bit:
+it perches on ground positions by design; (3) a squad's designer (0x54) and templated (0x60) cells
+point at ONE block: the copy guard copied it for the first list and then wrote the second in place,
+so sq_intro_cov_4 (dealt 'native') and sq_garage_cov_elbow_1 got Engineers too.
+
+    python reach_incursion_test.py layout --test b    # test B from the same build (no rebuild)
+
+TEST B: the shared block is copied once per squad and both lists point at the copy; every kept weapon
+a dealt species refuses is TAUGHT the Armed way (h3_enemy_weapons.teach + borrow_firing, as
+reach_armed_test does); every second ground position of zones_courtyard becomes airborne (+3 wu,
+flags 0, +0x18 = -1: what the level's own airborne positions hold). Layout, nearest first, cycling:
+Brutes on team Brute (4), native Covenant, Engineer, Brutes (Covenant), native, Drones, hostile
+Troopers (6) -- each Brute-team squad next to a native one, so the fight can be watched.
 """
 import argparse
 import contextlib
@@ -94,6 +115,19 @@ GROUPS = (
     ('native', None, ()),
     ('hostile Troopers', SPARE, (('hostile Trooper', TROOPER, KEEP),)),
 )
+#: test B: each Brute-team squad next to a native Covenant one; Hunters left out (confirmed in A)
+GROUPS_B = (
+    ('Brutes (Brute team)', BRUTE_T, BRUTES[:2]),
+    ('native', None, ()),
+    ('Engineer', None, (('Engineer', ENGINEER, None),)),
+    ('Brutes', None, BRUTES),
+    ('native', None, ()),
+    ('Drones', None, DRONES),
+    ('hostile Troopers', SPARE, (('hostile Trooper', TROOPER, KEEP),)),
+)
+LAYOUTS = {'a': GROUPS, 'b': GROUPS_B}
+#: test B: every second ground position of these zones made airborne
+LIFT_ZONES, LIFT = ('zones_courtyard',), 3.0
 ALLIES = ('allies of other species', HUMAN, (('allied Brute', BRUTE, KEEP), ('allied Elite', ELITE, KEEP),
                                             ('allied Grunt', GRUNT, KEEP), ('allied Drone', BUGGERS[0], KEEP)))
 #: cheat candidates: (weapon leaf, damage-effect glob) -- the first no squad on the level holds
@@ -113,6 +147,8 @@ FORMS, FORM_ES, FORM_POS = 0x30, 0x54, 0x10
 CELLS = (0x54, 0x60)
 CELL_ES, CELL_CHARS, CELL_WEAPS, CELL_VEH, ARR_ES, ARR_IDX = 0x6C, 0x14, 0x20, 0x46, 0x10, 0xC
 WPAL, CPAL, PAL_ES, PAL_ID = 0x168, 0x3EC, 0x10, 0xC
+#: zones (scnr +0x3A4, 0x40) -> firing positions (+0x24, 0x28): flags +0x10, area +0x14, surface +0x18
+ZONES, ZONE_ES, Z_FP, FP_ES, FP_FLAGS, FP_AREA, FP_SURFACE, GROUND_POINT = 0x3A4, 0x40, 0x24, 0x28, 0x10, 0x14, 0x18, 0x40
 
 
 def busy():
@@ -197,11 +233,11 @@ def _i16(m, o):
     return struct.unpack_from('<h', m.data, o)[0]
 
 
-def relayout():
+def relayout(test='a'):
     if not os.path.exists(BUILT):
         raise SystemExit('no untouched build -- run build')
     shutil.copy2(BUILT, TEST_MAP)
-    layout(TEST_MAP)
+    layout(TEST_MAP, test)
 
 
 def _one(m, hp, blk, idx):
@@ -215,7 +251,7 @@ def _one(m, hp, blk, idx):
     struct.pack_into('<iI', m.data, blk, 1, m.off2data(got[0]))
 
 
-def layout(path):
+def layout(path, test='a'):
     import halo_patch as hp
     import enemy_count as ec
     with contextlib.redirect_stdout(io.StringIO()):
@@ -283,19 +319,38 @@ def layout(path):
                 users.setdefault(m.u32(sq + off + 4), set()).add(sq)
 
     def private_cells(sq):
+        # the designer and templated lists may point at ONE block (test A's fault): copy each shared
+        # block once and point every list of the squad that names it at the copy; the squad leaves
+        # the block's users only after all its lists are done
+        copies, left, size = {}, set(), {}
         for off in CELLS:
-            n, ptr = m.i32(sq + off), m.u32(sq + off + 4)
-            if n > 0 and len(users.get(ptr, ())) > 1:
+            if m.i32(sq + off) > 0:
+                size[m.u32(sq + off + 4)] = max(size.get(m.u32(sq + off + 4), 0), m.i32(sq + off))
+        for off in CELLS:
+            ptr = m.u32(sq + off + 4)
+            if m.i32(sq + off) <= 0:
+                continue
+            n = size[ptr]
+            if ptr not in copies and len(users.get(ptr, ()) - {sq}) > 0:
                 got = hp._h3_reserve(m, [n * CELL_ES])
                 if got is None:
                     raise SystemExit('no slack to copy a shared cell block')
                 src = hp._block_base(m, sq + off)
                 m.data[got[0]:got[0] + n * CELL_ES] = m.data[src:src + n * CELL_ES]
-                struct.pack_into('<I', m.data, sq + off + 4, m.off2data(got[0]))
-                users[ptr].discard(sq)
-        return [c for off in CELLS for c in m.follow_all(sq, [off], [CELL_ES], 'all')]
+                copies[ptr] = m.off2data(got[0])
+            if ptr in copies:
+                struct.pack_into('<I', m.data, sq + off + 4, copies[ptr])
+                left.add(ptr)
+        for ptr in left:
+            users[ptr].discard(sq)
+        out = []
+        for off in CELLS:
+            for c in m.follow_all(sq, [off], [CELL_ES], 'all'):
+                if c not in out:
+                    out.append(c)
+        return out
 
-    rows = []
+    rows, kept = [], {}          # kept: {character path: {weapon path}} the dealt units keep
 
     def deal(entry, gname, team, cases):
         d, name, sq, sps, _cells, _f, _h = entry
@@ -316,6 +371,10 @@ def layout(path):
             struct.pack_into('<I', m.data, sp + SP_VAR, 0)
             if wp != KEEP:
                 struct.pack_into('<hh', m.data, sp + SP_WEAP, -1, -1)
+            else:
+                for o in (SP_WEAP, SP_WEAP2):
+                    if 0 <= _i16(m, sp + o) < len(wnames):
+                        kept.setdefault(cnames[ci], set()).add(wnames[_i16(m, sp + o)])
             got.append(lb)
         for c in cells:
             lb, ci, wp = resolved[k % len(resolved)]
@@ -324,6 +383,11 @@ def layout(path):
             if wp != KEEP:
                 struct.pack_into('<i', m.data, c + CELL_WEAPS, 0)
                 struct.pack_into('<i', m.data, c + CELL_WEAPS + 0xC, 0)
+            else:
+                for o in (CELL_WEAPS, CELL_WEAPS + 0xC):
+                    for e in m.follow_all(c, [o], [ARR_ES], 'all'):
+                        if 0 <= _i16(m, e + ARR_IDX) < len(wnames):
+                            kept.setdefault(cnames[ci], set()).add(wnames[_i16(m, e + ARR_IDX)])
             got.append(lb + ' (cell)')
         report.append('  %-34s %5.0f wu  %-26s team %-10s %s' % (
             name, d, gname, TEAMS[team] if team is not None else 'kept', ', '.join(got)))
@@ -331,8 +395,9 @@ def layout(path):
 
     report.append('hostile ground squads, nearest the first enhancer marker first (groups cycle):')
     hostile = [s for s in squads if not s[5] and not s[6]]
-    for i, entry in enumerate(hostile[:2 * len(GROUPS)]):
-        gname, team, cases = GROUPS[i % len(GROUPS)]
+    groups = LAYOUTS[test]
+    for i, entry in enumerate(hostile[:2 * len(groups)]):
+        gname, team, cases = groups[i % len(groups)]
         if not cases:
             report.append('  %-34s %5.0f wu  native (kept)' % (entry[1], entry[0]))
             rows.append({'squad': entry[1], 'group': 'native'})
@@ -345,14 +410,77 @@ def layout(path):
     else:
         report.append('  NONE')
 
+    if test != 'a':
+        teach_kept(m, hp, kept, report)
+        lift_zones(m, hp, report)
     god_and_cheat(m, hp, held, wnames, report)
     m.save(path)
     print('\n'.join(report))
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
     with open(REPORT, 'a') as f:
-        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': 'a', 'map': path,
+        f.write(json.dumps({'when': time.strftime('%Y-%m-%d %H:%M'), 'level': LEVEL, 'test': test, 'map': path,
                             'bytes': os.path.getsize(path), 'squads': rows,
                             'condition': 'built test map, before the boot'}) + '\n')
+
+
+def teach_kept(m, hp, kept, report):
+    """Test B: every kept weapon a dealt species' graph refuses is TAUGHT the Armed way
+    (reach_armed_test.build: h3_enemy_weapons.teach, borrow_firing, species_markers)."""
+    import h3_enemy_weapons as ew
+    ew.bind(GAME, m, hp)
+    graphs, want = ew.Graphs(m, hp), {}
+    real = {p.lower(): p for p, _b in m.find_tags('weap', '*')}      # the palette names are lower-cased
+    kept = {ch: {real.get(w, w) for w in ws} for ch, ws in kept.items()}
+    for ch, ws in sorted(kept.items()):
+        e = ew.enemy_of(ch)
+        for wp in sorted(ws):
+            wi = ew.weapon_info(m, wp)
+            if e and wi and (not graphs.allows(e, wi['class'], wi['name'])
+                             or wp.lower().rsplit(BS, 1)[-1] in ew.REPOSE.get(e, ())):
+                want.setdefault(e, set()).add(wp)
+    report.append('teach (kept weapons the species refuses): %s' % (
+        '; '.join('%s: %s' % (e, ', '.join(w.rsplit(BS, 1)[-1] for w in sorted(ws))) for e, ws in sorted(want.items()))
+        or 'none'))
+    lost = {}
+    taught, trows = ew.teach(m, hp, graphs, {e: sorted(w) for e, w in want.items()}, lost)
+    for r in trows:
+        report.append('  teach: %s %s %s' % (r['tag'], r['field'], r.get('new') or r.get('reason')))
+    for (e, w), why in sorted(lost.items()):
+        report.append('  NOT TAUGHT %s %s: %s' % (e, w.rsplit(BS, 1)[-1], why))
+    handed = sorted(set(w for ws in kept.values() for w in ws))
+    for r in ew.borrow_firing(m, hp, handed):
+        report.append('  firing data: %s %s %s' % (r['tag'], r['field'], r.get('new') or r.get('reason')))
+    for e, ws in sorted(want.items()):
+        if e in ew.MARKER_SPECIES.get(GAME, ()):
+            for w in sorted(ws):
+                for r in ew.species_markers(m, hp, e, w):
+                    report.append('  markers: %s %s' % (r['field'], r['new']))
+
+
+def lift_zones(m, hp, report):
+    """Test B: every second GROUND firing position of LIFT_ZONES (counted per area) becomes airborne
+    as the level's own airborne positions are: z + LIFT, flags 0 (bit 8 kept), +0x18 = -1."""
+    base = hp._scnr_base(m)
+    for z in m.follow_all(base, [ZONES], [ZONE_ES], 'all'):
+        name = bytes(m.data[z:z + 32]).split(b'\0')[0].decode('latin-1')
+        if name not in LIFT_ZONES:
+            continue
+        seen, made, had = {}, 0, 0
+        for f in m.follow_all(z, [Z_FP], [FP_ES], 'all'):
+            fl = struct.unpack_from('<H', m.data, f + FP_FLAGS)[0]
+            if m.i32(f + FP_SURFACE) == -1 and not fl & GROUND_POINT:
+                had += 1
+                continue
+            a = _i16(m, f + FP_AREA)
+            seen[a] = seen.get(a, 0) + 1
+            if seen[a] % 2:
+                continue
+            struct.pack_into('<f', m.data, f + 8, struct.unpack_from('<f', m.data, f + 8)[0] + LIFT)
+            struct.pack_into('<H', m.data, f + FP_FLAGS, fl & 0x100)
+            struct.pack_into('<i', m.data, f + FP_SURFACE, -1)
+            made += 1
+        report.append('airborne: %s -- %d of %d ground positions lifted +%.1f wu (%d areas), %d airborne before'
+                      % (name, made, sum(seen.values()), LIFT, len(seen), had))
 
 
 def god_and_cheat(m, hp, held, wnames, report):
@@ -393,11 +521,12 @@ def god_and_cheat(m, hp, held, wnames, report):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('verb', choices=('build', 'layout', 'report'))
+    ap.add_argument('--test', choices=sorted(LAYOUTS), default='a')
     a = ap.parse_args()
     if a.verb == 'build':
         build()
     elif a.verb == 'layout':
-        relayout()
+        relayout(a.test)
     else:
         check_built(TEST_MAP if os.path.exists(TEST_MAP) else BUILT)
 
