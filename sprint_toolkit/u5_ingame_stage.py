@@ -4896,7 +4896,8 @@ def check_heato(dst):
 #:     20 wu ahead (sq_obs_start_elite_01: storm_elite, Storm Rifle, no grenades on its spawn point)
 #:     and eleven Grunts in four squads. The script switches enemy grenades off for this fight
 #:     ((ai_grenades false) in f_observatory_main_02) and waits for the whole group to die before
-#:     anything else happens.
+#:     anything else happens. The level asks in ONE more place which start point runs: its startup
+#:     script fades the screen in only past the cryo start, so that test is cut out as well.
 #:   * A spawn point's Difficulty Flags say on which difficulties it exists (Requiem ships the pairs
 #:     3 / 12, 7 / 8 and 1 / 6 on its field squads; 0 = on all). 1 = Easy only.
 #:   * A firing row of Reach and Halo 4 holds 1, 2 or 4 pattern elements. The four of ai\generic's
@@ -4966,6 +4967,50 @@ def _h4_start_links(m):
     if missing:
         raise SystemExit('start dispatcher: no branch for %s' % ', '.join(missing))
     return tr, out
+
+
+def _h4_fade_link(m):
+    """Dawn's startup script fades the screen in only for a start point past the cryo one:
+        (sleep_until b_mission_started 1)
+        (if (> (game_insertion_point_get) def_insertion_index_cryo) (fade_in 0 0 0 15))
+    (the film and the cryo start fade in themselves). A normal start that runs the observatory start
+    would stay black. Returns (tree, the statement before that `if` or None once it is cut out, the
+    `if` group, its (fade_in ..) group, the verbs of the statements that lead straight to the fade)."""
+    import h4_scripts as hs
+    import hud_titles as ht
+    tr = hs._scenario_tree(m, hp._block_base, HT4_LEVEL)
+    if tr is None:
+        raise SystemExit('no compiled scenario script')
+    parent, pred = hs._index(tr)
+    T = ht.TERMINATOR
+
+    def verb(g):
+        n = tr.at(tr.at(g)['child'])
+        return n['string'] if n else None
+    hits = []
+    for g in hs._call_groups(tr, 'fade_in', parent):
+        if tr.at(g)['next'] != T:
+            continue
+        for c in pred.get(g, []):
+            rc = tr.at(c)
+            if rc['vtype'] == ht.T_FUNCNAME or verb(c) != '>':
+                continue
+            args, a = [], tr.at(rc['child'])['next']
+            while a != T and len(args) < 4:
+                x = tr.at(a & 0xFFFF)
+                args.append(x['string'])
+                a = x['next']
+            if HT4_FROM[1][0] not in args:
+                continue
+            ifs = [b for n in pred.get(c, []) if tr.at(n)['vtype'] == ht.T_FUNCNAME and tr.at(n)['string'] == 'if'
+                   for b in parent.get(n, []) if b != n and tr.at(b)['child'] == n]
+            if len(ifs) == 1:
+                hits.append((g, c, ifs[0]))
+    if len(hits) != 1:
+        raise SystemExit('startup: expected one fade-in behind the cryo test, found %d' % len(hits))
+    g, c, ig = hits[0]
+    direct = [verb(x) for x in pred.get(g, []) if x != c and tr.at(x)['vtype'] != ht.T_FUNCNAME]
+    return tr, hs._stmt_pred(tr, ig, pred), ig, g, direct
 
 
 def stage_heat4(check=False):
@@ -5075,6 +5120,18 @@ def stage_heat4(check=False):
         rep.append({'tag': 'hsdt m10_crash_scenario', 'field': 'f_insertion_index_load, branch %s: the call after (set b_started ..)' % name,
                     'old': '(%s)' % verb, 'new': '(%s)' % HT4_TO[1], 'note': 'aid: one relink, nothing added or removed'})
 
+    # ---- ... and fades in as every later start point does ----
+    tr, before, ig, fade, direct = _h4_fade_link(m)
+    if before is None or direct or tr.at(ig)['next'] != 0xFFFFFFFF:
+        raise SystemExit('startup: the fade-in is not the last statement behind one `if`: %s' % ((before, direct),))
+    sv = tr.at(tr.at(before)['child'])['string']
+    if sv != 'sleep_until':
+        raise SystemExit('startup: the statement before the fade test is (%s ..)' % sv)
+    tr.set_next(before, (tr.at(fade)['salt'] << 16) | fade)
+    rep.append({'tag': 'hsdt m10_crash_scenario', 'field': 'm10_crash_startup: the statement after (sleep_until b_mission_started 1)',
+                'old': '(if (> (game_insertion_point_get) def_insertion_index_cryo) (fade_in 0 0 0 15))', 'new': '(fade_in 0 0 0 15)',
+                'note': 'aid: one relink; the screen fades in on a normal start too'})
+
     # ---- the player's god shield ----
     aid = []
     for _n, tb in m.find_tags('hlmt', H4.PLAYER_MODEL):
@@ -5128,6 +5185,8 @@ def check_heat4(dst):
     out['squads (character, weapon, difficulty flags)'] = sq_out
     _tr, links = _h4_start_links(m)
     out['start dispatcher: branch -> the call it runs'] = {k: v[2] for k, v in links.items()}
+    _t2, before, _ig, _fade, direct = _h4_fade_link(m)
+    out['startup: what leads straight to the fade-in'] = direct if before is None else 'the test of the start point (as shipped)'
     for _n, tb in m.find_tags('hlmt', H4.PLAYER_MODEL):
         e = m.follow_all(tb, [H4.HLMT_DAMAGE], [H4.HLMT_DAMAGE_ES], 'all')[0]
         out['player ' + _leaf(H4.PLAYER_MODEL)] = [_f32(m, e + off) for off, _v in H4.GOD]
