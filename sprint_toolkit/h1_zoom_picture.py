@@ -126,14 +126,16 @@ def simulate(Z, world, dark):
 MASK_X, MASK_Y = 1.5, 1.125     # screen px a mask texel: Halo 1 lays 1280 x 960 texels over the whole screen, whatever the mask's size
 
 
-def dark_mask(path, n):
+def dark_mask(path, n, power=1.0):
     """`scope` `dark_picture`: the vignette PNG (screen px) as a mask n texels tall and 2 n wide, the stock sniper's shape. 1024 x
     1024 ended at 192 and 1728 px, its last column repeated out to the screen's edge (seen by the user as 'a block to the left
-    and right', boot 2); 2048 x 1024 covers the screen."""
+    and right', boot 2); 2048 x 1024 covers the screen.
+    `power` (`scope` `dark_power`): darker still, the light left ^ power -- the open lens stays open, nothing clips; the frame's
+    pictures keep the brightness of the vignette they were rendered with."""
     v = np.asarray(Image.open(path)).astype(np.float32) / 255
     if 2 * n * MASK_X < W or n * MASK_Y < H:
         raise SystemExit('dark_picture: a mask of %d x %d texels does not cover the screen (size 1024)' % (2 * n, n))
-    return sample(v, W / 2.0, H / 2.0, 2 * n, n, MASK_X, MASK_Y)
+    return 1 - (1 - sample(v, W / 2.0, H / 2.0, 2 * n, n, MASK_X, MASK_Y)) ** power
 
 
 def add(d, Z, write):

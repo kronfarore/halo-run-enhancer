@@ -12,7 +12,8 @@ A KIT build instead of the shipped map (the ammo meters, 2026-10-20: 19 ports' H
 shipped map shows the old ones): build it with `h1_rebuild_all.py --maps a30 --no-ship` first, then
     python h1_all_ports_test_map.py --level a30 --source kit --keys smg,dmr,...
 `--source` kit = HCEEK\maps\<level>.map (or a map path); `--keys` = only these ports, whatever
-their status (a port in rework is left out otherwise).
+their status (a port in rework is left out otherwise). `--weapons "tag,tag;tag"` = these weapon tags
+(test variants, h1_scope_variant) instead, at marker1 ; marker2.
 """
 import argparse
 import contextlib
@@ -54,6 +55,7 @@ def main():
     ap.add_argument('--no-stage', action='store_true')
     ap.add_argument('--source', help="'kit' (the kit's own build of the level, h1_rebuild_all --no-ship) or a map path")
     ap.add_argument('--god', action='store_true', help='unbreakable player shield (the user: in every port test)')
+    ap.add_argument('--weapons', help='weapon tags "a,b;c": at marker1 ; at marker2')
     ap.add_argument('--keys', help='comma list of port keys, any status (default: every done port)')
     a = ap.parse_args()
     cwd = os.getcwd()
@@ -78,6 +80,8 @@ def main():
         raise SystemExit('unknown or unplaceable key(s): %s' % sorted(set(keys) - {k for k, _t in tags}))
     half = (len(tags) + 1) // 2
     groups = [[t for _k, t in tags[:half]], [t for _k, t in tags[half:]]]
+    if a.weapons:
+        groups = [[t.strip() for t in g.split(',')] for g in a.weapons.split(';')] + [[]]
     res = hp._apply_spawn_weapons(m, GAME, {'groups': groups, 'radius': a.radius}, reg)
     bad = [r for r in res if not r.get('ok')]
     for r in res:

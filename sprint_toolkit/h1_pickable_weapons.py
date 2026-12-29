@@ -422,7 +422,7 @@ def make_hud(w, key, write):
             if S.get('dark_picture'):
                 # `dark_picture`: the source's own vignette as a screen picture (h4_polyart_scope --cui --h1)
                 import h1_zoom_picture
-                dark = h1_zoom_picture.dark_mask(S['dark_picture'], n)
+                dark = h1_zoom_picture.dark_mask(S['dark_picture'], n, S.get('dark_power', 1.0))
             h1_h3_scope.write(dark, S['out'], alpha=S.get('alpha', 0), blur=blur)
             print('   scope: clear mask (no chud)%s' % (', blurred outside %s' % (S['blur_outside'],)
                                                      if blur is not None else ''))

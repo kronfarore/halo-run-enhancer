@@ -1356,7 +1356,11 @@ all, because they all look bad right now'. Halo 2 first (H2_PORT_PLAN, same head
 BOOT 1 (Halo, classic, all three at the enhancer marker): 'All three zooms look much better than before, they can all be slightly darker
 compared to the H2 versions.' -> the world outside the lens 15 % dimmer on each: `--vignette` LightRifle 1.17 (Halo 2: 1), Binary Rifle
 0.88 (0.6), Incineration Cannon 0.86 (0.78). BOOT 2 with these: 'I can see the dimness as a block to the left and right. Can we make it
-smoother, or is that a H1 restriction?' No restriction: the mask was too narrow (next paragraph). Boot 3: not seen yet.
+smoother, or is that a H1 restriction?' No restriction: the mask was too narrow (next paragraph). BOOT 3: the edges are gone (1 of 255 left, 6 before);
+'The Incineration Cannon is good. The others could be darker yet.' -> the Cannon APPROVED. BOOT 4: three strengths each of the other two in
+one level (`scope` `dark_power`: the light left outside the lens ^ power; `h1_scope_variant.py <key> s1 --dark-power P`, the reserve ammo as
+the label: LightRifle 101-103, Binary Rifle 011-013): 12 / 25 / 37 % less light than boot 3 = power 1.34 / 1.86 / 2.54 and 1.48 / 2.16 /
+3.0. The frame keeps its brightness. The user picks; not seen yet.
 **The mask's size on screen, EXACT:** Halo 1 lays 1280 x 960 mask texels over the whole screen (1.5 x 1.125 px a texel at 1080p; the
 edges of the 1024 mask lay at 192 and 1725 px in three shots, the Cannon's darkness fits best at 1.5 x 1.12; the old 1.453 x 1.09 was
 3 % too small), width and height each by themselves, and repeats the edge texels beyond. A square 1024 mask ends 192 px before the
