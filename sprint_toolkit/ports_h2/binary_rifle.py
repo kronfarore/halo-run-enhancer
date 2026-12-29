@@ -47,7 +47,7 @@ NEW_HUD = r'ui\hud\bitmaps\new_hud'
 BIUI = r'ui\hud\weapons\forerunner\attach_beam\bitmap' + '\\'   # Halo 4's Binary HUD art (CUI attach_beam)
 # the scope picture's shader (a widget_gradient_flash clone) and its three colours
 SCF = r'ui\hud\binary_rifle_scope_frame.shader'
-SCOPE_RGB = ((14, 2, 0), (255, 34, 7), (255, 157, 108))
+SCOPE_RGB = ((52, 9, 0), (255, 19, 10), (255, 174, 108))
 # widget_simple_flash_red's normal_color (the HUD blue: Chief 117, 186, 255 / Elite 237, 166, 255), BGR bytes each
 NORMAL = '00200000%s000000000000000000%s00'
 HUD = r'ui\hud\binary_rifle.new_hud_definition'
@@ -236,14 +236,14 @@ PORT = {
         'function_edits': [(BI + r'\shaders\binary_rifle_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
                             '02200300527dffff0000000000000000ffffffff000000000000803f000000000000803f'),
-                           # the scope picture's three colours (h4_polyart_scope --cui prints them): dark 14/2/0 -> orange 255/34/7 ->
-                           # pale 255/157/108, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
-                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('00020e', '00020e')),
-                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('01020e', '01020e')),
-                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('0722ff', '0722ff')),
-                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('0822ff', '0822ff')),
-                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '002000006c9dffff00000000000000006c9dff00'),
-                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('6c9dff', '6c9dff'))],
+                           # the scope picture's three colours (h4_polyart_scope --cui prints them): dark 52/9/0 -> orange 255/19/10 ->
+                           # pale 255/174/108, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
+                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000934', '000934')),
+                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010934', '010934')),
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('0a13ff', '0a13ff')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('0b13ff', '0b13ff')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '002000006caeffff00000000000000006caeff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('6caeff', '6caeff'))],
         'string_id_fills': [(BI + r'\shaders\binary_rifle_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination')],
         # GLASS OVERPENETRATES (Halo 4's Binary, Halo 2's sniper bullet): the Beam Rifle beam's brittle_glass row reads
@@ -659,7 +659,8 @@ PORT = {
     # THE SCOPE (user 2026-12-20: stage 1's layout at both zooms; redone 2026-12-29, user: 'they all look bad right now'):
     # Halo 4's whole scope screen, 24 polyart layers, the black vignette over them (h4_polyart_scope's docstring, measured):
     #   python h4_polyart_scope.py "<SRC>scope" ui\hud\weapons\forerunner\attach_beam\attach_beam_scope.cui_screen
-    #     --cui --xform 1.039,1.004,0,-118
+    #     --cui --xform 1.039,1.004,0,-118 --vignette 0.6
+    # 0.6 of Halo 4's darkness outside the lens (user on the first boot: 'should be a bit lighter outside the lens')
     # FITTED to the user's zoom-1 screenshot (HCEEK data\weapons\binary rifle\scope\h4_zoom1.png): x 1.039, y 1.004, 118.1 px up.
     # C4's route: the LEFT and RIGHT halves (960 x 1080 screen px = 859 x 967 bitmap px at 1.117) on the sniper HUD's left /
     # right zoom widgets (both gated zoom 1 + 2), registered at their top-left corner (offsets in `numbers`); every other

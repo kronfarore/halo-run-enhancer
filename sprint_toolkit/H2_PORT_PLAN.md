@@ -2800,8 +2800,9 @@ levels restored. Left for its own session (the user's wish): the Forerunner weap
 
 ## The Forerunner scopes redone: what they taught (2026-12-29; LightRifle, Binary Rifle, Incineration Cannon)
 
-User 2026-12-25: 'they all look bad right now'; 2026-12-29: 'Outside of the scope lens, everything is clearly visible.' State: the
-Incineration Cannon's seen in game ('That looks awesome'); the LightRifle's and the Binary Rifle's staged on Outskirts, not seen yet.
+User 2026-12-25: 'they all look bad right now'; 2026-12-29: 'Outside of the scope lens, everything is clearly visible.' State: all
+three seen in game on Outskirts. Cannon: 'That looks awesome', then 'Show me the corrected colours'; Binary Rifle: 'should be a bit lighter
+outside the lens'; LightRifle: shown without a remark. The corrected Cannon and the lighter Binary Rifle are built, not seen yet.
 
 **Why they looked bad:** (1) a polyart index buffer is a triangle STRIP; read as a list, about two thirds of the triangles were missing
 (h4_polyart, fixed; Halo 1's pictures still have the defect); (2) one flat orange for 20 - 24 layers that each have their own tint and
@@ -2810,8 +2811,14 @@ opacity; (3) Halo 4's black vignette left out.
 **How Halo 4 adds a scope screen up, MEASURED on three zoom screenshots:** screen = (world + sum of tint x opacity x coverage) x
 (1 - vignette), all of it in screen (gamma) space. Overlapping triangles of one mesh are summed (the holo panels are double sheets: twice
 the listed opacity); the vignette lies over everything, wherever the screen lists it. The first reading (linear light, strongest
-triangle, vignette in list order) made the lens brown and the frame yellow. The Cannon's picture in the kit is still that first reading.
-How much Halo 4 darkens: Cannon 0.8 - 0.94 outside the ring; LightRifle mean 0.17, Binary Rifle 0.13 of the whole screen.
+triangle, vignette in list order) made the lens brown and the frame yellow (the Cannon's first boot).
+How much Halo 4 darkens: Cannon 0.8 - 0.94 outside the ring; LightRifle mean 0.17, Binary Rifle 0.13 of the whole screen, but 0.68 in its
+bottom corners. **Halo 4's own darkness is too much in Halo 2's darker rooms:** `--vignette` scales it, Binary Rifle 0.6, Cannon 0.78 (= what
+the approved picture covered), LightRifle 1.
+
+**Measured in game against the kit's pictures (three shots, the overlay fitted to each):** match 0.974 - 0.978, within 0.7 % of its size, both
+halves meet at the crosshair (inner edges 0 - 0.4 px apart), nothing clipped. Nearly opaque places come out a little paler than the picture
+(+8 - 10 red, +17 - 19 green and blue of 255) on all three weapons: Halo 2's own doing, cause not looked for, not corrected.
 
 **The recipe:** `h4_polyart_scope.py <out> <screen> --cui --xform 1.039,1.0,0,-117.5` (the three scopes share ONE camera: x 1.039,
 y 1.000 - 1.004, 117.5 - 118.1 px up; a new one is still fitted to a screenshot) prints the three colours for h2_port_scope's `gradient`

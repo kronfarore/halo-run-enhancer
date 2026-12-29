@@ -25,7 +25,7 @@ user's three zoom screenshots (2026-12-29; LightRifle 4 / 1 / 2 levels of 255 of
   * blend 15 (the black `vignette`) lies over EVERYTHING, wherever the screen lists it
 --xform moves the frame; the screen colour and the vignette stay centred. Writes scope_rgba.png (1920 x 1080, straight alpha:
 laid over the world it gives Halo 4's picture within the error printed) and scope_vignette.png (the vignette alone, L).
-The Incineration Cannon's picture in the kit was made by the FIRST reading (commit 826bd611); the user approved it in game.
+--vignette scales the darkness: Halo 4's own is too much in Halo 2's darker rooms (Binary Rifle 0.6, Cannon 0.78 there).
 """
 import argparse
 import multiprocessing
@@ -120,8 +120,9 @@ def _piece(job):
     return h4_polyart.raster(h4_polyart.load(ref), W, H, ss=ss, pad=pad, add=True)
 
 
-def cui_picture(rel, xf, pad=200, ss=2):
-    """(RGBA 0..1 straight alpha, vignette 0..1) of a scope .cui_screen on the 1920 x 1080 screen."""
+def cui_picture(rel, xf, pad=200, ss=2, vignette=1.0):
+    """(RGBA 0..1 straight alpha, vignette 0..1) of a scope .cui_screen on the 1920 x 1080 screen; `vignette` scales the
+    darkness outside the lens (1 = Halo 4's own)."""
     add = np.zeros((H, W, 3), np.float32)
     vig = np.zeros((H, W), np.float32)
     rows = cui_pieces(rel)
@@ -137,7 +138,7 @@ def cui_picture(rel, xf, pad=200, ss=2):
         else:                                       # laid over everything, whatever its place in the list
             if max(tint) > 0:
                 raise SystemExit('%s: a tint laid over is read as black only' % name)
-            vig = np.maximum(vig, np.clip(a, 0, 1))
+            vig = np.maximum(vig, np.clip(a, 0, 1) * vignette)
     keep = 1 - vig
     add *= keep[..., None]
     rgba, err = one_texel(keep, add)
@@ -191,7 +192,7 @@ def three_colours(rgba, n=20000):
 
 
 def cui_main(a):
-    rgba, vig = cui_picture(a.folder, [float(x) for x in a.xform.split(',')], a.pad or 200)
+    rgba, vig = cui_picture(a.folder, [float(x) for x in a.xform.split(',')], a.pad or 200, vignette=a.vignette)
     os.makedirs(a.out, exist_ok=True)
     Image.fromarray((rgba * 255 + 0.5).astype(np.uint8), 'RGBA').save(os.path.join(a.out, 'scope_rgba.png'))
     Image.fromarray((vig * 255 + 0.5).astype(np.uint8)).save(os.path.join(a.out, 'scope_vignette.png'))
@@ -205,6 +206,8 @@ def main():
     ap.add_argument('folder')
     ap.add_argument('--wires')
     ap.add_argument('--cui', action='store_true', help='<folder> is a scope .cui_screen: every layer as Halo 4 lists it')
+    ap.add_argument('--vignette', type=float, default=1.0,
+                    help="--cui: the darkness outside the lens, 1 = Halo 4's (Halo 2's Binary Rifle: 0.6, user)")
     ap.add_argument('--fills', default='')
     ap.add_argument('--wire-alpha', type=float, default=1.0)
     ap.add_argument('--fill-alpha', type=float, default=0.35)

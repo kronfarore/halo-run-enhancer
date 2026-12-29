@@ -36,7 +36,7 @@ BO = IC + r'\projectiles\ic_bomblet'                          # the bomblet
 HUD = r'ui\hud\incineration_cannon.new_hud_definition'
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
 SCF = r'ui\hud\incineration_cannon_scope_frame.shader'    # the scope picture's colours (widget_gradient_flash)
-SCOPE_RGB = ((18, 0, 0), (255, 111, 33), (255, 164, 170))
+SCOPE_RGB = ((5, 0, 0), (254, 43, 3), (255, 159, 115))
 ICUI = r'ui\hud\weapons\forerunner\forerunner_incineration_cannon\bitmap'   # Halo 4's CUI art
 IC_JMS = H2EK + r'\data' + '\\' + IC + r'\render\incineration_cannon.jms'   # the mesh the HUD art is drawn from
 NORMAL = '00200000%s000000000000000000%s00'                    # a widget_simple_flash colour function (C4's)
@@ -193,14 +193,14 @@ PORT = {
         'function_edits': [(IC + r'\shaders\incineration_cannon_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
                             '022003003875ffff0000000000000000ffffffff000000000000803f000000000000803f'),
-                           # the scope frame's three colours (h4_polyart_scope --cui's fit: dark 18/0/0 -> orange 255/111/33 ->
-                           # pale 255/164/170; BGR), both species; the flash one step off (the edit is only verified when its new bytes are unique)
-                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000012', '000012')),
-                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010012', '010012')),
-                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('216fff', '216fff')),
-                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('226fff', '226fff')),
-                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '00200000aaa4ffff0000000000000000aaa4ff00'),
-                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('aaa4ff', 'aaa4ff'))],
+                           # the scope frame's three colours (h4_polyart_scope --cui's fit: dark 5/0/0 -> orange 254/43/3 ->
+                           # pale 255/159/115; BGR), both species; the flash one step off (the edit is only verified when its new bytes are unique)
+                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000005', '000005')),
+                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010005', '010005')),
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('032bfe', '032bfe')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('042bfe', '042bfe')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '00200000739fffff0000000000000000739fff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('739fff', '739fff'))],
         'string_id_fills': [(IC + r'\shaders\incineration_cannon_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination'),
                             # the muzzle light follows the illumination (the Fuel Rod's own light; the RL's has no scale)
@@ -643,12 +643,14 @@ PORT = {
         'preview': 'incineration_cannon_reticle_preview.png',
     },
     # THE SCOPE (redone 2026-12-29, user: 'they all look bad right now'): Halo 4's whole scope screen as it lists it, 24 polyart
-    # pieces with their own tint and opacity ADDED in linear light, the black `vignette` outside the lens under them:
+    # pieces with their own tint and opacity, the black `vignette` over them (h4_polyart_scope's docstring, measured):
     #   python h4_polyart_scope.py "<SRC>scope" ui\hud\weapons\forerunner\forerunner_incineration_cannon\incinerationcannon_scope.cui_screen
-    #     --cui --xform 1.039,1.0,0,-117.5
+    #     --cui --xform 1.039,1.0,0,-117.5 --vignette 0.78
+    # 0.78 of Halo 4's darkness covers what the picture the user approved on the first boot did (mean 0.68 outside the ring;
+    # Halo 4's own 0.87 is nearly black in Halo 2's rooms); that picture's colours were too yellow (added in linear light)
     # The first picture had two thirds of its triangles missing (h4_polyart read a strip as a list) and was fitted around the
     # holes. FITTED to the user's zoom-1 screenshot (h4_zoom1.png) as two free groups (a_ / b_, 8 numbers): both landed on x 1.039,
-    # y 1.000, 117.5 px up; correlation 0.654 -> 0.792. Colour checked on the ring: 218 / 139 / 101 worked out, 225 / 141 / 92 seen.
+    # y 1.000, 117.5 px up; correlation 0.654 -> 0.792.
     # The left and right halves on two zoom widgets (C4), one widget_gradient_flash clone: three colours mixed a texel
     'scope': {
         'rel': NEW_HUD + r'\scope_masks',
