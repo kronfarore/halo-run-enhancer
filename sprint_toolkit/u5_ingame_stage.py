@@ -5319,13 +5319,19 @@ def stage_heat1(check=False):
         if (normal, insane) != (1, 1) or not locs:
             raise SystemExit('%s/%s: counts %d/%d, %d locations' % (en, sn, normal, insane, len(locs)))
         idx = low.index(want.lower())
-        was = (_leaf(pal[_i16(m, sq + ec.H1_ACTOR)]), [_i16(m, l + ec.H1_LOC_ACTOR) for l in locs], _i16(m, sq + mu['offset']))
+        was = (_leaf(pal[_i16(m, sq + ec.H1_ACTOR)]), [_i16(m, l + ec.H1_LOC_ACTOR) for l in locs], _i16(m, sq + mu['offset']), _i16(m, sq + ec.H1_PLATOON))
+        if _i16(m, sq + 0x4E) != -1:
+            raise SystemExit('%s/%s has a squad to fall back to: not handled' % (en, sn))
         struct.pack_into('<h', m.data, sq + ec.H1_ACTOR, idx)
         for l in locs:
             struct.pack_into('<h', m.data, l + ec.H1_LOC_ACTOR, -1)
         struct.pack_into('<h', m.data, sq + mu['offset'], HT1_NO_UPGRADE)
-        rep.append({'tag': 'scnr %s/%s' % (en, sn), 'field': 'actor variant; its locations\' own variants; Major Upgrade', 'old': list(was),
-                    'new': [_leaf(want), [-1] * len(locs), HT1_NO_UPGRADE],
+        # the level script orders the beach's platoons about ((ai_defend ..) / (ai_retreat beach_lz/camp_toon)
+        # ten seconds after the landing once fewer than two of the camp live). By the data neither order moves
+        # these two squads (no squad to fall back to), but outside the platoons no order reaches them at all
+        struct.pack_into('<h', m.data, sq + ec.H1_PLATOON, -1)
+        rep.append({'tag': 'scnr %s/%s' % (en, sn), 'field': 'actor variant; its locations\' own variants; Major Upgrade; platoon', 'old': list(was),
+                    'new': [_leaf(want), [-1] * len(locs), HT1_NO_UPGRADE, -1],
                     'note': 'TEST heat1: one Elite, no promotion; at %s' % ', '.join('(%.1f, %.1f, %.1f)' % struct.unpack_from('<fff', m.data, l) for l in locs)})
     if seen != set(HT1_KEEP):
         raise SystemExit('squads not found: %s' % sorted(set(HT1_KEEP) - seen))
@@ -5390,8 +5396,8 @@ def check_heat1(dst):
         n, i = _i16(m, sq + ec.H1_NORMAL), _i16(m, sq + ec.H1_INSANE)
         if n or i or (en, sn) in HT1_KEEP:
             a = _i16(m, sq + ec.H1_ACTOR)
-            sq_out['%s/%s' % (en, sn)] = [_leaf(pal[a]) if 0 <= a < len(pal) else a, [n, i], [_i16(m, l + ec.H1_LOC_ACTOR) for l in locs], _i16(m, sq + mu['offset'])]
-    out['squads of the beach that field anybody (variant, counts, location variants, Major Upgrade)'] = sq_out
+            sq_out['%s/%s' % (en, sn)] = [_leaf(pal[a]) if 0 <= a < len(pal) else a, [n, i], [_i16(m, l + ec.H1_LOC_ACTOR) for l in locs], _i16(m, sq + mu['offset']), _i16(m, sq + ec.H1_PLATOON)]
+    out['squads of the beach that field anybody (variant, counts, location variants, Major Upgrade, platoon)'] = sq_out
     out['run of the Elite, wu a second'] = [round(v, 4) for _n, v in hr.move_speeds(m, HT1_ANTR, HT1_GAME)]
     coll = tag(m, 'coll', HT1_COLL)
     out['player collision model'] = [_f32(m, coll + off) for off, _v in HT1_GOD]
