@@ -46,8 +46,9 @@ SBM = SW + r'\bitmaps\storm_forerunner_rifle_default' + '\\'
 H2EK = r'F:\SteamLibrary\steamapps\common\H2EK'
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
 LRUI = r'ui\hud\weapons\forerunner\forerunner_rifle\bitmap' + '\\'   # Halo 4's LightRifle HUD art (CUI)
-# Halo 1's rasterized LightRifle scope (h4_polyart_scope.py, 2026-10-15: full.png = 1920 x 1080 coverage at 1080p)
-H1_SCOPE = r'F:\SteamLibrary\steamapps\common\HCEEK\data\weapons\light rifle\scope' + '\\'
+# the scope picture's shader (a widget_gradient_flash clone) and its three colours
+SCF = r'ui\hud\lightrifle_scope_frame.shader'
+SCOPE_RGB = ((19, 3, 0), (254, 28, 10), (255, 185, 123))
 # widget_simple_flash_red's normal_color (the HUD blue: Chief 117, 186, 255 / Elite 237, 166, 255), BGR bytes each
 NORMAL = '00200000%s000000000000000000%s00'
 LR_JMS = H2EK + r'\data' + '\\' + LR + r'\render\light_rifle.jms'     # the mesh the HUD art is drawn from
@@ -255,10 +256,16 @@ PORT = {
                    # the SCOPED SHOT's own firing effect: Halo 4's one fire event switches to a heavier blend when zoomed
                    # (Halo 1's C4 reading: blend 0x286f00ae, 2.2-3.2 s layers) -> its own sound (step 10)
                    + [(BSFX + r'\boltshot_fire.effect', FX + r'\light_rifle_scoped_fire.effect')]
-                   # the scope art's colour (the Needle Rifle's recipe): a clone of the reticle's widget_simple_flash_red
-                   + [(r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\lightrifle_scope_art.shader')]),
-        # its normal_color, both species: Halo 1's approved scope orange 255 / 120 / 30 (BGR 1e78ff)
-        'function_edits': [(r'ui\hud\lightrifle_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e78ff', '1e78ff')),
+                   # the scope picture's colours (the Incineration Cannon's recipe)
+                   + [(r'ui\hud\shaders\widget_gradient_flash.shader', SCF)]),
+        'function_edits': [# the scope picture's three colours (h4_polyart_scope --cui prints them): dark 19/3/0 -> orange 254/28/10 ->
+                           # pale 255/185/123, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
+                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('000313', '000313')),
+                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('010313', '010313')),
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('0a1cfe', '0a1cfe')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('0b1cfe', '0b1cfe')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '002000007bb9ffff00000000000000007bb9ff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('7bb9ff', '7bb9ff')),
                            # the firing glow cards (C3's recipe): the compass clone's CONSTANT white -> a type-2 transition,
                            # input 0 black (additive: nothing), input 1 Halo 4's orange 255, 140, 20 (BGRA)
                            (LR + r'\shaders\light_rifle_fire_glow.shader',
@@ -626,14 +633,15 @@ PORT = {
                    ('inner', -8, 0, 16, 8, False, True, 0.6)],
         'preview': 'lightrifle_reticle_preview.png',
     },
-    # THE SCOPE (point 3): Halo 4's forerunner_rifle_scope is POLYART (3D vector meshes, no bitmaps). Halo 1 rasterized
-    # it (h4_polyart / h4_polyart_scope: wires 1.0, holo fills 0.45, fitted to the user's zoomed 1080p screenshot,
-    # x 1.05 / y 0.975, 112 px up) into HCEEK data\weapons\light rifle\scope\full.png (1920 x 1080 coverage) -- JOINED
-    # here with h2_port_scope's new `images` (no chud): the picture's LEFT and RIGHT halves (each 960 x 1080 screen
-    # px = 859 x 967 bitmap px at 1.117) on the BR HUD's left / right zoom widgets, registered at their top-left
-    # corner (offsets in `numbers`), flat blue art coloured by a widget_simple_flash clone (the Needle Rifle's
-    # recipe) in Halo 1's approved orange 255 / 120 / 30 at 0.6, gamma 1.6. Every other BR zoom widget blank: Halo 4
-    # draws no dark mask (Halo 1's later dark bands / blur were user requests there: an observation, not ported yet)
+    # THE SCOPE (redone 2026-12-29, user: 'they all look bad right now'): Halo 4's whole scope screen, 20 polyart layers with
+    # their own tint and opacity, the black vignette over them (how they add up: h4_polyart_scope's docstring, measured):
+    #   python h4_polyart_scope.py "<SRC>scope" ui\hud\weapons\forerunner\forerunner_rifle\forerunner_rifle_scope.cui_screen
+    #     --cui --xform 1.039,1.0,0,-117.5
+    # FITTED to the user's zoomed 1080p screenshot (HCEEK data\weapons\light rifle\scope\h4_zoom1.png): x 1.0389, y 1.0008,
+    # 117.6 px up, 0.4 px across, match 0.854 -- the same camera as the Incineration Cannon's and the Binary Rifle's. Colours
+    # against the same shot 4 / 1 / 2 levels off (R / G / B). The first picture had two thirds of its triangles missing and one
+    # flat orange. The LEFT and RIGHT halves (960 x 1080 screen px = 859 x 967 bitmap px at 1.117) on the BR HUD's left / right
+    # zoom widgets, registered at their top-left corner (offsets in `numbers`); every other BR zoom widget blank
     'scope': {
         'rel': NEW_HUD + r'\scope_masks',
         'donor': NEW_HUD + r'\scope_masks\battle_rifle_scope_mask',
@@ -643,12 +651,12 @@ PORT = {
                     'distance_meter'),
         'size': (8, 8),
         'art': {'images': [
-                    {'widget': 'left_crosshair', 'name': 'lightrifle_scope_l', 'png': H1_SCOPE + 'full.png',
-                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 0.6, 'gamma': 1.6},
-                    {'widget': 'right_crosshair', 'name': 'lightrifle_scope_r', 'png': H1_SCOPE + 'full.png',
-                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 0.6, 'gamma': 1.6}],
-                'shaders': {'left_crosshair': r'ui\hud\lightrifle_scope_art',
-                            'right_crosshair': r'ui\hud\lightrifle_scope_art'}},
+                    {'widget': 'left_crosshair', 'name': 'lightrifle_scope_l', 'png': SRC + r'scope\scope_rgba.png',
+                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB},
+                    {'widget': 'right_crosshair', 'name': 'lightrifle_scope_r', 'png': SRC + r'scope\scope_rgba.png',
+                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB}],
+                'shaders': {'left_crosshair': r'ui\hud\lightrifle_scope_frame',
+                            'right_crosshair': r'ui\hud\lightrifle_scope_frame'}},
     },
 
     # step 8 -- the pickup icon at the reserved U+E14D by the H2 ICON RULE (untinted, Bungie's 160 x 62), and the messages

@@ -45,9 +45,9 @@ SBM = SW + r'\bitmaps\storm_forerunner_sniper_rifle_default' + '\\'
 H2EK = r'F:\SteamLibrary\steamapps\common\H2EK'
 NEW_HUD = r'ui\hud\bitmaps\new_hud'
 BIUI = r'ui\hud\weapons\forerunner\attach_beam\bitmap' + '\\'   # Halo 4's Binary HUD art (CUI attach_beam)
-# Halo 1's rasterized Binary scope (h4_polyart_scope.py, 2026-10-16: full.png = 1920 x 1080 coverage at 1080p, fitted to
-# the user's Halo 4 zoom-1 screenshot; the user took this stage-1 layout for both zooms there and here)
-H1_SCOPE = r'F:\SteamLibrary\steamapps\common\HCEEK\data\weapons\binary rifle\scope' + '\\'
+# the scope picture's shader (a widget_gradient_flash clone) and its three colours
+SCF = r'ui\hud\binary_rifle_scope_frame.shader'
+SCOPE_RGB = ((14, 2, 0), (255, 34, 7), (255, 157, 108))
 # widget_simple_flash_red's normal_color (the HUD blue: Chief 117, 186, 255 / Elite 237, 166, 255), BGR bytes each
 NORMAL = '00200000%s000000000000000000%s00'
 HUD = r'ui\hud\binary_rifle.new_hud_definition'
@@ -227,8 +227,8 @@ PORT = {
                     (BRFX + r'\beam_rifle_outer.contrail', FX + r'\binary_rifle_beam_glow.contrail'),
                     (SSFX + r'\scattershot_fire.effect', FX + r'\binary_rifle_fire.effect')]
                    + [(BSFX + '\\' + a, FX + '\\' + b) for a, b in CHAIN]
-                   # the scope art's colour (the Needle Rifle's / LightRifle's recipe): a clone of widget_simple_flash_red
-                   + [(r'ui\hud\shaders\widget_simple_flash_red.shader', r'ui\hud\binary_rifle_scope_art.shader')]),
+                   # the scope picture's colours (the Incineration Cannon's recipe)
+                   + [(r'ui\hud\shaders\widget_gradient_flash.shader', SCF)]),
         # THE FIRING FLARE (C5's recipe; Halo 1's C6 boot 1: 'more intense orange when firing'): the glow map is the FLASH
         # colour; the glow shader's self_illum_color slot (the fuel rod's) becomes a TRANSITION on the weapon's
         # `illumination` -- at rest FLASH x (1, 0.49, 0.32) = ORANGE, on a shot x1 = the flash, fading over the barrel's
@@ -236,8 +236,14 @@ PORT = {
         'function_edits': [(BI + r'\shaders\binary_rifle_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
                             '02200300527dffff0000000000000000ffffffff000000000000803f000000000000803f'),
-                           # the scope's orange, both species: Halo 1's C6 scope colour 255 / 110 / 30 (BGR 1e6eff)
-                           (r'ui\hud\binary_rifle_scope_art.shader', NORMAL % ('ffba75', 'ffa6ed'), NORMAL % ('1e6eff', '1e6eff'))],
+                           # the scope picture's three colours (h4_polyart_scope --cui prints them): dark 14/2/0 -> orange 255/34/7 ->
+                           # pale 255/157/108, BGR, both species; the flash one step off (the edit is only verified when its bytes are unique)
+                           (SCF, '00200000aa550000000000000000000095487d00', NORMAL % ('00020e', '00020e')),
+                           (SCF, '00200000000091000000000000000000550b9f00', NORMAL % ('01020e', '01020e')),
+                           (SCF, '00200000f07800000000000000000000a8377500', NORMAL % ('0722ff', '0722ff')),
+                           (SCF, '002000000000ff000000000000000000760ede00', NORMAL % ('0822ff', '0822ff')),
+                           (SCF, '00200000ffc488ff0000000000000000de8fce00', '002000006c9dffff00000000000000006c9dff00'),
+                           (SCF, '00200000aaaaff000000000000000000a264ff00', NORMAL % ('6c9dff', '6c9dff'))],
         'string_id_fills': [(BI + r'\shaders\binary_rifle_glow.shader', 'input name', 'animation properties', 0, 0,
                              'illumination')],
         # GLASS OVERPENETRATES (Halo 4's Binary, Halo 2's sniper bullet): the Beam Rifle beam's brittle_glass row reads
@@ -650,12 +656,14 @@ PORT = {
                    ('inner_2', -1.33, -2.33, 16, 16, True, False, 1.0)],
         'preview': 'binary_rifle_reticle_zoomed_preview.png',
     },
-    # THE SCOPE (point 2; user 2026-12-20: stage 1's layout at both zooms): Halo 4's attach_beam_scope is POLYART. Halo 1
-    # rasterized it (h4_polyart_scope, fitted to the user's zoom-1 screenshot: x 1.025 / y 1.0, 120 px up) into scope\full.png
-    # -- C4's route: its LEFT and RIGHT halves (960 x 1080 screen px = 859 x 967 bitmap px at 1.117) on the sniper HUD's
-    # left / right zoom widgets (both gated zoom 1 + 2), registered at their top-left corner (offsets in `numbers`), flat
-    # art coloured by a widget_simple_flash clone in Halo 1's C6 scope orange 255 / 110 / 30 at 0.6, gamma 1.6. Every other
-    # sniper zoom widget blank: Halo 4 draws no dark mask (C4)
+    # THE SCOPE (user 2026-12-20: stage 1's layout at both zooms; redone 2026-12-29, user: 'they all look bad right now'):
+    # Halo 4's whole scope screen, 24 polyart layers, the black vignette over them (h4_polyart_scope's docstring, measured):
+    #   python h4_polyart_scope.py "<SRC>scope" ui\hud\weapons\forerunner\attach_beam\attach_beam_scope.cui_screen
+    #     --cui --xform 1.039,1.004,0,-118
+    # FITTED to the user's zoom-1 screenshot (HCEEK data\weapons\binary rifle\scope\h4_zoom1.png): x 1.039, y 1.004, 118.1 px up.
+    # C4's route: the LEFT and RIGHT halves (960 x 1080 screen px = 859 x 967 bitmap px at 1.117) on the sniper HUD's left /
+    # right zoom widgets (both gated zoom 1 + 2), registered at their top-left corner (offsets in `numbers`); every other
+    # sniper zoom widget blank
     'scope': {
         'rel': NEW_HUD + r'\scope_masks',
         'donor': NEW_HUD + r'\scope_masks\sniper_rifle_scope_mask',
@@ -664,12 +672,12 @@ PORT = {
         'widgets': ('scope_mask', 'left_crosshair', 'right_crosshair', 'bottom_crosshair', '5x', '10x'),
         'size': (8, 8),
         'art': {'images': [
-                    {'widget': 'left_crosshair', 'name': 'binary_rifle_scope_l', 'png': H1_SCOPE + 'full.png',
-                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 0.6, 'gamma': 1.6},
-                    {'widget': 'right_crosshair', 'name': 'binary_rifle_scope_r', 'png': H1_SCOPE + 'full.png',
-                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'rgb': (0, 0, 199), 'alpha': 0.6, 'gamma': 1.6}],
-                'shaders': {'left_crosshair': r'ui\hud\binary_rifle_scope_art',
-                            'right_crosshair': r'ui\hud\binary_rifle_scope_art'}},
+                    {'widget': 'left_crosshair', 'name': 'binary_rifle_scope_l', 'png': SRC + r'scope\scope_rgba.png',
+                     'box': (0, 0, 960, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB},
+                    {'widget': 'right_crosshair', 'name': 'binary_rifle_scope_r', 'png': SRC + r'scope\scope_rgba.png',
+                     'box': (960, 0, 1920, 1080), 'screen_px': 1.117, 'gradient': SCOPE_RGB}],
+                'shaders': {'left_crosshair': r'ui\hud\binary_rifle_scope_frame',
+                            'right_crosshair': r'ui\hud\binary_rifle_scope_frame'}},
     },
 
     # step 8 -- the pickup icon at the reserved U+E14F by the H2 ICON RULE (untinted, Bungie's 160 x 62), and the messages

@@ -16,11 +16,16 @@ the coloured frame is drawn as zoom-type crosshair overlays (h1_pickable_weapons
 
 THE WHOLE SCREEN AS HALO 4 LISTS IT (2026-12-29; the pieces picked by hand above draw one flat colour, no dark surround):
     python h4_polyart_scope.py <out dir> <..._scope.cui_screen> --cui --xform sx,sy,dx,dy
-Every visible polyart widget of the CUI screen in its order, with its OWN tint, opacity, scale and blend mode: blend 1
-ADDS tint x opacity x coverage in LINEAR light (22 layers of 1 / 0.196 / 0 pile up red -> orange -> yellow), blend 15 lays
-the tint over (the black `vignette` outside the lens). --xform moves the frame; the screen colour and the vignette stay
-centred. Writes scope_rgba.png (1920 x 1080, straight alpha: laid over the world in gamma space it gives Halo 4's picture
-within the error printed) and scope_vignette.png (the vignette alone, L: where the world outside the lens is covered).
+Every visible polyart widget of the CUI screen with its OWN tint, opacity and scale. HOW HALO 4 DRAWS THEM, measured on the
+user's three zoom screenshots (2026-12-29; LightRifle 4 / 1 / 2 levels of 255 off in R / G / B, Incineration Cannon no bias):
+    screen = (world + sum of tint x opacity x coverage) x (1 - vignette)          all of it in SCREEN (gamma) space
+  * blend 1 ADDS in gamma space (linear light, the first reading, is 10 - 35 levels too bright in green and turns the whole
+    lens brown: the `screen_color` wash is weak, +0.05 .. +0.14 red)
+  * overlapping triangles of one mesh add up: the holo panels are double sheets (h4_polyart.raster `add`)
+  * blend 15 (the black `vignette`) lies over EVERYTHING, wherever the screen lists it
+--xform moves the frame; the screen colour and the vignette stay centred. Writes scope_rgba.png (1920 x 1080, straight alpha:
+laid over the world it gives Halo 4's picture within the error printed) and scope_vignette.png (the vignette alone, L).
+The Incineration Cannon's picture in the kit was made by the FIRST reading (commit 826bd611); the user approved it in game.
 """
 import argparse
 import multiprocessing
@@ -110,24 +115,14 @@ def cui_pieces(rel, theme='resolution_widescreen theme_default'):
     return [(r[0], r[1], tint(r[0])) + r[3:] for r in out]
 
 
-def linear(v):
-    v = np.clip(v, 0.0, 1.0)
-    return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
-
-
-def gamma(v):
-    v = np.clip(v, 0.0, 1.0)
-    return np.where(v <= 0.0031308, v * 12.92, 1.055 * v ** (1 / 2.4) - 0.055)
-
-
 def _piece(job):
     ref, ss, pad = job
-    return h4_polyart.raster(h4_polyart.load(ref), W, H, ss=ss, pad=pad)
+    return h4_polyart.raster(h4_polyart.load(ref), W, H, ss=ss, pad=pad, add=True)
 
 
 def cui_picture(rel, xf, pad=200, ss=2):
     """(RGBA 0..1 straight alpha, vignette 0..1) of a scope .cui_screen on the 1920 x 1080 screen."""
-    keep, add = np.ones((H, W), np.float32), np.zeros((H, W, 3), np.float32)
+    add = np.zeros((H, W, 3), np.float32)
     vig = np.zeros((H, W), np.float32)
     rows = cui_pieces(rel)
     with multiprocessing.Pool(3) as pool:                     # 23 pieces: 25 s one after the other
@@ -139,24 +134,27 @@ def cui_picture(rel, xf, pad=200, ss=2):
         print('   %-30s blend %-2d tint %.2f %.2f %.2f  opacity %.2f  scale %.2f' % ((name, blend) + tint + (opacity, scale)))
         if blend == 1:
             add += a[..., None] * np.array(tint, np.float32)
-        else:                                       # laid over everything drawn so far
-            keep *= 1 - a
-            add = add * (1 - a[..., None]) + a[..., None] * np.array(tint, np.float32)
-            vig = np.maximum(vig, a)
+        else:                                       # laid over everything, whatever its place in the list
+            if max(tint) > 0:
+                raise SystemExit('%s: a tint laid over is read as black only' % name)
+            vig = np.maximum(vig, np.clip(a, 0, 1))
+    keep = 1 - vig
+    add *= keep[..., None]
     rgba, err = one_texel(keep, add)
     print('   error of the one texel against the layers: mean %.3f, 99 %% below %.3f (0..1)' % (err.mean(), np.percentile(err, 99)))
     return rgba, vig
 
 
-def one_texel(keep, add, worlds=(0.1, 0.25, 0.4, 0.55), steps=48):
-    """The straight-alpha RGBA that, laid over the world in GAMMA space, comes closest to world x keep + add in LINEAR
-    light over a dark, a middle and a light world. Opacity and colour are solved together: a colour above 1 cannot be
-    drawn, so a weak opacity loses the red and the frame turns yellow (the first try, 2026-12-29)."""
+def one_texel(keep, add, worlds=(0.1, 0.2, 0.3, 0.4), steps=48):
+    """The straight-alpha RGBA that, laid over the world, comes closest to world x keep + add (all in gamma space) over a
+    range of worlds as dark as Halo 2's (0.1 - 0.55 left the fills pale there). Opacity and colour are solved together:
+    a colour above 1 cannot be drawn, so a weak opacity loses the red and the frame turns yellow (the first try,
+    2026-12-29)."""
     h, w = keep.shape
     k, e = keep.reshape(-1), add.reshape(-1, 3)
     live = np.flatnonzero((k < 0.999) | (e.max(1) > 0.002))
     k, e = k[live], e[live]
-    want = np.stack([gamma(linear(np.float32(x)) * k[:, None] + e) for x in worlds]).astype(np.float32)
+    want = np.stack([np.clip(np.float32(x) * k[:, None] + e, 0, 1) for x in worlds]).astype(np.float32)
     mean, wm = want.mean(0), float(np.mean(worlds))
     best = np.full(len(live), np.inf, np.float32)
     A, C = np.zeros(len(live), np.float32), np.zeros((len(live), 3), np.float32)

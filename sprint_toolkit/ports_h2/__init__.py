@@ -128,14 +128,10 @@ def owned_files(p):
         out += [nh + r'\meters\%smeter.bitmap' % pre, nh + r'\backgrounds\%sbkd.bitmap' % pre,
                 nh + r'\crosshairs\%sreticle.bitmap' % pre, nh + r'\%sbackpack.bitmap' % pre,
                 nh + r'\scope_masks\%sblank.bitmap' % pre]
-    blur = p.get('scope_blur')                          # h2_scope_blur.py: its tags, mask and shader source
-    if blur:
-        out += [blur['name'] + e for e in ('.shader_pass', '.shader_template', '.shader', '.screen_effect')]
-        out += [blur['mask'] + '.bitmap',
-                r'rasterizer\pixel_shaders_dx9' + '\\' + blur['name'].replace('\\', '_') + '_0.psh']
-        art = (p.get('scope') or {}).get('art') or {}       # and the scope pictures it goes with
+    art = (p.get('scope') or {}).get('art') or {}
+    if any(im.get('gradient') for im in art.get('images', ())):      # the coloured scope pictures and their shader
         out += [sh + '.shader' for sh in (art.get('shaders') or {}).values()]
-        out += [nh + r'\scope_masks\%s.bitmap' % im['name'] for im in art.get('images', ())]
+        out += [p['scope']['rel'] + r'\%s.bitmap' % im['name'] for im in art['images']]
     return list(dict.fromkeys(out))
 
 

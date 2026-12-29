@@ -2797,3 +2797,32 @@ refs 0 problems, sounds all OWN, headroom 3.23 dB; glyph U+E152 captured, valida
 reports/h2_incineration_cannon_5b.txt (hand-corrected); fire rule k 1; catalog 20 rows + reload x1.293 (90 frames as built); AI entry
 (Halo 4's m020 over the Rocket Launcher's); port_backup F:\HaloPortBackups\2026-12-29_incineration-cannon-h2-final; both test
 levels restored. Left for its own session (the user's wish): the Forerunner weapons' scope masks, all of them.
+
+## The Forerunner scopes redone: what they taught (2026-12-29; LightRifle, Binary Rifle, Incineration Cannon)
+
+User 2026-12-25: 'they all look bad right now'; 2026-12-29: 'Outside of the scope lens, everything is clearly visible.' State: the
+Incineration Cannon's seen in game ('That looks awesome'); the LightRifle's and the Binary Rifle's staged on Outskirts, not seen yet.
+
+**Why they looked bad:** (1) a polyart index buffer is a triangle STRIP; read as a list, about two thirds of the triangles were missing
+(h4_polyart, fixed; Halo 1's pictures still have the defect); (2) one flat orange for 20 - 24 layers that each have their own tint and
+opacity; (3) Halo 4's black vignette left out.
+
+**How Halo 4 adds a scope screen up, MEASURED on three zoom screenshots:** screen = (world + sum of tint x opacity x coverage) x
+(1 - vignette), all of it in screen (gamma) space. Overlapping triangles of one mesh are summed (the holo panels are double sheets: twice
+the listed opacity); the vignette lies over everything, wherever the screen lists it. The first reading (linear light, strongest
+triangle, vignette in list order) made the lens brown and the frame yellow. The Cannon's picture in the kit is still that first reading.
+How much Halo 4 darkens: Cannon 0.8 - 0.94 outside the ring; LightRifle mean 0.17, Binary Rifle 0.13 of the whole screen.
+
+**The recipe:** `h4_polyart_scope.py <out> <screen> --cui --xform 1.039,1.0,0,-117.5` (the three scopes share ONE camera: x 1.039,
+y 1.000 - 1.004, 117.5 - 118.1 px up; a new one is still fitted to a screenshot) prints the three colours for h2_port_scope's `gradient`
+and for a clone of ui\hud\shaders\widget_gradient_flash (three colours + an opacity a texel). Its six function edits: each colour
+twice, the flash copy one step off, because an edit is only proved when its bytes are unique.
+
+**BLUR OUTSIDE THE LENS CANNOT BE DONE WITH HUD TAGS.** A HUD definition's `screen effect widgets` are only PRELOADED by MCC's
+halo2.dll (+82A1D0 -> +82E4C0 loads the mask texture); the drawing routine (+828F70 / +828C80) walks the bitmap and the text widgets, and
+no other code reads the block. The Cannon's boot agrees: detail outside the lens as fine as inside. The tool for it (h2_scope_blur.py,
+commit 826bd611) is removed again. Not tried: a bitmap widget with an own shader pass that samples the frame; a halo2.dll patch.
+
+**Traps:** the kit compiles tags\rasterizer\pixel_shaders_dx9\<pass>_0.psh, not the program text in the shader_pass tag;
+h2_port_weapon.py has no dry run, it writes when called; h2_tagfield.export resolves a `...\tags\...` path INSIDE the kit, so a backup
+copy is never what it reads: compare a backup byte by byte.

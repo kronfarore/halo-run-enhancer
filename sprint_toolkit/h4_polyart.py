@@ -52,8 +52,10 @@ def project(P, cam, W, H):
     return np.stack([x, y], 1)
 
 
-def raster(pa, W, H, ss=4, pad=0):
+def raster(pa, W, H, ss=4, pad=0, add=False):
     """Coverage x vertex alpha, float H x W in 0..1 (triangles composited with max).
+    `add` (2026-12-29): overlapping triangles SUMMED, as Halo 4's additive blend draws them -- its holo panels are two
+    sheets in one mesh, so they show at TWICE their listed opacity (measured: h4_polyart_scope --cui); may pass 1.
     `pad` px (the Incineration Cannon, C9 boot 8): the canvas grown by `pad` on every side, the SAME projection
     (the art beyond the screen kept, so a scope frame can be shifted without a cut edge) -> (H + 2 pad) x (W + 2 pad)."""
     S = project(pa['verts'], pa['cam'], W * ss, H * ss) + pad * ss
@@ -75,10 +77,13 @@ def raster(pa, W, H, ss=4, pad=0):
         w0 = ((by - cy) * (xs - cx) + (cx - bx) * (ys - cy)) / den
         w1 = ((cy - ay) * (xs - cx) + (ax - cx) * (ys - cy)) / den
         w2 = 1 - w0 - w1
-        inside = (w0 >= 0) & (w1 >= 0) & (w2 >= 0)
+        inside = (w0 >= 0) & (w1 >= 0) & ((w2 > 0) if add else (w2 >= 0))       # a shared edge counts once
         val = np.where(inside, w0 * A[a] + w1 * A[b] + w2 * A[c], 0.0)
         sub = img[y0:y1 + 1, x0:x1 + 1]
-        np.maximum(sub, val, out=sub)
+        if add:
+            sub += val.astype(np.float32)
+        else:
+            np.maximum(sub, val, out=sub)
     return np.array(Image.fromarray(img).resize((W, H), Image.BOX))
 
 

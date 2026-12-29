@@ -666,18 +666,6 @@ PORT = {
                             '2x': r'ui\hud\incineration_cannon_scope_frame'}},
     },
 
-    # step 7b -- blur outside the lens while zoomed (user 2026-12-29); where Halo 4's vignette covers the world
-    'scope_blur': {
-        'hud': HUD,
-        'name': r'ui\hud\incineration_cannon_scope_blur',
-        'mask': NEW_HUD + r'\scope_masks\incineration_cannon_scope_blur',
-        'donor': NEW_HUD + r'\scope_masks\battle_rifle_scope_mask',
-        'png': SRC + r'scope\scope_vignette.png',
-        'range': (0.15, 0.6),
-        'radius': 12.0,
-        'like': '2x',
-    },
-
     # step 8 -- the pickup icon at the reserved U+E152 (H2 ICON RULE) and the messages (rl_* -> ic2_*)
     'glyph': {
         'box': (160, 62),
