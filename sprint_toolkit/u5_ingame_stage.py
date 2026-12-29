@@ -4722,6 +4722,169 @@ def check_heat3(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo 3: ODST, Tayari Plaza, heato: does an enemy's weapon overheat in ODST (the Brute Captains of
+# the first Phantom drop, every one with the red Plasma Rifle)
+# --------------------------------------------------------------------------------------------
+#: The heat question of 2026-12-28 in the fourth game. Reach, Halo 2 and Halo 3 overheat by the
+#: tags' numbers. ODST ships a rate and a pause scale of 1 on every difficulty. What Halo 3's boot
+#: taught: the cut-down command script does not hold an actor in this engine, Grunts do not last,
+#: and an enemy that moves can be timed all the same. So nothing is held and nothing is emptied here:
+#: Tayari Plaza has no allies at its start, and its first enemies are a Phantom drop right in front
+#: of the player -- two squads with one Brute Captain each (Training01_Squad01, _Squad03) and Grunts.
+#: The Captains draw their weapon from one shared four-entry list (Spike Rifle, red Plasma Rifle,
+#: Carbine, Brute Shot); in the copy all four entries name the red Plasma Rifle, so every Brute
+#: Captain that uses the list carries it. Its row on ai\generic: 9 pulls, bursts of 30 s. Every Brute
+#: character that holds a vitality block cannot die; the god shield. Four kinds of write, all in place.
+#:     red Plasma Rifle   0.15 heat a round, 0.853 lost a second, 0.35 while overheated down to 0.1:
+#:                        off after 1.5 to 1.8 s at exactly 9 pulls, 2.3 to 2.5 s at 8 (Halo 2 and
+#:                        Halo 3 came out at about 8); back after 2.57 s
+HTO_GAME, HTO_LEVEL = 'Halo 3: ODST', 'sc100'
+HTO_SQUAD = 'Training01_Squad01'            # its first cell is a Brute Captain of the first drop
+HTO_WEAPON_LEAF = 'plasma_rifle_red'
+HTO_RATE, HTO_LONG = 9.0, (30.0, 30.0, 4.0, 4.0)
+
+
+def _odst_brute_list(m, ew, base):
+    """(elements of the weapon list of HTO_SQUAD's first cell, the list's address, the cells of the level that
+    use it as (squad, cell block, cell index, character leaves))."""
+    cn = [_leaf(hp._tag_name_by_id(m, m.u32(e + ew.CPAL_ID)) or '') for e in m.follow_all(base, [ew.CPAL], [ew.CPAL_ES], 'all')]
+    mine, users = None, {}
+    for sq in m.follow_all(base, [ew.SQUADS], [ew.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        for off in ew.CELL_BLOCKS:
+            for ci, cell in enumerate(m.follow_all(sq, [off], [ew.CELL_ES], 'all')):
+                els = m.follow_all(cell, [ew.CELL_WEAPS], [ew.CELL_ARR_ES], 'all')
+                if not els:
+                    continue
+                addr = hp._block_base(m, cell + ew.CELL_WEAPS)
+                chars = tuple(cn[_i16(m, e + ew.CELL_IDX)] for e in m.follow_all(cell, [ew.CELL_CHARS], [ew.CELL_ARR_ES], 'all'))
+                users.setdefault(addr, []).append((name, off, ci, chars))
+                if name == HTO_SQUAD and off == ew.CELL_BLOCKS[0] and ci == 0:
+                    mine = (els, addr)
+    if mine is None:
+        raise SystemExit('%s has no first cell with a weapon list' % HTO_SQUAD)
+    return mine[0], mine[1], users[mine[1]]
+
+
+def stage_heato(check=False):
+    import weapon_rate as wr
+    import h3_enemy_weapons as ew
+    import odst_armed_test as OA
+    src, dst, _live = paths('heato', HTO_GAME, HTO_LEVEL)
+    if check:
+        return dst, check_heato(dst)
+    print('## %s %s <- %s' % (HTO_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, HTO_GAME)
+    ew.bind(HTO_GAME, m, hp)
+    F = Fields(m, HTO_GAME)
+    rep = F.rows
+    base = hp._scnr_base(m)
+    wpaths = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '') for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    widx = [_leaf(w) for w in wpaths].index(HTO_WEAPON_LEAF)
+    weapon = wpaths[widx]
+
+    # ---- the row: ai\generic's own, both elements, in place ----
+    L = wr.LAYOUT[HTO_GAME]
+
+    def name_of(ident):
+        return hp._tag_name_by_id(m, ident)
+    users, mine = {}, None
+    for path, tb in m.find_tags('char', '*'):
+        for row in wr.firing_rows(m, HTO_GAME, tb, name_of):
+            w = (row['weapon'] or '').lower()
+            for o in row['rates']:
+                users.setdefault(o, set()).add(_leaf(w))
+            if w == weapon.lower():
+                if path.lower() == H2_GENERIC:
+                    mine = row['rates']
+                elif 'brute' in _leaf(path):
+                    raise SystemExit('%s owns a firing row for %s: not handled' % (path, _leaf(w)))
+    if not mine:
+        raise SystemExit('ai\\generic has no firing row for %s' % weapon)
+    shared = sorted({w for o in mine for w in users[o]} - {HTO_WEAPON_LEAF})
+    was = [(round(_f32(m, o), 3), [round(_f32(m, o + x), 2) for x in L['burst']]) for o in mine]
+    for o in mine:
+        struct.pack_into('<f', m.data, o, HTO_RATE)
+        for x, v in zip(L['burst'], HTO_LONG):
+            struct.pack_into('<f', m.data, o + x, v)
+    rep.append({'tag': 'char generic', 'field': 'firing row for %s: Rate Of Fire; Burst Duration, Burst Separation' % HTO_WEAPON_LEAF,
+                'old': was, 'new': [HTO_RATE, list(HTO_LONG)],
+                'note': 'TEST heato: %d elements, in place%s' % (len(mine), '; the row of %s holds the same block and changes with it' % ', '.join(shared) if shared else '')})
+
+    # ---- the Brute Captains' weapon list: every entry the red Plasma Rifle ----
+    wleaf = [_leaf(w) for w in wpaths]
+    els, addr, cells = _odst_brute_list(m, ew, base)
+    was = [(wleaf[_i16(m, e + ew.CELL_IDX)], _i16(m, e + ew.CELL_IDX + 2)) for e in els]
+    for e in els:
+        struct.pack_into('<h', m.data, e + ew.CELL_IDX, widx)
+    rep.append({'tag': 'scnr weapon list of %s, cell 0' % HTO_SQUAD, 'field': 'entries (weapon, weight)', 'old': was,
+                'new': [(HTO_WEAPON_LEAF, wt) for _w, wt in was],
+                'note': 'TEST heato: one shared list; its users: ' + ', '.join(sorted({'%s (%s)' % (n, '/'.join(c)) for n, _o, _i, c in cells}))})
+
+    # ---- nobody of the Brute family dies; the player's god shield ----
+    vit = F.reg.get('char').find('Legendary Body Vitality', 'Vitality Properties', 0)
+    for path, tb in sorted(m.find_tags('char', '*')):
+        if _leaf(path).startswith('brute') and m.follow_all(tb, vit['block_offsets'], vit['block_sizes'], 'all'):
+            for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+                F.put('char', path, f, 'Vitality Properties', value=1e6, note='aid: a Brute cannot die')
+    aid = []
+    for leaf in OA.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p('objects', 'characters', leaf)):
+            for e in m.follow_all(tb, [OA.HLMT_DAMAGE], [OA.HLMT_DAMAGE_ES], 'all')[:1]:
+                for off, v in OA.GOD:
+                    struct.pack_into('<f', m.data, e + off, v)
+                aid.append('god shield: %s body + shield 1e6, no shield stun' % _leaf(leaf))
+    if not aid:
+        raise SystemExit('no player model')
+    m.save(dst)
+    for r in rep:
+        print('   %-36s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_heato(dst)
+    log({'event': 'staged', 'kind': 'heato', 'game': HTO_GAME, 'level': 'sc100 Tayari Plaza', 'map': dst,
+         'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_heato(dst):
+    import weapon_rate as wr
+    import h3_enemy_weapons as ew
+    import odst_armed_test as OA
+    m = open_quiet(dst, HTO_GAME, readonly=True)
+    ew.bind(HTO_GAME, m, hp)
+    base = hp._scnr_base(m)
+    L = wr.LAYOUT[HTO_GAME]
+
+    def name_of(ident):
+        return hp._tag_name_by_id(m, ident)
+    wpaths = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '') for e in m.follow_all(base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+    wleaf = [_leaf(w) for w in wpaths]
+    weapon = wpaths[wleaf.index(HTO_WEAPON_LEAF)]
+    out = {'difficulty table (rate, pause)': {d: [round(x, 3) for x in wr.difficulty_scales(m, HTO_GAME, d)] for d in wr.DIFFICULTIES}}
+    rows = {(r['weapon'] or '').lower(): r['rates'] for r in wr.firing_rows(m, HTO_GAME, tag(m, 'char', H2_GENERIC), name_of)}
+    h = wr.heat_of(m, HTO_GAME, weapon)
+    out[HTO_WEAPON_LEAF] = {'rows (Rate Of Fire; burst lower / upper, pause lower / upper)':
+                            [[round(_f32(m, o), 3)] + [round(_f32(m, o + x), 2) for x in L['burst']] for o in rows[weapon.lower()]],
+                            'heat': None if h is None else {k: round(v, 3) for k, v in h.items()}}
+    els, _addr, cells = _odst_brute_list(m, ew, base)
+    out['weapon list of %s, cell 0' % HTO_SQUAD] = [(wleaf[_i16(m, e + ew.CELL_IDX)], _i16(m, e + ew.CELL_IDX + 2)) for e in els]
+    out['cells that use the list'] = sorted({'%s (%s)' % (n, '/'.join(c)) for n, _o, _i, c in cells})
+    vit = registry(HTO_GAME).get('char').find('Legendary Body Vitality', 'Vitality Properties', 0)
+    out['brute characters, body vitality'] = {_leaf(p): [_f32(m, e + vit['offset']) for e in m.follow_all(tb, vit['block_offsets'], vit['block_sizes'], 'all')]
+                                              for p, tb in sorted(m.find_tags('char', '*')) if _leaf(p).startswith('brute')}
+    for leaf in OA.PLAYER_MODELS:
+        for _n, tb in m.find_tags('hlmt', _p('objects', 'characters', leaf)):
+            e = m.follow_all(tb, [OA.HLMT_DAMAGE], [OA.HLMT_DAMAGE_ES], 'all')[0]
+            out['player ' + _leaf(leaf)] = [_f32(m, e + off) for off, _v in OA.GOD]
+    for k, v in out.items():
+        print('   read back %-40s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -4749,7 +4912,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'pulls': (stage_pulls, 'Halo: Reach, Lone Wolf, tenth copy: the Focus Rifle under 31, 60, 120 and 1000; a Plasma Rifle at a tag rate of 20 under 0, 10, 13 and 30'),
          'table': (stage_table, 'Halo: Reach, Lone Wolf, eleventh copy: the difficulty table\'s Rate of Fire and Burst Separation scales (two difficulties), and whether an enemy\'s weapon overheats'),
          'heat2': (stage_heat2, 'Halo 2, Gravemind, eighth copy: does an enemy\'s weapon overheat, and does the table\'s Rate of Fire scale multiply a written number (three Brutes that stand)'),
-         'heat3': (stage_heat3, 'Halo 3, Sierra 117: does an enemy\'s weapon overheat (the first enemy group: a Brute and two Grunts held in place)')}
+         'heat3': (stage_heat3, 'Halo 3, Sierra 117: does an enemy\'s weapon overheat (the first enemy group: a Brute and two Grunts held in place)'),
+         'heato': (stage_heato, 'Halo 3: ODST, Tayari Plaza: does an enemy\'s weapon overheat (the Brute Captains of the first Phantom drop, all with the red Plasma Rifle)')}
 
 
 def observe(argv):
