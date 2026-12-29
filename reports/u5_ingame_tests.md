@@ -1189,6 +1189,14 @@ Where the build goes beyond the user's words (each is flagged in its commit):
 - **Reach's Plasma Repeater** heats by an object function a tick the barrel fires. It is taken at its worst, every tick of a burst, so its bursts do not grow; its 12 still goes to 15.
 - **A row that names no weapon** has its number stepped and its burst left alone. A held row without a burst length under a scaled table gets nothing (Halo 2's Flood Shotgun row on Heroic and Legendary).
 
+**After the six-game boots** (the card session, 2026-12-29, commit 8065c7fc; answers 14 to 16 below). The first two points of that list are replaced by what was seen:
+
+- **The difficulty table.** Its Rate of Fire scale counts in Halo 1 only. Outside Halo 1 the step takes the scale as 1: the cap is 15 and a held trigger below 15 is given its real rate and stepped, on every difficulty. In Halo 1 a number is written through the scale: the cap is 15 divided by the scale where the scale is above 1, and a held trigger gets the number that fires what the step asks after the scale (a held Needler, 10 a second, under one x1.2 pick on Legendary: written 8, which fires 12). Outskirts on Legendary, one pick: the Assault Rifle's held rows are written 11 where they kept their 0 and grew their bursts. Halo 3 and ODST ship a scale of 1 and were not played with another; they are taken as their neighbours. The ceiling of 15 pulls was not measured in Halo 1 and is taken to hold there.
+- **Reach's Plasma Repeater** carries the game's mark "never overheats" and neither slowed nor stopped in 30 s, so it has no limit now: five picks take its 12 to 15 and its longest bursts from 1.2 / 1.8 s to 1.44 / 2.16.
+- **The overheat limit stands in all six games**, since enemies overheat everywhere by the tags' numbers. A held automatic counts at the top of its rate ramp from the first round, which is the safe side for Halo 1's rifle.
+
+Not handled, put to the user: a written 9 came out as about 8.3 pulls in Halo 2, Halo 3 and ODST, so a held row that is given a number there may fire about a tenth less than written; Halo 1's enemies reload inside a burst, which the step does not know; and the General Rate of Fire card and the Rate of Fire dial write a scale that nothing reads from Halo 2 on.
+
 ## The difficulty table, and whether enemy weapons overheat (the user's request, 2026-12-28)
 
 The user to the card session, after Volume of Fire was built (passed on by that session): "Let's do a test for the difficulty table and also a test in every game to see if enemy weapons overheat at all."
