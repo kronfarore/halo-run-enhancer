@@ -22,6 +22,7 @@ rem   u5_ingame_test.cmd camo2g     Halo 2, Gravemind                   test B, 
 rem   u5_ingame_test.cmd heat2      Halo 2, Gravemind                   does an enemy's weapon overheat; does the table's rate scale multiply a written number (three Brutes that stand)
 rem   u5_ingame_test.cmd heat3      Halo 3, Sierra 117                  does an enemy's weapon overheat (the first enemy group: a Brute and two Grunts held in place)
 rem   u5_ingame_test.cmd heato      Halo 3: ODST, Tayari Plaza          does an enemy's weapon overheat (the Brute Captains of the first Phantom drop, red Plasma Rifles)
+rem   u5_ingame_test.cmd heat4      Halo 4, Dawn                        does an enemy's weapon overheat (Legendary); the difficulty table's scales (Heroic); one Elite at the observation deck
 rem   u5_ingame_test.cmd camo3b     Halo 3, Cortana                     test A again (shimmer or nothing drawn; the character's own cloak flag beside it)
 rem   u5_ingame_test.cmd walk       Halo: Reach, Lone Wolf              test 6 on the player's side (four rifles, Elites that walk a line)
 rem   u5_ingame_test.cmd walk2      Halo: Reach, Lone Wolf              test 6 again (one lead time under three Deviation Angles, one rifle at 2.0)
@@ -48,7 +49,7 @@ if /i "%MODE%"=="restore" goto restore
 if /i "%MODE%"=="status"  goto status
 call :rel "%MODE%"
 if "%REL%"=="" (
-    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|walk^|walk2^|burst^|burst2^|beam^|pulls^|table^|package^|h4^|h4b^|h2^|h3^|camo3^|camo3b^|camo2^|camo2b^|camo2c^|camo2d^|camo2e^|camo2f^|camo2g^|heat2^|heat3^|heato^|restore [kind]^|status
+    echo usage: %~nx0 reach^|rof^|arena^|lead^|wolf^|walk^|walk2^|burst^|burst2^|beam^|pulls^|table^|package^|h4^|h4b^|h2^|h3^|camo3^|camo3b^|camo2^|camo2b^|camo2c^|camo2d^|camo2e^|camo2f^|camo2g^|heat2^|heat3^|heato^|heat4^|restore [kind]^|status
     exit /b 1
 )
 
@@ -90,6 +91,7 @@ for %%M in (
     "halo3\maps\110_hc.map"
     "halo3\maps\010_jungle.map"
     "halo3odst\maps\sc100.map"
+    "halo4\maps\m10_crash.map"
     "halo2\h2_maps_win64_dx11\07a_highcharity.map"
 ) do call :one "%%~M"
 if "%FAILED%"=="0" (echo Done: restore.) else (echo %FAILED% map^(s^) could not be written - is that level running? Quit to the menu and run restore again.)
@@ -122,6 +124,7 @@ for %%M in (
     "halo3\maps\110_hc.map"
     "halo3\maps\010_jungle.map"
     "halo3odst\maps\sc100.map"
+    "halo4\maps\m10_crash.map"
     "halo2\h2_maps_win64_dx11\07a_highcharity.map"
 ) do (
     if exist "%ST%\installed\%%~M.txt" (
@@ -164,6 +167,7 @@ if /i "%~1"=="camo2g"  set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 if /i "%~1"=="heat2"   set "REL=halo2\h2_maps_win64_dx11\07a_highcharity.map"
 if /i "%~1"=="heat3"   set "REL=halo3\maps\010_jungle.map"
 if /i "%~1"=="heato"   set "REL=halo3odst\maps\sc100.map"
+if /i "%~1"=="heat4"   set "REL=halo4\maps\m10_crash.map"
 exit /b 0
 
 :locked

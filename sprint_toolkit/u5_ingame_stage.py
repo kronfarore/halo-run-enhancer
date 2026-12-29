@@ -4030,15 +4030,16 @@ TB_DAMAGE = ((R_PR_DAMAGE, PL_PR_DAMAGE), (R_FOCUS_BEAM, TB_HARMLESS), (R_NR_IMP
              (R_REP_DAMAGE, TB_HARMLESS))
 
 
-def _table_scales(m):
+def _table_scales(m, game=None):
     """The four Rate of Fire and the four Burst Separation scales of the globals' Difficulty block,
     as (element offset, rate offsets, pause offsets); the offsets are weapon_rate's (checked there
     against the plugins) and are compared with the plugin's names here once more."""
     import weapon_rate as wr
-    L = wr.LAYOUT[R_GAME]['difficulty']
+    game = game or R_GAME
+    L = wr.LAYOUT[game]['difficulty']
     mt = m.find_tags('matg', 'globals' + B + 'globals')
     el = m.follow_all(mt[0][1], [L[0]], [L[1]], 'all')[0]
-    plug = registry(R_GAME).get('matg')
+    plug = registry(game).get('matg')
     for name, off in (('Easy Rate of Fire', wr.DIFF_RATE), ('Impossible Rate of Fire', wr.DIFF_RATE + 12),
                       ('Easy Burst Separation', wr.DIFF_PAUSE), ('Impossible Burst Separation', wr.DIFF_PAUSE + 12)):
         f = plug.find(name, 'Difficulty', 0)
@@ -4885,6 +4886,256 @@ def check_heato(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo 4, Dawn: does an enemy's weapon overheat, and what the difficulty table's scales do
+# --------------------------------------------------------------------------------------------
+#: What the map data says before the boot (2026-12-29):
+#:   * Dawn has no ally. Its own start point "observatory" (ins_observatory, the fifth branch of
+#:     f_insertion_index_load) puts the players at the observation deck's entrance, inside the
+#:     volume tv_enter_obs, which starts the level's first enemies: one Elite at the middle console
+#:     20 wu ahead (sq_obs_start_elite_01: storm_elite, Storm Rifle, no grenades on its spawn point)
+#:     and eleven Grunts in four squads. The script switches enemy grenades off for this fight
+#:     ((ai_grenades false) in f_observatory_main_02) and waits for the whole group to die before
+#:     anything else happens.
+#:   * A spawn point's Difficulty Flags say on which difficulties it exists (Requiem ships the pairs
+#:     3 / 12, 7 / 8 and 1 / 6 on its field squads; 0 = on all). 1 = Easy only.
+#:   * A firing row of Reach and Halo 4 holds 1, 2 or 4 pattern elements. The four of ai\generic's
+#:     rows rise from the first to the last (the Storm Rifle: 4.25 / 12 / 12 / 12 pulls, bursts
+#:     0.6-0.9 / 0.75-1.2 / 0.75-1.2 / 1.2-1.8 s): one a difficulty, by the look of it. The boot
+#:     says whether that is so: each element here holds a pattern that cannot be mistaken for
+#:     another.
+#:   * The Storm Rifle: 10 rounds a second held, 0.09 heat a round, 0.55 lost a second; over 1.0
+#:     it is overheated and loses 0.3 a second down to 0.1. Held from cold that is 27 rounds, 2.6 s,
+#:     then 3.0 s off; after that 25 rounds, 2.4 s, each time.
+HT4_GAME, HT4_LEVEL = 'Halo 4', 'm10_crash'
+HT4_ELITE_SQUAD = 'sq_obs_start_elite_01'
+HT4_GRUNT_SQUADS = ('sq_obs_start_grunt_01', 'sq_obs_start_grunt_02', 'sq_obs_start_grunt_03_left',
+                    'sq_obs_start_grunt_04_left')
+HT4_EASY_ONLY = 0x1
+HT4_WEAPON_LEAF = 'storm_assault_carbine'
+HT4_CHAR = _p('objects', 'characters', 'storm_elite', 'ai', 'storm_elite')
+HT4_JMAD = _p('objects', 'characters', 'storm_elite_ai', 'storm_elite_ai')
+HT4_MOVE = 0.01                             # the Elite's run: 3.72 wu a second -> 0.04
+#: one pattern element a difficulty (Easy, Normal, Heroic, Legendary): Rate Of Fire, then Burst Duration
+#: lower / upper and Burst Separation lower / upper
+HT4_ELEMENTS = ((1.0, (5.0, 5.0, 4.0, 4.0)),        # Easy and Normal: a marker, 5 single shots a burst
+                (1.0, (5.0, 5.0, 4.0, 4.0)),
+                (2.0, (6.0, 6.0, 4.0, 4.0)),        # Heroic: a counted number, 12 shots a burst
+                (0.0, (30.0, 30.0, 4.0, 4.0)))      # Legendary: the held trigger, until it overheats
+HT4_TABLE = {2: (0.5, 0.25)}                # difficulty index -> (Rate of Fire scale, Burst Separation scale)
+#: the branches of the start dispatcher that a normal start may take, and where both lead now
+HT4_FROM = (('def_insertion_index_cinematic', 'ins_cine'), ('def_insertion_index_cryo', 'ins_cryo'))
+HT4_TO = ('def_insertion_index_observatory', 'ins_observatory')
+HT4_ELITE_FIELDS = (('Vitality Properties', 'Normal Body Vitality', 1e6), ('Vitality Properties', 'Legendary Body Vitality', 1e6),
+                    ('Vitality Properties', 'Normal Shield Vitality', 1e6), ('Vitality Properties', 'Legendary Shield Vitality', 1e6),
+                    ('Evasion Properties', 'Evasion Chance', 0.0), ('Charge Properties', 'Melee Chance', 0.0),
+                    ('Grenades Properties', 'Grenade Chance', 0.0))
+
+
+def _h4_start_links(m):
+    """(tree, the call group of HT4_TO in its own branch, {index name: (the `set` before the call, the
+    call that follows it now)}) for the three branches of Dawn's f_insertion_index_load."""
+    import h4_scripts as hs
+    import hud_titles as ht
+    tr = hs._scenario_tree(m, hp._block_base, HT4_LEVEL)
+    if tr is None:
+        raise SystemExit('no compiled scenario script')
+    parent, pred = hs._index(tr)
+    T = ht.TERMINATOR
+
+    def verb(g):
+        n = tr.at(tr.at(g)['child'])
+        return n['string'] if n else None
+    # a branch is  (if (= s_insertion <index>) (begin (set b_started ...) (ins_xxx)))  : its `set` is
+    # the block's first statement, the insertion call the second and last
+    out = {}
+    for i in range(tr.n):
+        r = tr.at(i)
+        if r['vtype'] == ht.T_FUNCNAME or r['next'] == T or verb(i) != 'set_silently':
+            continue
+        if hs._stmt_pred(tr, i, pred) is not None:
+            continue                                 # not the first statement of its block
+        cond = hs._cond_strings(tr, i, parent, pred)
+        for name in [n for n, _v in HT4_FROM] + [HT4_TO[0]]:
+            if name in cond:
+                nxt = r['next'] & 0xFFFF
+                if name in out:
+                    raise SystemExit('two branches test %s' % name)
+                out[name] = (i, nxt, verb(nxt), tr.at(nxt)['next'] == T)
+    missing = [n for n in [n for n, _v in HT4_FROM] + [HT4_TO[0]] if n not in out]
+    if missing:
+        raise SystemExit('start dispatcher: no branch for %s' % ', '.join(missing))
+    return tr, out
+
+
+def stage_heat4(check=False):
+    import weapon_rate as wr
+    import h4_armed_test as H4
+    import halo3_reload as hr
+    src, dst, _live = paths('heat4', HT4_GAME, HT4_LEVEL)
+    if check:
+        return dst, check_heat4(dst)
+    print('## %s %s <- %s' % (HT4_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    m = open_quiet(dst, HT4_GAME)
+    F = Fields(m, HT4_GAME)
+    rep = F.rows
+    base = hp._scnr_base(m)
+    L = wr.LAYOUT[HT4_GAME]
+
+    def name_of(ident):
+        return hp._tag_name_by_id(m, ident)
+
+    # ---- the row: ai\generic's own for the Storm Rifle, one pattern a difficulty, in place ----
+    users, mine = {}, []
+    for path, tb in m.find_tags('char', '*'):
+        for row in wr.firing_rows(m, HT4_GAME, tb, name_of):
+            w = _leaf(row['weapon'] or '')
+            for o in row['rates']:
+                users.setdefault(o, set()).add('%s/%s' % (_leaf(path), w))
+            if w == HT4_WEAPON_LEAF and path.lower() == H2_GENERIC:
+                mine.append(row)
+            elif w == HT4_WEAPON_LEAF and path.lower() == HT4_CHAR:
+                raise SystemExit('%s owns a firing row for %s: not handled' % (path, w))
+    if len(mine) != 1 or mine[0]['set'] != 0 or len(mine[0]['rates']) != len(HT4_ELEMENTS):
+        raise SystemExit('ai\\generic: expected one ordinary row of %d elements for %s, found %s'
+                         % (len(HT4_ELEMENTS), HT4_WEAPON_LEAF, [(r['set'], len(r['rates'])) for r in mine]))
+    els = mine[0]['rates']
+    shared = sorted({u for o in els for u in users[o]} - {'generic/' + HT4_WEAPON_LEAF})
+    if any(not u.endswith('/' + HT4_WEAPON_LEAF) for u in shared):
+        raise SystemExit('the row\'s pattern block is shared with another weapon: %s' % ', '.join(shared))
+    was = [[round(_f32(m, o), 3)] + [round(_f32(m, o + x), 2) for x in L['burst']] for o in els]
+    for o, (rate, burst) in zip(els, HT4_ELEMENTS):
+        struct.pack_into('<f', m.data, o, rate)
+        for x, v in zip(L['burst'], burst):
+            struct.pack_into('<f', m.data, o + x, v)
+    rep.append({'tag': 'char generic', 'field': 'firing row for %s: per element Rate Of Fire; Burst Duration, Burst Separation' % HT4_WEAPON_LEAF,
+                'old': was, 'new': [[r] + list(b) for r, b in HT4_ELEMENTS],
+                'note': 'TEST heat4: four elements, in place; nothing else in the element is touched'
+                        + ('; the same block is the row of %s' % ', '.join(shared) if shared else '')})
+
+    # ---- the difficulty table: Heroic's two scales ----
+    el, r_off, p_off, diffs = _table_scales(m, HT4_GAME)
+    for d, (rate, pause) in sorted(HT4_TABLE.items()):
+        for what, off, v in (('Rate of Fire', r_off, rate), ('Burst Separation', p_off, pause)):
+            old = _f32(m, el + off + 4 * d)
+            struct.pack_into('<f', m.data, el + off + 4 * d, v)
+            rep.append({'tag': 'matg globals', 'field': 'Difficulty: %s %s' % (diffs[d], what), 'old': round(old, 3), 'new': v,
+                        'note': 'TEST heat4: the table'})
+
+    # ---- the Elite: cannot die, keeps its shield, does not dodge, strike or throw ----
+    for blk, field, v in HT4_ELITE_FIELDS:
+        F.put('char', HT4_CHAR, field, blk, value=v, note='aid: the Elite stands and shoots')
+    before = hr.move_speeds(m, HT4_JMAD, HT4_GAME)
+    got = hr.scale_move_speed(m, HT4_JMAD, HT4_MOVE, HT4_GAME)
+    if not got.get('ok') or got.get('skip') or got.get('outside'):
+        raise SystemExit('root motion of %s: %s' % (_leaf(HT4_JMAD), got))
+    after = hr.move_speeds(m, HT4_JMAD, HT4_GAME)
+    rep.append({'tag': 'jmad ' + _leaf(HT4_JMAD), 'field': 'root motion of the %d move animations, x%s (run, wu a second)' % (got['animations'], HT4_MOVE),
+                'old': [round(s, 3) for _n, s in before], 'new': [round(s, 4) for _n, s in after],
+                'note': 'aid: the Elite stays where it stands; %d resource page recompressed in its slot' % got['pages']})
+
+    # ---- the Grunts of the first group exist on Easy only ----
+    cn = [_leaf(hp._tag_name_by_id(m, m.u32(e + H4.PAL_ID)) or '') for e in m.follow_all(base, [H4.CPAL], [H4.PAL_ES], 'all')]
+    wn = [_leaf(hp._tag_name_by_id(m, m.u32(e + H4.PAL_ID)) or '') for e in m.follow_all(base, [H4.WPAL], [H4.PAL_ES], 'all')]
+    found = set()
+    for sq in m.follow_all(base, [H4.SQUADS], [H4.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        sps = m.follow_all(sq, [H4.SP], [H4.SP_ES], 'all')
+        if name == HT4_ELITE_SQUAD:
+            found.add(name)
+            who = [(cn[_i16(m, sp + H4.SP_CHAR)], wn[_i16(m, sp + H4.SP_WEAP)], struct.unpack_from('<H', m.data, sp)[0]) for sp in sps]
+            if who != [('storm_elite', HT4_WEAPON_LEAF, 0)]:
+                raise SystemExit('%s is not one Elite with a Storm Rifle on every difficulty: %s' % (name, who))
+        if name in HT4_GRUNT_SQUADS:
+            found.add(name)
+            for k, sp in enumerate(sps):
+                c, fl = cn[_i16(m, sp + H4.SP_CHAR)], struct.unpack_from('<H', m.data, sp)[0]
+                if 'grunt' not in c or fl != 0:
+                    raise SystemExit('%s spawn point %d: %s, difficulty flags %#x' % (name, k, c, fl))
+                struct.pack_into('<H', m.data, sp, HT4_EASY_ONLY)
+            rep.append({'tag': 'scnr squad ' + name, 'field': 'Difficulty Flags of its %d spawn points' % len(sps), 'old': 0, 'new': HT4_EASY_ONLY,
+                        'note': 'aid: these Grunts exist on Easy only'})
+    lost = [n for n in (HT4_ELITE_SQUAD,) + HT4_GRUNT_SQUADS if n not in found]
+    if lost:
+        raise SystemExit('squads not found: %s' % ', '.join(lost))
+
+    # ---- a normal start runs the level's own observatory start ----
+    tr, links = _h4_start_links(m)
+    to_set, to_call, to_verb, to_last = links[HT4_TO[0]]
+    if to_verb != HT4_TO[1] or not to_last:
+        raise SystemExit('the %s branch does not end in (%s): %s' % (HT4_TO[0], HT4_TO[1], links[HT4_TO[0]]))
+    datum = (tr.at(to_call)['salt'] << 16) | to_call
+    for name, verb in HT4_FROM:
+        s, call, v, last = links[name]
+        if v != verb or not last:
+            raise SystemExit('the %s branch does not end in (%s): %s' % (name, verb, links[name]))
+        tr.set_next(s, datum)
+        rep.append({'tag': 'hsdt m10_crash_scenario', 'field': 'f_insertion_index_load, branch %s: the call after (set b_started ..)' % name,
+                    'old': '(%s)' % verb, 'new': '(%s)' % HT4_TO[1], 'note': 'aid: one relink, nothing added or removed'})
+
+    # ---- the player's god shield ----
+    aid = []
+    for _n, tb in m.find_tags('hlmt', H4.PLAYER_MODEL):
+        for e in m.follow_all(tb, [H4.HLMT_DAMAGE], [H4.HLMT_DAMAGE_ES], 'all')[:1]:
+            for off, v in H4.GOD:
+                struct.pack_into('<f', m.data, e + off, v)
+            aid.append('god shield: %s body + shield 1e6, no shield stun' % _leaf(H4.PLAYER_MODEL))
+    if not aid:
+        raise SystemExit('no player model')
+    m.save(dst)
+    for r in rep:
+        print('   %-30s %-60s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_heat4(dst)
+    log({'event': 'staged', 'kind': 'heat4', 'game': HT4_GAME, 'level': 'm10_crash Dawn', 'map': dst,
+         'baseline': src, 'writes': rep, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_heat4(dst):
+    import weapon_rate as wr
+    import h4_armed_test as H4
+    import halo3_reload as hr
+    m = open_quiet(dst, HT4_GAME, readonly=True)
+    base = hp._scnr_base(m)
+    L = wr.LAYOUT[HT4_GAME]
+    F = Fields(m, HT4_GAME)
+
+    def name_of(ident):
+        return hp._tag_name_by_id(m, ident)
+    out = {'difficulty table (rate, pause)': {d: [round(x, 3) for x in wr.difficulty_scales(m, HT4_GAME, d)] for d in wr.DIFFICULTIES}}
+    weapon = by_leaf(m, 'weap', HT4_WEAPON_LEAF)
+    rows = [r for r in wr.firing_rows(m, HT4_GAME, tag(m, 'char', H2_GENERIC), name_of) if _leaf(r['weapon'] or '') == HT4_WEAPON_LEAF]
+    h = wr.heat_of(m, HT4_GAME, weapon)
+    out[HT4_WEAPON_LEAF] = {'row elements (Rate Of Fire; burst lower / upper, pause lower / upper)':
+                            [[round(_f32(m, o), 3)] + [round(_f32(m, o + x), 2) for x in L['burst']] for r in rows for o in r['rates']],
+                            'heat': None if h is None else {k: round(v, 3) for k, v in h.items()},
+                            'overheated: loss a second, back at': [round(F.get('weap', weapon, f)[0], 3) for f in ('Overheated Heat Loss Per Second', 'Heat Recovery Threshold')],
+                            'held rate': wr.held_rate(wr.own_rate(m, HT4_GAME, weapon)[0])}
+    out['the Elite'] = {f: [round(x, 3) for x in F.get('char', HT4_CHAR, f, blk)] for blk, f, _v in HT4_ELITE_FIELDS}
+    out['run of %s, wu a second' % _leaf(HT4_JMAD)] = [round(s, 4) for _n, s in hr.move_speeds(m, HT4_JMAD, HT4_GAME)]
+    cn = [_leaf(hp._tag_name_by_id(m, m.u32(e + H4.PAL_ID)) or '') for e in m.follow_all(base, [H4.CPAL], [H4.PAL_ES], 'all')]
+    wn = [_leaf(hp._tag_name_by_id(m, m.u32(e + H4.PAL_ID)) or '') for e in m.follow_all(base, [H4.WPAL], [H4.PAL_ES], 'all')]
+    sq_out = {}
+    for sq in m.follow_all(base, [H4.SQUADS], [H4.SQ_ES], 'all'):
+        name = bytes(m.data[sq:sq + 32]).split(b'\0')[0].decode('latin-1')
+        if name == HT4_ELITE_SQUAD or name in HT4_GRUNT_SQUADS:
+            sq_out[name] = [(cn[_i16(m, sp + H4.SP_CHAR)], wn[_i16(m, sp + H4.SP_WEAP)], struct.unpack_from('<H', m.data, sp)[0])
+                            for sp in m.follow_all(sq, [H4.SP], [H4.SP_ES], 'all')]
+    out['squads (character, weapon, difficulty flags)'] = sq_out
+    _tr, links = _h4_start_links(m)
+    out['start dispatcher: branch -> the call it runs'] = {k: v[2] for k, v in links.items()}
+    for _n, tb in m.find_tags('hlmt', H4.PLAYER_MODEL):
+        e = m.follow_all(tb, [H4.HLMT_DAMAGE], [H4.HLMT_DAMAGE_ES], 'all')[0]
+        out['player ' + _leaf(H4.PLAYER_MODEL)] = [_f32(m, e + off) for off, _v in H4.GOD]
+    for k, v in out.items():
+        print('   read back %-46s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -4913,7 +5164,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'table': (stage_table, 'Halo: Reach, Lone Wolf, eleventh copy: the difficulty table\'s Rate of Fire and Burst Separation scales (two difficulties), and whether an enemy\'s weapon overheats'),
          'heat2': (stage_heat2, 'Halo 2, Gravemind, eighth copy: does an enemy\'s weapon overheat, and does the table\'s Rate of Fire scale multiply a written number (three Brutes that stand)'),
          'heat3': (stage_heat3, 'Halo 3, Sierra 117: does an enemy\'s weapon overheat (the first enemy group: a Brute and two Grunts held in place)'),
-         'heato': (stage_heato, 'Halo 3: ODST, Tayari Plaza: does an enemy\'s weapon overheat (the Brute Captains of the first Phantom drop, all with the red Plasma Rifle)')}
+         'heato': (stage_heato, 'Halo 3: ODST, Tayari Plaza: does an enemy\'s weapon overheat (the Brute Captains of the first Phantom drop, all with the red Plasma Rifle)'),
+         'heat4': (stage_heat4, 'Halo 4, Dawn: does an enemy\'s weapon overheat (Legendary); the difficulty table\'s scales (Heroic)')}
 
 
 def observe(argv):
