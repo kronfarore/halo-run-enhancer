@@ -18030,7 +18030,9 @@
 			},
 			"General Rate of Fire": {
 				"color": "aggressive",
-				"desc": "Global enemy rate of fire scale",
+				"desc": "Global enemy rate of fire scale. Halo 1 only: the later games do not read it.",
+				"debug_desc": "The difficulty table's Rate Of Fire scale for the difficulty being played. Halo 1 multiplies every WRITTEN enemy Rate Of Fire by it (seen in game, 2026-12-29: a written 1 fired 1.5 a second on Legendary; the game ships 0.8 / 1 / 1.2 / 1.5). A held trigger -- a firing row at 0 -- fires the weapon's own rate and is not reached, and no trigger is pulled more than 15 times a second. Halo 2, Reach and Halo 4 were played with the scale changed and ignore it; Halo 3 and ODST ship 1 on every difficulty and were not played with another value. So the card is a Halo 1 card (the user, 2026-12-29), and the Rate of Fire dial left the Options with it.",
+				"game": "Halo 1",
 				"tag": "matg globals\\globals",
 				"targets": [
 					{ "step": "*1.1", "field": "Rate Of Fire", "floor_share": 0.1, "block": "Difficulty", "difficulty": true, "min": "0", "harder_when": "increased" }
