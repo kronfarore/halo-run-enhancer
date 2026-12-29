@@ -342,6 +342,7 @@
   "radius": 104
  },
  "effect": {
+  "events[0].duration bounds": 203,
   "particle systems[0].coordinate system": 529,
   "particle systems[0].flags": 295,
   "particle systems[1].camera mode": 607,
@@ -1302,6 +1303,9 @@
   "bitmap widgets[0].fullscreen offset": 224,
   "bitmap widgets[0].fullscreen registration point": 236,
   "bitmap widgets[6].[n] unit flags": 892
+ },
+ "new_hud_definition@ui\\hud\\lightrifle": {
+  "bitmap widgets[0].fullscreen offset": 224
  },
  "new_hud_definition@ui\\hud\\needle_rifle": {
   "bitmap widgets[4].fullscreen offset": 704,

@@ -2796,7 +2796,17 @@ object flags, the fields Halo 2 does not have, the timers); (c) every script a r
 refs 0 problems, sounds all OWN, headroom 3.23 dB; glyph U+E152 captured, validate_halo_json GLYPHS 0 problems; 5b
 reports/h2_incineration_cannon_5b.txt (hand-corrected); fire rule k 1; catalog 20 rows + reload x1.293 (90 frames as built); AI entry
 (Halo 4's m020 over the Rocket Launcher's); port_backup F:\HaloPortBackups\2026-12-29_incineration-cannon-h2-final; both test
-levels restored. Left for its own session (the user's wish): the Forerunner weapons' scope masks, all of them.
+levels restored. Left for its own session (the user's wish): the Forerunner weapons' scope masks, all of them (done, next section).
+
+**Second re-check (user, 2026-12-29: 'Check one more time if every "ported" step is done, especially 4b. Check if any tools used and
+needed are left uncommitted'):** both writing steps re-run after the scope work: 0 FAILED, none of 5,949 watched kit files changed. 4b
+serially again, all FOUR damage tags: the bomblet's touch impact had no audit of its own (now `field_audit_bomblet_impact`; equal to the
+shell's in all 253 fields, as Halo 4 shares one tag). Two recorded REASONS were wrong or empty and are corrected, no value changed: Halo 2
+does have a `liquid` material (its hand grenades pass through water; its rocket, fuel rod and Brute Shot grenade have no such row, and
+neither has this port: over water a bomblet should bounce, not seen in game); the unnamed damage flag, bit 28, is Halo 4's 'causes
+incineration dissolve'. **For a port cloned from the fuel rod or the Brute Shot: read Halo 4's / Reach's `liquid` row and decide it**
+(the Grenade Launcher's two grenades have none either and its config does not say so). Left uncommitted until now: two measuring scripts
+the records lean on, saved and tested against the recorded numbers (h2_fp_glow_view.py, h4_effect_emitters.py), and one cached offset.
 
 ## The Forerunner scopes redone: what they taught (2026-12-29; LightRifle, Binary Rifle, Incineration Cannon)
 

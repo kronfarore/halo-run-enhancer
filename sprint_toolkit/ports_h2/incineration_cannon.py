@@ -42,7 +42,7 @@ IC_JMS = H2EK + r'\data' + '\\' + IC + r'\render\incineration_cannon.jms'   # th
 NORMAL = '00200000%s000000000000000000%s00'                    # a widget_simple_flash colour function (C4's)
 H4RL = r'objects\weapons\support_high\storm_rocket_launcher'  # the yardstick's Halo 4 twin
 # Forerunner hardlight orange (the Binary Rifle's / Halo 1's approved value); Halo 4's own light colour (fx\parts\muzzle_flash_1p,
-# projectile .cheap_light `color` function BGRA 00 12 ff ff)
+# projectile .cheap_light `color` function BGRA 00 12 ff ff; h4_effect_emitters.py --light)
 ORANGE = (1.0, 0.45, 0.2)
 H4_LIGHT = (1.0, 0.071, 0.0)
 SFP = (r'objects\characters\storm_fp\weapons\support_high\fp_forerunner_incineration_launcher'
@@ -188,7 +188,7 @@ PORT = {
         # `illumination`: at rest x (1, 0.46, 0.22) = 255 / 84 / 20, on a shot x1. BGR 38 75 ff. BOOT 1 (user: 'I can't see
         # the red'): it was Halo 4's literal RED (1, 0.21, 0.05) = 255 / 53 / 13, darker than any glow approved so far
         # (Binary Rifle 255 / 113 / 51, Scattershot 255 / 115 / 25), on 1.3 % of the gun's FP pixels (the Binary Rifle's
-        # 4.6 %); Halo 4 draws it x15 with bloom. The illumination now falls over the RELOAD (step 4), so the gun stays
+        # 4.6 %; h2_fp_glow_view.py); Halo 4 draws it x15 with bloom. The illumination now falls over the RELOAD (step 4), so the gun stays
         # bright after the shot and fades to red: Halo 1's 'perfect' reload glow
         'function_edits': [(IC + r'\shaders\incineration_cannon_glow.shader',
                             '01200000ffffff000000000000000000ffffff000000803f0000803f',
@@ -211,7 +211,7 @@ PORT = {
         # kicks 7 cm in one frame), and Halo 4's energy waves (0.1 - 0.4 s) on top: the ROCKET LAUNCHER's own FP fire puff
         # (it grows and fades, 248 / 207 / 124 -> 237 / 81 / 14) and a soft flare for three ticks.
         # THE RELOAD (user: 'a sucking in energy effect at the muzzle'): Halo 4's fr_incin_reload `energy_suck_1p`, 2 s
-        # while reloading: wisps 0.02 - 0.04 wu before the bore moving in at 0.1 wu/s, 8 + 7 a second, a glow 0.05 - 0.07.
+        # while reloading (h4_effect_emitters.py --event): wisps 0.02 - 0.04 wu before the bore moving in at 0.1 wu/s, 8 + 7 a second, a glow 0.05 - 0.07.
         # Halo 2 has the shape: `implode` (the Plasma Pistol's charge; sizes, radius and speed from the Hunter's
         # particle_cannon_charge). Sprites GREY or white only (the pistol's tracer is cyan, plasma_flint blue)
         'byte_edits': [(FX + r'\incineration_cannon_fire.effect',
@@ -743,6 +743,8 @@ PORT = {
             'attachments 1 / 0 (list 3)': "the RL's one muzzle light, recoloured",
             'pickup magazine rounds 0 (Halo 4) / 2 (the RL)': "the RL's 2 kept (the Railgun's)",
             'barrel first person offset 0 (list 3)': "the muzzle, measured on the port's own FP pose (h2_fp_marker_pose)",
+            'barrel 1 (in no list: the audit pairs barrel 0)': "read by hand: barrel 0's values but for the donor's first person offset and "
+                "`fires locked projectiles`; the port tracks nothing, so it never fires (the Railgun's is the same)",
             'damage reporting type (list 3)': "Halo 2 has no such type: the clones' kept",
             "shell bounding radius 0.5 'by name' (list 2)": "the clone's kept: it sizes the culling of the fuel rod's small ball",
             "shell collision radius 0.1 (list 2 suggests 0.5)": "Halo 4's own 0.1 written, not the ratio of two unlike rockets",
@@ -753,7 +755,10 @@ PORT = {
             "shell flags' 0 (list 5)": "the fuel rod's robotron steering off, written",
             "shell water damage range 5..10 (list 3)": "the clone's 0..10 kept: only the near end differs, and only under water",
             'shell material responses, ai velocity scales, leading times (list 3)': "the fuel rod's one element (detonate on everything) = "
-                "Halo 4's default; its fizzle / overpenetrate rows name materials Halo 2 has not; the ai scales have no field",
+                "Halo 4's default. Halo 4's other live rows (`material response`: soft_organic_plant and liquid overpenetrate, "
+                "energy_shield_invulnerable bounce) are not carried: Halo 2 has no plant and no invulnerable material of that name, and it "
+                "DOES have liquid, but its own rocket and fuel rod burst on water (one element, as here; B5's choice too); the ai scales "
+                "have no field",
             'shell attachments / sweetener / shadow mode (list 3)': "the fuel rod clone's",
             # (the close-out re-check, 2026-12-29: the rows no decision had named yet)
             'shell object flags 131072 (list 3)': "not carried: 'effects created by this object do not spawn objects in multiplayer', no campaign meaning",
@@ -762,7 +767,8 @@ PORT = {
             'shell timer 0 / air gravity 0 (list 3)': "equal to Halo 4's: the clone's timer 0, gravity 0 written (the fuel rod's 0.025)",
             'burst radius / core 0.75 / damage / acceleration 3 (list 2 / 4)': "Original = Halo 4's (written); Balanced = the 4a rows",
             'burst AI stun radius 6 / shake radius 6.4 (list 2)': "the ratio's, written",
-            'burst flags / lower bound (list 3)': "the rocket explosion's flags (explosion_large, the 4a group); lower bound 40 written",
+            'burst flags / lower bound (list 3)': "the rocket explosion's flags (explosion_large, the 4a group); lower bound 40 written. "
+                "Halo 4's extra bit 28, on all three of its damage tags, = 'causes incineration dissolve' (the killed dissolve): Halo 2 has none",
         },
     },
     'field_audit_impact': {
@@ -772,7 +778,17 @@ PORT = {
         'target': {'damage_effect': (DM + r'\ic_shell_impact.damage_effect', RL + r'\damage_effects\rocket_launcher_impact.damage_effect')},
         'decisions': {
             'damage 200 (list 4)': "Halo 4's, written; Balanced 150 (4a)",
-            'flags (list 3)': "the rocket impact's Halo 2 flags kept (the bits differ)",
+            'flags (list 3)': "the rocket impact's Halo 2 flags kept; Halo 4's extra bit 28 = 'causes incineration dissolve': Halo 2 has none",
+        },
+    },
+    # Halo 4's bomblet and shell share ONE impact tag; the port's two are equal in all 253 fields (2026-12-29)
+    'field_audit_bomblet_impact': {
+        'source_kit': 'H4EK',
+        'source': {'damage_effect': (SW + r'\projectiles\damage_effects\storm_forerunner_incineration_launcher_impact.damage_effect',
+                                     H4RL + r'\projectiles\damage_effects\storm_rocket_launcher_rocket_impact.damage_effect')},
+        'target': {'damage_effect': (DM + r'\ic_bomblet_impact.damage_effect', RL + r'\damage_effects\rocket_launcher_impact.damage_effect')},
+        'decisions': {
+            'damage 200 / flags (lists 4, 3)': "as `field_audit_impact`",
         },
     },
     'field_audit_bomblet': {
@@ -793,9 +809,13 @@ PORT = {
             'minimum velocity 3 (list 3)': "0.5: a steep throw drops under 3 at the top of its arc and would burst there",
             'air gravity 5 / maximum range 7 (list 3)': 'written',
             'material responses (list 3)': "bounce off the world, never off units, friction 0.1 / 0.1 (--bounce)",
+            'material responses: plant and liquid overpenetrate, invulnerable shield bounce at friction 1 (list 3)': "not carried. Halo 2 HAS "
+                "liquid (its hand grenades pass through liquid_thin / _thick), but its own bouncing launcher grenade, the Brute Shot's, has "
+                "one element and no liquid row, as here: over water a bomblet should bounce where Halo 4's sinks (from the tags, NOT seen "
+                "in game)",
             'burst radius / core / damage / acceleration (list 2)': "Original = Halo 4's (written); Balanced = the 4a rows",
             'burst AI stun radius 2.5 / shake radius 6.4 (list 2)': "the ratio's, written",
-            'burst flags / lower bound (list 3)': "as the shell's: explosion_large; lower bound 30 written",
+            'burst flags / lower bound (list 3)': "as the shell's: explosion_large, no dissolve bit; lower bound 30 written",
             # (the close-out re-check, 2026-12-29: the rows no decision had named yet)
             'object flags 32769 (list 3)': "not carried: 'does not cast shadow' (the clone is a glowing ball, the lightmap shadow mode default) and 'always on ceiling'",
             'acceleration scales, change colors, functions, guided at rest / error radius, max lead time, ai velocity scales (list 3)':

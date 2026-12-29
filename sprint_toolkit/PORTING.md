@@ -4814,7 +4814,8 @@ explosion clones (explosion_large). Halo 4's model, FP animations (both species)
 * **The FP:** 3 units down after boot 1; the seams of fire / ready / throw eased into idle; shot marker at the muzzle face. THE ARBITER:
   both hands sat inside the gun on boot 3 although the vertex count was below the Chief's; by surface (h2_fp_hand_fit.py) left 7.4 %,
   right 19.1 %. Both wrists 0.6 cm off the gun (`retarget.hand_offset`), eight digits turned (`finger_turn`): 0.8 % / 2.9 %.
-* **The scope:** Halo 4's polyart rasterized and fitted by h4_scope_bands.py (x1.02 / y1.025 / 105 px up, alpha x2.1), good on boot 1.
+* **The scope:** Halo 4's polyart rasterized and fitted by h4_scope_bands.py (x1.02 / y1.025 / 105 px up, alpha x2.1), good on boot 1;
+  REDONE 2026-12-29 from Halo 4's whole scope screen (H2_PORT_PLAN "The Forerunner scopes redone"): the config holds the new fit.
   Halo 4 has one reticle here, no pair.
 * **The AI:** Halo 4's m020 entry over the Rocket Launcher's, minimum firing range 0.5, danger radius 0 on shell and bomblet. Elites,
   Grunts, Sentinels, shieldless Jackals, Brutes, Drones, Flood and Marines fire it and hold it right. They hit themselves with the
