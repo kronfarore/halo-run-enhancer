@@ -1127,7 +1127,58 @@ PORT = {
                         'value': 0.513333,
                         'card': 'Heat Loss',
                         'original': 0.44,
-                        'note': "user 2026-10-23: the Plasma Rifle ratio (0.35 / 0.30) on Halo 1's 0.44"}],
+                        'note': "user 2026-10-23: the Plasma Rifle ratio (0.35 / 0.30) on Halo 1's 0.44"},
+                       # RIDER DAMAGE for the patcher too (user 2026-12-29: "Halo 2 Flamethrower's Rider Damage card can be
+                       # build if it isn't yet. The rebuild follows soon."): the five rider scales the tag steps above write
+                       # into the kit, one row each. A level built before 2026-12-21 holds 0 / 0 / 0 on both damage effects,
+                       # where the weapon's Rider Damage card scaled zero; with these rows the patcher writes the port's
+                       # numbers before the cards on every level, rebuilt or not (on a rebuilt one they are there already).
+                       # The flame's minimum transfer stays the tag's 0 and has no row.
+                       {'class': 'jpt!',
+                        'tag': 'objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame',
+                        'field': 'Rider Direct Damage Scale',
+                        'block': None,
+                        'value': 0.75,
+                        'card': 'Rider Damage',
+                        'original': 0.75,
+                        'note': "the port's own number, as built into the tag on 2026-12-21 "
+                                "(the Halo 2 Plasma Rifle bolt's); Halo 1 has no rider fields, so Original is the same"},
+                       {'class': 'jpt!',
+                        'tag': 'objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame',
+                        'field': 'Rider Maximum Transfer Damage Scale',
+                        'block': None,
+                        'value': 0.75,
+                        'card': 'Rider Damage',
+                        'original': 0.75,
+                        'note': "the port's own number, as built into the tag on 2026-12-21 "
+                                "(the Halo 2 Plasma Rifle bolt's); Halo 1 has no rider fields, so Original is the same"},
+                       {'class': 'jpt!',
+                        'tag': 'objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame_burn',
+                        'field': 'Rider Direct Damage Scale',
+                        'block': None,
+                        'value': 1.0,
+                        'card': 'Rider Damage',
+                        'original': 1.0,
+                        'note': "the port's own number, as built into the tag on 2026-12-21 "
+                                "(that of the Halo 2 plasma grenade's attached explosion); Halo 1 has no rider fields, so Original is the same"},
+                       {'class': 'jpt!',
+                        'tag': 'objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame_burn',
+                        'field': 'Rider Maximum Transfer Damage Scale',
+                        'block': None,
+                        'value': 1.0,
+                        'card': 'Rider Damage',
+                        'original': 1.0,
+                        'note': "the port's own number, as built into the tag on 2026-12-21 "
+                                "(that of the Halo 2 plasma grenade's attached explosion); Halo 1 has no rider fields, so Original is the same"},
+                       {'class': 'jpt!',
+                        'tag': 'objects\\weapons\\support_low\\flamethrower\\damage_effects\\flame_burn',
+                        'field': 'Rider Minimum Transfer Damage Scale',
+                        'block': None,
+                        'value': 0.5,
+                        'card': 'Rider Damage',
+                        'original': 0.5,
+                        'note': "the port's own number, as built into the tag on 2026-12-21 "
+                                "(that of the Halo 2 plasma grenade's attached explosion); Halo 1 has no rider fields, so Original is the same"}],
         'fp_animations': r'objects\characters\*\fp\weapons\support_low\fp_flamethrower\fp_flamethrower',
         'reload_mult': None,
         'desc': ('%s carried from %s into Halo 2 with its own model, textures, sounds and its own '
