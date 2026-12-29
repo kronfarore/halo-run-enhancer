@@ -1292,3 +1292,10 @@ minimum."
 The mule team alone: every second opening squad plain Brutes on team mule (5), each beside a native
 Covenant squad (6 and 6), kept weapons taught, no lift. Question: do the mule Brutes attack the
 Covenant beside them (and the player)?
+
+### TEST D RESULT (user, 2026-12-29): "The mule brutes fight the covenant."
+
+Reach's teams, settled: Covenant 3; Human 2 (allies); hostile sides that fight the Covenant: spare 6
+(Insurrection, also fights the player), covenant_player 7, mule 5 -- four hostile factions at most.
+Team Brute 4 is allied with the Covenant. Test C's reading of mule (seemed to fight for the Covenant)
+was a single squad pair; D's six pairs answer it.
