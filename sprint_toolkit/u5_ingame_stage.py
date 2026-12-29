@@ -4252,6 +4252,229 @@ def check_table(dst):
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# Halo 2, Gravemind, eighth copy (heat2): does an enemy's weapon overheat in Halo 2, and does the
+# difficulty table's Rate of Fire scale multiply a written number there (three Brutes that stand)
+# --------------------------------------------------------------------------------------------
+#: The user to the card session, 2026-12-28: '... a test for the difficulty table and also a test in
+#: every game to see if enemy weapons overheat at all.' Reach answered both for itself (boot
+#: `table`): weapons overheat by the tags' numbers, and its table's rate scale is not read. Halo 2
+#: ships a rate scale other than 1 (0.9 / 1 / 1.25 / 1.5) and a pause scale of 1 / 1 / 0.7 / 0.5.
+#: The rig is test B's: the two squads the council chamber places at once, here three Brutes on
+#: floor positions 9 wu and more apart, no order (they stood and shot in every copy of test B),
+#: the level's order and berserk scripts skipped, the god shield. Each weapon's firing row is
+#: ai\generic's own (the Brute characters hold none), written in place on both of its elements:
+#:     Plasma Rifle        9 pulls, bursts of 30 s. Heat 0.15 a round, 0.853 lost a second: at 9
+#:                         pulls it overheats after 2.0 s, at 13.5 (9 x 1.5, if the table multiplies)
+#:                         after 0.85 s; then 2.6 s until it fires again (1.0 down to 0.1 at 0.35)
+#:     Brute Plasma Rifle  0, the held trigger as shipped, bursts of 30 s. Same heat; held it fires 8
+#:                         rising to 11 by its tag, 7.5 to 10 for real: about 1.5 to 2.5 s
+#:     Carbine             1 pull, bursts of 12 s. No heat: the control for a long burst, and the
+#:                         table's meter: 12 pulls a burst if the scale does nothing, 18 if it
+#:                         multiplies (1.5 on Legendary, below the weapon's own 2.07 a second)
+#: Each fires only within 3.5 wu (ai\generic's Maximum Firing Range for the weapon), so one is in
+#: play at a time -- if Halo 2 reads that range as Reach does; if not, all three fire from the start.
+HT2_RANGE = 3.5
+HT2_APART = 9.0
+HT2_LONG, HT2_COUNTED = (30.0, 30.0, 4.0, 4.0), (12.0, 12.0, 3.0, 3.0)
+HT2_PLASMA = _p('objects', 'weapons', 'rifle', 'plasma_rifle', 'plasma_rifle')
+HT2_BRUTE_PLASMA = _p('objects', 'weapons', 'rifle', 'brute_plasma_rifle', 'brute_plasma_rifle')
+#: weapon, Rate Of Fire, burst timing; the squad (C2E_LEFT / C2E_RIGHT) and where: wu ahead, wu to the right
+HT2_STATIONS = (
+    (HT2_PLASMA, 9.0, HT2_LONG, C2E_LEFT, (-1.0, -4.0)),
+    (HT2_BRUTE_PLASMA, 0.0, HT2_LONG, C2E_RIGHT, (1.9, 4.6)),
+    (C2_CARBINE, 1.0, HT2_COUNTED, C2E_LEFT, (9.7, -1.4)),
+)
+H2_GENERIC = _p('ai', 'generic')
+
+
+def _h2_rows(m):
+    """ai\\generic's firing rows by weapon path (lower case): the offsets of their pattern elements;
+    and for each pattern element the weapons of EVERY character's rows that hold it (shared blocks)."""
+    import weapon_rate as wr
+
+    def name_of(ident):
+        return hp._tag_name_by_id(m, ident)
+    mine, users = {}, {}
+    for path, tb in m.find_tags('char', '*'):
+        for row in wr.firing_rows(m, C2_GAME, tb, name_of):
+            w = (row['weapon'] or '').lower()
+            for o in row['rates']:
+                users.setdefault(o, set()).add(w)
+            if path.lower() == H2_GENERIC and w:
+                mine[w] = row['rates']
+    return mine, users
+
+
+def stage_heat2(check=False):
+    import math
+    import weapon_rate as wr
+    src, dst, _live = paths('heat2', C2_GAME, C2_LEVEL)
+    if check:
+        return dst, check_heat2(dst)
+    print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst)
+    import h2_armed_test as T
+    m = open_quiet(dst, C2_GAME)
+    F = Fields(m, C2_GAME)
+    rep = F.rows
+    base = hp._scnr_base(m)
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    wpaths = [(hp._tag_name_by_id(m, m.u32(e + 4)) or '').lower() for e in m.follow_all(base, [H2_WPAL[0]], [H2_WPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    squads = dict(zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')))
+    start, facing = _h2_start(m, base)
+    ahead, right = (math.cos(facing), math.sin(facing)), (math.sin(facing), -math.cos(facing))
+    floor = [p for z in m.follow_all(base, [H2_ZONES[0]], [H2_ZONES[1]], 'all')[:1]
+             for p in (struct.unpack_from('<fff', m.data, e) for e in m.follow_all(z, [H2_FPOS[0]], [H2_FPOS[1]], 'all'))
+             if abs(p[2] - start[2]) < 1.0]
+
+    # ---- the firing rows: ai\generic's own, both elements, in place ----
+    L = wr.LAYOUT[C2_GAME]
+    mine, users = _h2_rows(m)
+    for weapon, rof, burst, _sq, _at in HT2_STATIONS:
+        offs = mine.get(weapon.lower())
+        if not offs:
+            raise SystemExit('ai\\generic has no firing row for %s' % weapon)
+        shared = sorted({_leaf(w) for o in offs for w in users[o]} - {_leaf(weapon)})
+        if set(shared) & {_leaf(w) for w, _r, _b, _s, _a in HT2_STATIONS}:
+            raise SystemExit('%s shares its patterns with %s: not handled' % (_leaf(weapon), shared))
+        was = [(round(_f32(m, o), 3), [round(_f32(m, o + x), 2) for x in L['burst']]) for o in offs]
+        for o in offs:
+            struct.pack_into('<f', m.data, o, rof)
+            for x, v in zip(L['burst'], burst):
+                struct.pack_into('<f', m.data, o + x, v)
+        rep.append({'tag': 'char generic', 'field': 'firing row for %s: Rate Of Fire; Burst Duration, Burst Separation' % _leaf(weapon),
+                    'old': was, 'new': [rof, list(burst)],
+                    'note': 'TEST heat2: %d elements, in place%s' % (len(offs), '; the row of %s holds the same block and changes with it (nobody carries it here)'
+                                                                     % ', '.join(shared) if shared else '')})
+    fr = F.reg.get('char').find('Maximum Firing Range', 'Weapons Properties', 0)
+    fmin = F.reg.get('char').find('Minimum Firing Range', 'Weapons Properties', 0)
+    want = {w.lower() for w, _r, _b, _s, _a in HT2_STATIONS}
+    gb = tag(m, 'char', H2_GENERIC)
+    seen = set()
+    for e in m.follow_all(gb, fr['block_offsets'], fr['block_sizes'], 'all'):
+        w = (hp._tag_name_by_id(m, m.u32(e + 0x8)) or '').lower()
+        if w in want:
+            was = (_f32(m, e + fr['offset']), _f32(m, e + fmin['offset']))
+            struct.pack_into('<f', m.data, e + fr['offset'], HT2_RANGE)
+            struct.pack_into('<f', m.data, e + fmin['offset'], 0.0)
+            seen.add(w)
+            rep.append({'tag': 'char generic', 'field': 'Maximum / Minimum Firing Range, ' + _leaf(w), 'old': [round(x, 2) for x in was],
+                        'new': [HT2_RANGE, 0.0], 'note': 'aid: a station fires only at close range'})
+    if seen != want:
+        raise SystemExit('no Weapons Properties element for %s' % sorted(want - seen))
+    for c in ('brute',):
+        for f in ('Normal Body Vitality', 'Legendary Body Vitality'):
+            F.put('char', _p('objects', 'characters', 'brute', 'ai', c), f, 'Vitality Properties', value=1e6, note='aid: a station cannot die')
+
+    # ---- the two squads the level places at once: three Brutes, no order ----
+    used, placed = [], []
+    for name in (C2E_LEFT, C2E_RIGHT):
+        sq = squads[name]
+        mine_st = [s for s in HT2_STATIONS if s[3] == name]
+        locs = m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all')
+        if len(locs) < len(mine_st):
+            raise SystemExit('%s: %d starting locations' % (name, len(locs)))
+        o = _i16(m, sq + SQ2_ORDER)
+        was = '%d / %d x %s, team %d, order %s, %d locations' % (_i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2),
+                                                                  cnames[_i16(m, sq + SQ2_CHAR)], _i16(m, sq + SQ2_TEAM),
+                                                                  onames[o] if o >= 0 else 'none', len(locs))
+        struct.pack_into('<h', m.data, sq + SQ2_TEAM, C2E_TEAM)
+        struct.pack_into('<hh', m.data, sq + SQ2_COUNTS, len(mine_st), len(mine_st))
+        struct.pack_into('<h', m.data, sq + SQ2_UPGRADE, C2E_NO_UPGRADE)
+        struct.pack_into('<h', m.data, sq + SQ2_CHAR, cnames.index(C2E_BRUTE))
+        struct.pack_into('<hh', m.data, sq + SQ2_WEAP, -1, -1)
+        struct.pack_into('<hh', m.data, sq + SQ2_GRENADE, 0, -1)
+        struct.pack_into('<i', m.data, sq + H2_LOCS[0], len(mine_st))          # the block keeps its first locations only
+        here = []
+        for l, (weapon, rof, burst, _sq, (a, r2)) in zip(locs, mine_st):
+            aim = (start[0] + a * ahead[0] + r2 * right[0], start[1] + a * ahead[1] + r2 * right[1])
+            q = min((p for p in floor if p not in used), key=lambda p: math.dist(p[:2], aim))
+            if math.dist(q[:2], aim) > C2E_SNAP:
+                raise SystemExit('no floor position within %g wu of %s' % (C2E_SNAP, aim))
+            if any(math.dist(q[:2], u[:2]) < HT2_APART for u in used):
+                raise SystemExit('stations closer than %g wu' % HT2_APART)
+            used.append(q)
+            _h2_loc(m, l, q, math.atan2(start[1] - q[1], start[0] - q[0]), cnames.index(C2E_BRUTE), wpaths.index(weapon.lower()))
+            here.append('%s + %s (Rate Of Fire %g, bursts %g s) at %s, %.1f wu from the start' % (
+                C2E_BRUTE, _leaf(weapon), rof, burst[0], _h2_where(start, facing, q), math.dist(q[:2], start[:2])))
+        placed += here
+        rep.append({'tag': 'scnr squad ' + name, 'field': 'the squad', 'old': was,
+                    'new': '%d / %d locations, squad character %s, team %d, no upgrade, no order: %s' % (
+                        len(mine_st), len(mine_st), C2E_BRUTE, C2E_TEAM, '; '.join(here)),
+                    'note': 'TEST heat2: Brutes that stand and shoot, one weapon each'})
+    _h2_skip_wake(m, rep)
+    _h2_skip_wake(m, rep, C2E_BERSERK, 'aid: nobody is given an order or set berserk when a group is down to one')
+    aid = ['player start (cutscene flag player0_start): (%.2f, %.2f, %.2f), facing %.0f degrees' % (start[0], start[1], start[2], math.degrees(facing)),
+           'god shield: ' + (', '.join(T.god_shield(m)) or 'NO player model'),
+           'closest two stations: %.1f wu; nearest to the start: %.1f wu' % (
+               min(math.dist(a[:2], b[:2]) for i, a in enumerate(used) for b in used[:i]), min(math.dist(u[:2], start[:2]) for u in used))]
+    m.save(dst)
+    for r in rep:
+        print('   %-30s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
+    for a in aid:
+        print('   aid: ' + a)
+    chk = check_heat2(dst)
+    log({'event': 'staged', 'kind': 'heat2', 'game': C2_GAME, 'level': '07a Gravemind', 'map': dst,
+         'baseline': src, 'writes': rep, 'stations': placed, 'aids': aid, 'read_back': chk})
+    return dst, chk
+
+
+def check_heat2(dst):
+    import math
+    import weapon_rate as wr
+    import h2_armed_test as T
+    m = open_quiet(dst, C2_GAME, readonly=True)
+    reg = registry(C2_GAME)
+    base = hp._scnr_base(m)
+    L = wr.LAYOUT[C2_GAME]
+    out = {'difficulty table (rate, pause)': {d: [round(x, 3) for x in wr.difficulty_scales(m, C2_GAME, d)] for d in wr.DIFFICULTIES}}
+    mine, _users = _h2_rows(m)
+    fr = reg.get('char').find('Maximum Firing Range', 'Weapons Properties', 0)
+    ranges = {(hp._tag_name_by_id(m, m.u32(e + 0x8)) or '').lower(): round(_f32(m, e + fr['offset']), 2)
+              for e in m.follow_all(tag(m, 'char', H2_GENERIC), fr['block_offsets'], fr['block_sizes'], 'all')}
+    for weapon, _rof, _burst, _sq, _at in HT2_STATIONS:
+        h = wr.heat_of(m, C2_GAME, weapon)
+        out[_leaf(weapon)] = {'rows (Rate Of Fire; burst lower / upper, pause lower / upper)':
+                              [[round(_f32(m, o), 3)] + [round(_f32(m, o + x), 2) for x in L['burst']] for o in mine[weapon.lower()]],
+                              'fires within (wu)': ranges.get(weapon.lower()),
+                              'held, real rounds a second': wr.own_rate(m, C2_GAME, weapon)[0],
+                              'heat': None if h is None else {k: round(v, 3) for k, v in h.items()}}
+    cnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_CPAL[0]], [H2_CPAL[1]], 'all')]
+    wnames = [_leaf(hp._tag_name_by_id(m, m.u32(e + 4)) or '') for e in m.follow_all(base, [H2_WPAL[0]], [H2_WPAL[1]], 'all')]
+    onames = _h2_names(m, base, H2_ORDERS)
+    start, facing = _h2_start(m, base)
+    pts = []
+    for name, sq in zip(_h2_names(m, base, H2_SQUADS), m.follow_all(base, [H2_SQUADS[0]], [H2_SQUADS[1]], 'all')):
+        if name not in (C2E_LEFT, C2E_RIGHT):
+            continue
+        oi = _i16(m, sq + SQ2_ORDER)
+        rows = []
+        for l in m.follow_all(sq, [H2_LOCS[0]], [H2_LOCS[1]], 'all'):
+            c, w = _i16(m, l + LOC2_CHAR), _i16(m, l + LOC2_WEAP)
+            pos = struct.unpack_from('<fff', m.data, l + LOC2_POS)
+            pts.append(pos)
+            rows.append('%s + %s at %s (%.0f m), script %r' % (cnames[c], wnames[w], _h2_where(start, facing, pos),
+                                                                math.dist(pos[:2], start[:2]) * 3.048,
+                                                                bytes(m.data[l + LOC2_SCRIPT:l + LOC2_SCRIPT + 32]).split(b'\0')[0].decode('latin-1')))
+        out[name] = {'counts': [_i16(m, sq + SQ2_COUNTS), _i16(m, sq + SQ2_COUNTS + 2)], 'squad character': cnames[_i16(m, sq + SQ2_CHAR)],
+                     'team': _i16(m, sq + SQ2_TEAM), 'initial order': onames[oi] if oi >= 0 else 'NONE', 'locations': rows}
+    out['closest two stations (wu)'] = round(min(math.dist(a[:2], b[:2]) for i, a in enumerate(pts) for b in pts[:i]), 1)
+    out['scripts %s wakes' % C2_SCRIPT] = _h2_wakes(m, C2_SCRIPT)
+    vf = reg.get('char').find('Legendary Body Vitality', 'Vitality Properties', 0)
+    bb = tag(m, 'char', _p('objects', 'characters', 'brute', 'ai', 'brute'))
+    out['brute body vitality'] = [_f32(m, e + vf['offset']) for e in m.follow_all(bb, vf['block_offsets'], vf['block_sizes'], 'all')]
+    for path in T.PLAYER_MODELS:
+        for _n, t in m.find_tags('hlmt', path):
+            e = m.follow_all(t, [T.HLMT_DAMAGE], [T.HLMT_DAMAGE_ES], 'all')[0]
+            out['player ' + _leaf(path)] = [_f32(m, e + off) for off, _v in T.GOD]
+    for k, v in out.items():
+        print('   read back %-40s %s' % (k, json.dumps(v)))
+    return out
+
+
 KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d and 8'),
          'package': (stage_package, 'Halo: Reach, The Package, Rally Point Bravo: test 3 (Engineer)'),
          'h4': (stage_h4, 'Halo 4, Requiem: tests 5, 7a and 7c'),
@@ -4277,7 +4500,8 @@ KINDS = {'reach': (stage_reach, 'Halo: Reach, ONI: Sword Base: tests 1, 2, 6, 7d
          'burst2': (stage_burst2, 'Halo: Reach, Lone Wolf, eighth copy: decimal Rate Of Fire numbers (0.25, 1, 1.5, 2.5) on the burst weapon'),
          'beam': (stage_beam, 'Halo: Reach, Lone Wolf, ninth copy: the stock Focus Rifle under Rate Of Fire 0, 15, 30 and 7.5 (a beam at half rate)'),
          'pulls': (stage_pulls, 'Halo: Reach, Lone Wolf, tenth copy: the Focus Rifle under 31, 60, 120 and 1000; a Plasma Rifle at a tag rate of 20 under 0, 10, 13 and 30'),
-         'table': (stage_table, 'Halo: Reach, Lone Wolf, eleventh copy: the difficulty table\'s Rate of Fire and Burst Separation scales (two difficulties), and whether an enemy\'s weapon overheats')}
+         'table': (stage_table, 'Halo: Reach, Lone Wolf, eleventh copy: the difficulty table\'s Rate of Fire and Burst Separation scales (two difficulties), and whether an enemy\'s weapon overheats'),
+         'heat2': (stage_heat2, 'Halo 2, Gravemind, eighth copy: does an enemy\'s weapon overheat, and does the table\'s Rate of Fire scale multiply a written number (three Brutes that stand)')}
 
 
 def observe(argv):
