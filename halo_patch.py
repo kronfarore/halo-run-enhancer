@@ -2172,26 +2172,6 @@ def _own_firing_patterns(m, game, rows):
     return {'ok': True, 'old': 'shared', 'new': done}
 
 
-def _tick_heat_reader(m, game, registry):
-    """`weapon path -> heat added each tick its barrel fires`, for weapon_rate.heat_of, where a
-    game has weapons that heat by an object function and not by the per-round field (Reach's
-    Plasma Repeater: function_outputs); None for the other games."""
-    g = str(game).strip()
-    if g not in FUNCTION_GAMES or not hasattr(m, 'resolve_stringid'):
-        return None
-    plug = registry.get('weap') if registry is not None else None
-    if plug is None:
-        return None
-
-    def read(weapon):
-        try:
-            rows = function_outputs(m, g, 'weap', weapon, plug, 'heat_generated_per_round')
-        except Exception:
-            return None
-        return max((hi for _leaf, _lo, hi, _off in rows), default=0.0) or None
-    return read
-
-
 #: the field names a Volume of Fire step reports under
 VOLUME_RATE_FIELD = 'Rate Of Fire'
 VOLUME_BURST_FIELD = 'Burst Duration (in place of the rate)'
@@ -2206,7 +2186,9 @@ def _volume_of_fire(m, game, target_difficulty, registry, cls, path, oper, val,
     The step is worked out per firing row by weapon_rate.volume_plan, from the map as it
     stands now -- this runs after every other card op, so the run's weapon cards, its burst
     cards and its difficulty dials are in it: the rate goes up as far as a trigger does (a
-    number is never written above the ceiling), what is left over multiplies Burst Duration
+    number is never written above the ceiling; in Halo 1, the one game that reads the
+    difficulty table's Rate of Fire scale, a number is written through that scale), what is
+    left over multiplies Burst Duration
     of the same pattern element, and a weapon with heat lets its burst grow only as far as
     two bursts in a row from cold do not overheat it. A held trigger below the ceiling is
     given the weapon's real rate and stepped; at or above it, it stays held and the burst
@@ -2237,8 +2219,8 @@ def _volume_of_fire(m, game, target_difficulty, registry, cls, path, oper, val,
             want = max(want, float(floor_share) * ref)
         return want
 
-    rows, (k_rate, _k_pause) = weapon_rate.volume_plan(
-        m, g, _name_of, _step, target_difficulty, _tick_heat_reader(m, g, registry))
+    rows, (k_rate, _k_pause) = weapon_rate.volume_plan(m, g, _name_of, _step, target_difficulty)
+    k_rate = k_rate if k_rate and k_rate > 0 else 1.0      # 1 wherever the game does not read it
     bases = {b for _t, b in tags}
     # the card's own rows: the first set of firing rows (Halo 4's set for extreme range is no
     # card's; where it shares a block with one that is, the plan above speaks for both)
@@ -2286,8 +2268,11 @@ def _volume_of_fire(m, game, target_difficulty, registry, cls, path, oper, val,
                 struct.pack_into('<f', m.data, e['at'], float(e['new']))
                 st['n_rate'] += 1
                 if st['rate'] is None:
-                    # a held trigger is shown as what it fires: the value the step worked on
-                    st['rate'] = (e['number'] if e['number'] > 0 else r['own'], float(e['new']))
+                    # a held trigger is shown as the NUMBER that fires what it fires -- the
+                    # value the step worked on (Halo 1: the weapon's rate through the
+                    # difficulty table's scale, so old and new are both written numbers)
+                    st['rate'] = (e['number'] if e['number'] > 0 else r['own'] / k_rate,
+                                  float(e['new']))
             if abs(e['scale'] - 1.0) > 1e-9:
                 lo, hi = e['burst']
                 struct.pack_into('<f', m.data, e['burst_at'][0], float(lo * e['scale']))

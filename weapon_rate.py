@@ -1,8 +1,8 @@
 """A weapon's own rate of fire, in the unit an enemy's Rate Of Fire counts in.
 
 An enemy's `Rate Of Fire` (Halo 1: the actor variant's own field; from Halo 2 on: one
-number per difficulty in the Firing Patterns of a character's Firing Pattern Properties
-row, one row per weapon) is TRIGGER PULLS a second. Seen in game (reports/
+number in each pattern element -- 1, 2 or 4 a row, and not one a difficulty -- of a
+character's Firing Pattern Properties row, one row per weapon) is TRIGGER PULLS a second. Seen in game (reports/
 u5_ingame_tests.md, Reach): a number N is N pulls a second, capped neither by the
 weapon's Rounds Per Second nor by its Fire Recovery Time, decimals included, and on a
 burst weapon each pull is the whole burst; a stored 0 is the HELD trigger -- the weapon
@@ -85,6 +85,10 @@ _DIFFICULTY_ALIASES = {'heroic': 'Hard', 'legendary': 'Impossible'}
 #: in an element of the globals' Difficulty block: the enemies' Rate of Fire scale and their
 #: Burst Separation scale, one float a difficulty from here on
 DIFF_RATE, DIFF_PAUSE = 0xA0, 0xE0
+#: the games that READ the table's Rate of Fire scale (played 2026-12-29: Halo 1 multiplies a
+#: written number by it; Halo 2, Reach and Halo 4 do nothing with it; Halo 3 and ODST ship 1
+#: on every difficulty and were not played with another value)
+RATE_SCALE_READ = ('Halo 1',)
 #: Halo 1: weap Flags and the bit the ported melee weapons carry (h1_enemy_weapons.AI_WEAPON_MELEE)
 H1_WEAP_FLAGS, H1_MELEE_BIT = 0x308, 1 << 15
 
@@ -105,6 +109,10 @@ H1_WEAP_FLAGS, H1_MELEE_BIT = 0x308, 1 << 15
 #:                        the pattern element (Halo 1: in the actor variant)
 #:   difficulty           the globals' Difficulty block (offset in matg, element size); its
 #:                        per-difficulty scales sit at DIFF_RATE and DIFF_PAUSE
+#:   never_overheats      (the weapon's Secondary Flags, the bit "never overheats"), Reach and
+#:                        Halo 4 only -- Halo 4's plugin names the bit; Reach's does not, there
+#:                        it is the one bit the Plasma Repeater alone carries among the heat
+#:                        weapons, and the kit's tag names it
 #: Halo 1 has no rows: the actor variant holds ONE weapon reference and ONE Rate Of Fire.
 LAYOUT = {
     'Halo 1': {'tag': 'actv', 'barrels': (0x4FC, 0x114), 'rps': (0x4, 0x8), 'spf': None,
@@ -131,14 +139,14 @@ LAYOUT = {
                    'recovery': 0x28, 'triggers': (0x3FC, 0x8C), 'charging': 0x1C, 'behavior': 0x6,
                    'rows': ((0x1F8, 0x1C),), 'row_weapon': 0xC, 'patterns': (0x10, 0x40),
                    'heat': (0x23C, 0x248, 0x150), 'burst': (0x20, 0x24, 0x28, 0x2C),
-                   'difficulty': (0x42C, 0x284)},
+                   'difficulty': (0x42C, 0x284), 'never_overheats': (0x208, 6)},
     # Halo 4 keeps a second set of rows for extreme range, laid out the same
     'Halo 4': {'tag': 'char', 'barrels': (0x518, 0x190), 'rps': (0x4, 0x8), 'spf': 0x26,
                'recovery': 0x28, 'triggers': (0x50C, 0xAC), 'charging': 0x1C, 'behavior': 0x6,
                'rows': ((0x210, 0x1C), (0x21C, 0x1C)), 'row_weapon': 0xC,
                'patterns': (0x10, 0x40),
                'heat': (0x2F0, 0x2FC, 0x15C), 'burst': (0x20, 0x24, 0x28, 0x2C),
-               'difficulty': (0x5BC, 0x284)},
+               'difficulty': (0x5BC, 0x284), 'never_overheats': (0x2A4, 6)},
 }
 
 #: the plugin names behind LAYOUT, for check_layout: key -> (tag class, block chain, field)
@@ -292,29 +300,42 @@ def firing_rows(m, game, tag_base, name_of):
 #                         2026-12-23: those rows stay at 0)
 #
 # The cap and the difficulty table. The globals hold, for every difficulty, a scale for the
-# enemies' Rate of Fire and one for their Burst Separation (Halo 1 and Halo 2 raise the rate
-# to 1.5 on the highest difficulty; Halo 4 lowers it below Heroic; the user's own difficulty
-# dials write it too). What the scale does to a written number is NOT measured from Halo 2 on
-# -- Reach, where every count was taken, ships 1.0 throughout. So the step is built to deliver
-# its product whichever way that is: a number is never written above 15 / the scale (nor above
-# 15), a held trigger is given a number only where the scale is exactly 1, and elsewhere it
-# takes the step on its burst.
+# enemies' Rate of Fire and one for their Burst Separation. Played in all six games on
+# 2026-12-29 (reports/u5_ingame_tests.md, answer 14): the Rate of Fire scale is read by
+# Halo 1 ALONE -- there a written number fires that many times the scale (a written 1 fired
+# 1.5 a second on Legendary) while a held trigger fires the weapon's own rate; in Halo 2,
+# Reach and Halo 4 it does nothing to a written number (Halo 3 and ODST ship 1 throughout
+# and were not played with another value: taken as their neighbours). The Burst Separation
+# scale acts in Halo 1, Reach and Halo 4 and probably in Halo 2. So, in Halo 1 only
+# (RATE_SCALE_READ), a number is written through the scale: the cap is 15 / the scale where
+# the scale is above 1, and a held trigger is given the number that fires what the step
+# asks AFTER the scale. Not measured in Halo 1: the ceiling of 15 pulls itself.
 #
-# The overheat limit. A burst of length d from cold heats the weapon by
-# (heat a round x rounds a second - heat loss a second) x d; the pause cools it by heat loss x
-# pause. Two bursts in a row from cold must stay below the Overheated Threshold; that the
-# weapon overheats after them is accepted. A row holds ranges: it is judged by its LONGEST
-# burst and its SHORTEST pause, the pause as the difficulty table shortens it, the rate as it
-# stands after the step. The limit only ever stops a burst from GROWING: a row that ships
-# longer bursts than that keeps them. No heat, or a weapon that cools faster than it heats: no
-# limit. Reach's Plasma Repeater heats by an object function, a tick the barrel fires; it is
-# taken at its worst, every tick of the burst (`tick_heat`).
+# The overheat limit. Enemies overheat in all six games, by the weapon's own numbers (the
+# same answer: fire and cool-down times within a few tenths of a tick run of the tags, and
+# heat goes by ROUNDS FIRED -- a Focus Rifle pulled 15 times a second fired 30 s without a
+# break). A burst of length d from cold heats the weapon by (heat a round x rounds a second
+# - heat loss a second) x d; the pause cools it by heat loss x pause. Two bursts in a row
+# from cold must stay below the Overheated Threshold; that the weapon overheats after them
+# is accepted. A row holds ranges: it is judged by its LONGEST burst and its SHORTEST pause,
+# the pause as the difficulty table shortens it (never as it lengthens it), the rate as it
+# stands after the step. A held automatic counts at the top of its rate ramp from the first
+# round (in Halo 1 the ramp was seen not to start again after a break). The limit only ever
+# stops a burst from GROWING: a row that ships longer bursts than that keeps them. No heat,
+# a weapon that cools faster than it heats, or one the game marks as never overheating
+# (Reach's Plasma Repeater: pulled for 30 s it neither slowed nor stopped): no limit.
+#
+# A firing row holds 1, 2 or 4 pattern elements. They are NOT one a difficulty (Halo 4, seen:
+# Heroic and Legendary both read the first or second of four); what picks one is not known.
+# Every element is stepped on its own.
 
 
 def difficulty_scales(m, game, difficulty):
     """(Rate of Fire scale, Burst Separation scale) of the globals' difficulty table for this
-    difficulty, as the map stands. An unknown difficulty gets the HIGHEST rate scale and the
-    LOWEST pause scale of the four; a map without the table (1.0, 1.0)."""
+    difficulty, as the map stands -- the rate scale as the GAME reads it: 1.0 wherever the
+    game does not (every game but Halo 1, RATE_SCALE_READ). An unknown difficulty gets the
+    HIGHEST rate scale and the LOWEST pause scale of the four; a map without the table
+    (1.0, 1.0)."""
     L = LAYOUT.get(_game(game))
     name = str(difficulty or '').strip()
     name = _DIFFICULTY_ALIASES.get(name.lower(), name.capitalize())
@@ -326,22 +347,26 @@ def difficulty_scales(m, game, difficulty):
         pause = [_f32(m, el + DIFF_PAUSE + 4 * i) for i in range(4)]
     except Exception:
         return 1.0, 1.0
+    if _game(game) not in RATE_SCALE_READ:
+        rate = [1.0] * 4
     if name in DIFFICULTIES:
         i = DIFFICULTIES.index(name)
         return rate[i], pause[i]
     return max(rate), min(pause)
 
 
-def heat_of(m, game, weapon, tick_heat=None):
-    """The weapon's heat, as the map stands: {'round': heat a round, 'second': heat a second
-    of firing that no round count explains, 'loss': heat lost a second, 'threshold': the
-    Overheated Threshold, 'shots': rounds a pull} -- or None where the weapon cannot overheat
-    (no threshold, or nothing that heats it). `tick_heat(weapon path)`: heat added each tick
-    the barrel fires, where the game works that way (Reach's object function); taken as every
-    tick of a burst."""
+def heat_of(m, game, weapon):
+    """The weapon's heat, as the map stands: {'round': heat a round, 'loss': heat lost a
+    second, 'threshold': the Overheated Threshold, 'shots': rounds a pull} -- or None where
+    the weapon cannot overheat: no threshold, no heat a round, or the game's own mark
+    "never overheats" (LAYOUT 'never_overheats': Reach's Plasma Repeater, whose heat is an
+    object function and only slows the player's held trigger)."""
     L = LAYOUT.get(_game(game))
     base = weapon_base(m, weapon) if L else None
     if base is None:
+        return None
+    never = L.get('never_overheats')
+    if never and m.u32(base + never[0]) & (1 << never[1]):
         return None
     t_off, loss_off, g_off = L['heat']
     threshold, loss = _f32(m, base + t_off), _f32(m, base + loss_off)
@@ -349,11 +374,10 @@ def heat_of(m, game, weapon, tick_heat=None):
     per_round = _f32(m, barrels[0] + g_off) if barrels else 0.0
     shots = struct.unpack_from('<h', m.data, barrels[0] + L['spf'])[0] \
         if barrels and L['spf'] is not None else 0
-    second = (tick_heat(weapon) or 0.0) * TICK if tick_heat is not None else 0.0
-    if not threshold > 0 or not (per_round > 0 or second > 0):
+    if not threshold > 0 or not per_round > 0:
         return None
-    return {'round': max(per_round, 0.0), 'second': second, 'loss': max(loss, 0.0),
-            'threshold': threshold, 'shots': max(1, shots)}
+    return {'round': per_round, 'loss': max(loss, 0.0), 'threshold': threshold,
+            'shots': max(1, shots)}
 
 
 def burst_limit(heat, rounds, pause):
@@ -362,7 +386,7 @@ def burst_limit(heat, rounds, pause):
     no limit (no heat, or the weapon cools faster than it heats)."""
     if not heat:
         return None
-    net = heat['round'] * rounds + heat['second'] - heat['loss']
+    net = heat['round'] * rounds - heat['loss']
     if net <= 0:
         return None
     return min(heat['threshold'] / net,
@@ -374,10 +398,12 @@ def rate_step(number, own, op, rate_scale=1.0):
     under a step. `number`: what the field stores, 0 = the held trigger. `own`: the real rate
     of the row's weapon held (own_rate), None where it has none. `op(reference rate)`: the
     rate the card's operator asks for -- the reference is the number, or what the held trigger
-    fires. `rate_scale`: the difficulty table's Rate of Fire scale (see the notes above).
-    None as the number means: leave the field as it is."""
-    plain = abs(rate_scale - 1.0) < 1e-6
-    cap = PULL_CEILING / max(rate_scale, 1.0)
+    fires. `rate_scale`: the difficulty table's Rate of Fire scale as the game reads it
+    (difficulty_scales: 1.0 outside Halo 1) -- a written number fires number x scale, a held
+    trigger the weapon's own rate. None as the number means: leave the field as it is."""
+    k = rate_scale if rate_scale and rate_scale > 0 else 1.0
+    cap = PULL_CEILING / max(k, 1.0)        # the highest number written
+    top = cap * k                           # what that number fires: 15, less under a scale below 1
     if number > 0:
         ref = min(number, cap)
         want = op(ref)
@@ -391,13 +417,15 @@ def rate_step(number, own, op, rate_scale=1.0):
         return new, want / new
     if not own:
         return None, 1.0                    # no weapon rate to go by: charge, melee, no weapon
-    want = op(own)
+    want = op(own)                          # what the row is to fire
     if abs(want - own) <= 1e-9 * max(1.0, own) or not want > 0:
         return None, 1.0
-    if plain and want < PULL_CEILING and (own < PULL_CEILING or want < own):
-        return want, 1.0                    # a number says it: a step below the ceiling, or a cut
-    if plain and own < PULL_CEILING:
-        return PULL_CEILING, want / PULL_CEILING
+    if own < top:                           # a number can match this held trigger, and outdo it
+        if want <= top:
+            return want / k, 1.0
+        return cap, want / top
+    if want < top:                          # a cut below what a number fires
+        return want / k, 1.0
     return None, want / own                 # the held trigger stays; the burst takes the step
 
 
@@ -411,7 +439,7 @@ def burst_scale(factor, longest, limit):
     return min(factor, max(1.0, limit / longest))
 
 
-def _row_plans(m, game, tag_bases, name_of, op, scales, tick_heat=None, names=None):
+def _row_plans(m, game, tag_bases, name_of, op, scales, names=None):
     """The step on every firing row of the given tags (see volume_plan). `scales`: (rate
     scale, pause scale)."""
     L = LAYOUT.get(_game(game))
@@ -425,7 +453,7 @@ def _row_plans(m, game, tag_bases, name_of, op, scales, tick_heat=None, names=No
             if w and weapon_base(m, w) is None:
                 continue                    # its weapon is not in this map: nobody reads the row
             own, kind = own_rate(m, game, w) if w else (None, NONE)
-            heat = heat_of(m, game, w, tick_heat) if w else None
+            heat = heat_of(m, game, w) if w else None
             plan = {'tag': (names or {}).get(base), 'base': base, 'row': row['row'],
                     'set': row['set'], 'weapon': w, 'own': own, 'kind': kind, 'elements': [],
                     'split': False, 'changes': False}
@@ -437,7 +465,7 @@ def _row_plans(m, game, tag_bases, name_of, op, scales, tick_heat=None, names=No
                 limit = None
                 if factor > 1.0:
                     if number > 0 or new is not None:
-                        pulls = min(PULL_CEILING, (new if new is not None else number) * max(k_rate, 1.0))
+                        pulls = min(PULL_CEILING, (new if new is not None else number) * k_rate)
                         rounds = pulls * (heat['shots'] if heat else 1)
                     else:                   # held: the weapon's own cadence (bursts a second on a burst weapon)
                         rounds = (own or 0.0) * (heat['shots'] if heat and kind == BURST else 1)
@@ -454,7 +482,7 @@ def _row_plans(m, game, tag_bases, name_of, op, scales, tick_heat=None, names=No
     return out
 
 
-def volume_plan(m, game, name_of, op, difficulty=None, tick_heat=None):
+def volume_plan(m, game, name_of, op, difficulty=None):
     """(rows, (rate scale, pause scale)): the step `op` on EVERY firing row of the map whose
     weapon is in it, as the map stands. A row: {'tag', 'base', 'row', 'set', 'weapon', 'own',
     'kind', 'changes', 'split', 'elements': [{'at': offset of the Rate Of Fire field, 'number':
@@ -474,7 +502,7 @@ def volume_plan(m, game, name_of, op, difficulty=None, tick_heat=None):
         return [], (1.0, 1.0)
     scales = difficulty_scales(m, game, difficulty)
     tags = m.find_tags(L['tag'], '*')
-    rows = _row_plans(m, game, [b for _n, b in tags], name_of, op, scales, tick_heat,
+    rows = _row_plans(m, game, [b for _n, b in tags], name_of, op, scales,
                       names={b: n for n, b in reversed(tags)})
     asked = {}                              # field offset -> the results asked of it
     for r in rows:
@@ -486,7 +514,7 @@ def volume_plan(m, game, name_of, op, difficulty=None, tick_heat=None):
     return rows, scales
 
 
-def volume_moves(m, game, tag_base, name_of, op, tick_heat=None):
+def volume_moves(m, game, tag_base, name_of, op):
     """Does the step change anything on this tag's own firing rows, on any difficulty? For
     the validator's dead-by-value reading."""
     L = LAYOUT.get(_game(game))
@@ -495,12 +523,13 @@ def volume_moves(m, game, tag_base, name_of, op, tick_heat=None):
     try:
         tags = m.find_tags('matg', 'globals' + BS + 'globals') or m.find_tags('matg', '*')
         el = m.follow_all(tags[0][1], [L['difficulty'][0]], [L['difficulty'][1]], 'all')[0]
-        pairs = {(round(_f32(m, el + DIFF_RATE + 4 * i), 6), round(_f32(m, el + DIFF_PAUSE + 4 * i), 6))
-                 for i in range(4)}
+        read = _game(game) in RATE_SCALE_READ
+        pairs = {(round(_f32(m, el + DIFF_RATE + 4 * i), 6) if read else 1.0,
+                  round(_f32(m, el + DIFF_PAUSE + 4 * i), 6)) for i in range(4)}
     except Exception:
         pairs = {(1.0, 1.0)}
     return any(r['changes'] for scales in sorted(pairs)
-               for r in _row_plans(m, game, [tag_base], name_of, op, scales, tick_heat))
+               for r in _row_plans(m, game, [tag_base], name_of, op, scales))
 
 
 def check_layout(game, plugin_of):
@@ -560,6 +589,18 @@ def check_layout(game, plugin_of):
     for off, name in zip(L['burst'], ('Burst Duration', 'Burst Duration Max',
                                       'Burst Separation', 'Burst Separation Max')):
         extra.append((L['tag'], pat_chain, (name,), pat + (off,)))
+    never = L.get('never_overheats')
+    if never:
+        plug = plugin_of('weap')
+        flds = [f for f in (plug.fields if plug else ()) if f['name'] == 'Secondary Flags'
+                and not f['block_chain'] and f['offset'] == never[0]]
+        if not flds:
+            problems.append('%s: the weap plugin has no Secondary Flags at 0x%X' % (g, never[0]))
+        else:
+            named = {n: b for n, b in (flds[0].get('bits') or {}).items() if 'overheat' in n.lower()}
+            if named and named != {'never overheats': never[1]}:
+                problems.append('%s: weap Secondary Flags names %r, weapon_rate.LAYOUT says bit %d'
+                                % (g, named, never[1]))
     for cls, chain, fields, mine in extra:
         plug = plugin_of(cls)
         if plug is None:

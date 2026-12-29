@@ -8267,9 +8267,11 @@ class MagnitudeEditorDialog(QDialog):
 
     def _held_rate(self, m, cls, path):
         """What a stored 0 in the FIRST Rate Of Fire field of the first matching tag stands
-        for -- the field _vanilla_str shows -- or None: the rate the row's weapon really
-        fires when its trigger is held (weapon_rate.own_rate, the reading the Volume of
-        Fire step works from). None on a charge or melee weapon's row: no rate there."""
+        for -- the field _vanilla_str shows -- or None: the number that fires what the row's
+        weapon really fires when its trigger is held (weapon_rate.own_rate, the reading the
+        Volume of Fire step works from; in Halo 1, which reads the difficulty table's Rate
+        of Fire scale, that rate divided by the scale of the run's difficulty, as the patch
+        report shows it). None on a charge or melee weapon's row: no rate there."""
         try:
             import weapon_rate
             tags = m.find_tags(cls, path) or []
@@ -8282,7 +8284,9 @@ class MagnitudeEditorDialog(QDialog):
             rows = weapon_rate.firing_rows(m, self.game, tags[0][1], name_of)
             if not rows or not rows[0]['rates'] or not rows[0]['weapon']:
                 return None
-            return weapon_rate.own_rate(m, self.game, rows[0]['weapon'])[0]
+            own = weapon_rate.own_rate(m, self.game, rows[0]['weapon'])[0]
+            scale = weapon_rate.difficulty_scales(m, self.game, self.target_difficulty)[0]
+            return own / scale if own and scale and scale > 0 else own
         except Exception:
             return None
 
