@@ -43,6 +43,7 @@ point at ONE block: the copy guard copied it for the first list and then wrote t
 so sq_intro_cov_4 (dealt 'native') and sq_garage_cov_elbow_1 got Engineers too.
 
     python reach_incursion_test.py layout --test b    # test B from the same build (no rebuild)
+    python reach_incursion_test.py layout --test c    # test C: which team fights the Covenant (no rebuild)
 
 TEST B: the shared block is copied once per squad and both lists point at the copy; every kept weapon
 a dealt species refuses is TAUGHT the Armed way (h3_enemy_weapons.teach + borrow_firing, as
@@ -125,7 +126,21 @@ GROUPS_B = (
     ('Drones', None, DRONES),
     ('hostile Troopers', SPARE, (('hostile Trooper', TROOPER, KEEP),)),
 )
-LAYOUTS = {'a': GROUPS, 'b': GROUPS_B}
+#: test C (user, 2026-12-29: "Build Test C"): test B showed team Brute (4) fights WITH the Covenant; which
+#: spare team gives a side that fights them? One Brute rank a team so they can be told apart (mule = plain
+#: Brutes, covenant_player = Captains), each beside a native squad; and do hostile Troopers (spare 6, the
+#: Insurrection skull's team) fight the Covenant, not only the player? 'default' (0) is left out: a squad
+#: team 0 means the character's own team (Covenant).
+MULE, COV_PLAYER = 5, 7
+GROUPS_C = (
+    ('Brutes (team mule)', MULE, BRUTES[:1]),
+    ('native', None, ()),
+    ('Brute Captains (team covenant_player)', COV_PLAYER, BRUTES[1:2]),
+    ('native', None, ()),
+    ('hostile Troopers', SPARE, (('hostile Trooper', TROOPER, KEEP),)),
+    ('native', None, ()),
+)
+LAYOUTS = {'a': GROUPS, 'b': GROUPS_B, 'c': GROUPS_C}
 #: test B: every second ground position of these zones made airborne
 LIFT_ZONES, LIFT = ('zones_courtyard',), 3.0
 ALLIES = ('allies of other species', HUMAN, (('allied Brute', BRUTE, KEEP), ('allied Elite', ELITE, KEEP),
@@ -412,6 +427,7 @@ def layout(path, test='a'):
 
     if test != 'a':
         teach_kept(m, hp, kept, report)
+    if test == 'b':
         lift_zones(m, hp, report)
     god_and_cheat(m, hp, held, wnames, report)
     m.save(path)

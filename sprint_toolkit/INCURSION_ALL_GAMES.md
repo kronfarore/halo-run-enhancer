@@ -1264,3 +1264,13 @@ float around, sometimes fall to the ground, but get back up again."
   default (0) or covenant_player (7) untried.
 - The airborne lift moves the Engineers; they already carry "Only Use Aerial Firing Positions"
   (bit 17). Their falls to the ground and recovery: cause not read.
+
+### TEST C BUILT AND DEPLOYED (2026-12-29, same build): `reach_incursion_test.py layout --test c`
+
+User: "Build Test C, but also, why do they need a separate faction?" -- they do not, by this plan:
+Reach's factions are Covenant (Brutes inside it) and Human (Insurrection). The Brute-team squads were
+a probe for a spare team that fights the Covenant, which the faction skulls need only for Covenant
+vs Insurrection (spare 6) -- and whether team 6 fights the Covenant, not only the player, was never
+seen. Test C asks both, each squad beside a native Covenant one: plain Brutes on team mule (5),
+Brute Captains on team covenant_player (7), hostile Troopers on spare (6), twice; kept weapons taught,
+no lift. Team default (0) left out: a squad team 0 reads as the character's own team.
