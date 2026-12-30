@@ -78,9 +78,12 @@ dead_rows = []
 # one of the two numbers the port catalog writes for its field -- the balanced `value`
 # (Balance on, the default) or the source game's `original` (Balance off). The rule accepts
 # a row that moves EITHER, so a card that is dead on the number the default settings write
-# passed unlisted: the SAW's Fire Recovery Time in Halo 2, Halo 3 and ODST multiplies a
-# balanced 0. Counted, shown with --all. QUIET for now: what becomes of that card is the
-# user's to decide, and as a problem these would end every run with exit 1 until then.
+# passed unlisted: the SAW's Fire Recovery Time in Halo 2, Halo 3 and ODST multiplied a
+# balanced 0. Counted, shown with --all, and QUIET: the list was kept from being a problem
+# while that card waited for the user, who has since withheld it in those three games
+# ("Withhold.", 2026-12-29; review N17). What is left on it are single rows of cards whose
+# other rows move. A WHOLE card that turns up here again is dead under one Balance setting
+# and wants the same decision: offered as it is, or withheld in that game.
 balance_dead = []
 # Rule 16's list: rows with no `index` whose block holds SEVERAL elements on a tag the
 # card names -- the patcher writes element 0 and no other. Counted, shown with --all.

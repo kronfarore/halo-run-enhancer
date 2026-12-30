@@ -13852,13 +13852,11 @@
 				},
 				"Fire Recovery Time": {
 					"desc": "Forces a pause between shots. Set a value to turn an automatic weapon semi-automatic.",
-					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.",
-					"game": ["Halo 4", "Halo 2", "Halo 3", "Halo Reach"],
-					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_lmg\\storm_lmg", "Halo 2": "weap objects\\weapons\\rifle\\saw\\saw", "Halo 3": "weap objects\\weapons\\rifle\\saw\\saw", "Halo Reach": "weap objects\\weapons\\rifle\\saw\\saw" },
+					"debug_desc": "The cooldown on trigger input, not the rate of fire itself. Automatic weapons ship this at 0, so multiplying does nothing — SET a value instead.\n\n**Withheld in Halo 2, Halo 3 and ODST** (the user, 2026-12-29: \"Withhold.\"; review N17). The ported SAW's balanced Fire Recovery Time is 0 there, the card multiplies it, and with Balance on -- the default -- every pick changed nothing (with Balance off the port's original number would move). Reach and Halo 4 hold a number and keep the card.",
+					"game": ["Halo 4", "Halo Reach"],
+					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_lmg\\storm_lmg", "Halo Reach": "weap objects\\weapons\\rifle\\saw\\saw" },
 					"targets": [
 						{ "step": "*0.8", "field": "Fire Recovery Time", "block": "Barrels", "games": ["Halo 4"], "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Fire Recovery Time", "block": "Barrels", "games": ["Halo 2"], "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Fire Recovery Time", "block": "Barrels", "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "decreased" },
 						{ "step": "*0.8", "field": "Fire Recovery Time", "block": "Barrels", "games": ["Halo Reach"], "easier_when": "decreased" }
 					]
 				},
