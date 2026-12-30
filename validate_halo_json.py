@@ -2422,6 +2422,53 @@ def check_slow():
                    f'(halo_enhancer.SLOW_SPEED_STEP)')
 
 
+def _lead_dead_pick(row, lead, flight):
+    """Rule 22, for a row that RAISES the lead cap: the first pick that changes nothing,
+    as a sentence -- or None. The picks are worked out from the row itself: pick k takes
+    the cap from what k - 1 picks left to what k picks leave, each being the shipped cap
+    under halo_patch.stack_op(the row's step, k) and the row's own min and max. A pick
+    that STARTS at or above the flight time is dead, and so is every later one; the last
+    pick may start below it and end above it; where k picks leave what k - 1 left, the
+    cap sits on its max and the card is used up, so there is no pick k to judge.
+    The test this replaces asked for a max, took 0.5 for the step whatever the row said
+    and ignored the shipped cap, so a row without a max, a step of another size and a max
+    less than a whole 0.5 above the flight time all passed with dead picks (review R3a,
+    TR4). `lead` is below `flight` here: check_lead reports the other case itself."""
+    step = row.get('step')
+    lo, hi = _num(row.get('min')), _num(row.get('max'))
+
+    def after(k):
+        op = hm.parse_operator(hp.stack_op(str(step), k)) if step not in (None, '') else None
+        if not op:
+            return None
+        val = hm.OP_FUNCS[op[0]](lead, op[1])
+        if lo is not None:
+            val = max(val, lo)
+        if hi is not None:
+            val = min(val, hi)
+        return val
+    first = after(1)
+    if first is None:
+        return (f'the row\'s step {step!r} cannot be read as an operator, so its picks '
+                f'cannot be worked out')
+    if not first > lead + 1e-9:
+        return (f'the row\'s step {step!r} does not raise the shipped cap ({lead:g} -> '
+                f'{first:g}), so the picks of a raising card cannot be worked out from it')
+    prev = lead
+    for k in range(1, 1001):
+        cur = after(k)
+        if cur is None or not cur > prev + 1e-9:
+            return None                     # no pick k: the cap sits on its max
+        if k > 1 and prev >= flight - 1e-3:
+            if hi is None:
+                return (f'the row has no max: pick {k} starts at {prev:g}, at or above it, '
+                        f'and changes nothing, and so does every pick after it, without end')
+            return (f'pick {k} starts at {prev:g}, at or above it, and changes nothing, like '
+                    f'every pick after it (step {step}, max {hi:g}): lower the max')
+        prev = cur
+    return 'the row has no max and its picks never end' if hi is None else None
+
+
 def check_lead():
     """22. Projectile Lead Time against what the game reads (seen in game, U5 test 6): the
     field is the PLAYER's cap on the autoaim lead, and an autoaimed shot leads by its
@@ -2429,7 +2476,11 @@ def check_lead():
     weapon's autoaim range -- Autoaim Range / the projectile's speed, both read on the
     baselines. For every offered card that passes the speed gate:
       * a card that steps the cap UP must ship below that flight time (else every pick
-        is dead), and its ceiling must not lie above it (else the last picks are);
+        is dead), and none of its picks may START at or above it (else that pick and
+        every later one is dead). The picks are worked out from the row itself --
+        the shipped cap, the row's own step stacked as the patcher stacks it, its min
+        and max (_lead_dead_pick): a last pick that starts below the flight time and
+        ends above it is accepted, a row without a max is reported;
       * a card that is offered only as the inverted half must land BELOW it with its
         `inverse_step` (else the one pick it gets changes nothing).
     Before any of that the PAIR itself is checked (review R3a, TR5): the weapon the player
@@ -2545,10 +2596,10 @@ def check_lead():
                            f'pick changes nothing')
             elif lead >= flight - 1e-6:
                 report(f'{what} -- raising the cap changes nothing; gate the card out')
-            elif row.get('max') is not None and float(row['max']) > flight + 1e-3 \
-                    and float(row['max']) - 0.5 >= flight - 1e-3:
-                report(f'{what} -- the ceiling {row["max"]:g} lies a whole step above it: '
-                       f'the last pick is dead')
+            else:
+                dead = _lead_dead_pick(row, lead, flight)
+                if dead:
+                    report(f'{what} -- {dead}')
     opened.clear()
     by_index.clear()
 
