@@ -1312,3 +1312,27 @@ into each level's palette + dz_enhancer through `h4_dz_add.py --kit reach`.
   `python reach_incursion_kit.py <levels> --write`.
 - **No rebuild before the weekend** (user, 2026-12-29: "Reach won't need to be rebuild until the
   weekend."). Afterwards `--check-built` must read ALL OK before a build becomes a baseline.
+
+#### REACH: FOUR LEVELS HAVE NO ROOM FOR dz_enhancer (2026-12-30)
+m35, m45, m60 and m70 hold 32 designer zones, and a Reach zone set keeps its designer zones as
+a 32-bit mask (required at zone set +0x11C, forbidden at +0x120 in the cache), so a 33rd cannot be added.
+The answer is to take over one zone a level and RENAME it `dz_enhancer` -- then nothing else changes:
+h4_dz_add / reach_incursion_kit.py find it by that name, the census reports it, and the
+enhancer's Reach code reads residency by zone set, never by zone name. Each zone below holds
+nothing but one character the kit adds anyway (read in HREK through ManagedBlam), and no .hsc
+of the four levels names a designer zone:
+
+| level | zone taken | holds | loaded before |
+|---|---|---|---|
+| m35 | 0 `empty` | nothing | no zone set |
+| m45 | 11 `dz_cov_elite_specops` | elite\ai\elite_specops | zone set 14 only |
+| m60 | 19 `jetpack_elite` | elite\ai\elite_jetpack | zone set 9 only |
+| m70 | 29 `dz_engineer` | engineer\ai\engineer | zone set 11 only |
+
+In Guerilla, per level: rename the zone `dz_enhancer`; in EVERY zone set tick it under
+"required designer zones" AND untick it under "forbidden designer zones" (all four are
+forbidden in every zone set that does not load them today -- m20's dz_enhancer is required in
+all 8 and forbidden in none). Then place enhancer_marker1/2 as on the other levels.
+Cost: that one character is loaded in every zone set, as the other 33 will be.
+Zones loaded by exactly the same zone sets (merge candidates, if a level ever needs a second
+slot): m45 11+30 (set 14), m60 6+19 (set 9), m70 26+29 (set 11), and more pairs on each.
