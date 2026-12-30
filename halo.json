@@ -25897,7 +25897,7 @@
 					"tag": "char objects\\characters\\engineer\\ai\\engineer*",
 					"split_from": "Death",
 					"targets": [
-						{ "step": "-4", "field": "Death Height", "block": "Engineer Properties", "index": "all", "harder_when": "decreased" },
+						{ "step": "-4", "field": "Death Height", "block": "Engineer Properties", "index": "all", "min": 0, "harder_when": "decreased" },
 						{ "step": "*0.8", "field": "Death Rise Time", "block": "Engineer Properties", "index": "all", "harder_when": "decreased" }
 					]
 				},
