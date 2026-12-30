@@ -446,36 +446,125 @@ def has_firing(m, hp, weapon):
 SPECIES_FIRING = {'Halo Reach': ('Jackal', 'Skirmisher'),
                   # Halo 4: storm_jackal lists its own rows (beam rifle, carbine, needler, plasma pistol)
                   'Halo 4': ('Jackal',)}
+#: THE JACKAL CROUCH RULE from Halo 3 on (user, 2026-12-23, and again 2026-12-29: "If Halo 2
+#: is the only one who does it we only apply it to H2 for 2 handed and for the later games
+#: when they wield one handed weapons instead." -- "This is the correct rule."; review N15).
+#: A Jackal an Armed card hands a ONE-HANDED weapon keeps his shield (jackal_shield) and
+#: crouches behind it to shoot, as Bungie's own shielded Jackals do: 'Must Crouch To Shoot',
+#: bit 1 of the Weapons Flags -- the first u32 of a Weapons Properties element. The Jackal
+#: characters' own rows carry it as shipped for the Plasma Pistol (every game), the Carbine
+#: (Halo 3) and the Needler (Reach, Halo 4); ai/generic's rows for the one-handed weapons do
+#: not, and those are what an armed Jackal fires by. So the flag goes into a row of the
+#: Jackal's OWN -- the copy of generic's aim row that species_firing appends. Generic's row
+#: stays as it is (every species reads it), and so does a row a Jackal character owns as
+#: shipped. One-handed is the pass's own test (two_handed), the one that decides the shield:
+#: every Jackal who keeps the shield crouches. Skirmishers carry none and are not named.
+MUST_CROUCH = 1 << 1
+CROUCH_SPECIES = ('Jackal',)
+#: games where species_firing gives a crouch species that AIM row alone, for a one-handed
+#: weapon alone. In Halo 3 and ODST an armed Jackal fires by ai/generic's rows and gets none
+#: of his own (SPECIES_FIRING is Reach's and Halo 4's), so the flag had no row to sit in: on
+#: generic's every species would crouch. The firing row stays generic's there, and a
+#: two-handed weapon gets no row, both as before.
+CROUCH_ROW_GAMES = ('Halo 3', 'Halo 3: ODST')
+
+
+def row_species():
+    """The enemy types species_firing may give a row of their own in this game."""
+    full = tuple(SPECIES_FIRING.get(GAME, ()))
+    return full + tuple(e for e in (CROUCH_SPECIES if GAME in CROUCH_ROW_GAMES else ())
+                        if e not in full)
 
 
 def _species_firing_plan(m, hp, pairs, stand_in=None):
     """What species_firing appends, WORKED OUT apart from its writes: yields (character, its
     tag base, (block offset, element size, weapon datum offset), [(weapon, ai/generic's
-    row)]) for every block of a species character that is non-empty and lacks one of the
-    weapons. A generator: each step is worked out on the map as the steps before left it,
-    exactly as the pass did when the two were one loop (two tag paths can be one data).
-    Shared with own_row_sources, which asks without writing (review N13). `stand_in`:
-    {weapon path: donor path}, lower case, for that caller alone -- a weapon without
-    firing data that borrow_firing gives its donor's rows BEFORE species_firing runs;
-    asked before that has happened, generic's row for the donor stands in for it."""
-    pairs = [(e, w) for e, w in pairs if e in SPECIES_FIRING.get(GAME, ())]
-    if not pairs:
+    row, crouch)]) for every block of a species character that is non-empty and lacks one
+    of the weapons. A generator: each step is worked out on the map as the steps before
+    left it, exactly as the pass did when the two were one loop (two tag paths can be one
+    data). Shared with own_row_sources, which asks without writing (review N13).
+
+    Which blocks: both -- the aim row and the firing row -- for a species of SPECIES_FIRING;
+    the aim row alone, and only for a one-handed weapon, for a crouch species in a game of
+    CROUCH_ROW_GAMES (review N15). `crouch`: the aim row copied for this weapon takes
+    'Must Crouch To Shoot' (a crouch species, a one-handed weapon); it says nothing on a
+    firing row.
+
+    In a game of CROUCH_ROW_GAMES the copy is made only where the character would read
+    ai/generic's row: one that has a character of ITS OWN TYPE above it with a row for the
+    weapon reads that row already and keeps it (ODST's jackal_sniper_far holds a Beam Rifle
+    row of its own and none for the Plasma Pistol; the Jackal two above it owns one as
+    shipped, with the Jackals' own numbers and the crouch flag -- a copy of generic's would
+    have taken both from him). Reach and Halo 4 are left as they were: there every
+    character with rows of its own gets generic's.
+
+    `stand_in`: {weapon path: donor path}, lower case, for own_row_sources alone -- a weapon
+    without firing data that borrow_firing gives its donor's rows BEFORE species_firing
+    runs; asked before that has happened, generic's row for the donor stands in for it."""
+    full = SPECIES_FIRING.get(GAME, ())
+    aim_only = CROUCH_SPECIES if GAME in CROUCH_ROW_GAMES else ()
+    hands = {}                          # weapon path (lower case): held in one hand
+
+    def crouches(enemy, w):
+        if enemy not in CROUCH_SPECIES:
+            return False
+        if w.lower() not in hands:
+            info = weapon_info(m, w)
+            hands[w.lower()] = info is not None and not two_handed(m, hp, info)
+        return hands[w.lower()]
+
+    jobs = []                           # (enemy, weapon, crouch, the blocks it gets a row in)
+    for e, w in pairs:
+        if e in full:
+            jobs.append((e, w.lower(), crouches(e, w), FIRING_BLOCKS))
+        elif e in aim_only and crouches(e, w):
+            jobs.append((e, w.lower(), True, FIRING_BLOCKS[:1]))
+    if not jobs:
         return
     gen = dict(m.find_tags('char', 'ai' + BS + 'generic')).get('ai' + BS + 'generic')
     if gen is None:
         return
     base = hp._scnr_base(m)
     pal = [hp._tag_name_by_id(m, m.u32(e + CPAL_ID)) for e in m.follow_all(base, [CPAL], [CPAL_ES], 'all')]
-    want = {}
-    for enemy, w in pairs:
+    want, lone = {}, set()              # character: {block: {weapon: crouch}}; the aim-only jobs
+    for enemy, w, crouch, blocks in jobs:
         for c in pal:
             if c and enemy_of(c) == enemy:
-                want.setdefault(c, set()).add(w.lower())
-    for c, ws in sorted(want.items()):
+                for blk in blocks:
+                    want.setdefault(c, {}).setdefault(blk, {})[w] = crouch
+                if len(blocks) < len(FIRING_BLOCKS):
+                    lone.add((c, w))
+
+    def kin_row(c, w):
+        """A character of `c`'s own type above it owns a row for the weapon."""
+        off, es, at = FIRING_BLOCKS[0]
+        kind, seen, cur = enemy_of(c), {c}, dict(m.find_tags('char', c)).get(c)
+        while cur is not None and len(seen) < 9:
+            ident = m.u32(cur + CHAR_PARENT)
+            pn = hp._tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None
+            if not pn or pn in seen or enemy_of(pn) != kind:
+                return False
+            seen.add(pn)
+            cur = dict(m.find_tags('char', pn)).get(pn)
+            if cur is None:
+                return False
+            if any((hp._tag_name_by_id(m, m.u32(e + at)) or '').lower() == w
+                   for e in m.follow_all(cur, [off], [es], 'all')):
+                return True
+        return False
+
+    # settled on the map as it is, before this plan's first write: the row a step gives the
+    # Jackal must not count as one above the Jackal Major, whose turn comes after it
+    kin = {(c, w) for c, w in lone if kin_row(c, w)}
+    for c, per in sorted(want.items()):
         cb = dict(m.find_tags('char', c)).get(c)
         if cb is None:
             continue
-        for off, es, at in FIRING_BLOCKS:
+        for blk in FIRING_BLOCKS:
+            ws = per.get(blk)
+            if not ws:
+                continue
+            off, es, at = blk
             els = m.follow_all(cb, [off], [es], 'all')
             if not els:
                 continue                     # an empty block inherits the parent's rows whole
@@ -485,10 +574,12 @@ def _species_firing_plan(m, hp, pairs, stand_in=None):
                 gn = (hp._tag_name_by_id(m, m.u32(g + at)) or '').lower()
                 for nm in [gn] + sorted(w for w, d in (stand_in or {}).items() if d == gn):
                     if nm in ws and nm not in have:
-                        add.append((nm, g))
                         have.add(nm)
+                        if (c, nm) in kin:
+                            continue         # reads a row of its own type already
+                        add.append((nm, g, ws[nm]))
             if add:
-                yield c, cb, (off, es, at), add
+                yield c, cb, blk, add
 
 
 def species_firing(m, hp, pairs):
@@ -503,18 +594,28 @@ def species_firing(m, hp, pairs):
     Target Leading cards did, after an Armed pick -- stepped every character that fires
     the weapon by generic's row. The Grunts' half-rate row always had its own copy
     (grunt_rates); now this one has. The space is asked for in ONE request with the row
-    block, so a refusal leaves nothing half-written."""
+    block, so a refusal leaves nothing half-written.
+
+    An AIM row copied for a weapon the species crouches to shoot (the plan's `crouch`: a
+    Jackal, a one-handed weapon) takes 'Must Crouch To Shoot' -- THE JACKAL CROUCH RULE
+    above (review N15). In Halo 3 and ODST that row is all a Jackal gets, and a refusal
+    there costs the crouch alone: he goes on firing by ai/generic's row."""
     import weapon_rate
     rows = []
     p_off, p_es = weapon_rate.LAYOUT[GAME]['patterns']
     for c, cb, (off, es, at), add in _species_firing_plan(m, hp, pairs):
+        aim = off == FIRING_BLOCKS[0][0]
         extra = bytearray()
-        for _gn, g in add:
-            extra += m.data[g:g + es]
-        added = [gn.rsplit(BS, 1)[-1] for gn, _g in add]
+        for _gn, g, crouch in add:
+            el = bytearray(m.data[g:g + es])
+            if aim and crouch:
+                struct.pack_into('<I', el, 0, struct.unpack_from('<I', el, 0)[0] | MUST_CROUCH)
+            extra += el
+        added = [gn.rsplit(BS, 1)[-1] + (' (crouches to shoot)' if aim and crouch else '')
+                 for gn, _g, crouch in add]
         pats = []                           # per appended row: its pattern elements, or b''
         if off == FIRING_BLOCKS[1][0]:
-            for _gn, g in add:
+            for _gn, g, _crouch in add:
                 els = m.follow_all(g, [p_off], [p_es], 'all')
                 pats.append(b''.join(bytes(m.data[e:e + p_es]) for e in els))
         blk = cb + off
@@ -522,8 +623,11 @@ def species_firing(m, hp, pairs):
         got = hp._h3_reserve(m, [n * es + len(extra)] + [len(p) for p in pats if p])
         if not got:
             rows.append({'tag': 'char ' + c.rsplit(BS, 1)[-1], 'field': 'firing rows (+0x%X)' % off,
-                         'ok': False, 'reason': "%s for ai/generic's rows (%s): the species may "
-                         'hold the weapon without firing it' % (NO_ROOM, ', '.join(added))})
+                         'ok': False, 'reason': "%s for ai/generic's rows (%s): %s"
+                         % (NO_ROOM, ', '.join(added),
+                            "these Jackals fire it by ai/generic's row and do not crouch"
+                            if GAME in CROUCH_ROW_GAMES else
+                            'the species may hold the weapon without firing it')})
             continue
         old = hp._block_base(m, blk)
         m.data[got[0]:got[0] + n * es] = m.data[old:old + n * es]
@@ -607,7 +711,7 @@ def _grunt_rate_plan(m, hp, weapons, stand_in=None):
     rates before, the rates after)]. `written`: the rows already given their patterns (two
     tag paths, one data).
 
-    One computation for grunt_rates, which writes it, and own_row_weapons, which only asks
+    One computation for grunt_rates, which writes it, and own_row_sources, which only asks
     whether there is anything to write (review N12). `stand_in`: {weapon path: donor path},
     lower case -- a weapon without firing data that borrow_firing gives its donor's rows
     BEFORE grunt_rates runs; asked before that has happened, the donor's row stands in."""
@@ -805,10 +909,11 @@ def own_row_sources(m, hp, game):
     asked with its donor standing in. A row a Grunt owns as shipped is in the answer too
     where the pass halves it.
 
-    The species species_firing serves (SPECIES_FIRING: Reach's Jackals and Skirmishers,
-    Halo 4's Jackals): ai\\generic's aim row and firing row for the weapon, each where a
-    character of the species holds rows of that kind and none for the weapon -- the pass's
-    own plan (_species_firing_plan). In Halo 3 and ODST no species gets rows this way."""
+    The species species_firing serves (row_species): for Reach's Jackals and Skirmishers
+    and Halo 4's Jackals ai\\generic's aim row and firing row for the weapon, each where a
+    character of the species holds rows of that kind and none for the weapon; for the
+    Jackals of Halo 3 and ODST the aim row alone, for a one-handed weapon alone (the row
+    the crouch rule needs, review N15). The pass's own plan (_species_firing_plan)."""
     bind(game if game in LAYOUTS else 'Halo 3', m, hp)
     base = hp._scnr_base(m)
     cand, stand_in = [], {}
@@ -834,10 +939,10 @@ def own_row_sources(m, hp, game):
         for j in jobs_for(c, set()):
             out.setdefault('Grunt', {}).setdefault(j[0].lower(), {}).setdefault(ROW_BLOCKS[1], j[2])
     offs = [blk[0] for blk in FIRING_BLOCKS]
-    for enemy in SPECIES_FIRING.get(GAME, ()):
+    for enemy in row_species():
         for _c, _cb, (off, _es, _at), add in _species_firing_plan(
                 m, hp, [(enemy, w) for w in cand], stand_in):
-            for gn, g in add:
+            for gn, g, _crouch in add:
                 out.setdefault(enemy, {}).setdefault(gn, {}).setdefault(ROW_BLOCKS[offs.index(off)], g)
     return out
 
@@ -1589,7 +1694,9 @@ def arm(m, hp, cards, salt=None):
                      for w in ws if info.get(w.lower())}
     handed = sorted(set(wnames[widx[w]] for ok in usable.values() for w in ok))
     rows += borrow_firing(m, hp, handed)
-    rows += species_firing(m, hp, [(e, wnames[widx[w]]) for e, ws in usable.items() for w in ws])
+    row_pairs = [(e, wnames[widx[w]]) for e, ws in usable.items() for w in ws]
+    rows += species_firing(m, hp, row_pairs)
+    late = set()                        # (enemy, weapon) handed by ANOTHER type's card, see below
     rows += grunt_rates(m, hp, [wnames[widx[w]] for w in sorted(usable.get('Grunt', {}))])
     for enemy in MARKER_SPECIES.get(GAME, ()):
         for w in sorted(usable.get(enemy, {})):
@@ -1678,6 +1785,7 @@ def arm(m, hp, cards, salt=None):
                         continue
                     if enemy and wi and graphs.allows(enemy, wi['class'], wi['name']):
                         count(enemy, fw)
+                        late.add((enemy, wnames[widx[fw]]))
                         if enemy == 'Jackal':
                             jackal_shield(loc, fw)
                         continue
@@ -1693,6 +1801,15 @@ def arm(m, hp, cards, salt=None):
                 count(enemy, w)
                 if enemy == 'Jackal':
                     jackal_shield(loc, w)
+    # A location of ANOTHER type in a fire-team takes the weapon the fire-team's own card drew
+    # (Halo 3, The Storm: three Jackals stand in a Grunt fire-team). species_firing goes by
+    # the cards' types and ran before anybody was armed, so such a unit had no row of its own
+    # for the weapon -- and a Jackal no row for the crouch rule to sit in (review N15). Given
+    # now, for what was really handed out. Halo 3 alone runs the loop above: its Jackals have
+    # no shieldless clone that would have to share the grown block.
+    late -= set(row_pairs)
+    if late:
+        rows += species_firing(m, hp, sorted(late))
     tag = 'scnr enemy weapons' + BS
     for enemy, ws in sorted(done.items()):
         for w, n in sorted(ws.items()):

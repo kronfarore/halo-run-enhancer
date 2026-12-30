@@ -203,6 +203,31 @@ def grunt_half(info):
     return two_handed(info) and info['class'] != 'missile'
 
 
+#: THE JACKAL CROUCH RULE (user, 2026-12-23, and again 2026-12-29: "If Halo 2 is the only one
+#: who does it we only apply it to H2 for 2 handed and for the later games when they wield one
+#: handed weapons instead." -- "This is the correct rule."; review N15). In Halo 2 a Jackal an
+#: Armed card hands a TWO-HANDED weapon crouches to shoot, the way Bungie's sniper Jackals do:
+#: 'Must Crouch To Shoot', bit 1 of the Weapons Flags -- the first u32 of a Weapons Properties
+#: element. ai\generic ships it on the Beam Rifle alone. Here it goes into the row of his OWN
+#: that species_skill gives every Jackal character for the weapon: generic's row stays as it
+#: is (every species reads it), and so does a row a Jackal character owns as shipped (the
+#: Plasma Pistol, the one there is). Tried by hand on The Arbiter with the Railgun, 2026-12-23,
+#: on the Jackal's and the Jackal Major's own rows: "Checked the map, works as expected."
+#: No rule for a one-handed weapon in Halo 2, and none at all in Halo 1 ("so no crouch rule").
+#: NOT A MELEE WEAPON -- this session's reading, not the user's word: the flag is about
+#: shooting, a blade or a hammer is swung, and its wielder has to close in (close_in). By the
+#: pass's test both are 'two-handed' (they cost the Jackal his shield), so they are named here.
+PROPS_FLAGS, MUST_CROUCH = 0x0, 1 << 1
+CROUCH_SPECIES = ('Jackal',)
+MELEE_CLASSES = ('sword', 'melee')          # the Energy Blade; the Gravity Hammer port
+
+
+def must_crouch(enemy, info):
+    """The Jackal crouch rule: a unit of `enemy` crouches to shoot the weapon `info` describes
+    (weapon_info)."""
+    return enemy in CROUCH_SPECIES and two_handed(info) and info['class'] not in MELEE_CLASSES
+
+
 def find_stringid(m, text):
     """The map's string id for `text` (Halo 2: low 16 bits = string-table index, high byte =
     the length -- halo2_map.resolve_stringid read backwards), or None."""
@@ -658,7 +683,7 @@ def teach_actions(m, hp, enemy, weapons):
 def _grunt_halves(m, hp, w, i):
     """(ai\\generic's Firing Pattern Properties element for `w`, its patterns at HALF rate, why
     not) -- what grunt_rates copies onto the Grunt characters, or the reason there is nothing
-    to copy. `i`: weapon_info of `w`. Shared with own_row_weapons (review N12)."""
+    to copy. `i`: weapon_info of `w`. Shared with own_row_sources (review N12)."""
     _pe, pats, fe = entry(m, hp, w, with_fpp=True)
     if fe is None or not pats:
         return None, [], 'no ai\\generic firing patterns in this map'
@@ -722,7 +747,8 @@ def own_row_sources(m, hp):
 
     'Weapons Properties', the aim row: species_skill gives every Grunt and Jackal character
     without a row for the weapon ai\\generic's, scaled -- where the species has a signature
-    to scale by (skill_ratios) and generic holds the weapon.
+    to scale by (skill_ratios) and generic holds the weapon. A Jackal gets it for a weapon
+    he crouches to shoot (must_crouch) with or without a signature (review N15).
     'Firing Pattern Properties', the firing row, Grunts only: grunt_rates gives every Grunt
     character one at half rate, for a two-handed weapon that is no heavy support
     (grunt_half), where generic has patterns to copy and a rate to halve (_grunt_halves).
@@ -740,8 +766,8 @@ def own_row_sources(m, hp):
             continue
         i = weapon_info(m, hp, w)
         for enemy in sorted(SKILL_SPECIES):
-            if not ratios[enemy] or w.lower() in NOT_HELD.get(enemy, ()) \
-                    or not holdable(m, hp, enemy, i):
+            if not (ratios[enemy] or must_crouch(enemy, i)) \
+                    or w.lower() in NOT_HELD.get(enemy, ()) or not holdable(m, hp, enemy, i):
                 continue
             gen_pe, _p = entry(m, hp, w)
             if gen_pe is not None and any(_own_props(m, hp, ct, w) is None
@@ -888,15 +914,28 @@ def skill_ratios(m, hp, enemy):
 
 def species_skill(m, hp, done):
     """Every Grunt / Jackal character in the map gets its own Weapons Properties entry for each
-    weapon handed to that species (none of its own yet): ai\\generic's, skill fields scaled."""
+    weapon handed to that species (none of its own yet): ai\\generic's, skill fields scaled.
+
+    A JACKAL's entry for a two-handed weapon also carries 'Must Crouch To Shoot' (must_crouch,
+    review N15). `done` counts a unit under ITS OWN type, a Jackal location that takes its
+    squad's weapon included, so every Jackal the pass arms is covered. And the entry does
+    not hang on the skill data: where the species has no signature to scale by (skill_ratios
+    empty -- no level as shipped: every one with a Jackal character holds the Jackal's own
+    Plasma Pistol entry) the Jackal still gets ai\\generic's entry, unscaled, for the flag to
+    sit in. Left without one: a weapon ai\\generic has no entry for (no Armed card hands one
+    out: eligible_weapons)."""
     rows = []
     for enemy in sorted(SKILL_SPECIES):
         weapons = sorted((done or {}).get(enemy) or ())
         ratios = skill_ratios(m, hp, enemy) if weapons else {}
-        if not ratios:
+        crouch = {w: enemy in CROUCH_SPECIES and must_crouch(enemy, weapon_info(m, hp, w))
+                  for w in weapons}
+        if not ratios and not any(crouch.values()):
             continue
         chars = [(n, t) for n, t in m.find_tags('char', _C + '*') if enemy_of(n) == enemy]
         for w in weapons:
+            if not ratios and not crouch[w]:
+                continue
             gen_pe, _p = entry(m, hp, w)
             if gen_pe is None:
                 continue
@@ -904,6 +943,9 @@ def species_skill(m, hp, done):
             for off, r in ratios.items():
                 v = struct.unpack_from('<f', el, off)[0] * r
                 struct.pack_into('<f', el, off, min(v, 1.0) if off in BOUNDS else v)
+            if crouch[w]:
+                struct.pack_into('<I', el, PROPS_FLAGS,
+                                 struct.unpack_from('<I', el, PROPS_FLAGS)[0] | MUST_CROUCH)
             n = 0
             for _cn, ct in chars:
                 if _own_props(m, hp, ct, w) is not None:
@@ -911,10 +953,12 @@ def species_skill(m, hp, done):
                 m.grow_block(ct, PROPS, PROPS_ES, [bytes(el)])
                 n += 1
             names = {off: nm for nm, off in SKILL_FIELDS}
+            said = ['%s x%.2f' % (names[o].replace('Accuracy ', 'acc ').replace(' Bounds', ''), r)
+                    for o, r in sorted(ratios.items())]
+            if crouch[w]:
+                said.append('crouches to shoot (two-handed)')
             rows.append({'tag': 'char ' + enemy.lower() + '*', 'field': 'Species skill: ' + w.split(chr(92))[-1],
-                         'ok': True, 'reason': '%d %s characters; %s' % (n, enemy, ', '.join(
-                             '%s x%.2f' % (names[o].replace('Accuracy ', 'acc ').replace(' Bounds', ''), r)
-                             for o, r in sorted(ratios.items())))})
+                         'ok': True, 'reason': '%d %s characters; %s' % (n, enemy, ', '.join(said))})
     return rows
 
 
@@ -985,7 +1029,8 @@ def close_in(m, hp, done):
 
 def apply(m, hp, spec, registry=None, salt=None):
     """The patch pass: Armed cards (Jackals shieldless with two-handed weapons), the Grunt teach
-    and half rate for what Grunts were handed, the species skill (Grunt / Jackal own entries),
+    and half rate for what Grunts were handed, the species skill (Grunt / Jackal own entries;
+    the Jackal's for a two-handed weapon makes him crouch to shoot),
     then the Balanced AI rows of switched-on ports
     (before the Grunt copies, so the Grunt entries carry the balanced values too)."""
     rows, done = arm(m, hp, (spec or {}).get('cards') or {}, salt=salt)

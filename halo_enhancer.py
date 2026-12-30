@@ -6008,11 +6008,21 @@ class ModifierDatabase:
                'rate, and the Grunt gets half of that'
                % (weapon_name, 'cells and spawn points' if game in ('Halo 3: ODST', 'Halo Reach')
                   else 'fire-teams and starting locations'))
+        # THE JACKAL CROUCH RULE (h2_ / h3_enemy_weapons, review N15): by the hands the
+        # weapon takes, the other way round from Halo 3 on. Nothing of the kind in Halo 1.
+        crouch = '' if ally or enemy != 'Jackal' or game == 'Halo 1' else (
+            ' A Jackal handed a two-handed weapon loses its arm shield and crouches to shoot, '
+            'as the sniper Jackals do (`Must Crouch To Shoot` on the aim row of his own that he '
+            'gets for the weapon; not for a blade or a hammer).' if game == 'Halo 2' else
+            ' A Jackal handed a two-handed weapon loses its arm shield; handed a one-handed one '
+            'he keeps it and crouches behind it to shoot, as the Jackals do with their own '
+            'pistols (`Must Crouch To Shoot` on the aim row of his own that he gets for the '
+            'weapon).')
         return {
             'name': 'Armed: %s' % weapon_name,
             'desc': '%s carry the %s more often.' % (who, weapon_name),
             'debug_desc': 'Each pick moves 10%% of the level\'s %s onto %s. Above 100%% '
-                          'in total the weapons share by weight.' % (who, how),
+                          'in total the weapons share by weight.%s' % (who, how, crouch),
             'tag': 'scnr enemy weapons' + chr(92) + (enemy if not ally else 'Marine'),
             'games': [game], 'synth': True,
             'enemy': None if ally else enemy, 'ally_enemy': 'Marine' if ally else None,
@@ -15542,8 +15552,8 @@ class OptionsDialog(QDialog):
             "Ally slot. A species without animations for a weapon is taught to hold it "
             "like one it has (a Jackal holds a Rocket Launcher like its rifle); only the "
             "Energy Sword and Gravity Hammer stay with Elites and Brutes. A Jackal with a "
-            "two-handed weapon loses its arm shield.\n\nApplied to the map when you patch; "
-            "nothing to rebuild.")
+            "two-handed weapon loses its arm shield; with a one-handed one it keeps the shield "
+            "and crouches to shoot.\n\nApplied to the map when you patch; nothing to rebuild.")
         self.h3_armed_cards_cb.setToolTip(self.h3_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         form.addRow("Enemy weapons:", self.h3_armed_cards_cb)
         self.h3_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
@@ -15919,7 +15929,8 @@ class OptionsDialog(QDialog):
             "the Ally slot. A species without animations for a weapon is taught to hold it like "
             "one it has; only the Energy Sword and Gravity Hammer stay with Elites and Brutes. "
             "A Jackal with a two-handed weapon loses its arm shield where it has a spawn point "
-            "of its own.\n\nApplied to the map when you patch; nothing to rebuild.")
+            "of its own; with a one-handed one it keeps the shield and crouches to shoot.\n\n"
+            "Applied to the map when you patch; nothing to rebuild.")
         self.odst_armed_cards_cb.setToolTip(self.odst_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         odform.addRow("Enemy weapons:", self.odst_armed_cards_cb)
         self.odst_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
@@ -16282,8 +16293,9 @@ class OptionsDialog(QDialog):
             "more of them that weapon per pick; Marines get the same cards through the Ally "
             "slot. A species without animations for a weapon is taught to hold it like one it "
             "has; only the Energy Sword and Gravity Hammer stay with Elites and Brutes. A Jackal "
-            "with a two-handed weapon loses its arm shield.\n\nApplied to the map when you "
-            "patch; nothing to rebuild.")
+            "with a two-handed weapon loses its arm shield; with a one-handed one it keeps the "
+            "shield and crouches to shoot.\n\nApplied to the map when you patch; nothing to "
+            "rebuild.")
         self.reach_armed_cards_cb.setToolTip(self.reach_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         rcform.addRow("Enemy weapons:", self.reach_armed_cards_cb)
         self.reach_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
@@ -16410,8 +16422,8 @@ class OptionsDialog(QDialog):
             "weapon per pick; Marines get the same cards through the Ally slot. A species without "
             "animations for a weapon is taught to hold it like one it has; the Energy Sword stays "
             "with Elites and the Gravity Hammer is not handed out yet. A Jackal with a two-handed "
-            "weapon loses its arm shield.\n\nApplied to the map when you patch; nothing to "
-            "rebuild.")
+            "weapon loses its arm shield; with a one-handed one it keeps the shield and crouches "
+            "to shoot.\n\nApplied to the map when you patch; nothing to rebuild.")
         self.h4_armed_cards_cb.setToolTip(self.h4_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         h4form.addRow("Enemy weapons:", self.h4_armed_cards_cb)
         self.h4_armed_all_cb = QCheckBox("    ...for every weapon, not only the ones you hold")
@@ -16713,7 +16725,8 @@ class OptionsDialog(QDialog):
             "Jackals, Elites, Brutes, Drones, Flood combat forms) gets a card that hands "
             "10% more of them that weapon per pick. Marines get the same cards through "
             "the Ally slot, at the lowest priority. A Jackal with a two-handed weapon "
-            "loses its arm shield; Grunts fire two-handed weapons at half rate.\n\n"
+            "loses its arm shield and crouches to shoot; Grunts fire two-handed weapons at "
+            "half rate.\n\n"
             "Applied to the map when you patch; nothing to rebuild.")
         self.h2_armed_cards_cb.setToolTip(self.h2_armed_cards_cb.toolTip() + ARMED_OFF_NOTE)
         h2form.addRow("Enemy weapons:", self.h2_armed_cards_cb)

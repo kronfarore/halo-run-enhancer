@@ -3695,7 +3695,8 @@ def turn_view(m, game):
 # nobody else (the user's rule on own and inherited values), so it changes something only
 # where one of them owns a row: the Grunt Ultra's Plasma Pistol, the Jackals' own weapons
 # -- or a row an Armed card gives the species: the Grunts' half rate for a two-handed
-# weapon, the Jackals' copies of generic's rows in Reach and Halo 4, the Grunts' and
+# weapon, the Jackals' copies of generic's rows in Reach and Halo 4, their aim row for a
+# one-handed weapon in Halo 3 and ODST (the row their crouch rule sits in), the Grunts' and
 # Jackals' scaled aim rows in Halo 2. Halo 4's Grunts own no firing row as shipped.
 #
 # own_rows_view is what the offer asks, kept on disk per map like the two views above.
@@ -3715,7 +3716,9 @@ def turn_view(m, game):
 # own_row_sources names.
 # 2: judged by value, and the Armed answer per card (review N13; 1 counted elements that
 #    exist and named weapons per enemy).
-OWN_ROWS_VIEW_VERSION = 2
+# 3: own_row_sources names the aim row an Armed card gives a Jackal for a one-handed weapon
+#    in Halo 3 and ODST (review N15, the crouch rule).
+OWN_ROWS_VIEW_VERSION = 3
 _DIFFICULTIES = ('Easy', 'Normal', 'Hard', 'Impossible')
 
 
