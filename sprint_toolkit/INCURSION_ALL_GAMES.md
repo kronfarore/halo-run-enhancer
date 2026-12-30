@@ -1336,3 +1336,16 @@ all 8 and forbidden in none). Then place enhancer_marker1/2 as on the other leve
 Cost: that one character is loaded in every zone set, as the other 33 will be.
 Zones loaded by exactly the same zone sets (merge candidates, if a level ever needs a second
 slot): m45 11+30 (set 14), m60 6+19 (set 9), m70 26+29 (set 11), and more pairs on each.
+
+#### REACH: ALL TEN ZONES FILLED (2026-12-30)
+The user renamed the four zones and ticked dz_enhancer in every zone set of all ten levels
+(m10/m30/m50/m52/m70_bonus got a new zone). The source tags still had the four renamed zones
+FORBIDDEN in every zone set but the original one (`forbidden designer zones`, a second flag list
+beside `required`): m35 24, m45 35, m60 26, m70 23 zone sets. Cleared by
+`reach_dz_zone_sets.py --write` (backup E:\HaloBackups\reach_dz_forbidden\20261230_221443);
+read back: required in every zone set, forbidden in none, all ten levels.
+Then `reach_incursion_kit.py <nine> --write` (backup E:\HaloBackups\h4_dz_add\20261230_221720):
+read back, all ten hold 34 of 34. NOT REBUILT (the weekend). Before the build:
+`reach_dz_zone_sets.py` (report) once more; after it, `reach_incursion_kit.py --check-built`
+ALL OK and map_overlap_check before any build becomes a baseline. enhancer_marker1/2 on the
+new levels are the user's and not yet checked by me (the marker audit reads built maps).
