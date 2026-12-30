@@ -111,7 +111,13 @@ def merge_presets(incoming):
     if not incoming:
         return 0
     local = load_presets()
-    changed = {k: v for k, v in incoming.items() if local.get(k) != v}
+    # A key that is MISSING here is taken over whatever it holds. An entry of None is the
+    # mark "this card was put back to its default" (_preset_default): it keeps an older
+    # shared number under another key from coming back. Asked as `local.get(k) != v` it
+    # was dropped for a partner who did not hold the key -- None equals a missing key --
+    # while the number it should mask was written, so the partner's box showed that
+    # number and the two machines patched different maps (review R4b, FB3).
+    changed = {k: v for k, v in incoming.items() if k not in local or local[k] != v}
     if not changed:
         return 0
     local.update(changed)
