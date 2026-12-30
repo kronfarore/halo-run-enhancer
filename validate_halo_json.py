@@ -113,6 +113,11 @@ list_unfielded = []
 # plugin does not hold, LOOKED AT and accepted (PORT_ROWS_NO_FIELD): the game has no such
 # field, so the port's number has nowhere to go. Counted, shown with --all, not a problem.
 port_rows_known = []
+# Rule 29's second list: a level that lists a KNOWN enemy family in a game in which none of
+# the family's cards is offered. Nothing is dealt for it there, as for a name that does not
+# exist -- but the name is right and the cards are what is missing (five earlier commits held
+# such names until the cards were written). Counted, shown with --all, not a problem.
+list_no_cards = []
 
 
 def report(msg, quiet=False):
@@ -339,6 +344,50 @@ def check_structure():
 
     # 14. A weapon card's row never writes ANOTHER weapon's tag (review U5 WP1).
     check_row_tags()
+
+    # 29. Every name in a level's `enemies` list is an enemy family (review R4b FB15).
+    check_enemy_names()
+
+
+def check_enemy_names():
+    """29. A level's `enemies` list holds enemy FAMILIES: keys of 'Specific Enemy modifier'.
+    ModifierDatabase.get_enemy_modifiers looks every listed name up there and drops one it
+    does not find, without a word -- so a name that is no key ('Drone' for 'Bugger') deals
+    none of the cards it was meant to bring, the Armed cards and the per-enemy skulls of that
+    enemy included, and nothing else noticed: rule 23 (check_lists) judges the list against
+    the level's squads, skips a name that finds no character tag -- which a wrong name never
+    does -- and runs only where a map could be opened. Tried on a scratch copy by the review:
+    three changed names, 0 problems, and the levels' pools lost 18, 25 and 27 cards.
+
+    Asked of halo.json alone, for every mission of every game. A name that is no family is a
+    PROBLEM. A known family listed in a game in which none of its cards is offered goes to a
+    quiet list (list_no_cards): nothing is dealt for it there either, but the name is right."""
+    fams = (DB.get('Enemy modifiers') or {}).get('Specific Enemy modifier') or {}
+    offered = {}                        # family -> the games one of its cards is offered in
+    for fam, effs in fams.items():
+        games = set()
+        for e in (effs or {}).values():
+            if isinstance(e, dict) and not card_ignored(e):
+                games.update(declared_games(e))
+        offered[fam] = games
+    low = {str(k).lower(): k for k in fams}
+    for game, missions in (DB.get('Missions') or {}).items():
+        for mid, md in (missions or {}).items():
+            if not isinstance(md, dict):
+                continue
+            for enemy in md.get('enemies') or ():
+                if enemy not in fams:
+                    near = low.get(str(enemy).lower())
+                    report(f'{game} {mid} ({md.get("name")}): its "enemies" list names {enemy!r}, '
+                           f'which is no enemy family -- "Specific Enemy modifier" has no such '
+                           f'key, so the app drops the name and deals none of that enemy\'s '
+                           f'cards on the level'
+                           + (f' (the key is spelt {near!r})' if near else
+                              f' (the families: {", ".join(sorted(fams))})'))
+                elif game not in offered[enemy]:
+                    list_no_cards.append(
+                        f'{game} {mid} ({md.get("name")}): lists {enemy!r}, a family without a '
+                        f'card offered in {game} -- nothing is dealt for it there')
 
 
 # Keys whose value is either a plain value or a dict keyed BY GAME (the app resolves
@@ -2828,6 +2877,15 @@ if __name__ == '__main__':
         else:
             print(f'({len(list_unfielded)} listed enemy(ies) of a Halo 3 or later level are named '
                   f'by none of its squads -- not confirmed level by level; --all lists them)')
+    if list_no_cards:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(list_no_cards)} listed enemy(ies) whose family has no card '
+                  f'offered in that game -----')
+            for pr in list_no_cards:
+                print(' ', pr)
+        else:
+            print(f'({len(list_no_cards)} listed enemy(ies) belong to a family without a card '
+                  f'offered in that game; --all lists them)')
     if port_rows_known:
         if '--all' in sys.argv:
             print(f'\n----- {len(port_rows_known)} balance row(s) of a ported weapon whose '
