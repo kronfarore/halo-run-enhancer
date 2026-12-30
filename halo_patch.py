@@ -2811,26 +2811,44 @@ def h2_level_has_human_allies(map_path):
     return False
 
 
-def _apply_betrayal(m, game, registry):
-    """Flip every human squad/encounter onto a hostile third faction (see
-    _BETRAYAL_TEAM): Flood in Halo 1, Heretic in Halo 2 and 3."""
-    scnr_base = _scnr_base(m)
-    if scnr_base is None:
-        return [{'effect': 'Betrayal', 'ok': False, 'reason': 'scenario tag unavailable'}]
+def _squad_chars(m, sq, lay):
+    """The character-palette indices one squad names, by its game's shape (_BETRAYAL):
+    ODST's sub-blocks, Halo 3's fire-teams, or Halo 2's one character."""
+    if lay.get('cells'):
+        return _odst_squad_chars(m, sq, lay)
+    if lay['fireteams']:
+        foff, fel = lay['fireteams']
+        return [struct.unpack_from('<h', m.data, ft + lay['char_idx'])[0]
+                for ft in m.follow_all(sq, [foff], [fel], 'all')]
+    return [struct.unpack_from('<h', m.data, sq + lay['char_idx'])[0]]
 
-    team = _BETRAYAL_TEAM.get(game)
-    if team is None:
-        return [{'effect': 'Betrayal', 'ok': False, 'reason': f'not supported in {game}'}]
-    team_name = ({4: 'Brute', 6: 'Spare'} if game in ('Halo Reach', 'Halo 4')
-                 else {4: 'Flood', 6: 'Heretic'}).get(team, str(team))
 
-    flipped, skipped = [], 0
+def _squad_palette(m, game, scnr_base):
+    """(names, tag ids) of the character palette of a game from Halo 2 on."""
+    lay = _BETRAYAL[game]
+    poff, pel = lay['palette']
+    ids = [struct.unpack_from('<I', m.data, el + lay['pal_id_at'])[0]
+           for el in m.follow_all(scnr_base, [poff], [pel], 'all')]
+    return [_tag_name_by_id(m, i) if i != 0xFFFFFFFF else None for i in ids], ids
+
+
+def _betrayal_targets(m, game, scnr_base, names=None):
+    """The squads (Halo 1: the encounters) Betrayal turns on this map, in the order the pass
+    writes them: [{'off', 'name', 'team', 'idxs'}] -- the element, its name, its Team as the
+    map has it and the palette entries it fields (Halo 1: none listed).
+
+    The pass's own TEST, apart from its write, so that the offer asks the very question the
+    patch answers (turn_view; review N5). A squad counts as human when every character it
+    names is human and none of them a loyal one; in Halo 1 only while it is still on its
+    own side -- an encounter already on a hostile team (the Insurrection skull's) keeps
+    it, or it would join that team's side. `names`: the palette, where the caller has
+    read it (from Halo 2 on)."""
+    out = []
     if game == 'Halo 1':
         # H1: allegiance is per encounter, and an encounter's squads name actors
         # from the Actor Palette. Proven in-game on a10.
-        pal = m.follow_all(scnr_base, [0x420], [0x10], 'all')
         names = []
-        for el in pal:
+        for el in m.follow_all(scnr_base, [0x420], [0x10], 'all'):
             ident = struct.unpack_from('<I', m.data, el + 0xC)[0]
             names.append(_tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None)
         for e in m.follow_all(scnr_base, [0x42C], [0xB0], 'all'):
@@ -2841,43 +2859,47 @@ def _apply_betrayal(m, game, registry):
                     kinds.add(names[ati])
             if not kinds:
                 continue
-            # only humans still on their own side: an encounter already on a hostile team
-            # (the Insurrection skull's) keeps it, or it would join that team's side
-            if all(_is_human_tag(k) for k in kinds) and not any(_is_loyal_tag(k) for k in kinds)                     and struct.unpack_from('<h', m.data, e + 0x24)[0] in (0, 1, 2):
-                struct.pack_into('<h', m.data, e + 0x24, team)
-                flipped.append(_cstr_at(m, e))
-            else:
-                skipped += 1
-        label = 'encounters'
-    else:
-        lay = _BETRAYAL.get(game)
-        if not lay:
-            return [{'effect': 'Betrayal', 'ok': False, 'reason': f'not supported in {game}'}]
-        poff, pel = lay['palette']
-        names = []
-        for el in m.follow_all(scnr_base, [poff], [pel], 'all'):
-            ident = struct.unpack_from('<I', m.data, el + lay['pal_id_at'])[0]
-            names.append(_tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None)
-        soff, sel = lay['squads']
-        for sq in m.follow_all(scnr_base, [soff], [sel], 'all'):
-            idxs = []
-            if lay.get('cells'):
-                idxs = _odst_squad_chars(m, sq, lay)
-            elif lay['fireteams']:
-                foff, fel = lay['fireteams']
-                for ft in m.follow_all(sq, [foff], [fel], 'all'):
-                    idxs.append(struct.unpack_from('<h', m.data, ft + lay['char_idx'])[0])
-            else:
-                idxs.append(struct.unpack_from('<h', m.data, sq + lay['char_idx'])[0])
-            kinds = {names[i] for i in idxs if 0 <= i < len(names) and names[i]}
-            if not kinds:
-                continue
-            if all(_is_human_tag(k) for k in kinds) and not any(_is_loyal_tag(k) for k in kinds):
-                struct.pack_into('<h', m.data, sq + lay['team'], team)
-                flipped.append(_cstr_at(m, sq))
-            else:
-                skipped += 1
-        label = 'squads'
+            team = struct.unpack_from('<h', m.data, e + 0x24)[0]
+            if all(_is_human_tag(k) for k in kinds) \
+                    and not any(_is_loyal_tag(k) for k in kinds) and team in (0, 1, 2):
+                out.append({'off': e, 'name': _cstr_at(m, e), 'team': team, 'idxs': []})
+        return out
+    lay = _BETRAYAL[game]
+    if names is None:
+        names = _squad_palette(m, game, scnr_base)[0]
+    soff, sel = lay['squads']
+    for sq in m.follow_all(scnr_base, [soff], [sel], 'all'):
+        idxs = [i for i in _squad_chars(m, sq, lay) if 0 <= i < len(names) and names[i]]
+        kinds = {names[i] for i in idxs}
+        if not kinds:
+            continue
+        if all(_is_human_tag(k) for k in kinds) and not any(_is_loyal_tag(k) for k in kinds):
+            out.append({'off': sq, 'name': _cstr_at(m, sq), 'idxs': idxs,
+                        'team': struct.unpack_from('<h', m.data, sq + lay['team'])[0]})
+    return out
+
+
+def _apply_betrayal(m, game, registry):
+    """Flip every human squad/encounter onto a hostile third faction (see
+    _BETRAYAL_TEAM): Flood in Halo 1, Heretic in Halo 2 and 3. WHICH squads is
+    _betrayal_targets' answer; this writes their Team."""
+    scnr_base = _scnr_base(m)
+    if scnr_base is None:
+        return [{'effect': 'Betrayal', 'ok': False, 'reason': 'scenario tag unavailable'}]
+
+    team = _BETRAYAL_TEAM.get(game)
+    if team is None:
+        return [{'effect': 'Betrayal', 'ok': False, 'reason': f'not supported in {game}'}]
+    team_name = ({4: 'Brute', 6: 'Spare'} if game in ('Halo Reach', 'Halo 4')
+                 else {4: 'Flood', 6: 'Heretic'}).get(team, str(team))
+    if game != 'Halo 1' and not _BETRAYAL.get(game):
+        return [{'effect': 'Betrayal', 'ok': False, 'reason': f'not supported in {game}'}]
+    team_at = 0x24 if game == 'Halo 1' else _BETRAYAL[game]['team']
+    flipped = []
+    for t in _betrayal_targets(m, game, scnr_base):
+        struct.pack_into('<h', m.data, t['off'] + team_at, team)
+        flipped.append(t['name'])
+    label = 'encounters' if game == 'Halo 1' else 'squads'
     return [{'effect': 'Betrayal', 'field': f'Squad Team ({label})', 'ok': True,
              'old': 'as the map defines', 'new': f'{len(flipped)} human {label} -> {team_name}',
              'detail': ', '.join(flipped[:12]) + ('…' if len(flipped) > 12 else '')}]
@@ -3399,7 +3421,9 @@ def _apply_fog(m, game, registry):
 
 # "Schism": Betrayal for everyone ELSE on your side. Every non-human squad a level allies
 # with the player -- the Arbiter levels' Covenant in Halo 2, Halo 3's Elites, allied
-# Sentinels and the Flood of 100, ODST's Engineers, Halo 4's Sentinels -- turns on you.
+# Sentinels and the Flood of 100, Halo 4's Sentinels -- turns on you. (Not ODST's
+# Engineers, as this note and the card's text had it: no squad of ODST's campaign is a
+# non-human ally, measured on the nine baselines for review N5.)
 #
 # No game has a tag-side alliance table: teams are hostile unless the level's script
 # allies them (`ai_allegiance`), so "allied" is read from the compiled scripts with
@@ -3416,17 +3440,19 @@ def _apply_fog(m, game, registry):
 _SCHISM_TEAM = {'Halo 1': 3, 'Halo 2': 6, 'Halo 3': 6, 'Halo 3: ODST': 6, 'Halo 4': 5}
 
 
-def _player_friends(m, game, names, ids):
+def _player_friends(m, game, names, ids, refs=None):
     """(teams the player is allied with on this map, each palette character's biped team).
     No game has a tag-side alliance table, so the allies come from the level's compiled
-    `ai_allegiance` calls (minus `ai_allegiance_remove`), read by enemy_count."""
+    `ai_allegiance` calls (minus `ai_allegiance_remove`), read by enemy_count. `refs`:
+    enemy_count.h3_script_refs' answer for this map where the caller has it already (from
+    Halo 3 on) -- walking the scripts is the slow part."""
     import enemy_count as ec
     if game == 'Halo 2':
         byidx = {x['index']: x for x in m.tags}
         return ec.h2_friend_teams(m), [ec._char_team(m, byidx, byidx.get(i & 0xFFFF))
                                        if i != 0xFFFFFFFF else None for i in ids]
-    t = None if game == 'Halo 4' else ec._tree(m, game)
-    refs = ec.h3_script_refs(m, t, game)
+    if refs is None:
+        refs = ec.h3_script_refs(m, None if game == 'Halo 4' else ec._tree(m, game), game)
     tn = (ec.CELL_LAYOUT[game]['teams'] if game in ec.CELL_LAYOUT
           and ec.CELL_LAYOUT[game]['teams'] else ec.TEAM_NAMES)
     by_name = {tn[k]: k for k in range(len(tn))}
@@ -3444,17 +3470,15 @@ def _schism_loyal(name):
     return _is_loyal_tag(name) or ec._is_boss(name)
 
 
-def _apply_schism(m, game, registry):
+def _schism_targets(m, game, scnr_base, palette=None, sides=None):
+    """The squads (Halo 1: the encounters) Schism turns on this map, as _betrayal_targets:
+    every character in it non-human, none a story character, and its team -- its own, or
+    its characters' biped team where the squad leaves Team at Default -- one the level
+    allies with the player. The pass's own test, apart from its write (turn_view; review
+    N5). `palette` = (names, ids) and `sides` = _player_friends' answer, where the caller
+    has them (from Halo 2 on)."""
     import enemy_count as ec
-    ref = {'effect': 'Schism'}
-    team = _SCHISM_TEAM.get(game)
-    if team is None:
-        return [{**ref, 'ok': True, 'skip': True,
-                 'reason': f'{game} fields no non-human allies'}]
-    scnr_base = _scnr_base(m)
-    if scnr_base is None:
-        return [{**ref, 'ok': False, 'reason': 'scenario tag unavailable'}]
-    out, flipped = [], []
+    out = []
     if game == 'Halo 1':
         refs = ec.h1_script_refs(m)
         allied = ({b for a, b in refs['allegiance'] if a == 'player'}
@@ -3482,56 +3506,181 @@ def _apply_schism(m, game, registry):
                 continue
             et = struct.unpack_from('<h', m.data, e + 0x24)[0]
             if et:
-                sides = {ec.TEAM_NAMES[et]} if et < len(ec.TEAM_NAMES) else set()
+                on = {ec.TEAM_NAMES[et]} if et < len(ec.TEAM_NAMES) else set()
             else:
-                sides = {'sentinel' if ec.species(u).startswith('sentinel') else
-                         'flood' if ec.species(u).startswith('flood') else 'covenant'
-                         for _n, u in kinds}
+                on = {'sentinel' if ec.species(u).startswith('sentinel') else
+                      'flood' if ec.species(u).startswith('flood') else 'covenant'
+                      for _n, u in kinds}
             # TEAM_HUMAN: a Halo 1 faction skull keeps the allies it converts on the human
             # team -- non-human allies all the same (this loop skips any human encounter)
-            if et in (ec.TEAM_PLAYER, ec.TEAM_HUMAN) or (sides & allied):
-                struct.pack_into('<h', m.data, e + 0x24, team)
-                flipped.append(_cstr_at(m, e))
-        label = 'encounters'
-    else:
-        lay = _BETRAYAL.get(game)
-        if not lay:
-            return [{**ref, 'ok': False, 'reason': f'not supported in {game}'}]
-        poff, pel = lay['palette']
-        names = []
-        for el in m.follow_all(scnr_base, [poff], [pel], 'all'):
-            ident = struct.unpack_from('<I', m.data, el + lay['pal_id_at'])[0]
-            names.append(_tag_name_by_id(m, ident) if ident != 0xFFFFFFFF else None)
-        pal_ids = [struct.unpack_from('<I', m.data, el + lay['pal_id_at'])[0]
-                   for el in m.follow_all(scnr_base, [poff], [pel], 'all')]
-        friends, char_team = _player_friends(m, game, names, pal_ids)
-        soff, sel = lay['squads']
-        for sq in m.follow_all(scnr_base, [soff], [sel], 'all'):
-            if lay.get('cells'):
-                idxs = _odst_squad_chars(m, sq, lay)
-            elif lay['fireteams']:
-                foff, fel = lay['fireteams']
-                idxs = [struct.unpack_from('<h', m.data, ft + lay['char_idx'])[0]
-                        for ft in m.follow_all(sq, [foff], [fel], 'all')]
-            else:
-                idxs = [struct.unpack_from('<h', m.data, sq + lay['char_idx'])[0]]
-            idxs = [i for i in idxs if 0 <= i < len(names) and names[i]]
-            kinds = {names[i] for i in idxs}
-            if not kinds or any(_is_human_tag(k) or ec._is_human(k) or _schism_loyal(k)
-                                or ec.species(k) in ec.ALLY_SPECIES for k in kinds):
-                continue
-            steam = struct.unpack_from('<h', m.data, sq + lay['team'])[0]
-            sides = {steam} if steam else {char_team[i] for i in idxs}
-            if sides & friends:
-                struct.pack_into('<h', m.data, sq + lay['team'], team)
-                flipped.append(_cstr_at(m, sq))
-        label = 'squads'
+            if et in (ec.TEAM_PLAYER, ec.TEAM_HUMAN) or (on & allied):
+                out.append({'off': e, 'name': _cstr_at(m, e), 'team': et, 'idxs': []})
+        return out
+    lay = _BETRAYAL[game]
+    names, pal_ids = palette or _squad_palette(m, game, scnr_base)
+    friends, char_team = sides or _player_friends(m, game, names, pal_ids)
+    soff, sel = lay['squads']
+    for sq in m.follow_all(scnr_base, [soff], [sel], 'all'):
+        idxs = [i for i in _squad_chars(m, sq, lay) if 0 <= i < len(names) and names[i]]
+        kinds = {names[i] for i in idxs}
+        if not kinds or any(_is_human_tag(k) or ec._is_human(k) or _schism_loyal(k)
+                            or ec.species(k) in ec.ALLY_SPECIES for k in kinds):
+            continue
+        steam = struct.unpack_from('<h', m.data, sq + lay['team'])[0]
+        on = {steam} if steam else {char_team[i] for i in idxs}
+        if on & friends:
+            out.append({'off': sq, 'name': _cstr_at(m, sq), 'team': steam, 'idxs': idxs})
+    return out
+
+
+def _apply_schism(m, game, registry):
+    ref = {'effect': 'Schism'}
+    team = _SCHISM_TEAM.get(game)
+    if team is None:
+        return [{**ref, 'ok': True, 'skip': True,
+                 'reason': f'{game} fields no non-human allies'}]
+    scnr_base = _scnr_base(m)
+    if scnr_base is None:
+        return [{**ref, 'ok': False, 'reason': 'scenario tag unavailable'}]
+    if game != 'Halo 1' and not _BETRAYAL.get(game):
+        return [{**ref, 'ok': False, 'reason': f'not supported in {game}'}]
+    out, flipped = [], []
+    team_at = 0x24 if game == 'Halo 1' else _BETRAYAL[game]['team']
+    for t in _schism_targets(m, game, scnr_base):
+        struct.pack_into('<h', m.data, t['off'] + team_at, team)
+        flipped.append(t['name'])
+    label = 'encounters' if game == 'Halo 1' else 'squads'
     if game == 'Halo 4':
         out += _h4_hostile_sentinels(m, game)
     out.insert(0, {**ref, 'field': f'Squad Team ({label})', 'ok': True,
                    'old': 'as the map defines',
                    'new': f'{len(flipped)} allied {label} -> team {team}',
                    'detail': ', '.join(flipped[:12]) + ('…' if len(flipped) > 12 else '')})
+    return out
+
+
+# WHERE THE TWO SIDE SKULLS ARE DEALT (review N5; the user, 2026-12-29: "Betrayal and Schism
+# need to be checked and only dealt, where they do something."). Both were dealt on every
+# level of a game that offers them: Betrayal on The Library, which fields no human, Schism
+# in all of ODST, where no squad of the campaign is a non-human ally. turn_view is the dry
+# run the offer asks, as it asks ladder_view for a Thunderstorm / Downpour: the pass's own
+# targets (_betrayal_targets, _schism_targets), counted where the skull changes anything
+# for the player. A squad counts as TURNED when
+#   * the level places it -- at its start or by a script, by the squad readers' own test
+#     (enemy_count.squad_placement). Mombasa Streets' two friendly Elite squads are
+#     Firefight's (`sq_sur_*`): the pass writes them, the campaign never places them;
+#   * it stands on the player's side before the write. Schism's own test asks that. A
+#     human squad does when its team -- its own, or its bodies' at Default -- is the
+#     player's or the human team and the level allies that team with the player
+#     (h2_level_has_human_allies' rule): the Marines of Sacred Icon and Quarantine Zone
+#     fight the Arbiter already, and joining the Heretics changes nothing for him;
+#   * the team the skull puts it on is not one the level's scripts ally with the player:
+#     343 Guilty Spark allies the player with the Flood, Betrayal's team in Halo 1, so its
+#     Marines stay friendly there (the skull's own text; a reading of the scripts, the
+#     review's of 2026-12-15 too -- not seen in the game);
+#   * no script kills it by its own name (from Halo 3 on, where the scripts carry names:
+#     enemy_count.h3_script_refs 'killed'). Composer's one squad for Schism is
+#     sq_hallways_two_dead -- two Jackals on the human team that the level places and
+#     kills: dressing. On today's maps that is the only answer this changes.
+# The pass itself is untouched by this: a skull in force writes what it wrote.
+#
+# WHAT THE RUN'S OTHER SKULLS AND CARDS BRING is the enhancer's to add
+# (ModifierDatabase.turns_somebody), from the facts this view hands it:
+#   * Halo 1 ('h1'): the placed allied encounters by kind -- humans (Betrayal's) and others
+#     (Schism's) -- each split into those a faction skull LEAVES and those it CONVERTS
+#     (h1_species_swap.ally_encounters). A faction skull in force turns the Marines it
+#     converts into non-human allies, which are Schism's then, and Insurrection turns the
+#     allied Sentinels into Marines, which are Betrayal's. The Human Incursion card puts
+#     Marines on every level.
+#   * Halo 4 ('schism_hs'): the squads Schism turns that hold anything but Sentinels. With
+#     Options -> 'the neutral Sentinels fight you' on they are all it still changes: the
+#     Sentinel squads are hostile by that option already (_h4_hostile_sentinels).
+# From Halo 2 on nothing else in a run changes who is whose friend: Thunderstorm and
+# Downpour keep every squad on its side (review N10), and no human is ever moved.
+#
+# The enhancer keeps this answer on DISK per map, like ladder_view's: bump the version
+# whenever it can change for an unchanged map -- a word of the human / loyal lists, a
+# skull's team, one of the three tests above.
+TURN_VIEW_VERSION = 1
+
+
+def turn_view(m, game):
+    """{'betrayal': n, 'schism': n, ...}: how many squads (Halo 1: encounters) each of the two
+    side skulls TURNS on this map as it is -- see the note above for what counts -- or None
+    where the map has no scenario or the game no such skull at all. Writes nothing.
+
+    Extra keys: 'h1' {'humans': [left, converted], 'others': [left, converted],
+    'betrayal_ok', 'schism_ok'} for Halo 1; 'schism_hs' for Halo 4."""
+    import sys
+    import enemy_count as ec
+    g = str(game).strip()
+    s = _scnr_base(m)
+    if s is None:
+        return None
+    b_team, s_team = _BETRAYAL_TEAM.get(g), _SCHISM_TEAM.get(g)
+    if g == 'Halo 1':
+        import h1_species_swap as sw
+        refs = ec.h1_script_refs(m)
+        with_player = ({b for a, b in refs['allegiance'] if a == 'player'}
+                       | {a for a, b in refs['allegiance'] if b == 'player'})
+        placed = ec.squad_placement(m, g, refs) or {}
+        converts = sw.ally_encounters(m, sys.modules[__name__])
+
+        def split(targets):
+            live = [t for t in targets if placed.get(t['off'])]
+            n = sum(1 for t in live if converts.get(t['off']))
+            return [len(live) - n, n]
+        humans = split(_betrayal_targets(m, g, s))
+        others = split(_schism_targets(m, g, s))
+        b_ok = ec.TEAM_NAMES[b_team] not in with_player
+        s_ok = ec.TEAM_NAMES[s_team] not in with_player
+        return {'betrayal': sum(humans) if b_ok else 0, 'schism': sum(others) if s_ok else 0,
+                'h1': {'humans': humans, 'others': others,
+                       'betrayal_ok': b_ok, 'schism_ok': s_ok}}
+    lay = _BETRAYAL.get(g)
+    if not lay:
+        return None
+    refs = None if g == 'Halo 2' else ec.h3_script_refs(
+        m, None if g == 'Halo 4' else ec._tree(m, g), g)
+    names, ids = _squad_palette(m, g, s)
+    friends, char_team = _player_friends(m, g, names, ids, refs)
+    placed = ec.squad_placement(m, g, refs)      # None: Halo 2 knows no unplaced squad
+    dead = (refs or {}).get('killed') or ()
+
+    def on_level(t):
+        return (placed is None or bool(placed.get(t['off']))) \
+            and str(t['name']).strip().lower() not in dead
+
+    out = {'betrayal': 0, 'schism': 0}
+    if b_team is not None and b_team not in friends:
+        mine = (ec.TEAM_PLAYER, ec.TEAM_HUMAN)
+        for t in _betrayal_targets(m, g, s, names):
+            on = {t['team']} if t['team'] else {char_team[i] for i in t['idxs']}
+            if on_level(t) and any(x in mine and x in friends for x in on):
+                out['betrayal'] += 1
+    if s_team is not None:
+        slots, hs_team = set(), None
+        if g == 'Halo 4':
+            # the squads _h4_hostile_sentinels moves -- every squad that fields ONLY
+            # Sentinels -- end on the map's enemy team, whatever Schism wrote first
+            out['schism_hs'] = 0
+            ch = next((x for x in m.tags if isinstance(x, dict) and x.get('class') == 'char'
+                       and x.get('name') == _H4_SENTINEL_CHAR and x.get('base')), None)
+            bp = next((x for x in m.tags if isinstance(x, dict) and x.get('class') == 'bipd'
+                       and x.get('name') == _H4_SENTINEL_BIPD and x.get('base')), None)
+            if ch and bp:
+                slots = {i for i, ident in enumerate(ids) if ident & 0xFFFF == ch['index']}
+                hs_team = _h4_enemy_team(m) or _H4_TEAM_FORERUNNER
+        for t in _schism_targets(m, g, s, (names, ids), (friends, char_team)):
+            if not on_level(t):
+                continue
+            used = [i for i in _odst_squad_chars(m, t['off'], lay) if i >= 0] if slots else []
+            only_sentinels = bool(used) and all(i in slots for i in used)
+            if (hs_team if only_sentinels else s_team) in friends:
+                continue
+            out['schism'] += 1
+            if g == 'Halo 4' and not only_sentinels:
+                out['schism_hs'] += 1
     return out
 
 

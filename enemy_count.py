@@ -566,7 +566,9 @@ def _script_units(m, game, tree=None):
 
 def h3_script_refs(m, tree=None, game='Halo 3'):
     """What the compiled scripts do with squads, by NAME: {'place': {name: calls},
-    'literal': {name: actors}, 'bound': {names}, 'allied': set, 'removed': set}.
+    'literal': {name: actors}, 'bound': {names}, 'allied': set, 'removed': set,
+    'killed': {names}} -- `killed`: the names an ai_kill / ai_kill_silent call is written
+    with (a helper script that kills its parameter is not followed).
 
     Level helper scripts take a squad as a parameter (`(ai_gc_jackal sq_gc_jackal_03)`,
     the global `ai_trickle_via_phantom pilot squad`), so each script with parameters is
@@ -613,7 +615,8 @@ def h3_script_refs(m, tree=None, game='Halo 3'):
                                 changed = True
         if not changed:
             break
-    out = {'place': {}, 'literal': {}, 'bound': set(), 'allied': set(), 'removed': set()}
+    out = {'place': {}, 'literal': {}, 'bound': set(), 'allied': set(), 'removed': set(),
+           'killed': set()}
     for t, _scripts in units:
         for i in range(t.n):
             r = t.at(i)
@@ -626,6 +629,8 @@ def h3_script_refs(m, tree=None, game='Halo 3'):
                     pr = ((a[0]['string'] or '').lower(), (a[1]['string'] or '').lower())
                     out['allied' if fn == 'ai_allegiance' else 'removed'].add(pr)
                 continue
+            if fn in ('ai_kill', 'ai_kill_silent') and a and _h3_name(a[0]):
+                out['killed'].add(_h3_name(a[0]))
             p, b = _h3_effects(t, fn, a, placers, loaders)
             for x in p:
                 n = _h3_name(x)
@@ -868,6 +873,58 @@ def _cstr(m, off):
 
 
 # ---- shared ------------------------------------------------------------------------
+
+def squad_placement(m, game, refs=None):
+    """{squad offset: does the level place it?} -- Halo 1: {encounter offset: ...} -- or None
+    for Halo 2, whose reader knows no unplaced squad (h2_squads: 'placed' always).
+
+    The squad readers' own test, squad by squad: placed at the level's start or by a script
+    that names it, its platoon or one of its squad groups (h1_squads, h3_squads,
+    cell_squads -- never one of Firefight's `sq_sur_*` squads, which share ODST's maps and
+    are no campaign squads). For the passes that work on SQUADS and have to know whether
+    the campaign ever puts one on the level: the readers answer per fire-team and per cell
+    block. `refs`: the game's script reading (h1_script_refs / h3_script_refs), where the
+    caller has it. A Halo 1 encounter counts as placed when one of its squads is."""
+    import halo_patch
+    g = str(game).strip()
+    s = halo_patch._scnr_base(m)
+    if g == 'Halo 2' or s is None:
+        return None
+    out = {}
+    if g == 'Halo 1':
+        refs = refs or h1_script_refs(m)
+        for e in m.follow_all(s, [H1_ENCOUNTERS], [H1_ENC_SZ], 'all'):
+            en = m.data[e:e + 0x20].split(b'\0')[0].decode('latin-1').strip().lower()
+            hit = not (m.u32(e + H1_ENC_FLAGS) & 1)
+            toons = [m.data[p:p + 0x20].split(b'\0')[0].decode('latin-1').strip().lower()
+                     for p in m.follow_all(e, [H1_PLATOONS], [H1_PLATOON_SZ], 'all')]
+            for sq in m.follow_all(e, [H1_SQUADS], [H1_SQ_SZ], 'all'):
+                sn = m.data[sq:sq + 0x20].split(b'\0')[0].decode('latin-1').strip().lower()
+                names = {en, en + '/' + sn}
+                pi = _i16(m, sq + H1_PLATOON)
+                if 0 <= pi < len(toons):
+                    names.add(en + '/' + toons[pi])
+                hit = hit or any(n in refs['place'] for n in names)
+            out[e] = hit
+        return out
+    cell = g in CELL_LAYOUT
+    L = CELL_LAYOUT.get(g)
+    if refs is None:
+        refs = h3_script_refs(m, None if g == 'Halo 4' else _tree(m, g), g)
+    groups = [(_cstr(m, x), _i16(m, x + 0x20))
+              for x in m.follow_all(s, [L['groups'] if cell else H3_GROUPS], [H3_GROUP_SZ], 'all')]
+    soff, ssz = L['squads'] if cell else (H3_SQUADS, H3_SQ_SZ)
+    for sq in m.follow_all(s, [soff], [ssz], 'all'):
+        name = _cstr(m, sq)
+        names, gi, hops = {name}, _i16(m, sq + H3_SQ_GROUP), 0
+        while 0 <= gi < len(groups) and hops < 12:
+            names.add(groups[gi][0])
+            gi, hops = groups[gi][1], hops + 1
+        out[sq] = not (cell and name.startswith('sq_sur')) and (
+            bool(m.u32(sq + H3_SQ_FLAGS) & H3_INITIALLY_PLACED)
+            or any(n in refs['place'] for n in names))
+    return out
+
 
 def squads(m, game):
     g = str(game).strip()

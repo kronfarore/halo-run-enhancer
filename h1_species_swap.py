@@ -787,6 +787,44 @@ def _hostile_team(faction, factions):
                  if t not in used), 6)
 
 
+def _enc_side(e):
+    """(side, live) of an _encounters row for the faction skulls. `live`: its placed squads
+    that hold characters. side 'enemy': every one of them a plain enemy; 'ally': every one a
+    plain ally of a character species, none story-bound or scripted (ALLY_SKIP_WORDS);
+    None: a mixed encounter, or one with a boss in it."""
+    live = [s for s in e['squads'] if s['chars'] and s['placed']]
+    foes = [s for s in live if s['enemy'] and not s['boss']]
+    friends = [s for s in live if s['ally'] and not s['boss'] and all(
+        faction_of(c) and not any(w in c.lower() for w in ALLY_SKIP_WORDS)
+        for c in s['chars'])]
+    side = 'enemy' if len(foes) == len(live) else \
+        'ally' if len(friends) == len(live) else None
+    return side, live
+
+
+def ally_encounters(m, hp):
+    """{encounter offset: does a faction skull convert it?} for every encounter the faction
+    skulls file as the player's ALLY (_enc_side), by apply_factions' own tests: an allied
+    encounter with a squad the scripts seat, or one a script treats as a set piece, is
+    left as it is. Reads only.
+
+    For halo_patch.turn_view (review N5): whether Betrayal or Schism turns anybody on a
+    level depends on a faction skull in force -- The Flood makes Flood forms of the Marines
+    it converts, still on the player's side and Schism's to turn then, and Insurrection
+    makes Marines of the allied Sentinels. An encounter this leaves out is none of the
+    faction skulls' allies: an enemy one, a mixed one, one with a boss, one nobody
+    places."""
+    import types
+    import enemy_count as ec
+    sets = setpiece_names(m)
+    out = {}
+    for e in _encounters(m, types.SimpleNamespace(s=hp._scnr_base(m)), ec.h1_squads(m)):
+        side, live = _enc_side(e)
+        if live and side == 'ally':
+            out[e['off']] = not any(s['bound'] for s in e['squads']) and e['name'] not in sets
+    return out
+
+
 def apply_factions(m, hp, factions, levels=None):
     """`factions` = faction keys of the active faction skulls. Patch-log rows."""
     import enemy_count as ec
@@ -813,15 +851,9 @@ def apply_factions(m, hp, factions, levels=None):
     left = {'set piece': 0, 'seated by script': 0, 'mixed / boss': 0}
     crews = [0, 0]              # seated squads kept, and the converted encounters they are in
     for e in encs:
-        live = [s for s in e['squads'] if s['chars'] and s['placed']]
+        side, live = _enc_side(e)
         if not live:
             continue
-        foes = [s for s in live if s['enemy'] and not s['boss']]
-        friends = [s for s in live if s['ally'] and not s['boss'] and all(
-            faction_of(c) and not any(w in c.lower() for w in ALLY_SKIP_WORDS)
-            for c in s['chars'])]
-        side = 'enemy' if len(foes) == len(live) else \
-            'ally' if len(friends) == len(live) else None
         if side is None:
             left['mixed / boss'] += 1
             continue

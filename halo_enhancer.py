@@ -6330,7 +6330,7 @@ class ModifierDatabase:
         return random.choice(available) if available else None
 
     def get_skull_modifier_filtered(self, active_names, blacklist, game=None,
-                                    mission_id=None, added=()):
+                                    mission_id=None, added=(), friends=()):
         """#7: draw a Skull to stand in for a normal negative. A skull is a whole-map
         rule, so the same one twice does nothing extra — already-active skulls are
         excluded. Whether skulls are offered at all is the Other slot's own switch.
@@ -6360,12 +6360,24 @@ class ModifierDatabase:
         spawning it. Halo 2's Sacred Icon, which holds no Hunter at all, is such a
         level today.) Where the
         level's map has not been read the lists decide, as before; the skull may still
-        be in force on the next level, where the same question is asked again."""
+        be in force on the next level, where the same question is asked again.
+
+        Betrayal and Schism are dealt only where they TURN somebody on this level
+        (skull_turns / turns_somebody; review N5; the user, 2026-12-29: "Betrayal and
+        Schism need to be checked and only dealt, where they do something."). Both were
+        dealt on every level of a game that offers them -- Betrayal on The Library, which
+        fields no human, Schism in all of ODST, where the campaign has no non-human ally
+        -- and their points were paid there. `friends`: the ally types an ally Incursion
+        card brought into the run (swapped_in_friends): its Marines stand on every level,
+        Betrayal's to turn. Where the level's map has not been read the skull is dealt,
+        as before. A skull carried over from an earlier level is no part of this: it is
+        left as it is (the user, the same day)."""
         active = set(active_names or ())
         here = set((self.mission_enemies.get(mission_id) or {}).get('enemies') or ()) \
             if mission_id else None
         gone = self.vanished_enemies(active, game, mission_id)
         can = self.ladder_can_move(mission_id) if mission_id else None
+        turns = self.skull_turns(mission_id) if mission_id else None
         taken = {(self.skull_kind(n), self.skull_enemy(n)) for n in active}
         brought = set(added or ())
 
@@ -6374,12 +6386,15 @@ class ModifierDatabase:
         def ok(m):
             if m.get('name') in active:
                 return False
-            if str(m.get('skull') or '').lower() in disabled:
+            kind = str(m.get('skull') or '').lower()
+            if kind in disabled:
+                return False
+            if kind in self.TURN_SKULLS and turns is not None \
+                    and not self.turns_somebody(kind, turns, active, friends):
                 return False
             enemy = m.get('skull_enemy')
             if not enemy:
                 return True
-            kind = str(m.get('skull') or '').lower()
             way = self.LADDER_WAY.get(kind)
             if not (enemy in brought and not way) and (
                     (here is not None and enemy not in here) or enemy in gone):
@@ -6422,8 +6437,30 @@ class ModifierDatabase:
             out.update(self.FACTION_TYPES.get(self.skull_kind(n), ()))
         return out
 
+    #: an ally Incursion card's species (its halo.json row: "species_swap" with "side":
+    #: "ally") -> the ally type it brings into the run
+    SWAP_ALLY = {'human': 'Human'}
+
+    def swapped_in_friends(self, run_state, game=None):
+        """Ally types an ally Incursion card brought into the run -- Halo 1's Human Incursion:
+        from the pick on a share of every level's enemies fights beside the player as
+        Marines. So Betrayal has somebody to turn on a level that fields no human by
+        itself (the card's own text promises it; review N5). The card names no
+        'swap_enemy' -- its Marines are no enemy type -- so it is told by its row."""
+        if (game or '') not in ('', 'Halo 1'):
+            return set()
+        out = set()
+        for mod in active_run_mods(run_state):
+            for t in (mod or {}).get('targets') or ():
+                if isinstance(t, dict) and t.get('side') == 'ally' \
+                        and t.get('species_swap') in self.SWAP_ALLY:
+                    out.add(self.SWAP_ALLY[t.get('species_swap')])
+        return out
+
     #: skull kind -> the key of ladder_can_move / halo_patch.ladder_view it is asked under
     LADDER_WAY = {'thunderstorm': 'up', 'downpour': 'down'}
+    #: the skulls that turn squads against the player: dealt where skull_turns says they do
+    TURN_SKULLS = ('betrayal', 'schism')
 
     def _skull_card(self, name):
         """The built skull card of this name (its games parsed), or None."""
@@ -6432,7 +6469,56 @@ class ModifierDatabase:
             by = self._skull_by_name = {m.get('name'): m for m in self.skull_pool}
         return by.get(name)
 
-    def ladder_can_move(self, mission_id, scan=False):
+    def _level_view(self, mission_id, kind, scan=False, opener=None):
+        """One of the patcher's own answers about a level, read from its patch baseline:
+        `kind` 'ladder' = halo_patch.ladder_view (whom a Thunderstorm / Downpour moves),
+        'turns' = halo_patch.turn_view (whom Betrayal and Schism turn). The view's dict, or
+        None while it is not known.
+
+        Opening a map takes seconds, so -- like ports_on_level -- the answer is kept on
+        DISK against the map's stamp and is only ever read from the map with `scan`
+        (prewarm_ladder_level, behind a progress dialog). Without it an unread level
+        answers None rather than block the GUI, and so does a map that cannot be read:
+        the callers then decide as they did before. `opener`: hands out the opened map,
+        so that one read of the file answers both kinds."""
+        memo = self.__dict__.setdefault('_%s_memo' % kind, {})
+        if mission_id in memo and (memo[mission_id] is not None or not scan):
+            return memo[mission_id]
+        game = self.mission_games.get(mission_id)
+        out = None
+        try:
+            src = self._pool_src(game, mission_id) if game else None
+            if src is not None and os.path.isfile(str(src)):
+                import halo_patch
+                # the answer depends on the map AND on the pass's tables: the version in
+                # the key retires every remembered answer when those change
+                version, read, keys = {
+                    'ladder': (halo_patch.LADDER_VIEW_VERSION, halo_patch.ladder_view,
+                               (('up', list), ('down', list))),
+                    'turns': (halo_patch.TURN_VIEW_VERSION, halo_patch.turn_view,
+                              (('betrayal', int), ('schism', int)))}[kind]
+                ck = '%s|%s|%s|v%d' % (game, mission_id, kind, version)
+                ent = _pool_disk().get(ck)
+                stamp = _pool_stamp(src) if scan else pool_stamp_known(src)
+                val = ent.get('value') if (isinstance(ent, dict) and stamp is not None
+                                           and ent.get('stamp') == stamp) else None
+                if not isinstance(val, dict) and scan:
+                    val = read(opener() if opener else
+                               halo_patch.open_map(src, game, readonly=True), game)
+                    if isinstance(val, dict):       # only a SUCCESSFUL read is remembered
+                        stamped_put(ck, src, val)
+                if isinstance(val, dict) and all(isinstance(val.get(k), t) for k, t in keys):
+                    out = val
+        except (Exception, SystemExit) as e:        # reach_pools exits on a map with no zone tag
+            print("%s check of %s failed, not cached: %s" % (
+                'species-ladder' if kind == 'ladder' else 'Betrayal / Schism', mission_id, e))
+            out = None
+        if out is None and scan:
+            self.__dict__.setdefault('_%s_failed' % kind, set()).add(mission_id)
+        memo[mission_id] = out
+        return out
+
+    def ladder_can_move(self, mission_id, scan=False, opener=None):
         """{'up': set, 'down': set} -- the enemy families a Thunderstorm / a Downpour moves
         on this level -- or None while that is not known.
 
@@ -6444,67 +6530,112 @@ class ModifierDatabase:
         Sacred Icon lists Elites and holds no Hunter for them to become; and the
         all-enemies baselines hold species no list names (review U5 part 3, SK4).
 
-        Opening a map takes seconds, so -- like ports_on_level -- the answer is kept on
-        DISK against the map's stamp and is only ever read from the map with `scan`
-        (prewarm_ladder_level, behind a progress dialog). Without it an unread level
-        answers None rather than block the GUI, and so does a map that cannot be read:
-        the callers then decide by the lists, as they did before."""
-        memo = self.__dict__.setdefault('_ladder_memo', {})
-        if mission_id in memo and (memo[mission_id] is not None or not scan):
-            return memo[mission_id]
-        game = self.mission_games.get(mission_id)
-        out = None
+        Remembered and read as _level_view tells: an unread level answers None rather
+        than block the GUI, and so does a map that cannot be read -- the callers then
+        decide by the lists, as they did before."""
+        val = self._level_view(mission_id, 'ladder', scan, opener)
+        return None if val is None else {'up': set(val['up']), 'down': set(val['down'])}
+
+    def skull_turns(self, mission_id, scan=False, opener=None):
+        """halo_patch.turn_view's answer for this level -- {'betrayal': n, 'schism': n} and
+        the facts turns_somebody adds the run's other skulls and cards from -- or None
+        while that is not known (review N5).
+
+        The patcher's own answer, as ladder_can_move's is: the squads the two passes
+        write, counted where the level places them, where they stand on the player's
+        side before and where the skull's team is no ally of his. No list can give it --
+        the Missions key "humans" says whether Human cards make sense under Betrayal, and
+        Nightfall says no while Betrayal turns its four militia squads."""
+        return self._level_view(mission_id, 'turns', scan, opener)
+
+    def turns_somebody(self, kind, view, active_names=(), friends=()):
+        """Does Betrayal / Schism (`kind`) turn anybody on a level whose turn view is `view`?
+        The view counts the map as it ships; this adds what the run's other skulls and
+        cards bring (review N5):
+
+        Halo 1 (the view's 'h1': the level's allied encounters, humans and others, each
+        as [left, converted] by a faction skull). A faction skull in force converts the
+        allies too: under The Flood, The Great Journey or Guardians of the Galaxy the
+        converted Marines are non-human allies -- Schism's, no longer Betrayal's -- and
+        under Insurrection the converted Sentinels are Marines, Betrayal's. With skulls
+        of both kinds in force the allies are shared out between them, and either may
+        get some. The Human Incursion card (`friends`) puts Marines on every level.
+        Nothing counts where the skull's team is the player's ally by the level's own
+        scripts (343 Guilty Spark and Betrayal's Flood).
+
+        Halo 4 with Options -> 'the neutral Sentinels fight you' on: the Sentinel squads
+        are hostile by that option, so only what else Schism turns counts ('schism_hs').
+
+        From Halo 2 on nothing else in a run changes sides: Thunderstorm and Downpour keep
+        every squad on its side (review N10)."""
+        h1 = view.get('h1')
         try:
-            src = self._pool_src(game, mission_id) if game else None
-            if src is not None and os.path.isfile(str(src)):
-                import halo_patch
-                # the answer depends on the map AND on the ladder's tables: the version
-                # in the key retires every remembered answer when those change
-                ck = '%s|%s|ladder|v%d' % (game, mission_id, halo_patch.LADDER_VIEW_VERSION)
-                ent = _pool_disk().get(ck)
-                stamp = _pool_stamp(src) if scan else pool_stamp_known(src)
-                val = ent.get('value') if (isinstance(ent, dict) and stamp is not None
-                                           and ent.get('stamp') == stamp) else None
-                if not isinstance(val, dict) and scan:
-                    val = halo_patch.ladder_view(
-                        halo_patch.open_map(src, game, readonly=True), game)
-                    if isinstance(val, dict):       # only a SUCCESSFUL read is remembered
-                        stamped_put(ck, src, val)
-                if isinstance(val, dict) and isinstance(val.get('up'), list) \
-                        and isinstance(val.get('down'), list):
-                    out = {'up': set(val['up']), 'down': set(val['down'])}
-        except (Exception, SystemExit) as e:        # reach_pools exits on a map with no zone tag
-            print("species-ladder check of %s failed, not cached: %s" % (mission_id, e))
-            out = None
-        if out is None and scan:
-            self.__dict__.setdefault('_ladder_failed', set()).add(mission_id)
-        memo[mission_id] = out
-        return out
+            (h_left, h_conv), (o_left, o_conv) = h1['humans'], h1['others']
+        except (TypeError, KeyError, ValueError):
+            h1 = None               # no Halo 1 level, or a remembered answer of another shape
+        if h1 is not None:
+            factions = {self.skull_kind(n) for n in active_names or ()} & set(self.FACTION_TYPES)
+            human = 'faction_human' in factions
+            other = bool(factions - {'faction_human'})
+            if kind == 'betrayal':
+                n = h_left + (h_conv if human or not other else 0) \
+                    + (o_conv if human else 0) + (1 if 'Human' in (friends or ()) else 0)
+                return n > 0 and bool(h1.get('betrayal_ok', True))
+            n = o_left + (o_conv if other or not human else 0) + (h_conv if other else 0)
+            return n > 0 and bool(h1.get('schism_ok', True))
+        if kind == 'schism' and CONFIG.get('h4_hostile_sentinels') \
+                and isinstance(view.get('schism_hs'), int):
+            return view['schism_hs'] > 0
+        return int(view.get(kind) or 0) > 0
 
     def ladder_level_pending(self, mission_id, active_names=()):
-        """Would a draw on this level have to READ its map to know what the ladder can
-        move? Only when a Thunderstorm / Downpour is in force or could be dealt, the
-        answer is not remembered, and a read has not already failed this session."""
+        """Would a draw on this level have to READ its map first? For what the ladder can
+        move: only when a Thunderstorm / Downpour is in force or could be dealt. For whom
+        Betrayal and Schism turn: only when one of them could be dealt (review N5). And
+        either only while the answer is not remembered and a read has not already failed
+        this session."""
         game = self.mission_games.get(mission_id)
-        if not game or mission_id in self.__dict__.get('_ladder_failed', ()):
+        if not game:
             return False
         disabled = {str(x).lower() for x in (CONFIG.get('skull_disabled') or ())}
-        live = any(self.skull_kind(n) in self.LADDER_WAY for n in active_names or ())
-        dealt = any(str(m.get('skull') or '').lower() in self.LADDER_WAY
-                    and str(m.get('skull') or '').lower() not in disabled
-                    and self._game_ok(m, game) for m in self.skull_pool)
-        if not (live or dealt):
-            return False
-        return self.ladder_can_move(mission_id) is None
+        active = set(active_names or ())
+
+        def dealt(kinds):
+            return any(str(m.get('skull') or '').lower() in kinds
+                       and str(m.get('skull') or '').lower() not in disabled
+                       and m.get('name') not in active
+                       and self._game_ok(m, game) for m in self.skull_pool)
+        if mission_id not in self.__dict__.get('_ladder_failed', ()):
+            live = any(self.skull_kind(n) in self.LADDER_WAY for n in active)
+            dealt_ladder = any(str(m.get('skull') or '').lower() in self.LADDER_WAY
+                               and str(m.get('skull') or '').lower() not in disabled
+                               and self._game_ok(m, game) for m in self.skull_pool)
+            if (live or dealt_ladder) and self.ladder_can_move(mission_id) is None:
+                return True
+        return (mission_id not in self.__dict__.get('_turns_failed', ())
+                and dealt(self.TURN_SKULLS) and self.skull_turns(mission_id) is None)
 
     def prewarm_ladder_level(self, mission_id):
-        """Read the level's map for ladder_can_move (no Qt: run it through run_busy)."""
-        self.ladder_can_move(mission_id, scan=True)
+        """Read the level's map for ladder_can_move and skull_turns (no Qt: run it through
+        run_busy). The map is opened once, and only if one of the two answers is not
+        remembered."""
+        game = self.mission_games.get(mission_id)
+        held = []
+
+        def opener():
+            if not held:
+                import halo_patch
+                held.append(halo_patch.open_map(self._pool_src(game, mission_id), game,
+                                                readonly=True))
+            return held[0]
+        self.ladder_can_move(mission_id, scan=True, opener=opener)
+        self.skull_turns(mission_id, scan=True, opener=opener)
 
     def forget_ladder_levels(self):
-        """Drop the per-session memo (Options changed: the maps may have been rebuilt)."""
-        self.__dict__.pop('_ladder_memo', None)
-        self.__dict__.pop('_ladder_failed', None)
+        """Drop the per-session memos (Options changed: the maps may have been rebuilt)."""
+        for kind in ('ladder', 'turns'):
+            self.__dict__.pop('_%s_memo' % kind, None)
+            self.__dict__.pop('_%s_failed' % kind, None)
 
     def vanished_enemies(self, active_names, game=None, mission_id=None):
         """Enemy types no longer in the run's levels: moved away by an active Thunderstorm
@@ -13473,8 +13604,11 @@ class OptionsDialog(QDialog):
                      'assassins': 'Assassins (per enemy)',
                      'thunderstorm': 'Thunderstorm (per enemy)',
                      'downpour': 'Downpour (per enemy)'}
-    # games a skull deliberately skips, and why
-    _SKULL_NOT_IN = {'schism': {'Halo Reach': 'no non-human allies'},
+    # games a skull deliberately skips, and why. Schism in ODST: its card is Halo 3's, which
+    # ODST inherits, but no level of ODST's campaign has a non-human ally for it to turn, so
+    # it is never dealt there (skull_turns; review N5)
+    _SKULL_NOT_IN = {'schism': {'Halo Reach': 'no non-human allies',
+                                'Halo 3: ODST': 'no non-human allies'},
                      'fog': {'Halo 3: ODST': 'no motion tracker'},
                      'artillery': {'Halo 1': 'no AI field makes shots lob'}}
     _SKULL_PER_ENEMY = {
@@ -19237,6 +19371,14 @@ class HaloGUI(QMainWindow):
         except Exception:
             return set()
 
+    def _swapped_friends(self):
+        """Ally types an ally Incursion card brought into the run (Halo 1's Marines)."""
+        try:
+            return self.db.swapped_in_friends(
+                self.run_state, self.db.get_game_for_mission(self.run_state.mission_id))
+        except Exception:
+            return set()
+
     def _enemy_pool(self):
         # Already includes the general negative pool and is blacklist-filtered.
         return self.db.get_enemy_modifiers_filtered(
@@ -20665,10 +20807,11 @@ class HaloGUI(QMainWindow):
 
     def _ensure_ladder_level(self):
         """Before a draw: which enemies a Thunderstorm / Downpour can move on this level is
-        read from its map (db.ladder_can_move; review U5 part 3, SK4). Once per map,
-        behind a progress bar, and only when such a skull is in force or could be dealt;
-        silent once the answer is remembered and never fatal -- unread, the skull pool
-        and the enemy pool decide by the level's list, as before."""
+        read from its map (db.ladder_can_move; review U5 part 3, SK4), and whom Betrayal
+        and Schism turn there (db.skull_turns; review N5) -- one read for both. Once per
+        map, behind a progress bar, and only when such a skull is in force or could be
+        dealt; silent once the answer is remembered and never fatal -- unread, the skull
+        pool and the enemy pool decide by the level's list, as before."""
         try:
             mid = self.run_state.mission_id
             if not self.db.ladder_level_pending(mid, active_skull_names(self.run_state)):
@@ -20676,7 +20819,7 @@ class HaloGUI(QMainWindow):
             name = self.db.mission_enemies.get(mid, {}).get('name', mid)
             run_busy(self, lambda: self.db.prewarm_ladder_level(mid),
                      "Reading the map",
-                     "Reading which enemies the species skulls can move on %s" % name)
+                     "Reading whom the skulls can move or turn on %s" % name)
         except Exception as e:
             print(f"species-ladder warm-up failed: {e}")
 
@@ -21399,7 +21542,7 @@ class HaloGUI(QMainWindow):
             active = self.enhancer._active_negative_names()
             pair['skull_mod'] = self.db.get_skull_modifier_filtered(
                 active, bl, game, mission_id=self.run_state.mission_id,
-                added=self._swapped_in())
+                added=self._swapped_in(), friends=self._swapped_friends())
         show_p1 = self.run_state.current_turn == 'player1'
         show_p2 = self.run_state.current_turn == 'player2'
         self.display_pairs(self.run_state.pairs, show_p1, show_p2)
@@ -22573,7 +22716,8 @@ class RunEnhancer:
             elif picked == 'skull':
                 mod = self.db.get_skull_modifier_filtered(active_neg, bl, game,
                                                           mission_id=mid,
-                                                          added=self._swapped_in())
+                                                          added=self._swapped_in(),
+                                                          friends=self._swapped_friends())
             elif picked == 'ally':
                 mod = self.db.get_wildcard_modifier_filtered(bl, game)
                 # Marine 'Armed' cards ride the Ally pool at the LOWEST priority (user,
@@ -22909,6 +23053,14 @@ class RunEnhancer:
         except Exception:
             return set()
 
+    def _swapped_friends(self):
+        """Ally types an ally Incursion card brought into the run (Halo 1's Marines)."""
+        try:
+            return self.db.swapped_in_friends(
+                self.run_state, self.db.get_game_for_mission(self.run_state.mission_id))
+        except Exception:
+            return set()
+
     def skull_round(self, game, mid):
         """This map's skull round entry ({'mission', 'player', 'done'}) when the option
         is on, this map is the game's skull map and its skull is still owed, else None.
@@ -22946,7 +23098,8 @@ class RunEnhancer:
         if not e or e.get('player') != for_player:
             return None
         return self.db.get_skull_modifier_filtered(active_neg, bl, game, mission_id=mid,
-                                                   added=self._swapped_in())
+                                                   added=self._swapped_in(),
+                                                   friends=self._swapped_friends())
 
     def _active_negative_names(self):
         """Names of negatives already active this run — every enemy card, every SKULL still
