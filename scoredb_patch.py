@@ -724,6 +724,10 @@ def ensure_baseline(scoredb, notes=None):
     if os.path.exists(bak):
         mcc_textfile.guard(scoredb, bak, _skeleton, is_pristine, 'scoredb.xml', notes)
         return bak
+    # only a whole file becomes the stock copy: is_pristine() reads the signs of the rows
+    # that are THERE, so a file cut short passed it (review R4b FB14). StockError, nothing
+    # copied.
+    mcc_textfile.require_whole(scoredb, 'scoredb.xml')
     text = mcc_textfile.read_text(scoredb)
     if not is_pristine(text):
         raise BaselineError('scoredb.xml is already modified and no .bak exists -- '

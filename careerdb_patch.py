@@ -52,6 +52,9 @@ def _skeleton(text):
 def read_baseline(path, notes=None):
     bak = backup_path(path)
     if not os.path.exists(bak):
+        # only a whole file becomes the stock copy: StockError otherwise, nothing copied
+        # (review R4b FB14 -- the guard below runs only once a .bak exists)
+        mcc_textfile.require_whole(path, 'careerdb.xml')
         shutil.copy2(path, bak)
         mcc_textfile.record_bak(bak)
     else:

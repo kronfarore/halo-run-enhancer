@@ -35,7 +35,9 @@ closed -- with the stock copy's root element, and no smaller than half the stock
 StockError, nothing written, the .bak as it was. The old stock copy is not overwritten either: it
 stays beside the new one as `<file>.bak.replaced-<date>`, and the new one is written through a
 temp file. A stock copy that is itself no whole file is not written from: StockError until a
-Steam verify puts a good live file there, which then becomes the stock copy.
+Steam verify puts a good live file there, which then becomes the stock copy. The FIRST stock
+copy is tested too, by the callers before they take it (`require_whole`; review R4b FB14): with
+no .bak yet `guard` does not run.
 
 THE RECORD IS WRITTEN BEFORE THE FILE (review U8, item T2). The hash used to go on record only
 AFTER a write, so a kill between the two left a file of ours that no record knew, and the
@@ -197,6 +199,21 @@ def _xml_root(path):
     document: cut short (its root is not closed), emptied, filled with zeros."""
     with open(path, 'rb') as f:
         return ET.parse(f).getroot().tag
+
+
+def require_whole(live, label):
+    """StockError when `live` is no whole XML document. Asked before the FIRST stock copy is
+    taken from it (review R4b FB14). `guard` asks `damage` about a file it is about to take as
+    the stock copy, but `guard` runs only once a .bak exists: the first patch copied whatever
+    lay there, so a careerdb.xml cut short became the stock copy while the patch reported
+    success. `damage` cannot be asked here -- it measures the file against the stock copy, and
+    there is none yet -- so this is the parse alone: the root element is closed."""
+    try:
+        _xml_root(live)
+    except Exception as e:                   # ParseError, a decoding error, an unreadable file
+        raise StockError('%s is not a whole XML file (%s) and there is no stock copy of it yet '
+                         '-- nothing written and no stock copy taken; put a whole %s in its '
+                         'place (that one file), then patch again' % (label, e, label))
 
 
 def damage(live, bak):
