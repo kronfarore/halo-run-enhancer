@@ -90,6 +90,14 @@ balance_dead = []
 # Not a verdict: for an attitude set (Evasion / Search / Pre-Search hold a Normal, a
 # Timid and an Aggressive element from Halo 2 to ODST) the other two are simply missed,
 # but the elements of Weapons Properties are one per WEAPON, and the first may be meant.
+# A row leaves the list by SAYING which entries it means: "index": "all", a number, or
+# 0 for the first on purpose. The list was gone through row by row and is empty since
+# review N7 (2026-12-31); what was decided, and why, is in that commit: a weapon whose
+# second barrel is another shot (the Plasma Pistol's and the Boltshot's charged one) keeps
+# its normal cards on the first and has "(Charged)" cards for the second; one gun with
+# two barrels for the same shot (a free and a locked rocket) takes "all"; a species'
+# aim rows take "all"; and the barrel named is the one the trigger FIRES (Halo 2's
+# Carbine fires its second). A row that turns up here again wants the same question.
 first_only = []
 # Rule 13's second list: rows of a Halo 3 card that its ODST version does not write at
 # all (the card does less there). Counted, shown with --all, not a problem.
