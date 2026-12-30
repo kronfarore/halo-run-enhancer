@@ -12978,7 +12978,12 @@ class MagnitudeEditorDialog(QDialog):
                         and (not itxt or self._is_default_step(t, itxt)):
                     continue
                 lo, hi = t.get('min'), t.get('max')
-                if lo is None and hi is None:
+                if lo is None and hi is None and t.get('floor_share') is None:
+                    # no limit of any kind: the row can always move. A row with a
+                    # `floor_share` has one -- the patch marks it held (clamped True)
+                    # once the floor decides it, which the test below accepts: Body
+                    # Recharge Time stops at a tenth of the shipped time and is then
+                    # offered for the blacklist, with or without a `min` (review R3a, TR2)
                     ok = False
                     break
                 # by the name the patch REPORTS: a difficulty row is written as

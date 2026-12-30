@@ -675,6 +675,7 @@ class Halo3Map:
             is_float = ftype in hm.FLOAT_TYPES or ftype in hm.ANGLE_TYPES
             first_old = first_new = None
             n_clamped = 0
+            n_floorable = n_floored = 0
             for base in leaves:
                 off = base + fld['offset']
                 old = hm.raw_to_display(ftype, struct.unpack_from(fmt, self.data, off)[0])
@@ -695,7 +696,10 @@ class Halo3Map:
                 # a floor that is a share of the value found (HaloMap.apply_field: an
                 # enemy's Rate Of Fire must not land on 0, the held trigger)
                 if floor_share is not None and scale * old + offset > 0:
-                    meaning = max(meaning, floor_share * (scale * old + offset))
+                    n_floorable += 1
+                    if meaning < floor_share * (scale * old + offset):
+                        meaning = floor_share * (scale * old + offset)
+                        n_floored += 1
                 new = (meaning - offset) / scale
                 new = float(new) if is_float else hm.round_count(new, old, op, scale, offset, clamp_min, clamp_max)
                 new, was = hm.clamp_to_type(ftype, new)
@@ -708,6 +712,10 @@ class Halo3Map:
                 r['elements'] = len(leaves)
             if n_clamped:
                 r['clamped'] = n_clamped
+            if n_floored and n_floored == n_floorable:
+                # the floor decided EVERY element that is not 0: a further shrinking
+                # step writes these same numbers again (halo_patch marks the row held)
+                r['floored'] = True
             return r
         except Exception as e:
             return {**base_r, 'ok': False, 'reason': str(e)}

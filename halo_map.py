@@ -659,7 +659,10 @@ class HaloMap:
         reports/u5_ingame_tests.md, test 2): a shrinking step must never land on it,
         and an inverted x2 is x0, five inverted x1.2 are x0. With 0.1 the result
         stops at a tenth of the value found. Only a value above 0 is floored: an
-        element that ships 0 stays what it is."""
+        element that ships 0 stays what it is. A result row carries `'floored': True`
+        when the floor decided every element of it that is not 0 -- a further
+        shrinking step then writes the same numbers again (review R3a, TR2: Body
+        Recharge Time, where 0 switches the recharge off)."""
         ref = f"{cls} {path}"
         tags = self.find_tags(cls, path, aliases)
         if not tags:
@@ -704,6 +707,7 @@ class HaloMap:
                 leaves = fresh
                 first_old = first_new = None
                 n_clamped = 0
+                n_floorable = n_floored = 0
                 for base in leaves:                 # patch every selected element
                     off = base + fld['offset']
                     old = raw_to_display(ftype, struct.unpack_from(fmt, self.data, off)[0])
@@ -730,7 +734,10 @@ class HaloMap:
                     if clamp_max is not None:
                         meaning = min(meaning, clamp_max)
                     if floor_share is not None and scale * old + offset > 0:
-                        meaning = max(meaning, floor_share * (scale * old + offset))
+                        n_floorable += 1
+                        if meaning < floor_share * (scale * old + offset):
+                            meaning = floor_share * (scale * old + offset)
+                            n_floored += 1
                     new = (meaning - offset) / scale
                     new = float(new) if is_float else round_count(new, old, op, scale, offset, clamp_min, clamp_max)
                     new, was = clamp_to_type(ftype, new)
@@ -744,6 +751,10 @@ class HaloMap:
                     r['elements'] = len(leaves)
                 if n_clamped:
                     r['clamped'] = n_clamped
+                if n_floored and n_floored == n_floorable:
+                    # the floor decided EVERY element that is not 0: a further shrinking
+                    # step writes these same numbers again (halo_patch marks the row held)
+                    r['floored'] = True
                 results.append(r)
             except Exception as e:
                 results.append({'tag': f"{cls} {tpath}", 'field': field,

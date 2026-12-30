@@ -21478,7 +21478,7 @@
 					"tag": {"default": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased" }
+						{ "step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased" }
 					]
 				},
 				"Flanking": {
@@ -23372,7 +23372,7 @@
 					"tag": "char objects\\characters\\flood*\\ai\\flood_pureform*",
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "harder_when": "decreased" }
+						{ "step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Melee Timing": {
@@ -24926,7 +24926,7 @@
 					"tag": {"Halo 2": "char objects\\characters\\brute\\ai\\brute*", "Halo 3": "char objects\\characters\\brute\\ai\\brute*"},
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "harder_when": "decreased" }
+						{ "step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "harder_when": "decreased" }
 					]
 				},
 				"Grenade Velocity": {
@@ -25588,7 +25588,7 @@
 					"harder_when": "decreased",
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased" }
+						{ "step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased" }
 					]
 				},
 				"Hide Behind Cover": {
@@ -27713,7 +27713,7 @@
 					"desc": "How fast their health comes back.",
 					"game": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
 					"tag": {"Halo 2": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_dress & objects\\characters\\marine\\ai\\marine_wounded", "Halo 3": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_odst_sgt & objects\\characters\\marine\\ai\\marine_pilot & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\marine\\ai\\naval_officer", "Halo 3: ODST": "char objects\\characters\\marine\\ai\\marine & objects\\characters\\marine\\ai\\marine_female & objects\\characters\\marine\\ai\\marine_female_odst & objects\\characters\\marine\\ai\\marine_odst & objects\\characters\\marine\\ai\\marine_sgt & objects\\characters\\marine\\ai\\marine_wounded & objects\\characters\\civilians\\civilian_police\\ai\\civilian_police*", "Halo Reach": "char objects\\characters\\marine\\ai\\trooper & objects\\characters\\marine\\ai\\trooper_odst & objects\\characters\\marine\\ai\\trooper_odst_jetpack & objects\\characters\\marine\\ai\\trooper_pilot & objects\\characters\\marine\\ai\\trooper_pilot_flying & objects\\characters\\marine\\ai\\trooper_sgt & objects\\characters\\marine\\ai\\trooper_space & objects\\characters\\marine_female\\ai\\trooper_female", "Halo 4": "char objects\\characters\\storm_marine\\ai\\storm_marine* & objects\\characters\\storm_marine\\ai\\storm_fleet_officer & objects\\characters\\storm_spartans_ai\\ai\\storm_spartan_ai & objects\\characters\\storm_civilian_male\\ai\\storm_scientist_male_armed & objects\\characters\\storm_civilian_female\\ai\\storm_scientist_female_armed"},
-					"targets": {"Halo 2": [{"step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo 3": [{"step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo 3: ODST": [{"step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo Reach": [{"step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo 4": [{"step": "*0.8", "field": "Body Recharge Time", "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}]},
+					"targets": {"Halo 2": [{"step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo 3": [{"step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo 3: ODST": [{"step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo Reach": [{"step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}], "Halo 4": [{"step": "*0.8", "field": "Body Recharge Time", "floor_share": 0.1, "block": "Vitality Properties", "index": "all", "min": 0, "harder_when": "decreased"}]},
 					"debug_desc": "Human family: offered only while the Betrayal skull is active (it turns every non-story human squad hostile). Same mechanism as the per-enemy card of the same name, aimed at the human AI tags; story characters are left out of the tag lists. Measured on the baseline maps (combat human tags that define it, value range): Halo 2 Body Recharge Time: marine, marine_sgt 2; Halo 3 Body Recharge Time: marine, marine_sgt 0.5..2; Halo 3: ODST Body Recharge Time: civilain_police_sarge_survival, civilian_police, civilian_police_survival, marine +1 more 0.5..2; Halo Reach Body Recharge Time: trooper, trooper_odst 2; Halo 4 Body Recharge Time: storm_marine, storm_marine_m60, storm_spartan_ai 2."
 				},
 				"Melee Timing": {

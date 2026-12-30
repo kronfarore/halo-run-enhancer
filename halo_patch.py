@@ -12604,6 +12604,16 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 r['negated'] = True     # summary marks the remapped write
             if op.get('inverse'):
                 r['inverted'] = True    # moved against the row's magnitude
+            if r.pop('floored', None) and r.get('ok') and not r.get('skip'):
+                # The row's `floor_share` decided every element that is not 0: the step
+                # asked for less than that share of the value found, and every further
+                # pick writes these same numbers. Marked the way a row held by the card's
+                # own constraint is -- literally True, with a reason: the parsers use the
+                # same key for their COUNT of values at the field's storage limit, and the
+                # dialog's used-up test asks for True (review R3a, TR2).
+                r['clamped'] = True
+                r['reason'] = ('the card stops at %g of the value it found'
+                               % float(op['floor_share']))
             if ((cmin is not None or cmax is not None)
                     and isinstance(r.get('new'), (int, float))
                     and r.get('ok')):
