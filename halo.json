@@ -17174,8 +17174,8 @@
 				"tag": "eqip objects\\equipment\\bubbleshield\\bubbleshield",
 				"targets": [
 					{ "step": "*1.2", "field": { "Halo 3": "Duration", "Halo 3: ODST": "Cooldown Time" }, "label": "Duration", "easier_when": "increased" },
-					{ "step": "*0.8", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" },
+					{ "step": "*1.2", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" }
 				]
 			},
 			"Charges": {
@@ -17303,8 +17303,8 @@
 				"tag": "eqip objects\\equipment\\jammer\\jammer",
 				"targets": [
 					{ "step": "*1.2", "field": { "Halo 3": "Duration", "Halo 3: ODST": "Cooldown Time" }, "label": "Duration", "easier_when": "increased" },
-					{ "step": "*0.8", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" },
+					{ "step": "*1.2", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" }
 				]
 			},
 			"Motion Tracker Noise": {
@@ -17361,8 +17361,8 @@
 				"tag": "eqip objects\\equipment\\powerdrain\\powerdrain",
 				"targets": [
 					{ "step": "*1.2", "field": { "Halo 3": "Duration", "Halo 3: ODST": "Cooldown Time" }, "label": "Duration", "easier_when": "increased" },
-					{ "step": "*0.8", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" },
+					{ "step": "*1.2", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" }
 				]
 			},
 			"Charges": {
@@ -17450,8 +17450,8 @@
 				"tag": "eqip objects\\equipment\\regenerator\\regenerator",
 				"targets": [
 					{ "step": "*1.2", "field": { "Halo 3": "Duration", "Halo 3: ODST": "Cooldown Time" }, "label": "Duration", "easier_when": "increased" },
-					{ "step": "*0.8", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" },
+					{ "step": "*1.2", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" }
 				]
 			},
 			"Charges": {
@@ -17497,8 +17497,8 @@
 				"tag": "eqip objects\\equipment\\superflare\\superflare",
 				"targets": [
 					{ "step": "*1.2", "field": { "Halo 3": "Duration", "Halo 3: ODST": "Cooldown Time" }, "label": "Duration", "easier_when": "increased" },
-					{ "step": "*0.8", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" },
+					{ "step": "*1.2", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" }
 				]
 			},
 			"Charges": {
@@ -17535,7 +17535,7 @@
 				"targets": [
 					{ "step": "*1.2", "field": { "Halo 3": "Duration", "Halo 3: ODST": "Cooldown Time" }, "label": "Duration", "easier_when": "increased" },
 					{ "step": "*0.8", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" }
 				]
 			},
 			"Charges": {
@@ -17582,7 +17582,7 @@
 				"targets": [
 					{ "step": "*1.2", "field": { "Halo 3": "Duration", "Halo 3: ODST": "Cooldown Time" }, "label": "Duration", "easier_when": "increased" },
 					{ "step": "*0.8", "field": "Arm Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" },
-					{ "step": "*0.8", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "decreased" }
+					{ "step": "*1.2", "field": "Self Destruct Time", "block": "Proximity Mine", "index": 0, "easier_when": "increased" }
 				]
 			},
 			"Charges": {
