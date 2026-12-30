@@ -20,8 +20,10 @@ where every map patched from those baselines then started. So, since 2026-12-26:
 
   * the three multiplayer objects are left out of the palette step (the user's decision,
     2026-12-25: "prepare them again from the kit builds with the three multiplayer objects
-    left out"). The enhancer never offers them and nothing indexes them. They stay in the
-    residency and HUD steps, as in every baseline so far: those write in place.
+    left out"). The enhancer never offers them and nothing indexes them. Since review N19
+    (the user, 2026-12-29: "Take them out, save some space.") they are left out of the
+    residency and the HUD step as well, and the verdict table does not judge them; the
+    nine baselines carry them until they are prepared again.
   * a level on which the preparation asked for space at all is HELD: it stays in the temp
     folder and replaces no baseline. With the corrected helper such a block lies at the
     end of a partition, which is safe -- but a baseline that carries one costs every later
@@ -111,7 +113,11 @@ def prepare(name, allow_reserve=False):
     pc, pbase = max(0, m.i32(scnr + poff)), HP._block_base(m, scnr + poff)
     wanted = [str(HP._tag_name_by_id(m, m.u32(pbase + i * pes + 0xC)) or '')
               .rsplit('\\', 1)[-1] for i in range(pc)]
-    wanted = [w for w in wanted if w] + list(ok)
+    # the three multiplayer objects are left out of every step (prepare_map.NOT_PLACEABLE;
+    # the user, 2026-12-29, review N19): both parts of the residency list, the HUD step,
+    # the palette -- and the verdict table below does not judge them
+    kept = [w for w in ok if w.lower() not in NOT_PLACEABLE]
+    wanted = [w for w in wanted if w and w.lower() not in NOT_PLACEABLE] + kept
     added = 0
     for w in wanted:
         r = Z.load_always(m, zb, w, only_resolved=True)
@@ -132,11 +138,12 @@ def prepare(name, allow_reserve=False):
         added += r.get('tags_added', 0) if r.get('ok') else 0
     print('  residency: %d weapon(s), %d equipment, %d tag bit(s) added'
           % (len(wanted), len(set(eqip)), added))
-    P.fix_huds(m, ok, None)
+    P.fix_huds(m, kept, None)
     left_out = [w for w in ok if w.lower() in NOT_PLACEABLE]
-    P.make_placeable(m, [w for w in ok if w.lower() not in NOT_PLACEABLE])
+    P.make_placeable(m, kept)
     if left_out:
-        print('    palette: left out on purpose: %s' % ', '.join(left_out))
+        print('    left out on purpose (no residency, no HUD, no palette slot): %s'
+              % ', '.join(left_out))
     # _h3_reserve creates this list at its FIRST call, granted or refused: None means that
     # neither reserving path of the preparation (clone_chud, grow_palette) asked for space
     reserved = getattr(m, '_h3_reserved', None)
@@ -150,7 +157,7 @@ def prepare(name, allow_reserve=False):
     fixed, had = FA.fix_built(out, out)
     print('  airborne firing-position copies: %d made airborne, %d already were' % (fixed, had))
     m2, zb2, ok2, miss2 = summary(out)
-    good = P.report(m2, zb2, ok2)
+    good = P.report(m2, zb2, [w for w in ok2 if w.lower() not in NOT_PLACEABLE])
     eq_ok, _ = P.equipment_report(m2, zb2)
     good = good and eq_ok and not miss2
     if reserved is not None:

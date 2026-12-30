@@ -89,9 +89,19 @@ HUD_PREFERRED = {'magnum': 'automag', 'smg': 'smg_silenced'}
 # with a first-person model, which is all `present` asks for. The enhancer never offers
 # them and nothing indexes them, and their three slots were what made the palette GROW on
 # every level (the nine baselines of 2026-12-17 carried the grown palette inside a live
-# sound array; the user's decision of 2026-12-25 leaves them out). They stay in the
-# residency and HUD steps: those write in place.
+# sound array; the user's decision of 2026-12-25 leaves them out). They are left out of
+# the residency and the HUD step as well (the user, 2026-12-29, review N19: "Take them
+# out, save some space."): nothing in the enhancer hands them out, so their tags need not
+# be resident. `--placeable` still brings a name back, for all three steps
+# (left_out_of). The verdict table (report) does not judge what was left out.
 NOT_PLACEABLE = ('assault_bomb', 'ball', 'flag')
+
+
+def left_out_of(placeable=()):
+    """The multiplayer objects a preparation leaves out altogether -- no residency, no HUD,
+    no palette slot: NOT_PLACEABLE without the names --placeable gives."""
+    named = {str(p).lower() for p in (placeable or ())}
+    return tuple(w for w in NOT_PLACEABLE if w not in named)
 
 
 # chud_definition (ODSTMCC plugin): HUD Widgets 0x0/0x50, each with Bitmap Widgets
@@ -890,8 +900,11 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
     if absent:
         print('  not in this map at all (add a starting profile in Guerilla to restore '
               'any you want): %s' % ', '.join(absent))
+    # the multiplayer objects this run leaves out of every step (and of the verdict)
+    skip = left_out_of(placeable)
+    kept = [w for w in ok if w.lower() not in skip]
     if verify_only:
-        w_ok = report(m, zb, ok + missing)
+        w_ok = report(m, zb, [w for w in ok + missing if w.lower() not in skip])
         eq_ok, _absent = equipment_report(m, zb)
         return w_ok and eq_ok and not missing
 
@@ -915,7 +928,8 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
     pc, pbase = max(0, m.i32(scnr + poff)), HP._block_base(m, scnr + poff)
     wanted = [str(HP._tag_name_by_id(m, m.u32(pbase + i * pes + 0xC)) or '')
               .rsplit('\\', 1)[-1] for i in range(pc)]
-    wanted = [w for w in wanted if w] + list(ok)
+    # (both parts without the objects left out: the map's own palette may name them too)
+    wanted = [w for w in wanted if w and w.lower() not in skip] + kept
     added = 0
     for w in wanted:
         r = Z.load_always(m, zb, w, only_resolved=True)
@@ -940,15 +954,15 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
     print('    residency: %d weapon(s), %d equipment, %d tag bit(s) added'
           % (len(wanted), len(set(eqip)), added))
 
-    fix_huds(m, ok, hud_overrides)
+    fix_huds(m, kept, hud_overrides)
     # Every weapon should be placeable, not just grantable: a starting profile
     # uses a tagRef but a placement indexes the palette, so a weapon missing from
     # it can be handed to the player but never left on the ground.
-    left_out = [] if placeable else [w for w in ok if w.lower() in NOT_PLACEABLE]
-    make_placeable(m, [w for w in (placeable or ok) if w in ok and w not in left_out])
+    left_out = [w for w in ok if w.lower() in skip]
+    make_placeable(m, [w for w in (placeable or kept) if w in kept])
     if left_out:
-        print('    palette: left out on purpose: %s (name them with --placeable to add '
-              'them)' % ', '.join(left_out))
+        print('    left out on purpose (no residency, no HUD, no palette slot): %s (name '
+              'them with --placeable to add them)' % ', '.join(left_out))
 
     # Did any step ask the map for room (grow_palette, clone_chud)? Then the map now
     # holds a grown block, and the baseline below would carry it for good.
@@ -981,7 +995,7 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
 
     m2 = HP.open_map(path, GAME)
     zb2 = Z._zone_tag(m2)['base']
-    good = report(m2, zb2, ok)
+    good = report(m2, zb2, kept)
     eq_ok, _eq_absent = equipment_report(m2, zb2)
     good = good and eq_ok
     print('  %s: %s' % (name, 'READY' if good and not missing else 'NEEDS ATTENTION'))
