@@ -11644,7 +11644,7 @@
 					"desc": "How big the supercombine explosion is.",
 					"debug_desc": "`Radius` and `Radius Max` on the free-floating super detonation, matching the Needler's Explosion Radius card.",
 					"game": ["Halo Reach", "Halo 1", "Halo 2"],
-					"tag": { "Halo Reach": "jpt! objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_super_detonation", "Halo 1": "jpt! weapons\\needle rifle\\supercombine", "Halo 2": "jpt! objects\\weapons\\rifle\\needle_rifle\\damage_effects\\needle_rifle_shard_attached_super_detonation" },
+					"tag": { "Halo Reach": "jpt! objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_super_detonation", "Halo 1": "jpt! weapons\\needle rifle\\supercombine", "Halo 2": "jpt! objects\\weapons\\rifle\\needle_rifle\\damage_effects\\needle_rifle_shard_super_detonation" },
 					"targets": [
 						{ "step": "*1.2", "field": "Radius", "group": "Radius", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "step": "*1.2", "field": "Radius Max", "group": "Radius", "easier_when": "increased", "games": ["Halo Reach"] },
