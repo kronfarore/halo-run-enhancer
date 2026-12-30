@@ -7374,7 +7374,7 @@
     {
      "class": "jpt!",
      "tag": "weapons\\railgun\\explosion",
-     "field": "Radius From",
+     "field": "Radius",
      "block": null,
      "value": 0.306,
      "card": "Explosion Radius",
@@ -7383,7 +7383,7 @@
     {
      "class": "jpt!",
      "tag": "weapons\\railgun\\explosion",
-     "field": "Radius To",
+     "field": "Radius Max",
      "block": null,
      "value": 0.8,
      "card": "Explosion Radius",

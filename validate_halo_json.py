@@ -106,6 +106,10 @@ camo_idle = []
 # is fire-teams and cells, and the same answer is listed here until it has been confirmed
 # level by level. Counted, shown with --all, not a problem.
 list_unfielded = []
+# Rule 28's second list: a balance row of weapon_ports_catalog.json whose field the game's
+# plugin does not hold, LOOKED AT and accepted (PORT_ROWS_NO_FIELD): the game has no such
+# field, so the port's number has nowhere to go. Counted, shown with --all, not a problem.
+port_rows_known = []
 
 
 def report(msg, quiet=False):
@@ -501,6 +505,66 @@ def check_rate_layout():
     for game in GAMES:
         for msg in weapon_rate.check_layout(game, lambda cls, _g=game: plugin(_g, cls)):
             report('weapon_rate.LAYOUT: ' + msg)
+
+
+# Rule 28's accepted rows, keyed (game, port): {(class, field)}. ADD TO THIS ONLY after
+# establishing that the game has no such field under ANY name -- a row that merely uses
+# another tool's name for a field the plugin does hold is the defect the rule exists for
+# (the Halo 1 Railgun's 'Radius From' / 'Radius To', review R3a TR1). The eight here are the
+# SAW's and the Suppressor's Halo 2 rows for settings Halo 2's weapon and projectile do not
+# have (no falloff range for magnetism or autoaim, no lead time, no zoom time); the patcher
+# says "N field not found in plugin" on them at every Halo 2 patch, and that is all.
+PORT_ROWS_NO_FIELD = {
+    ('Halo 2', 'SAW'): {('weap', 'Magnetism Falloff Range'), ('weap', 'Autoaim Falloff Range'),
+                        ('proj', 'Autoaim Leading Maximum Lead Time'), ('weap', 'Weapon Zoom Time')},
+    ('Halo 2', 'Suppressor'): {('weap', 'Magnetism Falloff Range'), ('weap', 'Autoaim Falloff Range'),
+                               ('proj', 'Autoaim Leading Maximum Lead Time'),
+                               ('weap', 'Weapon Zoom Time')},
+}
+
+
+def check_port_rows():
+    """28. Every balance row of weapon_ports_catalog.json has to name its field by the name
+    the PATCHER's plugin uses. halo_patch.apply_weapon_ports hands the row to the ordinary
+    field writer, and Plugin.find matches the name exactly: a row under another name (the
+    editing kit's, another game's) is never written, and the result row still reads ok --
+    "11 field(s) set (2 field not found in plugin)" -- because ok only asks whether anything
+    was written. So the Halo 1 Railgun kept Halo 4's blast radius (0.55 / 1.0) under a
+    balance that promises 0.306 / 0.8, from 2026-10-16 to review R3a (TR1), and nothing
+    resolved the catalog's rows against the plugins. A row that is LOOKED AT and known to
+    have no field in its game goes on PORT_ROWS_NO_FIELD and is listed, not reported; an
+    entry of that table that no longer fires is reported, so the table cannot go stale."""
+    for game in GAMES:
+        for name, port in sorted((_PORTS.get(game) or {}).items()):
+            known = set(PORT_ROWS_NO_FIELD.get((game, name), ()))
+            fired = set()
+            for i, r in enumerate(port.get('balance') or ()):
+                cls, field = r.get('class'), r.get('field')
+                plug = plugin(game, cls)
+                if plug is None:
+                    report(f'PORTS: {name} [{game}]: balance row {i} is on class {cls!r}, '
+                           f'which has no plugin -- the row is never written')
+                    continue
+                if plug.find(field, r.get('block'), r.get('nth', 0) or 0) is not None:
+                    continue
+                where = f' in block {r.get("block")!r}' if r.get('block') else ''
+                line = (f'{name} [{game}]: balance row {i}, {cls} {field!r}{where} -- the '
+                        f'{game} {cls} plugin holds no field of that name, the row is never '
+                        f'written')
+                if (cls, field) in known:
+                    fired.add((cls, field))
+                    port_rows_known.append(line + ' (accepted: the game has no such field)')
+                else:
+                    report('PORTS: ' + line + f' (its balanced value {r.get("value")!r} is '
+                           f'not written: the field keeps what the level was built with)')
+            for cls, field in sorted(known - fired):
+                report(f'PORTS: {name} [{game}]: PORT_ROWS_NO_FIELD accepts a row {cls} '
+                       f'{field!r} that the catalog no longer holds or the plugin now '
+                       f'resolves -- take the entry out')
+    for (game, name) in sorted(PORT_ROWS_NO_FIELD):
+        if name not in (_PORTS.get(game) or {}):
+            report(f'PORTS: PORT_ROWS_NO_FIELD names {name} [{game}], which is no port of '
+                   f'that game in weapon_ports_catalog.json -- take the entry out')
 
 
 def check_offered():
@@ -2527,6 +2591,7 @@ if __name__ == '__main__':
         check_slow()
         check_lead()
         check_rate_layout()             # rule 25
+        check_port_rows()               # rule 28
         check_functions()
         judge_dual_flags()              # rule 27
     else:
@@ -2623,6 +2688,15 @@ if __name__ == '__main__':
         else:
             print(f'({len(list_unfielded)} listed enemy(ies) of a Halo 3 or later level are named '
                   f'by none of its squads -- not confirmed level by level; --all lists them)')
+    if port_rows_known:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(port_rows_known)} balance row(s) of a ported weapon whose '
+                  f'field the game does not have (accepted) -----')
+            for pr in port_rows_known:
+                print(' ', pr)
+        else:
+            print(f'({len(port_rows_known)} balance row(s) of a ported weapon name a field '
+                  f'their game does not have -- accepted, never written; --all lists them)')
     if inert:
         if '--all' in sys.argv:
             print(f'\n----- {len(inert)} inert card(s): the game does not field this '
