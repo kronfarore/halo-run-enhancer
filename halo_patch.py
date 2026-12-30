@@ -4451,8 +4451,14 @@ def _apply_famine(m, game, registry):
 #           flag stays beside the bit (the user's rule). A squad WITHOUT an initial order
 #           would carry the flag alone: it is given a blank order that holds only the bit,
 #           which behaves like no order (seen on squads without a zone, 135 of the 153
-#           order-less squads of the 13 levels; a squad with a zone is left as it is, the
-#           user's condition being "if it doesn't interfere with their behavior").
+#           order-less squads of the 13 levels).
+#           NOT SEEN YET on a squad with a zone (the other 18; seven of them field a
+#           species a skull cloaks: Regret's `ranger`, Delta Halo's two Phantom crews and
+#           two turret crews, Oracle's `hl_hologram` and `holo_drone`). Those were left with
+#           the flag alone, fully invisible, the user's condition of 2026-12-23 being "if it
+#           doesn't interfere with their behavior". The user, 2026-12-29 (review N14): "give
+#           them the blank order so they shimmer." They get it too; a look in the game is
+#           owed: they must shimmer AND behave as before.
 #           A CREATURE gets a visible cloak by neither route (the order bit does not reach
 #           it, the flag hides it wholly), so the creature route is not taken in Halo 2 and
 #           'Assassins: Infection Form' is not offered there (the user, 2026-12-23).
@@ -4535,11 +4541,14 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
         # A squad WITHOUT an initial order has no order bit to take (Sacred Icon's two
         # Brute squads), and under the model flag alone it is invisible without a shimmer
         # (seen in game). It is given a BLANK order that carries only the bit -- one for
-        # the whole map, appended to the Orders -- which behaves like no order. Only a
-        # squad without a zone: that is the shape that was seen, and the user's condition
-        # is that the order must not change what the squad does.
-        free = [sq for sq in bare
-                if struct.unpack_from('<h', m.data, sq + L['zone'])[0] < 0]
+        # the whole map, appended to the Orders -- which behaves like no order. EVERY such
+        # squad, with a zone or without (the user, 2026-12-29, review N14: "give them the
+        # blank order so they shimmer"; until then only a squad without a zone, the shape
+        # that had been seen). Written only under the skull: a squad nobody cloaks keeps
+        # no order.
+        free = list(bare)
+        zoned = sum(1 for sq in free
+                    if struct.unpack_from('<h', m.data, sq + L['zone'])[0] >= 0)
         blank_note = None
         if free:
             try:
@@ -4557,16 +4566,17 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
                 if not dry:
                     for sq in free:
                         struct.pack_into('<h', m.data, sq + L['order'], idx)
-                blank_note = 'blank camo order for %d squad(s) without an initial order' % len(free)
+                blank_note = ('blank camo order for %d squad(s) without an initial order%s'
+                              % (len(free), ' (%d of them with a zone)' % zoned if zoned else ''))
             except Exception as e:                  # a map that cannot grow: say so, go on
                 blank_note = ('no blank camo order (%s: %s), %d squad(s) without an initial '
-                              'order keep the model flag only' % (type(e).__name__, e, len(free)))
+                              'order keep the model flag only (invisible, no shimmer)'
+                              % (type(e).__name__, e, len(free)))
         h2_orders = '; '.join(x for x in (
             'camo order flag on %d order(s) (%d squad(s))' % (len(done), squads)
             if squads else None, blank_note) if x) or None
-        h2_bare = len(bare) - len(free)
     else:
-        h2_orders, h2_bare = None, 0
+        h2_orders = None
     hp_ = registry.get('hlmt')
     model_at = _CAMO_BIPD_MODEL.get(game)
     flag = _camo_bit_field(hp_, 'active camo always on') if hp_ else None
@@ -4625,14 +4635,10 @@ def _apply_camo(m, game, pattern, registry, label, dry=False):
     hl = ('Active Camo Always On: ' + ', '.join(sorted(_short_name(n) for n, _b in models))
           if models else None)
     if game == 'Halo 2':
-        if not h2_orders and not hl:
-            return {**ref, 'ok': True, 'skip': True,
-                    'reason': 'fielded by %d squad(s), none has an initial order and no '
-                              'model to flag' % h2_bare}
-        left = ('; %d squad(s) with a zone and no initial order keep the model flag only '
-                '(invisible, no shimmer)' % h2_bare if h2_bare else '')
+        # (every squad that fields it has an order by now, its own or the blank one, so
+        # h2_orders is never empty here: the branch above returned for a level without one)
         return {**ref, 'ok': True, 'old': 'off',
-                'new': '; '.join(x for x in (h2_orders, hl) if x) + left}
+                'new': '; '.join(x for x in (h2_orders, hl) if x)}
     if not models:
         return {**ref, 'ok': True, 'skip': True,
                 'reason': 'on this map, but no unit or creature model to flag' if matched
