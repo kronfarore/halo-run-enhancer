@@ -648,8 +648,16 @@ def keep_unreadable(path):
 
 # The whole-enemy-population cards were renamed "General <card>" (2026-10-01) so they
 # read apart from the per-enemy cards of the same name. Old name -> new, for saved runs
-# (halo_enhancer.effect_rename) and remembered magnitudes (load_presets). The two
-# "AI Base Accuracy ..." halves were MERGED into the Halo 2/3 cards of the same name.
+# (halo_enhancer.effect_rename). The two "AI Base Accuracy ..." halves were MERGED into
+# the Halo 2/3 cards of the same name.
+# NOT for remembered magnitudes any more (review R4a FA5, 2026-12-30): load_presets used
+# to copy a number stored under an old name to the new name at EVERY load, the old key
+# staying in the file -- so a renamed card that was put back to its default (which drops
+# the new key) got the old number back at the next start, after every reset again. The
+# user, 2026-12-29: "we don't need extra code for cross version compatibility" and
+# "FA5's copying code is removed. - Correct." A number that still lies under an old name
+# stays in the file and is no longer read; one already copied to a new name is that
+# card's own number until the player resets it.
 GENERAL_RENAMES = {
     # the Marines-on-your-side Incursion card, one day under its first name (2026-10-06/07)
     'Friend Marines': 'Human Incursion',
@@ -712,42 +720,17 @@ GENERAL_RENAMES = {
     # split family of the merged AI Base accuracy pair
     'AI Base Accuracy': 'Accuracy',
 }
-# preset keys are tag||name||field||game; only these tags are a General card's
-GENERAL_TAGS = ('char ai\\generic', 'matg globals\\globals', 'proj *')
 
 # Each enemy's "Rate of Fire" card is "Volume of Fire" since 2026-12-28 (the user's name for
 # the step that raises rate x burst length, see _volume_of_fire), and the Heretic Leader's
 # hologram card with it. Old name -> new, for saved runs (halo_enhancer.effect_rename, which
 # asks this FIRST for an enemy's or a boss's card: 'Rate of Fire' is also an old WEAPON card
-# name and an old General one), remembered magnitudes (load_presets) and blacklist labels
-# (ModifierDatabase.migrate_renamed_labels).
+# name and an old General one) and blacklist labels (ModifierDatabase.migrate_renamed_labels).
+# Not for remembered magnitudes: see the note above GENERAL_RENAMES.
 ENEMY_RENAMES = {
     'Rate of Fire': 'Volume of Fire',
     'Hologram Rate of Fire': 'Hologram Volume of Fire',
 }
-# ...and the tags such a card's preset key starts with: an enemy's characters (Halo 1: its
-# actor variants), never a General card's tag
-ENEMY_TAG_CLASSES = ('char ', 'actv ')
-
-
-def _migrate_general_keys(data):
-    # The old key is KEPT as well: a per-enemy card can share the tag (Halo 2's Brute
-    # Accuracy Bounds edits ai\generic too) and still goes by the old name.
-    out = dict(data)
-    for k, v in data.items():
-        parts = k.split('||')
-        if (len(parts) >= 3 and parts[1] in GENERAL_RENAMES
-                and parts[0].startswith(GENERAL_TAGS)):
-            parts[1] = GENERAL_RENAMES[parts[1]]
-            out.setdefault('||'.join(parts), v)
-        elif (len(parts) >= 3 and parts[1] in ENEMY_RENAMES
-                and parts[0].startswith(ENEMY_TAG_CLASSES)
-                and not parts[0].startswith(GENERAL_TAGS)):
-            # an enemy's own card under its old name: the magnitude typed for it is the
-            # renamed card's (the old key stays too, as above)
-            parts[1] = ENEMY_RENAMES[parts[1]]
-            out.setdefault('||'.join(parts), v)
-    return out
 
 
 def load_presets(path):
@@ -767,7 +750,7 @@ def load_presets(path):
             data = json.load(f)
         if not isinstance(data, dict):
             raise ValueError('the top level is a %s, not an object' % type(data).__name__)
-        return _migrate_general_keys(data)
+        return data
     except Exception as e:
         PRESETS_LOAD_ERROR = '%s: %s' % (type(e).__name__, e)
         keep_unreadable(path)

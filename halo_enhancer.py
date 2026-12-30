@@ -902,7 +902,7 @@ def inspect_old_install(folder):
     inside one) has to import. Reads only. Returns a dict:
       folder, error (why nothing can be imported, or None),
       settings_path, settings (raw dict or None), settings_error,
-      presets_path, presets (migrated dict or None), presets_error,
+      presets_path, presets (the file's dict as it is, or None), presets_error,
       missing_folders [(key, path)] -- folder settings that do not exist on this machine,
       presets_new / presets_changed -- keys the import adds / overwrites here.
     """
@@ -930,10 +930,11 @@ def inspect_old_install(folder):
     info['settings'], info['settings_error'] = _read_json_object(info['settings_path'])
     raw, info['presets_error'] = _read_json_object(info['presets_path'])
     if raw is not None:
-        # the same key migration load_presets runs on this machine's own file
-        info['presets'] = halo_patch._migrate_general_keys(raw)
+        # as the file holds them: no key is copied to a card's new name any more (review
+        # R4a FA5), neither here nor in load_presets
+        info['presets'] = dict(raw)
         local, _err = _read_json_object(str(presets_path()))
-        local = halo_patch._migrate_general_keys(local) if local else {}
+        local = dict(local) if local else {}
         info['presets_new'] = sum(1 for k in info['presets'] if k not in local)
         info['presets_changed'] = sum(1 for k, v in info['presets'].items()
                                       if k in local and local[k] != v)
@@ -1048,7 +1049,7 @@ def import_old_install(info, do_settings=True, do_presets=True):
         except Exception as e:
             rep['presets_error'] = 'could not back up the current file (%s)' % e
         if rep['presets_error'] is None:
-            merged = halo_patch._migrate_general_keys(local) if local else {}
+            merged = dict(local) if local else {}
             merged.update(info['presets'])
             try:
                 halo_patch.save_presets(target, merged)
