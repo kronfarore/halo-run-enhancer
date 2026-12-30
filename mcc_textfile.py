@@ -35,7 +35,8 @@ closed -- with the stock copy's root element, and no smaller than half the stock
 StockError, nothing written, the .bak as it was. The old stock copy is not overwritten either: it
 stays beside the new one as `<file>.bak.replaced-<date>`, and the new one is written through a
 temp file. A stock copy that is itself no whole file is not written from: StockError until a
-Steam verify puts a good live file there, which then becomes the stock copy. The FIRST stock
+stock file is put in the live file's place, which then becomes the stock copy. (No message
+advises a Steam verify: it would replace the rebuilt maps too -- review N20.) The FIRST stock
 copy is tested too, by the callers before they take it (`require_whole`; review R4b FB14): with
 no .bak yet `guard` does not run.
 
@@ -244,9 +245,10 @@ def _whole_stock(bak, label):
     try:
         _xml_root(bak)
     except Exception as e:
-        raise StockError('the stock copy of %s (%s) is damaged (%s) -- nothing written; Steam '
-                         'verify, then patch again: the verified file becomes the stock copy'
-                         % (label, os.path.basename(str(bak)), e))
+        raise StockError('the stock copy of %s (%s) is damaged (%s) -- nothing written; put a '
+                         'stock %s in the live file\'s place (that one file), then patch again: '
+                         'it becomes the stock copy'
+                         % (label, os.path.basename(str(bak)), e, label))
 
 
 def _keep_old(bak):
@@ -296,8 +298,8 @@ def guard(live, bak, skeleton, pristine=None, label='the file', notes=None):
         live_t = read_text(live)
     except UnicodeError as e:
         raise StockError('%s matches neither its stock copy nor this tool\'s last write, and it '
-                         'is not a whole XML file (%s) -- left alone; Steam verify, then patch '
-                         'again' % (label, e))
+                         'is not a whole XML file (%s) -- left alone; copy the stock copy (%s) '
+                         'over it, then patch again' % (label, e, os.path.basename(str(bak))))
     try:
         bak_t = read_text(bak)
     except UnicodeError:
@@ -312,12 +314,13 @@ def guard(live, bak, skeleton, pristine=None, label='the file', notes=None):
     why = damage(live, bak)
     if why:
         raise StockError('%s matches neither its stock copy nor this tool\'s last write, and '
-                         '%s -- left alone, the stock copy is untouched; Steam verify, then '
-                         'patch again' % (label, why))
+                         '%s -- left alone, the stock copy is untouched; copy the stock copy '
+                         '(%s) over it, then patch again'
+                         % (label, why, os.path.basename(str(bak))))
     if pristine is not None and not pristine(live_t):
         raise StockError('%s matches neither its stock copy nor this tool\'s last write, and '
-                         'is not a stock file either -- left alone; Steam verify, then patch '
-                         'again' % label)
+                         'is not a stock file either -- left alone; copy the stock copy (%s) '
+                         'over it, then patch again' % (label, os.path.basename(str(bak))))
     taken = meta.get('taken') or time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(bak)))
     kept = _keep_old(bak)                 # the old stock copy stays, under another name
     copy_atomic(live, bak)

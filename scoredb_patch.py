@@ -730,8 +730,8 @@ def ensure_baseline(scoredb, notes=None):
     mcc_textfile.require_whole(scoredb, 'scoredb.xml')
     text = mcc_textfile.read_text(scoredb)
     if not is_pristine(text):
-        raise BaselineError('scoredb.xml is already modified and no .bak exists -- '
-                            'Steam verify, then patch again')
+        raise BaselineError('scoredb.xml is already modified and no .bak exists -- put a '
+                            'stock scoredb.xml in its place (that one file), then patch again')
     shutil.copy2(scoredb, bak)
     mcc_textfile.record_bak(bak)
     return bak

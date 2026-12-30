@@ -58,7 +58,7 @@ RESTORE (review U4 F1): a package holding a port glyph goes back to its stock co
 as STOCK (its index passes, it holds no glyph at a port code point) and the live package is
 that copy plus our glyphs (every other glyph identical): a copy that no longer matches the
 live package is stale (the package was replaced since -- an MCC update) and is left alone,
-as is a package with no copy at all (a Steam verify puts the stock file back); a package
+as is a package with no copy at all (only the stock file itself, put back by hand, helps); a package
 without a port glyph is already stock and, when it has no copy yet, becomes its own.
 
 A GLYPH OF OURS REDRAWN (review R2c-u4 G1): v0.7.1 shipped another Halo 2 SAW glyph at
@@ -225,8 +225,8 @@ def _keep_stock(keep, stock, renew=True):
 
 
 def _not_whole(name):
-    return ('%s holds no port glyph but is not a whole font file (cut off?); left alone -- a '
-            'Steam verify puts the stock file back' % name)
+    return ('%s holds no port glyph but is not a whole font file (cut off?); left alone -- put '
+            'the stock %s back in its place (this one file), then patch again' % (name, name))
 
 
 def _swap_in(path, out, keep, stock, renew=True):
@@ -318,7 +318,7 @@ def _h2_ensure(mcc_root, write=True, backup_dir=None, data=None):
             elif (got[0][:2] + got[0][4:], got[1]) != (rec[:2] + rec[4:], pay):
                 (older if _h2_digest(got) in known.get(_cp_key(g['cp']), ()) else clash).append(g)
         if clash:
-            rows.append(dict(row, ok=False, reason=_foreign(clash)))
+            rows.append(dict(row, ok=False, reason=_foreign(clash, [g for g, _r, _p in missing])))
             continue
         keep = (os.path.join(backup_dir, 'halo2', name) if backup_dir
                 else path + '.port_glyphs_stock')
@@ -523,7 +523,7 @@ def ensure(game, mcc_root, write=True, backup_dir=None, data=None):
                 (older if _pack_digest(r, hdr) in known.get(_cp_key(g['cp'], g['font']), ())
                  else clash).append(g)
         if clash:
-            rows.append(dict(row, ok=False, reason=_foreign(clash)))
+            rows.append(dict(row, ok=False, reason=_foreign(clash, missing)))
             continue
         keep = (os.path.join(backup_dir, game, name) if backup_dir
                 else path + '.port_glyphs_stock')
@@ -573,9 +573,37 @@ def _labels(glyphs):
     return ', '.join('U+%04X %s' % (g['cp'], g.get('port', '')) for g in glyphs)
 
 
-def _foreign(clash):
-    return ('a different glyph already sits at %s; left alone'
-            % ', '.join('U+%04X' % g['cp'] for g in clash))
+def _foreign(clash, missing=()):
+    """The row of a font file in which ANOTHER picture sits where one of ours belongs (another
+    mod's, or a hand edit). The rule stays: the whole file is left alone (the user, 2026-12-29,
+    review N20: "Keep today's rule, report it. The cure is not to verify the files"). The row
+    says what the player will see, and the one way out: the stock font file put back."""
+    who = _ports(clash)
+    seen = ('the pickup prompt of %s shows the other picture' % who if who
+            else 'the prompt that uses it shows the other picture')
+    if missing:
+        seen += (', and our pictures that are not in this file yet stay missing (%s)'
+                 % (_ports(missing) or '%d' % len(missing)))
+    return ('a different glyph already sits at %s; the file is left alone: %s. To get ours, put '
+            'the stock font file back in its place (this one file) and patch again'
+            % (', '.join('U+%04X' % g['cp'] for g in clash), seen))
+
+
+def _ports(glyphs, most=6):
+    """The weapons a list of glyphs stands for, for a sentence: 'the SAW, the DMR and 12
+    more'. A glyph without a weapon's name (a scope picture) counts among the 'more'; ''
+    when none has a name."""
+    names, rest = [], 0
+    for g in glyphs:
+        n = g.get('port')
+        if not n:
+            rest += 1
+        elif n not in names:
+            names.append(n)
+    if not names:
+        return ''
+    rest += max(0, len(names) - most)
+    return ', '.join('the ' + n for n in names[:most]) + (' and %d more' % rest if rest else '')
 
 
 def _older_text(older, missing):
@@ -585,9 +613,11 @@ def _older_text(older, missing):
 
 def _no_base(older, why):
     """The row of a file that holds an older glyph of ours and cannot be built again. The one
-    remedy left is Steam: 'Revert engine patches' asks the same stock copy."""
-    return ('an older glyph of ours sits at %s, and the file cannot be built again: %s. Verify the '
-            'game files in Steam, then patch again'
+    remedy left is the stock font file itself, put back by hand: 'Revert engine patches' asks
+    the same stock copy this could not use. (No Steam verify is advised anywhere: it would
+    replace the rebuilt maps as well -- review N20, the user's standing rule.)"""
+    return ('an older glyph of ours sits at %s, and the file cannot be built again: %s. Put the '
+            'stock font file back in its place (this one file), then patch again'
             % (', '.join('U+%04X' % g['cp'] for g in older), why))
 
 
@@ -630,7 +660,8 @@ def _stock_base(path, game, name, ours_live, live_glyphs, stock_glyphs_fn, index
     arguments are _restore_one's; `src`: a copy to prefer when it exists."""
     src = src if src and os.path.exists(src) else _stock_copy_for(path, game, name)
     if src is None:
-        return None, 'no stock copy beside the file -- a Steam verify puts the stock file back'
+        return None, ('no stock copy beside the file -- only the stock font file itself, put '
+                      'back in its place, helps')
     try:
         with open(src, 'rb') as f:
             stock = f.read()
