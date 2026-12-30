@@ -9017,11 +9017,28 @@ class MagnitudeEditorDialog(QDialog):
         key was the very condition for reading the shared entry, so a card put back to
         its default got the old shared number again at the next open, and the next patch
         wrote it (review R2b K1). The own key then holds None -- no value, so the default
-        still follows the step strength, and the shared entry stays masked."""
-        if self._preset_owner(eff) and self._shared_pkey(eff, field) in self.presets:
+        still follows the step strength, and the shared entry stays masked.
+
+        The same mark where an EARLIER GAME holds a number for this row (review R4b, FB4):
+        the box fill carries that number into a box that remembers nothing, so a card put
+        back to its default got the earlier game's number back at the next open -- typing
+        the default and closing the window was enough -- and the close after that stored it
+        as this game's own. The user, 2026-12-29: "After a card was put back to its default
+        on purpose: Default." -- the nearest earlier game decides, and the next game starts
+        from the default too (_carry_from_earlier_game stops at the mark). A card with no
+        number anywhere gets no mark: its key is simply dropped, as before."""
+        if (self._preset_owner(eff) and self._shared_pkey(eff, field) in self.presets) \
+                or self._carry_from_earlier_game(eff, {'field': field}) is not None:
             self.presets[key] = None
         else:
             self.presets.pop(key, None)
+
+    def _at_default_mark(self, eff, field, game=None, tag=None):
+        """Was this row put back to its default ON PURPOSE in `game` (this game when None)?
+        The row's own key is PRESENT and holds None (_preset_default). _preset_get cannot
+        tell: it answers None for the mark and for a missing key alike."""
+        k = self._pkey(eff, field, game, tag)
+        return k in self.presets and self.presets[k] is None
 
     def _namesake_label(self, eff):
         """'   [Frag Grenade]' for the box title when another effect of this patch has
@@ -9122,6 +9139,12 @@ class MagnitudeEditorDialog(QDialog):
             tag = resolve_gamed(src['tag'], g, games)
             if not isinstance(tag, str) or not tag:
                 continue
+            if self._at_default_mark(eff, field, game=g, tag=tag):
+                # put back to its default there on purpose: the nearest earlier game
+                # decides, so nothing is carried past it (review R4b, FB4). An EMPTIED box
+                # ('', "leave the field alone") is still stepped over: the user's answer
+                # speaks of the default only.
+                return None
             val = self._preset_get(eff, field, game=g, tag=tag)
             if val not in (None, '') and not isinstance(val, list):
                 return val, g
@@ -10873,12 +10896,17 @@ class MagnitudeEditorDialog(QDialog):
                 if _kept is not None and not isinstance(_kept, list):
                     le.setText(str(_kept))
                 else:
-                    fallback = self._fallback_preset_value(eff, t)
+                    # Put back to its default ON PURPOSE (the row's own key holds the mark):
+                    # neither another field's number nor an earlier game's comes back into
+                    # the box; it goes straight to the halo.json default below (review R4b,
+                    # FB4).
+                    _marked = self._at_default_mark(eff, t['field'])
+                    fallback = None if _marked else self._fallback_preset_value(eff, t)
                     if fallback is not None:
                         le.setText(str(fallback))
                         le.setToolTip("Carried over from %s (no value set for this field yet)"
                                       % self._FIELD_CARRYOVER.get(t['field'], ''))
-                    elif CONFIG.get('carry_magnitudes_across_games', True):
+                    elif not _marked and CONFIG.get('carry_magnitudes_across_games', True):
                         # Same card, same field, previous game. Shown in the carried
                         # colour so it is obvious this is a suggestion from the last
                         # leg rather than something typed for this one — it still has
