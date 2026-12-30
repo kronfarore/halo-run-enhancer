@@ -708,6 +708,7 @@ class HaloMap:
                 first_old = first_new = None
                 n_clamped = 0
                 n_floorable = n_floored = 0
+                span = None                     # (lowest, highest) new value of the elements that CAN move
                 for base in leaves:                 # patch every selected element
                     off = base + fld['offset']
                     old = raw_to_display(ftype, struct.unpack_from(fmt, self.data, off)[0])
@@ -745,10 +746,17 @@ class HaloMap:
                     struct.pack_into(fmt, self.data, off, display_to_raw(ftype, new))
                     if first_old is None:
                         first_old, first_new = old, new
+                    # a multiplier never moves a 0: such an element is left out of the span
+                    if not (op == 'mul' and scale * old + offset == 0) and isinstance(new, (int, float)):
+                        span = (new, new) if span is None else (min(span[0], new), max(span[1], new))
                 r = {'tag': f"{cls} {tpath}", 'field': field, 'ok': True,
                      'old': first_old, 'new': first_new}
                 if len(leaves) > 1:
                     r['elements'] = len(leaves)
+                    if span is not None:
+                        # `new` is the FIRST element's; the used-up test needs to know whether every
+                        # element that can move sits on the card's limit (review R3b, HJ10)
+                        r['new_range'] = span
                 if n_clamped:
                     r['clamped'] = n_clamped
                 if n_floored and n_floored == n_floorable:

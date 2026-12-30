@@ -18173,7 +18173,7 @@
 				"desc": "Chance of deciding to ram the player",
 				"tag": "matg globals\\globals",
 				"targets": [
-					{ "step": "*1.1", "field": "Player Vehicle Ram Chance", "block": "Difficulty", "difficulty": true, "min": "0", "harder_when": "increased" }
+					{ "step": "*1.1", "field": "Player Vehicle Ram Chance", "block": "Difficulty", "difficulty": true, "min": "0", "max": 1, "harder_when": "increased" }
 				],
 				"game": ["Halo 2", "Halo 3", "Halo 3: ODST"]
 			},
@@ -18240,8 +18240,8 @@
 				"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 				"tag": "char ai\\generic",
 				"targets": [
-					{ "step": "*1.1", "field": "Notice Projectile Chance", "block": "Perception Properties", "index": "all", "min": 0, "harder_when": "increased"  },
-					{ "step": "*1.1", "field": "Notice Vehicle Chance", "block": "Perception Properties", "index": "all", "min": 0, "harder_when": "increased"  },
+					{ "step": "*1.1", "field": "Notice Projectile Chance", "block": "Perception Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased"  },
+					{ "step": "*1.1", "field": "Notice Vehicle Chance", "block": "Perception Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased"  },
 					{ "step": "*0.9", "field": { "Halo 2": "Combat Perception Time", "Halo 3": "Perception Time" }, "block": "Perception Properties", "index": "all", "min": 0, "harder_when": "decreased"  },
 					{ "step": "*0.9", "field": "Guard Perception Time", "block": "Perception Properties", "index": "all", "games": ["Halo 2"], "min": 0, "harder_when": "decreased"  },
 					{ "step": "*0.9", "field": "Non-Combat Perception Time", "block": "Perception Properties", "index": "all", "games": ["Halo 2"], "min": 0, "harder_when": "decreased"  }
@@ -22372,7 +22372,7 @@
 					"game": "Halo 1",
 					"split_from": "Movement Switching",
 					"targets": [
-						{ "step": "*1.2", "field": "Initial Crouch Chance", "harder_when": "increased" },
+						{ "step": "*1.2", "field": "Initial Crouch Chance", "min": 0, "max": 1, "harder_when": "increased" },
 						{ "step": "*0.8", "field": "Crouch Time", "harder_when": "decreased" }
 					]
 				},
@@ -22807,7 +22807,7 @@
 					"targets": {
 						"Halo 1": [
 							{ "step": "*1.2", "field": "Melee Leap Range", "harder_when": "increased" },
-							{ "step": "*1.2", "field": "Melee Leap Chance", "min": 0, "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Melee Leap Chance", "min": 0, "max": 1, "harder_when": "increased" }
 						],
 						"Halo 2": [
 							{ "step": "*1.2", "field": "Melee Leap Range", "block": "Charge Properties", "index": "all", "harder_when": "increased" },

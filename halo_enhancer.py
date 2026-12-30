@@ -12889,6 +12889,22 @@ class MagnitudeEditorDialog(QDialog):
         return ((lo is not None and v <= float(lo) + eps)
                 or (hi is not None and v >= float(hi) - eps))
 
+    @classmethod
+    def _row_at_bound(cls, r, lo, hi):
+        """Has this result row reached the card's limit with EVERY element it can move?
+        A row of several elements reports its first as `new`, and the span of all that can
+        move as `new_range` (the field writers; an element a multiplier found at 0 never
+        moves and is not in the span). Judged by the first element alone, General
+        Perception counted as used up in Halo 2 after one pick once its Notice chances
+        got their ceiling of 1: the first three elements ship 1.0, the fourth 0.5 and 0.8,
+        and those go on rising (review R3b, HJ10)."""
+        span = r.get('new_range')
+        if not (isinstance(span, (tuple, list)) and len(span) == 2):
+            return cls._at_bound(r['new'], lo, hi)
+        eps = 1e-6
+        return ((lo is not None and span[1] <= float(lo) + eps)
+                or (hi is not None and span[0] >= float(hi) - eps))
+
     def _saturated_effects(self, results):
         """Effects of this patch whose EVERY field has reached its bound (user,
         2026-09-27: all fields, not any). A field is at its bound when every write it
@@ -12996,7 +13012,7 @@ class MagnitudeEditorDialog(QDialog):
                         and self._result_is_mine(r, eff, t)]
                 # a row the card's own constraint held is as far as it goes, too (H1
                 # Burn Duration: Timer Max stops at Timer, not at its min of 0)
-                if not mine or not all(self._at_bound(r['new'], lo, hi) or r.get('clamped') is True
+                if not mine or not all(self._row_at_bound(r, lo, hi) or r.get('clamped') is True
                                        for r in mine):
                     ok = False
                     break
