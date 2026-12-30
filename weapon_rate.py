@@ -543,7 +543,7 @@ def _row_plans(m, game, tag_bases, name_of, op, scales, names=None):
     return out
 
 
-def volume_plan(m, game, name_of, op, difficulty=None):
+def volume_plan(m, game, name_of, op, difficulty=None, bases=None):
     """(rows, (rate scale, pause scale)): the step `op` on EVERY firing row of the map whose
     weapon is in it, as the map stands. A row: {'tag', 'base', 'row', 'set', 'weapon', 'own',
     'kind', 'changes', 'split', 'elements': [{'at': offset of the Rate Of Fire field, 'number':
@@ -551,13 +551,22 @@ def volume_plan(m, game, name_of, op, difficulty=None):
     the burst takes of it, 'burst': (lower, upper) as stored, 'burst_at': their offsets,
     'limit': the overheat limit in seconds or None, 'limited', 'changes'}]}.
 
-    'split': the map builder stores identical blocks once, so rows -- of one character or of
-    several -- can hold the SAME pattern elements while their weapons ask for different
-    results (the Assault Rifle's zeros beside the SAW's; one weapon with heat beside one
-    without). A field holds one value: such a row has to get its own copy of the block
-    before it is written (halo_patch._own_firing_patterns). Read over ALL characters, not
-    just a card's: where every row that reaches an element asks for the same, it is written
-    in place, and it is every sharer's."""
+    `bases`: the tag bases of the characters the CARD names; its rows are their first set
+    of firing rows (Halo 4's second set, for extreme range, is no card's). None: every
+    character is the card's.
+
+    'split', on a row of the card: the row has to get its OWN copy of its pattern block
+    before it is written (halo_patch._own_firing_patterns). The map builder stores identical
+    blocks once, so rows -- of one character or of several -- can hold the SAME pattern
+    elements. A field holds one value, so a row of the card is split
+      * where the card's own rows ask DIFFERENT results of an element (the Assault Rifle's
+        zeros beside the SAW's; one weapon with heat beside one without), and
+      * where a row that is NOT the card's holds an element the step changes: a character
+        the card does not name (ai\\generic beside the Flood combat forms, Halo 4's Cortana
+        beside generic) keeps its bytes as they are. Written in place they were stepped
+        with the card, and the next card stepped them again (review R4a FA2).
+    Rows of the card's own characters that ask the same of an element go on sharing it: it
+    is written once, in place. A row that is not the card's is never marked."""
     L = LAYOUT.get(_game(game))
     if L is None:
         return [], (1.0, 1.0)
@@ -565,13 +574,22 @@ def volume_plan(m, game, name_of, op, difficulty=None):
     tags = m.find_tags(L['tag'], '*')
     rows = _row_plans(m, game, [b for _n, b in tags], name_of, op, scales,
                       names={b: n for n, b in reversed(tags)})
-    asked = {}                              # field offset -> the results asked of it
+
+    def own(r):
+        return r['set'] == 0 and (bases is None or r['base'] in bases)
+    asked = {}                              # field offset -> the results the card's rows ask of it
+    others = set()                          # field offsets a row outside the card holds
     for r in rows:
-        for el in r['elements']:
-            asked.setdefault(el['at'], set()).add(
-                (None if el['new'] is None else round(el['new'], 6), round(el['scale'], 6)))
+        if own(r):
+            for el in r['elements']:
+                asked.setdefault(el['at'], set()).add(
+                    (None if el['new'] is None else round(el['new'], 6), round(el['scale'], 6)))
+        else:
+            others.update(el['at'] for el in r['elements'])
     for r in rows:
-        r['split'] = any(len(asked[el['at']]) > 1 for el in r['elements'])
+        r['split'] = own(r) and any(
+            len(asked[el['at']]) > 1 or (el['changes'] and el['at'] in others)
+            for el in r['elements'])
     return rows, scales
 
 

@@ -2128,11 +2128,22 @@ def _weap_base(m, name):
 def _own_firing_patterns(m, game, rows):
     """Give each firing row of `rows` ([(row offset, [pattern element offsets])]: the rows
     weapon_rate.volume_plan marks 'split') its OWN copy of its Firing Patterns block, so
-    that a row sharing its elements with a weapon that needs another result can be written
-    by itself. Halo 2 grows the row's block at the end of the image (Halo2Map.grow_blocks,
+    that a row sharing its elements with a weapon that needs another result, or with a
+    character the card does not name, can be written by itself. Halo 2 grows the row's
+    block at the end of the image (Halo2Map.grow_blocks,
     one region for all); from Halo 3 on the copies come from _h3_reserve in ONE request --
     refused, nothing is written, the rows keep the shared block as it is, and the result
-    says so. Returns a result-row fragment, or None when there is nothing to do."""
+    says so. Returns a result-row fragment, or None when there is nothing to do.
+
+    EACH ROW ONCE: the caller hands a row offset in once. Halo 2 sets a row's count to 0
+    and grows it from empty, one job a row; a second job for the same row would read the
+    count the first has just written and the row would claim twice its elements.
+
+    One request for a card's rows is enough (measured on the 49 baselines from Halo 2 on,
+    2026-12-30, for every card with such a step): the most one card asks is 33 rows, 4,544
+    bytes (General Firing Patterns on Halo 4's Composer), where the largest free end of a
+    data partition holds 51,664 bytes or more; Halo 3 and ODST at most 14 rows, 1,792
+    bytes against 32,064."""
     if not rows:
         return None
     import weapon_rate
@@ -2186,9 +2197,13 @@ def _volume_of_fire(m, game, target_difficulty, registry, cls, path, oper, val,
     takes the whole step; a charge or melee weapon's row is not touched.
 
     Rows that hold the same pattern elements but need different results (the map builder
-    stores identical blocks once) get their own copy of the block first; refused, they
-    stay as they are and a failed row says so. Result rows, one or two a tag: the rate, and
-    the burst where it took part of the step."""
+    stores identical blocks once) get their own copy of the block first, and so does a row
+    whose elements a character OUTSIDE the card holds as well: the card steps the enemies
+    it names and nobody else (review R4a FA2 -- a Flood combat form's card used to step
+    ai\\generic's Needler, Plasma Rifle, Carbine and Fuel Rod rows with it, which every
+    character without rows of its own reads). Refused, the rows stay as they are and a
+    failed row says so. Result rows, one or two a tag: the rate, and the burst where it took
+    part of the step."""
     import weapon_rate
     g = str(game).strip()
     L = weapon_rate.LAYOUT.get(g)
@@ -2210,19 +2225,27 @@ def _volume_of_fire(m, game, target_difficulty, registry, cls, path, oper, val,
             want = max(want, float(floor_share) * ref)
         return want
 
-    rows, (k_rate, _k_pause) = weapon_rate.volume_plan(m, g, _name_of, _step, target_difficulty)
-    k_rate = k_rate if k_rate and k_rate > 0 else 1.0      # 1 wherever the game does not read it
     bases = {b for _t, b in tags}
-    # the card's own rows: the first set of firing rows (Halo 4's set for extreme range is no
-    # card's; where it shares a block with one that is, the plan above speaks for both)
+    rows, (k_rate, _k_pause) = weapon_rate.volume_plan(m, g, _name_of, _step, target_difficulty,
+                                                       bases=bases)
+    k_rate = k_rate if k_rate and k_rate > 0 else 1.0      # 1 wherever the game does not read it
+    # the card's own rows: the first set of firing rows. Halo 4's set for extreme range is no
+    # card's and is never stepped: a row of the card that shares a block with one gets its
+    # own copy, like one that shares with another character (weapon_rate.volume_plan). On
+    # the eight Halo 4 baselines no row of that set shares with a row a card steps.
     mine = [r for r in rows if r['base'] in bases and r['set'] == 0]
     out = []
-    # ---- rows that share their elements with a row that needs another result
+    # ---- rows that share their elements with a row that needs another result, or with a
+    # row that is not the card's
     split = [r for r in mine if r['split'] and r['changes']]
     refused = set()
     if split and L['tag'] != 'actv':
-        note = _own_firing_patterns(m, g, [(r['row'], [e['at'] for e in r['elements']])
-                                           for r in split])
+        # each row ONCE: two names on one tag data list a row twice (_own_firing_patterns)
+        once = {}
+        for r in split:
+            once.setdefault(r['row'], r)
+        note = _own_firing_patterns(m, g, [(row, [e['at'] for e in r['elements']])
+                                           for row, r in once.items()])
         if note:
             out.append({'tag': f"{cls} {path}", 'field': VOLUME_RATE_FIELD + ' (own patterns)',
                         **note})
