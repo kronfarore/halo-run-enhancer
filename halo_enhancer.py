@@ -88,13 +88,20 @@ def run_magnitudes(rounds, mission_id, presets=None):
         for one in ([tag] if isinstance(tag, str) else list(tag.values())):
             if isinstance(one, str):
                 prefixes.append('%s||%s||' % (one, e.get('name')))
-                # a card that shares tag and name with another owner's keeps its numbers
-                # under 'name [owner]' (halo_patch.preset_key, review U5 K4)
-                # (members: weapon, enemy, equipment, boss, name -- an enemy or boss card can
-                # be a namesake too since review R2a M3)
-                for who in e.get('members') or ():
-                    for owner in dict.fromkeys(x for x in who[:4] if x):
-                        prefixes.append('%s||%s [%s]||' % (one, e.get('name'), owner))
+                # A card that shares tag and name with another owner's keeps its numbers
+                # under 'name [owner]' (halo_patch.preset_key, review U5 K4; enemy and boss
+                # cards too since review R2a M3). EVERY owned key of this tag and name
+                # travels, by the prefix 'tag||name [': the owner in the key is not always
+                # the owner the card was drafted from. Where several owners share one set
+                # of rows the number is kept under the alphabetically first of them
+                # (ModifierDatabase._index_namesakes) -- Halo 2's Projectile Error on
+                # ai\generic belongs to the Bugger, the Flood Infection Form and the Flood
+                # Carrier Form alike and is saved under [Bugger], so a card drafted from
+                # either Flood form exported nothing and the partner patched another
+                # number (review R4b, FB2). The prefix catches no other card: no card name
+                # holds a '['. The price: a namesake's number the run does not use travels
+                # too and replaces the partner's own.
+                prefixes.append('%s||%s [' % (one, e.get('name')))
     # the Halo 1 enemy-weapon DONOR choices travel with every run: they are what makes
     # two machines' clones identical (h1_enemy_weapons, saved by the patcher)
     prefixes.append(DONOR_KEY_PREFIX)
