@@ -11627,7 +11627,7 @@
 					"desc": "How hard a supercombine explosion hits.",
 					"debug_desc": "Both super-detonation damage tags: the ATTACHED one, when the needles combine in a body, and the free-floating one when they combine in the air. The Needler models it the same way.\n\nSeparate from Needle Damage, which is the impact of a single needle -- a supercombine is its own event with its own damage and its own radius.",
 					"game": ["Halo Reach", "Halo 1", "Halo 2"],
-					"tag": { "Halo Reach": "jpt! objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_attached_super_detonation & objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_super_detonation", "Halo 1": "jpt! weapons\\needle rifle\\supercombine", "Halo 2": "jpt! objects\\weapons\\rifle\\needle_rifle\\damage_effects\\needle_rifle_shard_attached_super_detonation" },
+					"tag": { "Halo Reach": "jpt! objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_attached_super_detonation & objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_super_detonation", "Halo 1": "jpt! weapons\\needle rifle\\supercombine", "Halo 2": "jpt! objects\\weapons\\rifle\\needle_rifle\\damage_effects\\needle_rifle_shard_attached_super_detonation & objects\\weapons\\rifle\\needle_rifle\\damage_effects\\needle_rifle_shard_super_detonation" },
 					"targets": [
 						{ "step": "*1.2", "field": "Damage Lower Bound", "group": "Damage", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "step": "*1.2", "field": "Damage Upper Bound", "group": "Damage", "easier_when": "increased", "games": ["Halo Reach"] },
