@@ -233,7 +233,11 @@ def _route_perm(m, game, row, slots):
                 if game in ADD_GAMES and tgt['variant']:
                     sid = _variant_sid(m, game, tgt)
                     if sid is not None:
-                        _pending(m).setdefault(sl[si], []).append((sid, col))
+                        # queued with the rank it belongs to: one slot can hold the entries
+                        # of several ranks, and a slot the map has no room for takes all of
+                        # them -- their rows are corrected then (apply, review R4a FA10)
+                        _pending(m).setdefault(sl[si], []).append(
+                            (sid, col, '%s %s' % (row['enemy'], row['label'])))
                         n += 1
                 continue
             if tgt['src'][si] not in ('own', 'any'):
@@ -269,30 +273,40 @@ def _pending(m):
 
 
 def _append_perms(m):
-    """Grow each colour slot's Initial Permutations by the queued (variant, colour)
+    """Grow each colour slot's Initial Permutations by the queued (variant, colour, rank)
     entries: copy the block into reserved slack, append, repoint. Structural, so it runs
-    once after every value write."""
+    once after every value write. Returns (entries written, [([rank, ...], bytes)] of the
+    slots the map had no room for).
+
+    A slot without room is SKIPPED and the others go on (review R4a FA10). It used to
+    raise at the first refusal: later and smaller blocks were never tried -- The Covenant
+    with 400 bytes left at each end refused the Grunts' 448 bytes and never asked for four
+    blocks of 96 -- the count of what was already written was lost with the exception, and
+    the queue stayed filled. The queue is emptied whatever happens."""
     import halo_patch
-    out = 0
-    for slot, adds in sorted(_pending(m).items()):
-        count, ptr = m.i32(slot), m.u32(slot + 4)
-        src = m.data2off(ptr) if count else None
-        size = (count + len(adds)) * 0x20
-        got = halo_patch._h3_reserve(m, [size])
-        if not got:
-            raise RuntimeError('no free run of %d bytes for a colour permutation' % size)
-        dest = got[0]
-        if count:
-            m.data[dest:dest + count * 0x20] = m.data[src:src + count * 0x20]
-        for k, (sid, col) in enumerate(adds):
-            e = dest + (count + k) * 0x20
-            m.data[e:e + 0x20] = bytes(0x20)
-            struct.pack_into('<f3f3fI', m.data, e, 1.0, *col, *col, sid)
-        struct.pack_into('<i', m.data, slot, count + len(adds))
-        struct.pack_into('<I', m.data, slot + 4, m.off2data(dest))
-        out += len(adds)
-    m._ec_pending = {}
-    return out
+    out, refused = 0, []
+    try:
+        for slot, adds in sorted(_pending(m).items()):
+            count, ptr = m.i32(slot), m.u32(slot + 4)
+            src = m.data2off(ptr) if count else None
+            size = (count + len(adds)) * 0x20
+            got = halo_patch._h3_reserve(m, [size])
+            if not got:
+                refused.append(([who for _sid, _col, who in adds], size))
+                continue
+            dest = got[0]
+            if count:
+                m.data[dest:dest + count * 0x20] = m.data[src:src + count * 0x20]
+            for k, (sid, col, _who) in enumerate(adds):
+                e = dest + (count + k) * 0x20
+                m.data[e:e + 0x20] = bytes(0x20)
+                struct.pack_into('<f3f3fI', m.data, e, 1.0, *col, *col, sid)
+            struct.pack_into('<i', m.data, slot, count + len(adds))
+            struct.pack_into('<I', m.data, slot + 4, m.off2data(dest))
+            out += len(adds)
+    finally:
+        m._ec_pending = {}
+    return out, refused
 
 
 def _mat_fc0(m, base):
@@ -687,6 +701,7 @@ def apply(m, game, overrides, catalog=None):
     rows = {r['id']: r for r in cat.get(game, [])}
     overrides = migrate(overrides, rows.values())
     out = []
+    said = {}                   # rank label -> (its row, its writes): corrected after a refusal
     for rid, slots in sorted(overrides.items()):
         row = rows.get(rid)
         if not row or not slots:
@@ -715,20 +730,54 @@ def apply(m, game, overrides, catalog=None):
                         'ok': False, 'reason': '%s: %s' % (type(e).__name__, e)})
             continue
         if n:
-            out.append({'tag': 'enemy colours', 'field': '%s %s' % (row['enemy'], row['label']),
+            who = '%s %s' % (row['enemy'], row['label'])
+            text = ', '.join('%s=%s' % (k, describe(v)) for k, v in sorted(slots.items()) if v)
+            out.append({'tag': 'enemy colours', 'field': who,
                         'effect': 'Enemy colours', 'ok': True, 'old': 'stock',
-                        'new': ', '.join('%s=%s' % (k, describe(v)) for k, v in sorted(slots.items()) if v)
-                               + ' (%d write%s)' % (n, '' if n == 1 else 's')})
+                        'new': text + ' (%d write%s)' % (n, '' if n == 1 else 's')})
+            said[who] = (out[-1], n, text)
     if getattr(m, '_ec_pending', None):
         try:
-            k = _append_perms(m)
-            out.append({'tag': 'enemy colours', 'field': 'added colour permutations',
-                        'effect': 'Enemy colours', 'ok': True, 'old': 'none',
-                        'new': '%d rank colour(s) the biped had no entry for' % k})
+            k, refused = _append_perms(m)
         except Exception as e:
             out.append({'tag': 'enemy colours', 'field': 'added colour permutations',
                         'effect': 'Enemy colours', 'ok': False,
                         'reason': '%s: %s' % (type(e).__name__, e)})
+            return out
+        if k:
+            out.append({'tag': 'enemy colours', 'field': 'added colour permutations',
+                        'effect': 'Enemy colours', 'ok': True, 'old': 'none',
+                        'new': '%d rank colour(s) the biped had no entry for' % k})
+        if refused:
+            # A queued colour had counted as a write of its rank: the rows of the ranks that
+            # got no room said "ok". They are corrected -- a rank with nothing else written
+            # fails, one with other writes says how many colours went without -- and one
+            # failed row names every rank and the room each block asked for.
+            lost = {}
+            for whos, _size in refused:
+                for who in whos:
+                    lost[who] = lost.get(who, 0) + 1
+            for who, cnt in sorted(lost.items()):
+                if who not in said:
+                    continue
+                r, n, text = said[who]
+                left = n - cnt
+                if left > 0:
+                    r['new'] = '%s (%d write%s; %d added colour%s got NO ROOM in the map)' % (
+                        text, left, '' if left == 1 else 's', cnt, '' if cnt == 1 else 's')
+                else:
+                    r.pop('new', None)
+                    r.pop('old', None)
+                    r.update(ok=False, reason='no free space in the map for this colour: the '
+                                              'biped has no entry for the rank, and the '
+                                              'block to add one found no room')
+            out.append({'tag': 'enemy colours', 'field': 'added colour permutations',
+                        'effect': 'Enemy colours', 'ok': False,
+                        'reason': 'no free space in the map for %d colour block(s): %s%s' % (
+                            len(refused),
+                            '; '.join('%s (%d bytes)' % (', '.join(sorted(set(whos))), size)
+                                      for whos, size in refused),
+                            ' -- the other %d colour(s) were written' % k if k else '')})
     return out
 
 
