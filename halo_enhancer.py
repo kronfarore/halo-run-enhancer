@@ -8713,8 +8713,11 @@ class MagnitudeEditorDialog(QDialog):
                                                  target['function_output'])
                 if not rows:
                     return "— no function '%s' on this map" % target['function_output']
-                return '  '.join(('%g' % lo if lo == hi else '%g .. %g' % (lo, hi)) + ' (%s)' % leaf
-                                 for leaf, lo, hi, _off in rows)
+                # the tag by its last part, as this text always had it (function_outputs
+                # names the full path since review R3b, HJ14)
+                return '  '.join(('%g' % lo if lo == hi else '%g .. %g' % (lo, hi))
+                                 + ' (%s)' % tpath.rsplit(chr(92), 1)[-1]
+                                 for tpath, lo, hi, _off in rows)
             except Exception:
                 return "output of the function '%s'" % target['function_output']
         if target.get('enemy_weapon'):

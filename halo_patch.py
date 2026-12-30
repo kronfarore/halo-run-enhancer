@@ -1128,9 +1128,14 @@ _FN_EXPORT, _FN_DATA, _FN_DATA_PTR = 0x8, 0x18, 0xC
 
 
 def function_outputs(m, game, cls, path, plugin, name):
-    """[(tag leaf, lower bound, upper bound, offset of the function data)] for every
+    """[(tag path, lower bound, upper bound, offset of the function data)] for every
     tag matching (cls, path) that exports the object function `name`. [] where the game
-    is not mapped, the map cannot resolve stringids, or no tag has the function."""
+    is not mapped, the map cannot resolve stringids, or no tag has the function.
+    The tag is named by its FULL path: scale_function_output puts it on its result row,
+    and the patch dialog matches a card's rows by the card's own tag path
+    (MagnitudeEditorDialog._result_is_mine). While this returned the last part alone, the
+    Reach Plasma Repeater's Heat Per Round was never recognised as used up (review R3b,
+    HJ14). A caller that wants the short name cuts it off itself."""
     if (str(game).strip() not in FUNCTION_GAMES or plugin is None
             or not hasattr(m, 'resolve_stringid')):
         return []
@@ -1148,7 +1153,7 @@ def function_outputs(m, game, cls, path, plugin, name):
                 if off is None or size < 12:
                     continue
                 lo, hi = struct.unpack_from('<2f', m.data, off + 4)
-                out.append((tpath.rsplit('\\', 1)[-1], lo, hi, off))
+                out.append((tpath, lo, hi, off))
     return out
 
 
@@ -1165,7 +1170,7 @@ def scale_function_output(m, game, cls, path, plugin, name, oper, val, cmin=None
         return [{'tag': ref, 'ok': False,
                  'reason': f"no object function '{name}' on this tag in this map"}]
     out, done = [], set()
-    for leaf, lo, hi, off in rows:
+    for tpath, lo, hi, off in rows:
         if off in done:
             continue                    # two tags sharing one function block
         done.add(off)
@@ -1178,7 +1183,7 @@ def scale_function_output(m, game, cls, path, plugin, name, oper, val, cmin=None
                 n = min(n, float(cmax))
             new.append(float(n))
         struct.pack_into('<2f', m.data, off + 4, *new)
-        r = {'tag': f"{cls} {leaf}", 'ok': True, 'old': lo, 'new': new[0]}
+        r = {'tag': f"{cls} {tpath}", 'ok': True, 'old': lo, 'new': new[0]}
         if (new[0], new[1]) == (lo, hi):
             r.update(skip=True, reason='already at this value')
         out.append(r)
