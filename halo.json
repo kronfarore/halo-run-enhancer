@@ -2600,7 +2600,7 @@
 						"Halo Reach": "weap objects\\weapons\\rifle\\plasma_rifle\\plasma_rifle"
 					},
 					"targets": [
-						{ "step": "=1", "field": "Age Misfire Start", "min": 0, "max": 1.0  },
+						{ "step": "=1", "inverse_step": "=0.5", "field": "Age Misfire Start", "min": 0, "max": 1.0  },
 						{ "step": "*0.8", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "decreased"  }
 					]
 				},
@@ -6556,7 +6556,7 @@
 					"game": ["Halo 1"],
 					"tag": { "Halo 1": "weap weapons\\sentinel beam\\sentinel beam" },
 					"targets": [
-						{ "step": "=1", "field": "Age Misfire Start", "min": 0, "max": 1.0, "games": ["Halo 1"] },
+						{ "step": "=1", "inverse_step": "=0.5", "field": "Age Misfire Start", "min": 0, "max": 1.0, "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "decreased", "games": ["Halo 1"] }
 					]
 				},
@@ -12800,9 +12800,9 @@
 					"targets": [
 						{ "step": "*1.2", "field": "Age Misfire Start", "min": 0, "max": 1.0, "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "step": "*0.8", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "=1", "field": "Age Misfire Start", "min": 0, "max": 1.0, "games": ["Halo 1"] },
+						{ "step": "=1", "inverse_step": "=0.5", "field": "Age Misfire Start", "min": 0, "max": 1.0, "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "=1", "field": "Age Misfire Start", "min": 0, "max": 1.0, "games": ["Halo 2"] },
+						{ "step": "=1", "inverse_step": "=0.5", "field": "Age Misfire Start", "min": 0, "max": 1.0, "games": ["Halo 2"] },
 						{ "step": "*0.8", "field": "Age Misfire Chance", "min": 0, "max": 1.0, "easier_when": "decreased", "games": ["Halo 2"] }
 					]
 				},
