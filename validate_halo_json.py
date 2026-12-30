@@ -2431,7 +2431,16 @@ def check_lead():
       * a card that steps the cap UP must ship below that flight time (else every pick
         is dead), and its ceiling must not lie above it (else the last picks are);
       * a card that is offered only as the inverted half must land BELOW it with its
-        `inverse_step` (else the one pick it gets changes nothing)."""
+        `inverse_step` (else the one pick it gets changes nothing).
+    Before any of that the PAIR itself is checked (review R3a, TR5): the weapon the player
+    gets (weap_tag_for) has to FIRE a projectile the card names. The rule used to take the
+    weapon and the projectile each on its own, so it judged ODST's red Plasma Rifle against
+    the blue rifle's bolt -- the card's Halo 3 tag, which the red rifle does not fire -- and
+    passed the pair while every pick of the card changed nothing in the player's hands. A
+    card's tag may join several projectiles: the weapon has to fire ANY of them, and the cap
+    and the speed are then read from the one it fires (of several, the slowest: the gate's
+    own choice, rule 17). The pair is checked whether or not the stock speed passes the
+    gate, since a Projectile Velocity pick can open it."""
     cards = [(label, eff, w) for label, eff, w in iter_effects()
              if w and isinstance(eff, dict) and isinstance(eff.get('requires_slow'), dict)
              and not card_ignored(eff)]
@@ -2453,20 +2462,67 @@ def check_lead():
                 if hit:
                     return m, hit[0][1]
         return None, None
+    by_index = {}                           # id(map) -> {tag index: tag}
+
+    def fired(m, g, wb):
+        """{tag path: base} of the proj tags the barrels of the weapon at `wb` reference
+        (Projectile, Optional Secondary Projectile, Crate Projectile). Read off the barrel
+        elements' own tag references -- class, 8 unused bytes, datum -- because the plugin
+        reader keeps no tag reference fields."""
+        f = plugin(g, 'weap').find('Rounds Per Second', 'Barrels')
+        if not f:
+            return {}
+        tags = by_index.setdefault(id(m), {t['index']: t for t in m.tags})
+        bases = dict(m.find_tags('proj', '*'))
+        out = {}
+        for leaf in m.follow_all(wb, f['block_offsets'], f['block_sizes'], 'all'):
+            for o in range(0, f['block_sizes'][-1] - 15, 4):
+                if bytes(m.data[leaf + o:leaf + o + 4]) != b'jorp':
+                    continue
+                datum = struct.unpack_from('<I', m.data, leaf + o + 12)[0]
+                t = tags.get(datum & 0xFFFF)
+                if datum != 0xFFFFFFFF and t and t.get('class') == 'proj' and t.get('name') in bases:
+                    out[t['name']] = bases[t['name']]
+        return out
     limits = he.SLOW_PROJECTILE_BELOW
+    leaf_of = lambda x: str(x).rsplit(BS, 1)[-1]
     for label, eff, w in cards:
         for g in declared_games(eff):
             speed = eff['requires_slow'].get(g)
-            if speed is None or g not in limits or speed >= limits[g] or g not in MAPS:
+            if speed is None or g not in limits or g not in MAPS:
                 continue
             tag = resolve_gamed(eff.get('tag'), g)
             wtag = _APP.weap_tag_for(w, g)
             if not (isinstance(tag, str) and isinstance(wtag, str)):
                 continue
-            pm, pb = first(g, *hm.split_tag(tag))
             wm, wb = first(g, *hm.split_tag(wtag))
-            if pm is None or wm is None:
+            if wm is None:
+                continue                    # the weapon is on no baseline: nothing to read
+            pcls, ppath = hm.split_tag(tag)
+            shots = fired(wm, g, wb)
+            named = {}
+            for part in ppath.split(' & '):
+                named.update(wm.find_tags(pcls, part.strip()))
+            tp = plugin(g, 'proj')
+            both = []                       # (speed, path, base) of what is named AND fired
+            for tpath in named:
+                if tpath in shots:
+                    a, z = (wm.read_tag_field(named[tpath], 'Initial Velocity', tp),
+                            wm.read_tag_field(named[tpath], 'Final Velocity', tp))
+                    both.append((max(a, z) if a is not None and z is not None else speed,
+                                 tpath, named[tpath]))
+            if not both:
+                report(f'{label} [{g}]: the weapon a player gets there ({leaf_of(wtag)}) fires '
+                       f'{sorted(leaf_of(x) for x in shots) or "no projectile"}, and the card '
+                       f'names {sorted(leaf_of(x.strip()) for x in ppath.split(" & "))} -- '
+                       f'every pick of the card changes a shot this weapon does not fire')
                 continue
+            if speed >= limits[g]:
+                continue                    # too fast for the gate at stock speed: not judged
+            fspeed, _fpath, pb = min(both)
+            pm = wm
+            if fspeed and fspeed > 0:
+                speed = fspeed              # the flight time is the FIRED projectile's
             lead = pm.read_tag_field(pb, 'Autoaim Leading Maximum Lead Time', plugin(g, 'proj'))
             wp = plugin(g, 'weap')
             rng = wm.read_tag_field(wb, 'Autoaim Range', wp)
@@ -2494,6 +2550,7 @@ def check_lead():
                 report(f'{what} -- the ceiling {row["max"]:g} lies a whole step above it: '
                        f'the last pick is dead')
     opened.clear()
+    by_index.clear()
 
 
 def check_functions():
