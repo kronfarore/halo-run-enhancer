@@ -3559,10 +3559,24 @@ def _apply_schism(m, game, registry):
 # location / spawn point / cell entry is written at most once -- the tools store
 # identical arrays ONCE, so the same element is reached from several squads.
 #
-# A target must be an ENEMY on this map: from Halo 2 on a character's team comes from its
-# biped, and Halo 3's Elites are on the Covenant team the player is allied with. Bosses,
-# story characters and humans are never moved, and entries that spawn in a vehicle are
-# left alone (a Grunt's turret seat is no Hunter's).
+# THE PLAYER'S ALLIES MOVE TOO, AND EVERYBODY KEEPS THEIR SIDE (review N10; the user,
+# 2026-12-29: "I would like to change allies as well and keep their side, if possible.").
+# From Halo 2 on a character's team comes from its biped unless its squad names one, and
+# which teams fight for the player is the level's own doing (its scripts' ai_allegiance):
+# the Elites and Grunts of Uprising, Halo 3's Elites. Until this entry such a kind was out
+# of the ladder altogether, as a source and as a target -- a session's design of
+# 2026-10-05, so that a promoted enemy would not quietly become a friend. Now:
+#   * a kind on the player's side is moved like any other, and stays on his side;
+#   * a kind is moved INTO a kind of the other side only where its own side holds no tier
+#     at all in that direction (_ts_moves, `side`). So an enemy still becomes an enemy
+#     kind wherever the map has one -- every skull that worked before does what it did;
+#   * where the new body would change a squad's side, the squad's Team takes the team its
+#     old body had (_ts_keep_sides). A squad that names its Team is on that side whatever
+#     it becomes, and needs nothing.
+# Betrayal and Schism run after this pass and read the same Team field: a squad whose
+# side was written is turned, or left alone, by the side it kept.
+# Bosses, story characters and humans are never moved, and entries that spawn in a
+# vehicle are left alone (a Grunt's turret seat is no Hunter's).
 _TS_FAMILIES = (
     # family (the card's `enemy`), faction, tier, species words
     ('Grunt', 'covenant', 1, ('grunt',)),
@@ -3594,8 +3608,8 @@ _TS_OUTSIDE = ('sentinel', 'engineer', 'knight', 'pawn', 'bishop', 'juggernaut',
 # The enhancer keeps ladder_view's answer on DISK per map (ModifierDatabase.
 # ladder_can_move): bump this whenever the answer can change for an unchanged map -- a row
 # or word of _TS_FAMILIES, _TS_NEVER_MOVED, _TS_PREFER, the seat rules, a gate.
-# 2: Halo 1's second-choice targets (review N11).
-LADDER_VIEW_VERSION = 2
+# 2: Halo 1's second-choice targets (review N11). 3: the player's allies move (N10).
+LADDER_VIEW_VERSION = 3
 _TS_PREFER = {'Halo 3': 'Brute', 'Halo 3: ODST': 'Brute'}
 _TS_RANKS = ('minor', 'major', 'ultra', 'captain', 'general', 'zealot', 'ranger', 'spec_ops',
              'stealth', 'commander', 'chieftain', 'heavy', 'sniper', 'officer')
@@ -3647,7 +3661,7 @@ def _ts_rank(name):
     return next((r for r in _TS_RANKS if r in leaf), None)
 
 
-def _ts_moves(game, entries, up, down, allowed=None, pools=None, spare=None):
+def _ts_moves(game, entries, up, down, allowed=None, pools=None, spare=None, side=None):
     """{palette index: palette index} from [(name, species, eligible)] -- `up` / `down`
     are the family names whose Thunderstorm / Downpour is active. `allowed(src, dst)`
     may veto a target (residency); the next tier in that direction is tried then.
@@ -3661,7 +3675,17 @@ def _ts_moves(game, entries, up, down, allowed=None, pools=None, spare=None):
     The Pillar of Autumn, whose palette holds a Hunter no squad spawns, moved nobody.
     Simply counting the spare entries as eligible would have changed skulls that work:
     the same level's Grunts would be promoted to its unspawned Jackal instead of its
-    Elites."""
+    Elites.
+
+    `side` ([bool] per entry, Halo 2 on): True where the entry's BODY stands on the
+    player's side on this map. The same two-step choice, per source (review N10): the
+    kinds of the source's own side first, and a kind of the OTHER side only where its
+    own holds no tier at all in that direction. An enemy thus goes on becoming an enemy
+    kind wherever the map has one, as it did when allies were out of the ladder (on
+    Uprising a promoted Jackal becomes a Brute, not one of the player's Elites, although
+    the Elites come first in the tier), and an ally an allied kind. Whoever ends up in a
+    body of the other side keeps the old side through the squad's Team
+    (_ts_keep_sides)."""
     fam_of = [_ts_family(sp, _n, game) for _n, sp, _ok in entries]
     targets, second = {}, {}
     for i, ((name, sp, ok), (fam, fac, tier)) in enumerate(zip(entries, fam_of)):
@@ -3669,6 +3693,12 @@ def _ts_moves(game, entries, up, down, allowed=None, pools=None, spare=None):
             targets.setdefault((fac, tier), []).append(i)
         elif fam and spare and spare[i]:
             second.setdefault((fac, tier), []).append(i)
+    by_side = None
+    if side is not None:
+        by_side = {True: {}, False: {}}
+        for key, lst in targets.items():
+            for j in lst:
+                by_side[bool(side[j])].setdefault(key, []).append(j)
     order = [f for f, *_ in _TS_FAMILIES]
     prefer = _TS_PREFER.get(game)
     out = {}
@@ -3678,7 +3708,9 @@ def _ts_moves(game, entries, up, down, allowed=None, pools=None, spare=None):
         step = 1 if fam in up else -1 if fam in down else 0
         if not step:
             continue
-        for choice in (targets, second):
+        choices = ((targets, second) if by_side is None
+                   else (by_side[bool(side[i])], by_side[not side[i]]))
+        for choice in choices:
             tiers = sorted((t for f, t in choice if f == fac and (t - tier) * step > 0),
                            key=lambda t: abs(t - tier))
             # the NEAREST tier the palette holds, or nothing: a residency veto never sends
@@ -3761,10 +3793,15 @@ def _ts_h1_palette(m, scnr_base):
 
 
 def _ts_palette(m, game, scnr_base, lay):
-    """Halo 2 on, what the ladder reads before any write: (names, ok) -- the character
-    palette and, per entry, whether it may move or be moved INTO: an ENEMY on this map
-    (its biped's team is not one the player is allied with), no human, boss or story
-    character. The one reader of _apply_ladder and ladder_view."""
+    """Halo 2 on, what the ladder reads before any write: (names, ok, side, char_team) --
+    the character palette and, per entry: whether it may move or be moved INTO (no human,
+    boss or story character); whether its BODY stands on the player's side on this map
+    (`side`: its biped's team is one the level's scripts ally with the player); and that
+    team. The one reader of _apply_ladder and ladder_view.
+
+    Until review N10 `ok` also asked that the entry be an ENEMY here: an allied kind
+    was neither moved nor moved into. Allies move now and everybody keeps their side
+    (_ts_moves' `side`, _ts_keep_sides)."""
     import enemy_count as ec
     poff, pel = lay['palette']
     pal_els = m.follow_all(scnr_base, [poff], [pel], 'all')
@@ -3772,9 +3809,75 @@ def _ts_palette(m, game, scnr_base, lay):
     names = [_tag_name_by_id(m, i) if i != 0xFFFFFFFF else None for i in ids]
     friends, char_team = _player_friends(m, game, names, ids)
     ok = [bool(n) and not ec._is_human(n) and not _is_human_tag(n) and not ec._is_boss(n)
-          and not _is_loyal_tag(n) and (char_team[k] not in friends)
-          for k, n in enumerate(names)]
-    return names, ok
+          and not _is_loyal_tag(n) for n in names]
+    side = [t in friends for t in char_team]
+    return names, ok, side, char_team
+
+
+def _ts_keep_sides(m, lay, units, moves, side, char_team):
+    """EVERYBODY KEEPS THEIR SIDE (review N10): which squads need their Team written so
+    that the move `moves` changes nobody's side. Returns ([(squad offset, team)], held).
+    Writes nothing; it marks the units of the squads it HOLDS as protected.
+
+    A squad's side is its own Team; where that is Default (0) each of its characters is
+    on the team of its body. So:
+      * a squad that names its Team is on that side whatever its members become;
+      * a squad at Default whose moving entries land in bodies of the SAME side as before
+        needs nothing either -- a Grunt that becomes a Jackal on Cairo Station changes
+        team (Covenant to Prophet) and not side, exactly as before this entry;
+      * a squad at Default with an entry whose new body stands on the OTHER side gets the
+        team that entry's old body had (the commonest, where they differ). Every member
+        of the squad is on that team from then on; they were all on that side before.
+      * HELD -- the squad stays as it is, nobody in it moves: its bodies stand on both
+        sides (one Team value could not keep both; no shipped level has such a squad),
+        or the old body has no team to write.
+    `units` is _ts_units' list (each unit names its squad); only units that will really
+    move count: not protected, and their character in `moves`. An entry that inherits
+    its character moves with its parent, which is the unit counted."""
+    def i16(o):
+        return struct.unpack_from('<h', m.data, o)[0]
+    by_squad = {}
+    for u in units:
+        by_squad.setdefault(u['squad'], []).append(u)
+
+    def flipping(us):
+        return [u for u in us if not u['protected'] and u['char'] in moves
+                and side[u['char']] != side[moves[u['char']]]]
+    held = set()
+    while True:
+        new = set()
+        for sq, us in by_squad.items():
+            if sq in held or i16(sq + lay['team']):
+                continue
+            flip = flipping(us)
+            if not flip:
+                continue
+            before = {bool(side[u['char']]) for u in us
+                      if u['char'] is not None and 0 <= u['char'] < len(side)}
+            if len(before) > 1 or any(char_team[u['char']] is None for u in flip):
+                new.add(sq)
+        if not new:
+            break
+        held |= new
+        # a held squad keeps every entry -- and so does any other entry that shares one of
+        # its array elements (the tools store identical arrays once)
+        at = {u['char_at'] for sq in new for u in by_squad[sq] if u['char_at'] is not None}
+        for u in units:
+            if u['squad'] in new or u['char_at'] in at:
+                u['protected'] = True
+                if u['kind'] == 'cell':
+                    u['own'] = True
+    writes = []
+    for sq, us in by_squad.items():
+        if sq in held or i16(sq + lay['team']):
+            continue
+        teams = {}
+        for u in flipping(us):
+            t = char_team[u['char']]
+            teams[t] = teams.get(t, 0) + 1
+        if teams:
+            writes.append((sq, max(sorted(teams), key=lambda t: teams[t])))
+    return writes, len(held)
 
 
 def ladder_view(m, game, moves=True):
@@ -3786,8 +3889,9 @@ def ladder_view(m, game, moves=True):
       unfiled   the species (enemy_count.species) of entries that MAY move but belong to
                 no family: out of the system on purpose (Sentinels, Prometheans ...) or
                 a folder no row names -- the validator's rule 19 tells the two apart
-      present   families with a palette entry the ladder may move: an enemy on this map,
-                no human, boss, story character or ally (Halo 1: a variant that spawns)
+      present   families with a palette entry the ladder may move: no human, boss or
+                story character (Halo 1: an enemy variant that spawns). The player's
+                allies count since review N10
       up, down  families whose Thunderstorm / Downpour moves at least one squad entry
                 HERE: a tier to go to in this palette (Halo 1: one that spawns, else an
                 enemy the map holds without spawning it; Reach: past the residency gate)
@@ -3825,7 +3929,7 @@ def ladder_view(m, game, moves=True):
         lay, ts = _BETRAYAL.get(game), _TS_LAYOUT.get(game)
         if not lay or not ts:
             return None
-        names, ok = _ts_palette(m, game, scnr_base, lay)
+        names, ok, side, char_team = _ts_palette(m, game, scnr_base, lay)
         entries = [(n, ec.species(n), o) for n, o in zip(names, ok)]
         fam_of = [_ts_family(sp, n, game)[0] for n, sp, _o in entries]
         out['filed'] = {f for f in fam_of if f}
@@ -3837,10 +3941,12 @@ def ladder_view(m, game, moves=True):
         for key, up, down in (('up', every, ()), ('down', (), every)):
             # every family at once: an entry's target depends on the palette alone, and
             # a unit's seat hold on its own move
-            mv = _ts_moves(game, entries, set(up), set(down), allowed=allowed)
+            mv = _ts_moves(game, entries, set(up), set(down), allowed=allowed, side=side)
             if not mv:
                 continue
             units = _ts_units(m, game, scnr_base, lay, ts, mv, names)
+            # a squad that cannot keep its side stays as it is (nothing is written here)
+            _ts_keep_sides(m, lay, units, mv, side, char_team)
             # A cell entry that shares its array with a held cell is `protected` in this
             # first read; the patch gives every moving cell private arrays next
             # (_ts_unshare_cells) and reads again, so only a cell that holds an entry
@@ -3926,7 +4032,7 @@ def _apply_ladder(m, game, registry, up, down):
         ts = _TS_LAYOUT.get(game)
         if not lay or not ts:
             return [{**ref, 'ok': False, 'reason': f'not supported in {game}'}]
-        names, ok = _ts_palette(m, game, scnr_base, lay)
+        names, ok, side, char_team = _ts_palette(m, game, scnr_base, lay)
         try:
             allowed = _ts_resident_gate(m, game, names)
         except (Exception, SystemExit) as e:    # reach_pools exits on a map with no zone tag
@@ -3935,7 +4041,7 @@ def _apply_ladder(m, game, registry, up, down):
             return [{**ref, 'ok': False, 'reason': 'zone sets unreadable, no enemy moved '
                                                    '(%s: %s)' % (type(e).__name__, e)}]
         moves = _ts_moves(game, [(n, ec.species(n), o) for n, o in zip(names, ok)], up, down,
-                          allowed=allowed)
+                          allowed=allowed, side=side)
         units = _ts_units(m, game, scnr_base, lay, ts, moves, names)
         weapon_for = _ts_weapon_table(units, names).bind(m)    # from the shipped arrays
         if 'cells' in ts and moves:
@@ -3944,6 +4050,9 @@ def _apply_ladder(m, game, registry, up, down):
             # every cell that will move its own copies first, then read the units again.
             _ts_unshare_cells(m, ts, units, moves)
             units = _ts_units(m, game, scnr_base, lay, ts, moves, names)
+        # Everybody keeps their side (review N10): read BEFORE any character is written,
+        # the squads' Team fields written after them (below).
+        keep_team, held_squads = _ts_keep_sides(m, lay, units, moves, side, char_team)
 
         def write_char(addr, c):
             if addr in done:                    # shared arrays: one write per field
@@ -4000,12 +4109,31 @@ def _apply_ladder(m, game, registry, up, down):
                 # locations kept their needlers
                 for a_ in u.get('inherit_weap_at', ()):
                     write_weap(a_, -1)
+    rows = []
+    if game != 'Halo 1':
+        if moved and keep_team:
+            # the squads whose new bodies would have changed their side keep it
+            for sq, team in keep_team:
+                put(sq + lay['team'], team)
+            by_team = {}
+            for _sq, team in keep_team:
+                by_team[team] = by_team.get(team, 0) + 1
+            rows.append({**ref, 'field': 'Squad Team (everybody keeps their side)', 'ok': True,
+                         'old': 'Default (the body decides)',
+                         'new': ', '.join('%d squad(s) -> team %d' % (n, t)
+                                          for t, n in sorted(by_team.items()))
+                                + ': their new bodies stand on the other side here'})
+        if held_squads:
+            rows.append({**ref, 'field': 'Squad Team (everybody keeps their side)', 'ok': True,
+                         'skip': True,
+                         'reason': '%d squad(s) left as they are: one Team value could not '
+                                   'keep the side of every member' % held_squads})
     if not moved:
         return [{**ref, 'ok': True, 'skip': True,
-                 'reason': 'no picked enemy has a tier to move to in this map\'s palette'}]
+                 'reason': 'no picked enemy has a tier to move to in this map\'s palette'}] + rows
     return [{**ref, 'field': 'Squad characters (species ladder)', 'ok': True,
              'old': 'as the map defines',
-             'new': ', '.join('%s x%d' % kv for kv in sorted(moved.items()))}]
+             'new': ', '.join('%s x%d' % kv for kv in sorted(moved.items()))}] + rows
 
 
 # Species that cannot take a dropship's passenger seats (their jmad lacks the seat's mode):
@@ -4021,7 +4149,8 @@ _TS_NO_RIDE_DEFAULT = ('hunter',)
 def _ts_units(m, game, scnr_base, lay, ts, moves=None, names=None):
     """Every place a squad names a character, as dicts: kind, char (the palette index the
     entry resolves to -- a location with -1 inherits its squad's / fire-team's), char_at
-    (the field to write; None when inherited), weap_at, protected. Read entirely BEFORE
+    (the field to write; None when inherited), weap_at, protected, squad (the squad
+    element the entry belongs to). Read entirely BEFORE
     any write. Protected: spawns in a vehicle, or belongs to a squad the scripts load
     into a vehicle when its move would seat a species that cannot ride (_TS_NO_RIDE),
     and every shared array element such an entry reaches."""
@@ -4056,7 +4185,7 @@ def _ts_units(m, game, scnr_base, lay, ts, moves=None, names=None):
             u = {'kind': kind, 'char': own if own >= 0 else parent,
                  'char_at': base + spec['char'] if own >= 0 else None,
                  'weap_at': tuple(base + w for w in spec['weap']),
-                 'protected': bound or veh, 'inherit_weap_at': []}
+                 'protected': bound or veh, 'inherit_weap_at': [], 'squad': sq}
             if u['protected']:
                 guarded.add(base + spec['char'])
             units.append(u)
@@ -4092,7 +4221,7 @@ def _ts_units(m, game, scnr_base, lay, ts, moves=None, names=None):
                         bound = held(i16(ct + cx))
                         u = {'kind': 'cell', 'char': i16(ct + cx), 'char_at': ct + cx,
                              'weap_at': w1, 'weap2_at': w2, 'protected': bound or cveh,
-                             'cell': cell, 'own': bound or cveh}
+                             'cell': cell, 'own': bound or cveh, 'squad': sq}
                         if u['protected']:
                             guarded.add(ct + cx)
                         units.append(u)

@@ -1608,8 +1608,11 @@ def check_ladder(game, mid, m):
     _TS_OUTSIDE), can never be moved or moved into -- Halo 2's Heretic Elites, in a
     folder no row named. Asked of halo_patch.ladder_view -- the patch's own palette
     reader and gates -- on the map this pass has open. A level whose entries of a listed
-    enemy are all allies, bosses or (Halo 1) never spawn goes to the quiet list: there
-    the ladder is right and the skull is not dealt."""
+    enemy are all bosses or story characters, or (Halo 1) never spawn, goes to the quiet
+    list: there the ladder is right and the skull is not dealt. (The player's ALLIES were
+    such entries until review N10: they move now, so a level that lists only allied
+    Elites is no longer on that list. Whether a skull finds a tier to move them to is
+    not this rule's question; the offers ask ladder_view's `up` / `down` for that.)"""
     mission = (DB['Missions'].get(game) or {}).get(mid)
     cards = ladder_skulls(game)
     if not isinstance(mission, dict) or not cards:
@@ -1640,8 +1643,8 @@ def check_ladder(game, mid, m):
                    f'-- the skull moves nobody there')
         elif enemy not in view['present']:
             ladder_idle.append(
-                f'{where}: lists {enemy!r}, but every palette entry of it is an ally, a boss '
-                f'or never spawns -- {names} move(s) nobody and is not dealt there')
+                f'{where}: lists {enemy!r}, but every palette entry of it is a boss, a story '
+                f'character or never spawns -- {names} move(s) nobody and is not dealt there')
 
 
 _camo_cards = {}

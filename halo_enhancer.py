@@ -6357,8 +6357,8 @@ class ModifierDatabase:
         dealt on The Pillar of Autumn, where no Hunter spawns -- the patch logged a skip
         row, the skull's points were paid and every Elite card left the pool. (That pair
         moves since review N11: the ladder takes the Hunter the level holds without
-        spawning it. Halo 2's Sacred Icon, whose listed Elites are all allies, is such
-        a level today.) Where the
+        spawning it. Halo 2's Sacred Icon, which holds no Hunter at all, is such a
+        level today.) Where the
         level's map has not been read the lists decide, as before; the skull may still
         be in force on the next level, where the same question is asked again."""
         active = set(active_names or ())
@@ -6441,7 +6441,7 @@ class ModifierDatabase:
         uses). Neither the skulls' names nor the Missions lists can give it: 343 Guilty
         Spark lists Jackals and no Elite, yet 'Thunderstorm: Jackal' moves them there,
         into an Elite the palette holds without spawning it (review N11); Halo 2's
-        Sacred Icon lists Elites that are all allies and move nowhere; and the
+        Sacred Icon lists Elites and holds no Hunter for them to become; and the
         all-enemies baselines hold species no list names (review U5 part 3, SK4).
 
         Opening a map takes seconds, so -- like ports_on_level -- the answer is kept on
