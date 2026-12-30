@@ -49,7 +49,10 @@ the old .bak on every patch, without a word. Now every write goes through `write
 replaced, then the record is closed. Whichever of the two files a kill leaves is on record, so
 with such a record (`record` = 2 in the meta) the values-only test is no longer needed and no
 longer made: a file that is neither the .bak nor one of the two recorded writes was replaced
-from outside, whatever it differs in. A meta from before this protocol has no `record` mark and
+from outside, whatever it differs in. The record holds ONE pending hash, so `guard` closes an
+intent whose write did happen -- the live file is the pending one -- before the next one is
+recorded (review R4b FB13): two failed writes in a row no longer leave our own file on no
+record. A meta from before this protocol has no `record` mark and
 keeps the values-only test until the first write of this version closes its record; a writer
 that does not record (there is none left: sprint_toolkit/metagame_test.py records too) would be
 taken for an outside replacement.
@@ -273,9 +276,22 @@ def guard(live, bak, skeleton, pristine=None, label='the file', notes=None):
         _whole_stock(bak, label)
         return 'stock'
     meta = read_meta(bak)
-    if live_h in (meta.get('written_sha256'), meta.get('pending_sha256')):
+    if live_h == meta.get('written_sha256'):
         _whole_stock(bak, label)
-        return 'ours'                     # the last finished write, or the one a kill cut off
+        return 'ours'                     # the last finished write
+    if live_h == meta.get('pending_sha256'):
+        # The write that was cut off AFTER the file was replaced: the file is ours, and its
+        # hash becomes the WRITTEN one here, before the caller records its next intent
+        # (review R4b FB13). record_intent keeps one pending hash; written over an intent
+        # that was never closed, this file was on no record once the next write failed too,
+        # and the patch after that took it -- our own scaled file -- for an MCC update and
+        # made it the stock copy. If this meta write fails, guard raises and no intent is
+        # recorded: the pending hash survives.
+        _whole_stock(bak, label)
+        meta['written_sha256'] = live_h
+        meta.pop('pending_sha256', None)
+        _write_meta(bak, meta)
+        return 'ours'
     try:
         live_t = read_text(live)
     except UnicodeError as e:
