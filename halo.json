@@ -11944,7 +11944,7 @@
 				"Needle Damage": {
 					"desc": "How hard each needle hits before it combines.",
 					"game": ["Halo Reach", "Halo 1", "Halo 2"],
-					"tag": { "Halo Reach": "jpt! objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_impact", "Halo 1": "jpt! weapons\\needle rifle\\needle", "Halo 2": "jpt! objects\\weapons\\rifle\\needle_rifle\\damage_effects\\needle_rifle_shard_attached_super_detonation" },
+					"tag": { "Halo Reach": "jpt! objects\\weapons\\rifle\\needle_rifle\\projectiles\\damage_effects\\needle_rifle_shard_impact", "Halo 1": "jpt! weapons\\needle rifle\\needle", "Halo 2": "jpt! objects\\weapons\\rifle\\needle_rifle\\damage_effects\\needle_rifle_shard_impact" },
 					"targets": [
 						{ "step": "*1.2", "field": "Damage Lower Bound", "group": "Damage", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "step": "*1.2", "field": "Damage Upper Bound", "group": "Damage", "easier_when": "increased", "games": ["Halo Reach"] },
