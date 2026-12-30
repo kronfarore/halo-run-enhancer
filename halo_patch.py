@@ -2557,9 +2557,9 @@ def _apply_starting_equipment(m, game, registry, starting):
             out.append({'effect': 'starting weapons', 'field': label(i),
                         'ok': True, 'old': 'weapons', 'new': 'emptied (null)'})
 
-    # A plan of (weapon slot, [profile indices], weap tag, report label). H3 with
-    # 2-player coop is the only case where the two picks land on different profiles
-    # rather than the two slots of the same one (#8).
+    # A plan of (weapon slot, [profile indices], weap tag, report label). Halo 3 is
+    # the only game where the two picks land on different profiles rather than the
+    # two slots of the same one (#8): each player is a character of their own there.
     prim, sec = starting.get('primary'), starting.get('secondary')
     if starting.get('spawn_instead'):
         # The picks are being PLACED at the markers instead of written into a profile.
@@ -2569,7 +2569,10 @@ def _apply_starting_equipment(m, game, registry, starting):
         prim = sec = None
         # (Halo 3 co-op's second weapons travel in their own keys)
         starting = dict(starting, null_empty_slots=True, primary2=None, secondary2=None)
-    if game == 'Halo 3' and starting.get('h3_coop'):
+    if game == 'Halo 3':
+        # ALWAYS (review N3): the spec's `h3_coop` came from the option "2-player coop",
+        # which is gone -- "we drop the option completely" (the user, 2026-12-29). Off,
+        # it sent Halo 3 down the branch below, both picks into profile 0.
         roles = {}
         for i in range(count):
             poff = m.follow(scnr_base, [boff], [esize], i)
@@ -2621,9 +2624,10 @@ def _apply_starting_equipment(m, game, registry, starting):
             if derv_rest:
                 plan.append((slot, derv_rest, tag, label + ' (other profiles)', True))
     else:
-        # Pre-H3, and H3 with coop off: both picks go on the same profile(s), P1 as
-        # Primary and P2 as Secondary. H3 uses profile 0 only — its other profiles
-        # belong to the second character or to NPCs.
+        # Every other game: both picks go on the same profile(s), P1 as Primary and P2
+        # as Secondary. (Halo 3 never comes here any more, review N3: what is written
+        # for it below -- the `third_gen` test, the sweep of the chief profiles at the
+        # end of this branch -- now serves ODST or nobody.)
         # Profile 0 for third-generation games. ODST was briefly given every profile
         # not named *allies*, on the theory that its per-insertion-point profiles meant
         # profile 0 was never the live one. That was wrong: a profile problem would
@@ -8298,8 +8302,8 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
     """Grant Halo 3 starting equipment by APPENDING placements at the player start.
 
     `spec` = {'groups': [[eqip tag path, ...], ...]}. Group i is player i's items:
-    group 0 -> player 1, group 1 -> player 2. With 2-player coop off the caller hands a
-    single merged group. Each group drops at that player's start — the curated
+    group 0 -> player 1, group 1 -> player 2; the enhancer always hands both (review
+    N3). Each group drops at that player's start — the curated
     _H3_LOADOUT_ANCHOR where the spawn is unusable, else the Player Starting Location.
 
     A piece that does not stream at the start (_H3_NO_START_STREAM) can't render there,

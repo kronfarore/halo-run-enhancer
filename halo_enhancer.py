@@ -425,7 +425,7 @@ OPTION_KEYS = ('target_difficulty', 'remove_single_game_mods', 'remove_boss_mods
                'include_grenades',
                'weapon_choice_negatives', 'special_rate_factor', 'set_starting_weapons',
                'weapon_card_share', 'weapon_card_pity',
-               'two_player_coop', 'coop_no_starting_weapons', 'null_coop_starting_equipment',
+               'coop_no_starting_weapons', 'null_coop_starting_equipment',
                'zoom_ui_on_scopeless', 'turret_zoom_first_person', 'vehicle_turret_zoom',
                'keep_reticle_zoomed',
                'turrets_are_weapons',
@@ -1172,14 +1172,18 @@ CONFIG = {
     # added to it (the equipment models ship in every map); only a piece whose tag the
     # map never loads at all is skipped. On vehicle/cinematic starts where nothing can
     # spawn on the exact start point, a per-map anchor drops it at the nearest reachable
-    # spot instead. Player 1's lands on spawn 0, player 2's on 1;
-    # with 2-player coop off, everything lands on spawn 0. By default only the FIRST
-    # equipment each player carries is placed.
+    # spot instead. Player 1's lands on spawn 0, player 2's on 1. By default only the
+    # FIRST equipment each player carries is placed.
     "set_starting_equipment": False,
     # Place EVERY equipment each player carries, not just their first.
     "equipment_all_selected": False,
     "skull_chance": 0.0,                    # RETIRED, see other_weights
-    "two_player_coop": True,                # #8: H3 only — P1 plays Chief, P2 plays the Dervish
+    # (There was an option "2-player coop" here, on by default. Off, it folded both
+    # players' starting weapons, grenades and equipment into ONE pile at player 1's
+    # place and made Halo 3 write both picks into profile 0. It is gone: each player
+    # always has a pile of their own, player 1 at marker 1 and player 2 at marker 2,
+    # and in Halo 3 each pick is its own character's -- review N3 = R4b FB12; the user,
+    # 2026-12-29: "In that case, we drop the option completely.")
     "coop_no_starting_weapons": False,      # #1: don't give the coop profile (index 1) the picks
     "null_coop_starting_equipment": False,  # #2: empty the coop profile's starting weapons
     # When a Zoom effect is applied to a weapon that has no vanilla scope (e.g.
@@ -11539,11 +11543,10 @@ class MagnitudeEditorDialog(QDialog):
 
             prim2 = _second(slot1, p1)
             sec2 = _second(slot2, p2)
-        # #8: Halo 3 has two playable characters. With 2-player coop on, each pick
-        # becomes its own character's weapon (P1 -> Chief, P2 -> Dervish) and the
-        # coop options act on the respawn profiles; with it off, H3 behaves like the
-        # earlier games but writes profile 0 only.
-        h3_coop = (self.game == 'Halo 3') and bool(CONFIG.get('two_player_coop', True))
+        # #8: Halo 3 has two playable characters: each pick is its own character's
+        # weapon (P1 -> Chief, P2 -> Dervish) and the coop options act on the respawn
+        # profiles. Always -- the patcher takes Halo 3 that way without being told
+        # (the option that switched it off is gone, review N3).
         profiles = [p for p in CONFIG.get('starting_weapon_profiles', [0, 1])
                     if not (skip_coop and p == 1)]
         null_profiles = [1] if null_coop else []
@@ -11552,7 +11555,7 @@ class MagnitudeEditorDialog(QDialog):
         # this map lacks) silently leaves the vanilla gun in place, which reads as the
         # setting having done nothing.
         null_empty = bool(CONFIG.get('set_starting_weapons'))
-        if not (prim or sec or prim2 or sec2) and not (null_profiles or (h3_coop and null_coop) or null_empty):
+        if not (prim or sec or prim2 or sec2) and not (null_profiles or null_empty):
             return None
         # ODST picks the starting profile from the insertion point, and which one is
         # live can change mid-mission — so a run can spawn on a profile the patch never
@@ -11575,7 +11578,6 @@ class MagnitudeEditorDialog(QDialog):
                 'all_profiles': all_profiles and not by_insertion,
                 'by_insertion': by_insertion,
                 'profiles': profiles, 'null_profiles': null_profiles,
-                'h3_coop': h3_coop,
                 'h3_all_chief': (self.game == 'Halo 3'
                                  and bool(CONFIG.get('h3_all_chief_profiles', True))),
                 'skip_respawn': bool(CONFIG.get('coop_no_starting_weapons')),
@@ -11857,16 +11859,14 @@ class MagnitudeEditorDialog(QDialog):
         slot1, slot2 = self._player_slots()
         p1 = paths(getattr(rs, slot1 + '_weapons', None))
         p2 = paths(getattr(rs, slot2 + '_weapons', None))
-        if bool(CONFIG.get('two_player_coop', True)):
-            groups = [p1, p2]
-        else:
-            # solo: one pile. Player 2's weapons that player 1 lacks, and of a pair as
-            # many as the pile is short of (a Dual's two count as two)
-            merged = list(p1)
-            for i, x in enumerate(p2):
-                if merged.count(x) < p2[:i + 1].count(x):
-                    merged.append(x)
-            groups = [merged]
+        # ALWAYS A PILE A PLAYER: player 1's at marker 1, player 2's at marker 2 (review
+        # N3 = R4b FB12; the user, 2026-12-29: "we drop the option completely"). The
+        # option "2-player coop", switched off, merged the two lists into one pile by tag
+        # path -- AFTER each list had folded its own families, so one player's base and
+        # the other's upgrade both lay there (Plasma Rifle and Brute Plasma Rifle), and
+        # on a level without the upgrade the placer's fallback put the base down twice.
+        # Each list is folded within itself, and no pile holds two players' weapons.
+        groups = [p1, p2]
         if not any(groups):
             return None
         # ODST weapons drop where its starting equipment does, mid-mission insertion
@@ -11909,8 +11909,7 @@ class MagnitudeEditorDialog(QDialog):
         slot1, slot2 = self._player_slots()
         p1 = indices(getattr(rs, slot1 + '_weapons', None))
         p2 = indices(getattr(rs, slot2 + '_weapons', None))
-        groups = ([p1, p2] if bool(CONFIG.get('two_player_coop', True))
-                  else [p1 + [x for x in p2 if x not in p1]])
+        groups = [p1, p2]                           # each player's own (review N3)
         return {'groups': groups} if any(groups) else None
 
     def _spawn_equipment_spec(self):
@@ -11920,9 +11919,8 @@ class MagnitudeEditorDialog(QDialog):
         H3's Player Starting Profile has no equipment field at all, so unlike starting
         weapons this cannot be written into a profile — the item is placed on the
         starting location and walked into as the level loads. Player 1's equipment goes
-        on spawn 0 and player 2's on spawn 1; with 2-player coop off both merge onto
-        spawn 0. By default only each player's first equipment is placed; the
-        'all selected' option places everything they carry."""
+        on spawn 0 and player 2's on spawn 1. By default only each player's first
+        equipment is placed; the 'all selected' option places everything they carry."""
         if (not equipment_placement_supported(self.game)
                 or not CONFIG.get('set_starting_equipment')):
             return None
@@ -11964,12 +11962,7 @@ class MagnitudeEditorDialog(QDialog):
         slot1, slot2 = self._player_slots()
         p1 = paths(getattr(rs, slot1 + '_weapons', None))
         p2 = paths(getattr(rs, slot2 + '_weapons', None))
-        if bool(CONFIG.get('two_player_coop', True)):
-            groups = [p1, p2]                       # each player's own spawn
-        else:
-            # solo: player 2 isn't in the level, so fold their picks onto spawn 0
-            merged = p1 + [x for x in p2 if x not in p1]
-            groups = [merged]
+        groups = [p1, p2]                           # each player's own (review N3)
         if not any(groups):
             return None
         # ODST only: also drop at the level's mid-mission insertion points, not just at
@@ -14386,7 +14379,7 @@ class OptionsDialog(QDialog):
             "Halo 3 only. Halo 3's starting profile has no equipment field, so a picked "
             "piece is granted by PLACING it near the player's starting location — you "
             "walk into it as the level loads. Player 1's first equipment goes at their "
-            "start, player 2's at theirs; with 2-player coop off, both go to player 1. "
+            "start, player 2's at theirs. "
             "A NEW placement is added, so the level's own equipment is untouched. If the "
             "piece isn't in the level's palette it's added; only a piece the map never "
             "loads is skipped.\n\n"
@@ -14721,15 +14714,6 @@ class OptionsDialog(QDialog):
         coop_g = QGroupBox("Coop")
         cform = QFormLayout(coop_g)
         cform.setLabelAlignment(Qt.AlignRight)
-
-        self.two_player_cb = QCheckBox("2-player coop: P1 plays Chief, P2 the Dervish (Halo 3)")
-        self.two_player_cb.setChecked(bool(CONFIG.get('two_player_coop', True)))
-        self.two_player_cb.setToolTip("On by default, and only does anything in Halo 3, which has two "
-                                      "playable characters. On: P1's first weapon is given to every "
-                                      "Chief profile and P2's to every Dervish profile, and the two "
-                                      "options below act on the respawn profiles. Off: both picks "
-                                      "go on profile 0 as Primary/Secondary, like Halo 1 and 2.")
-        cform.addRow("2-player coop:", self.two_player_cb)
 
         # Rename per #6: these act on the profiles the player RESPAWNS with in coop.
         # H1/H2: the coop starting-profile (index 1). H3 has many more profiles, so
@@ -18077,7 +18061,6 @@ class OptionsDialog(QDialog):
             'set_starting_weapons': self.starting_weapons_cb.isChecked(),
             'set_starting_equipment': self.starting_equipment_cb.isChecked(),
             'equipment_all_selected': self.equipment_all_selected_cb.isChecked(),
-            'two_player_coop': self.two_player_cb.isChecked(),
             'coop_no_starting_weapons': self.coop_no_start_cb.isChecked(),
             'null_coop_starting_equipment': self.coop_null_cb.isChecked(),
             'h2_add_respawn_profile': self.h2_respawn_cb.isChecked(),

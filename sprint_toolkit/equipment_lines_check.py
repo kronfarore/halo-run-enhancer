@@ -465,7 +465,8 @@ def main():
     check(saved.get('equipment_lines') is not None, 'CONFIG holds a concrete table')
     with contextlib.redirect_stdout(io.StringIO()):
         old = he.RunState.from_dict({'phase': 'weapon_selection', 'rounds': [],
-                                     'options': {'two_player_coop': True}})
+                                     'options': {'target_difficulty':
+                                                 he.CONFIG.get('target_difficulty')}})
     check(old.options.get('equipment_lines_enabled') is False
           and old.options.get('equipment_refund_enabled') is False,
           'a run saved before the keys loads with lines and refunds off')
