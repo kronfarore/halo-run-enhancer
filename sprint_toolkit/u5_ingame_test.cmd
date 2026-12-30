@@ -132,7 +132,8 @@ call :stat "%LIVE%"
 (echo %MODE%^|installed^|%FZ%^|%FD%)> "%MARK%"
 call :mark "%MARK%"
 if not "%MS%"=="installed" echo %REL%: the marker could not be completed. "restore %MODE%" still puts your map back.
-echo %REL%: test copy "%MODE%" installed. Start the mission from the mission menu.
+rem the date of the staged copy, so that a copy of an older version of the kind is seen for what it is
+for %%F in ("%ST%\%MODE%\%REL%") do echo %REL%: test copy "%MODE%" installed ^(staged %%~tF^). Start the mission from the mission menu.
 exit /b 0
 
 :refused

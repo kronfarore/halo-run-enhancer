@@ -257,6 +257,39 @@ def open_quiet(path, game, readonly=False):
         return hp.open_map(path, game, readonly=readonly)
 
 
+def begin_staging(src, dst):
+    """Start staging a kind: the path to WORK on. The baseline is copied there, not to `dst`.
+
+    Every kind used to copy the baseline to its final place first, make its changes in memory
+    and save at the very end. A stop in between -- one of the kinds' own deliberate stops, an
+    exception, a kill -- left a plain BASELINE at the staged path, over the earlier good copy,
+    and u5_ingame_test.cmd, which only asks whether the file is there, installed that
+    unchanged level as "the test copy" (review R4b FB11). Now:
+      * the EARLIER copy of the kind is removed when the staging starts, so after a failed
+        staging there is nothing to install and the .cmd says "not staged" -- not the copy of
+        an older version of the kind;
+      * the work goes on under `<OUT>/<kind>.staging/...`, the same folders and the same file
+        name below it (code that goes by the map's file name sees the level's own);
+      * `finish_staging` saves there and only then moves the file to `dst`."""
+    rel = os.path.relpath(dst, OUT).split(os.sep)
+    work = os.path.join(OUT, rel[0] + '.staging', *rel[1:])
+    for old in (dst, work):
+        if os.path.exists(old):
+            os.remove(old)
+    os.makedirs(os.path.dirname(work), exist_ok=True)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, work)
+    return work
+
+
+def finish_staging(m, work, dst):
+    """Save the staged map under its working path, then give it its final name (begin_staging)."""
+    m.save(work)
+    os.replace(work, dst)
+    with contextlib.suppress(OSError):          # the working folders, when nothing is left in them
+        os.removedirs(os.path.dirname(work))
+
+
 def tag(m, cls, path):
     """Tag base of one exactly named tag."""
     hit = dict(m.find_tags(cls, path)).get(path)
@@ -429,9 +462,8 @@ def stage_reach(check=False):
     if check:
         return dst, check_reach(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -597,7 +629,7 @@ def stage_reach(check=False):
     for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [placed]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
 
     for r in rep:
         print('   %-22s %-48s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
@@ -680,10 +712,9 @@ def stage_package(check=False):
     if check:
         return dst, check_package(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    print('   buffs:', '; '.join(SG.reach_test_buffs(dst)), flush=True)   # god shield, run x2, DMR x1000
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    print('   buffs:', '; '.join(SG.reach_test_buffs(work)), flush=True)   # god shield, run x2, DMR x1000
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -770,7 +801,7 @@ def stage_package(check=False):
                         'old': '1 Banshee', 'new': 'Engineer %s at (%.1f, %.1f, %.1f)'
                         % (label, x + shift[0], y + shift[1], z + shift[2]),
                         'note': "TEST 3: sq_ice_engineer_00's blocks, private copies"})
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-40s %-30s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     chk = check_package(dst)
@@ -880,9 +911,8 @@ def stage_rof(check=False):
     if check:
         return dst, check_rof(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -967,7 +997,7 @@ def stage_rof(check=False):
     if len(dealt) != len(ROF_PLAN):
         raise SystemExit('dealt %d of %d planned cells' % (len(dealt), len(ROF_PLAN)))
     aid = _reach_aids(m, F, RT, [R_SHOTGUN, R_REPEATER, R_SPIKE])
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-22s %-44s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     print('   cells dealt (%d):' % len(dealt))
@@ -1083,9 +1113,8 @@ def stage_arena(check=False):
     if check:
         return dst, check_arena(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -1201,7 +1230,7 @@ def stage_arena(check=False):
             for off in RT.SPEED_FIELDS:
                 struct.pack_into('<f', m.data, e + off, _f32(m, e + off) * 2.0)
         aid.append('player run / sneak x2')
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-26s %-44s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for st in stations:
@@ -1457,9 +1486,8 @@ def stage_lead(check=False):
     if check:
         return dst, check_lead(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -1502,7 +1530,7 @@ def stage_lead(check=False):
     for r in hp._apply_spawn_weapons(m, R_GAME, {'groups': [[R_PLASMA_RIFLE, R_REPEATER, R_CONCUSSION]]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-34s %-40s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for f in flown:
@@ -1589,9 +1617,8 @@ def stage_h4(check=False):
     if check:
         return dst, check_h4(dst)
     print('## %s %s <- %s' % (H4_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, H4_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, H4_GAME)
     F = Fields(m, H4_GAME)
     for leaf in H4_GRAVITY_PROJ:
         F.put('proj', by_leaf(m, 'proj', leaf), 'Air Gravity Scale', value=H4_GRAVITY,
@@ -1607,7 +1634,7 @@ def stage_h4(check=False):
     for r in hp._apply_spawn_weapons(m, H4_GAME, {'groups': [placed]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in F.rows:
         print('   %-34s %-22s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -1661,10 +1688,9 @@ def stage_h2(check=False):
     if check:
         return dst, check_h2(dst)
     print('## %s %s <- %s' % (H2_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    work = begin_staging(src, dst)
     import h2_armed_test as T
-    m = open_quiet(dst, H2_GAME)
+    m = open_quiet(work, H2_GAME)
     F = Fields(m, H2_GAME)
     F.put('hlmt', H2_LEFT, 'Maximum Shield Vitality', 'New Damage Info', scale=H2_PANEL_FACTOR,
           note='TEST 7b: left panel x10')
@@ -1684,7 +1710,7 @@ def stage_h2(check=False):
     for r in hp._apply_spawn_weapons(m, H2_GAME, {'groups': [[H2_SMG, H2_NEEDLER]]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in F.rows:
         print('   %-22s %-26s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -1730,10 +1756,9 @@ def stage_h3(check=False):
     if check:
         return dst, check_h3(dst)
     print('## %s %s <- %s' % (H3_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    work = begin_staging(src, dst)
     import h3_armed_test as T
-    m = open_quiet(dst, H3_GAME)
+    m = open_quiet(work, H3_GAME)
     F = Fields(m, H3_GAME)
     for bolt in (H3_PR_BOLT, H3_RED_BOLT):
         for f in ('Initial Velocity', 'Final Velocity'):
@@ -1752,7 +1777,7 @@ def stage_h3(check=False):
     for r in hp._apply_spawn_weapons_h3(m, H3_GAME, {'groups': [placed]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in F.rows:
         print('   %-24s %-36s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -1787,9 +1812,8 @@ def stage_h4b(check=False):
     if check:
         return dst, check_h4b(dst)
     print('## %s %s <- %s' % (H4_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, H4_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, H4_GAME)
     F = Fields(m, H4_GAME)
     for leaf, start, chance in H4B_MISFIRE:
         pth = by_leaf(m, 'weap', leaf)
@@ -1799,7 +1823,7 @@ def stage_h4b(check=False):
     for r in hp._apply_spawn_weapons(m, H4_GAME, {'groups': [[by_leaf(m, 'weap', w) for w in H4B_PLACED]]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in F.rows:
         print('   %-30s %-20s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -1892,9 +1916,8 @@ def stage_wolf(check=False):
     if check:
         return dst, check_wolf(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -2032,7 +2055,7 @@ def stage_wolf(check=False):
                        'recharge %.0f s as shipped' % (leaf, body, body * W_BODY_FACTOR, share, share * W_BODY_FACTOR,
                                                         _f32(m, e + RT.GOD[1][0]), _f32(m, e + RT.GOD[2][0]),
                                                         _f32(m, e + RT.GOD[3][0])))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-34s %-46s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for st in stations:
@@ -2226,9 +2249,8 @@ def stage_burst(check=False, kind='burst', rates=None, volley=None, weapon=None,
     if check:
         return dst, check_burst(dst, rates, weapon, damage)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -2343,7 +2365,7 @@ def stage_burst(check=False, kind='burst', rates=None, volley=None, weapon=None,
                     struct.pack_into('<f', m.data, e + off, v)
                 struct.pack_into('<f', m.data, tb + RT.HLMT_ROOT_VITALITY, 1e6)
                 aid.append('god shield: %s body + shield 1e6' % leaf)
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-34s %-46s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for st in stations:
@@ -2472,9 +2494,8 @@ def stage_pulls(check=False):
     if check:
         return dst, check_pulls(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -2583,7 +2604,7 @@ def stage_pulls(check=False):
                        'recharge %.0f s as shipped' % (leaf, body, body * W_BODY_FACTOR, share, share * W_BODY_FACTOR,
                                                         _f32(m, e + RT.GOD[1][0]), _f32(m, e + RT.GOD[2][0]),
                                                         _f32(m, e + RT.GOD[3][0])))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-34s %-46s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for st in stations:
@@ -2882,9 +2903,8 @@ def stage_walk(check=False, kind='walk', rifles=None, in_hand=None, laid_out=Non
     if check:
         return dst, check_walk(dst, rifles)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -2961,7 +2981,7 @@ def stage_walk(check=False, kind='walk', rifles=None, in_hand=None, laid_out=Non
         struct.pack_into('<fff', m.data, e + hp._EQ_POS, *pos)
         aid.append('laid out: %s at (%.3f, %.3f, %.3f), %g degrees round the marker (a spot that held a weapon before)'
                    % (_leaf(laid_out[k]), pos[0], pos[1], pos[2], ang))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-34s %-52s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for w in walkers:
@@ -3174,9 +3194,8 @@ def stage_camo3(check=False, kind='camo3'):
     if check:
         return dst, check_camo3(dst)
     print('## %s %s <- %s' % (C3_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, C3_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, C3_GAME)
     ew.bind(C3_GAME, m, hp)
     F = Fields(m, C3_GAME)
     rep = F.rows
@@ -3206,7 +3225,7 @@ def stage_camo3(check=False, kind='camo3'):
     aid = ['models flagged before: %s; after: %s' % (before or 'none', ', '.join(after))]
     T.CHEAT_WEAPON, T.CHEAT_DAMAGE = 'no profile weapon', 'no cheat on this copy'   # god shield + run x2 only
     T.god_and_cheat(m, aid)
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-36s %-50s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -3359,10 +3378,9 @@ def stage_camo2(check=False, kind='camo2'):
     if check:
         return dst, check_camo2(dst)
     print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    work = begin_staging(src, dst)
     import h2_armed_test as T
-    m = open_quiet(dst, C2_GAME)
+    m = open_quiet(work, C2_GAME)
     F = Fields(m, C2_GAME)
     rep = F.rows
     before = _camo_models(m, F.reg)
@@ -3455,7 +3473,7 @@ def stage_camo2(check=False, kind='camo2'):
     for r in hp._apply_spawn_weapons(m, C2_GAME, {'groups': [[C2_CARBINE]]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-30s %-52s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -3521,10 +3539,9 @@ def stage_camo2c(check=False):
     if check:
         return dst, check_camo2c(dst)
     print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    work = begin_staging(src, dst)
     import h2_armed_test as T
-    m = open_quiet(dst, C2_GAME)
+    m = open_quiet(work, C2_GAME)
     F = Fields(m, C2_GAME)
     rep = F.rows
     base = hp._scnr_base(m)
@@ -3588,7 +3605,7 @@ def stage_camo2c(check=False):
     for r in hp._apply_spawn_weapons(m, C2_GAME, {'groups': [[C2_CARBINE]]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-30s %-40s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -3637,10 +3654,9 @@ def stage_camo2d(check=False):
     if check:
         return dst, check_camo2c(dst)
     print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    work = begin_staging(src, dst)
     import h2_armed_test as T
-    m = open_quiet(dst, C2_GAME)
+    m = open_quiet(work, C2_GAME)
     F = Fields(m, C2_GAME)
     rep = F.rows
     base = hp._scnr_base(m)
@@ -3669,7 +3685,7 @@ def stage_camo2d(check=False):
     for r in hp._apply_spawn_weapons(m, C2_GAME, {'groups': [[C2_CARBINE]]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-30s %-40s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -3835,10 +3851,9 @@ def stage_camo2e(check=False, kind='camo2e', skulls=(), hyper=None):
     if check:
         return dst, check_camo2e(dst)
     print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    work = begin_staging(src, dst)
     import h2_armed_test as T
-    m = open_quiet(dst, C2_GAME)
+    m = open_quiet(work, C2_GAME)
     F = Fields(m, C2_GAME)
     rep = F.rows
     base = hp._scnr_base(m)
@@ -3935,7 +3950,7 @@ def stage_camo2e(check=False, kind='camo2e', skulls=(), hyper=None):
     for r in hp._apply_spawn_weapons(m, C2_GAME, {'groups': [[C2_CARBINE]]}, F.reg):
         aid.append('placed at the start: %s%s' % ('' if r.get('ok') else 'FAIL ',
                                                    r.get('new') or r.get('reason') or r.get('field')))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-30s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -4057,9 +4072,8 @@ def stage_table(check=False):
     if check:
         return dst, check_table(dst)
     print('## %s %s <- %s' % (R_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, R_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, R_GAME)
     ew.bind(R_GAME, m, hp)
     F = Fields(m, R_GAME)
     rep = F.rows
@@ -4173,7 +4187,7 @@ def stage_table(check=False):
                        'recharge %.0f s as shipped' % (leaf, body, body * W_BODY_FACTOR, share, share * W_BODY_FACTOR,
                                                         _f32(m, e + RT.GOD[1][0]), _f32(m, e + RT.GOD[2][0]),
                                                         _f32(m, e + RT.GOD[3][0])))
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-34s %-46s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for st in stations:
@@ -4314,10 +4328,9 @@ def stage_heat2(check=False):
     if check:
         return dst, check_heat2(dst)
     print('## %s %s <- %s' % (C2_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
+    work = begin_staging(src, dst)
     import h2_armed_test as T
-    m = open_quiet(dst, C2_GAME)
+    m = open_quiet(work, C2_GAME)
     F = Fields(m, C2_GAME)
     rep = F.rows
     base = hp._scnr_base(m)
@@ -4412,7 +4425,7 @@ def stage_heat2(check=False):
            'god shield: ' + (', '.join(T.god_shield(m)) or 'NO player model'),
            'closest two stations: %.1f wu; nearest to the start: %.1f wu' % (
                min(math.dist(a[:2], b[:2]) for i, a in enumerate(used) for b in used[:i]), min(math.dist(u[:2], start[:2]) for u in used))]
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-30s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -4565,9 +4578,8 @@ def stage_heat3(check=False):
     if check:
         return dst, check_heat3(dst)
     print('## %s %s <- %s' % (HT3_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, HT3_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, HT3_GAME)
     ew.bind(HT3_GAME, m, hp)
     F = Fields(m, HT3_GAME)
     rep = F.rows
@@ -4659,7 +4671,7 @@ def stage_heat3(check=False):
             aid.append('god shield: masterchief body + shield 1e6, no shield stun')
     if not aid:
         raise SystemExit('no player model')
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-30s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -4776,9 +4788,8 @@ def stage_heato(check=False):
     if check:
         return dst, check_heato(dst)
     print('## %s %s <- %s' % (HTO_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, HTO_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, HTO_GAME)
     ew.bind(HTO_GAME, m, hp)
     F = Fields(m, HTO_GAME)
     rep = F.rows
@@ -4840,7 +4851,7 @@ def stage_heato(check=False):
                 aid.append('god shield: %s body + shield 1e6, no shield stun' % _leaf(leaf))
     if not aid:
         raise SystemExit('no player model')
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-36s %-34s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -5032,9 +5043,8 @@ def stage_heat4(check=False, kind='heat4', elements=None, table=None, harmless=(
     if check:
         return dst, check_heat4(dst)
     print('## %s %s <- %s' % (HT4_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, HT4_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, HT4_GAME)
     F = Fields(m, HT4_GAME)
     rep = F.rows
     base = hp._scnr_base(m)
@@ -5163,7 +5173,7 @@ def stage_heat4(check=False, kind='heat4', elements=None, table=None, harmless=(
         for off in H4.JPT_DAMAGE:
             struct.pack_into('<f', m.data, tb + off, v)
         rep.append({'tag': 'jpt! ' + leaf, 'field': 'damage lower / upper bounds', 'old': was, 'new': v, 'note': 'aid: the bolt cannot hurt'})
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         print('   %-30s %-60s %s -> %s   %s' % (r['tag'], r['field'], r['old'], r['new'], r.get('note', '')))
     for a in aid:
@@ -5288,9 +5298,8 @@ def stage_heat1(check=False):
     if check:
         return dst, check_heat1(dst)
     print('## %s %s <- %s' % (HT1_GAME, os.path.basename(dst), src), flush=True)
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    shutil.copyfile(src, dst)
-    m = open_quiet(dst, HT1_GAME)
+    work = begin_staging(src, dst)
+    m = open_quiet(work, HT1_GAME)
     F = Fields(m, HT1_GAME)
     rep = F.rows
     L = wr.LAYOUT[HT1_GAME]
@@ -5361,7 +5370,7 @@ def stage_heat1(check=False):
     for off, v in HT1_GOD:
         struct.pack_into('<f', m.data, coll + off, v)
     aid = ['god shield: cyborg collision model body / shield / leak / stun / recharge %s -> %s' % (was, [v for _o, v in HT1_GOD])]
-    m.save(dst)
+    finish_staging(m, work, dst)
     for r in rep:
         if 'no other pattern' in r.get('note', '') or 'fires within' in r.get('note', ''):
             continue
