@@ -334,7 +334,7 @@
 			"m30": {
 				"name": "Nightfall",
 				"humans": false,
-				"enemies": ["Elite", "Engineer", "Grunt", "Hunter", "Jackal", "Skirmisher"],
+				"enemies": ["Elite", "Grunt", "Hunter", "Jackal", "Skirmisher"],
 				"boss": "Mule",
 				"weapons": ["Assault Rifle", "Concussion Rifle", "DMR", "Energy Blade", "Flak Cannon", "Focus Rifle", "Magnum", "Needle Rifle", "Needler", "Plasma Launcher", "Plasma Pistol", "Plasma Repeater", "Plasma Rifle", "Rocket Launcher", "Shotgun", "Sniper Rifle"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"],
@@ -359,7 +359,7 @@
 			},
 			"m50": {
 				"name": "Exodus",
-				"enemies": ["Brute", "Engineer", "Grunt", "Jackal", "Skirmisher"],
+				"enemies": ["Brute", "Grunt", "Jackal", "Skirmisher"],
 				"weapons": ["Assault Rifle", "Concussion Rifle", "DMR", "Flak Cannon", "Focus Rifle", "Gravity Hammer", "Magnum", "Needle Rifle", "Needler", "Plasma Launcher", "Plasma Pistol", "Plasma Repeater", "Rocket Launcher", "Shotgun", "Sniper Rifle", "Spartan Laser", "Spike Rifle"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"],
 				"equipment": ["Armor Lock", "Drop Shield", "Jet Pack", "Sprint"],
@@ -393,7 +393,7 @@
 				"name": "Lone Wolf",
 				"humans": false,
 				"note": "BONUS mission -- Reach's epilogue, played after The Pillar of Autumn. Endless Covenant waves with no win condition, so it never 'completes'.",
-				"enemies": ["Brute", "Bugger", "Elite", "Engineer", "Grunt", "Hunter", "Jackal", "Skirmisher"],
+				"enemies": ["Brute", "Elite", "Grunt", "Hunter", "Jackal"],
 				"weapons": ["Assault Rifle", "Concussion Rifle", "DMR", "Energy Blade", "Flak Cannon", "Focus Rifle", "Gravity Hammer", "Grenade Launcher", "Magnum", "Needle Rifle", "Needler", "Plasma Launcher", "Plasma Pistol", "Plasma Repeater", "Plasma Rifle", "Rocket Launcher", "Shotgun", "Sniper Rifle", "Spartan Laser", "Spike Rifle", "Target Locator"],
 				"grenades": ["Frag Grenade", "Plasma Grenade"],
 				"equipment": ["Armor Lock", "Drop Shield", "Jet Pack"],
@@ -420,7 +420,7 @@
 			"m30_cryptum": {
 				"name": "Forerunner",
 				"humans": false,
-				"enemies": ["Crawler", "Elite", "Grunt", "Hunter", "Jackal", "Knight", "Watcher"],
+				"enemies": ["Crawler", "Elite", "Grunt", "Jackal", "Knight", "Watcher"],
 				"weapons": ["Assault Rifle", "Boltshot", "Covenant Carbine", "Flak Cannon", "Incineration Cannon", "LightRifle", "Magnum", "Needler", "Plasma Pistol", "Storm Rifle", "Suppressor"],
 				"grenades": ["Frag Grenade", "Plasma Grenade", "Pulse Grenade"],
 				"equipment": ["Auto Turret", "Hardlight Shield"]

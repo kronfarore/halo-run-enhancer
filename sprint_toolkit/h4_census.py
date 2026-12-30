@@ -303,7 +303,12 @@ def collect(name):
                 if 0 <= i < len(pal[key]) and pal[key][i]}
 
     # A character counts as present when a squad fields it OR its biped is placed
-    # directly -- the Didact on Midnight is only ever the latter.
+    # directly -- the Didact on Midnight is only ever the latter. That is the set the
+    # character KIT is read from (grenades). The `enemies` list does NOT go by it: it is
+    # judged by squads alone (mission_lists; review N8, 2026-12-30). Forerunner places a
+    # Hunter BIPED and no squad of it names a Hunter character, so the biped channel put
+    # 'Hunter' on a level that never fields one and its cards were dealt there for nobody
+    # (the user, 2026-12-29: "Take the names off the halo.json list for vanilla maps.").
     placed_bipeds = {_basename(t) for t in placed.get('biped', ())}
     characters = by_index('character') | {t for t in pal['character']
                                           if t and _basename(t) in placed_bipeds}
@@ -490,7 +495,7 @@ def mission_lists(rec):
     unmapped = []
 
     enemies = set()
-    for t in rec['character']['used']:
+    for t in rec['character']['squad']:     # named by a squad: not a placed biped alone
         n = _norm(t)
         if any(p in n for p in NOT_ENEMIES):
             continue

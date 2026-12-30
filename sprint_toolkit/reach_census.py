@@ -22,6 +22,16 @@ For AI species the Character Palette is used rather than the Biped Palette: `cha
 tags name the actual species-and-rank set (elite_ultra, grunt_specops, skirmisher),
 while the biped palette holds only the handful of bipeds placed directly.
 
+ENEMIES ARE JUDGED BY SQUADS (review N8, 2026-12-30). The palette is the right level for
+weapons, not for the `enemies` list: an entry there outlives the squads it was added for.
+Nightfall and Exodus carry an Engineer in the Character Palette and Lone Wolf a Bugger,
+an Engineer and four Skirmishers, and not one squad of those levels names any of them --
+the level never places them, and every card dealt for them there changed nobody. The
+user, 2026-12-29: "Take the names off the halo.json list for vanilla maps." So a species
+goes on a level's `enemies` only when a squad names one of its characters (the Spawn
+Count cards' reader, enemy_count.squads, the same the validator's rule 23 asks); the
+boss and the grenade channels still go by the palette.
+
 Grenades come from the characters, not the equipment palette. That palette holds only
 placed pickups, and Winter Contingency places frags but no plasmas -- yet five of its
 characters carry Covenant Plasma. Reading it from the palette alone would have listed
@@ -44,6 +54,7 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import assembly_plugins
+import enemy_count                                   # noqa: E402
 import halo_patch                                    # noqa: E402
 
 ROOT = os.environ.get(
@@ -183,6 +194,12 @@ def collect(name):
                               if 0 <= i < len(pal) and pal[i]}),
         }
     rec['ai_grenades'] = sorted(c.ai_grenade_types())
+    # the characters a SQUAD of this level names, of those in the palette (see the module
+    # docstring: the `enemies` list goes by these)
+    fielded = {str(ch).lower() for sq in (enemy_count.squads(c.map, GAME) or ())
+               for ch in sq.get('chars') or ()}
+    rec['character']['squad'] = [t for t in rec['character']['palette']
+                                 if t.lower() in fielded]
     return rec
 
 
@@ -361,6 +378,7 @@ def mission_lists(rec):
     """halo.json mission fields for one map's census, plus what did not map."""
     unmapped = []
     enemies, bosses = set(), set()
+    squad = set(rec['character'].get('squad', rec['character']['palette']))
     for t in rec['character']['palette']:
         n = _norm(t)
         if any(p in n for p in NOT_ENEMIES):
@@ -372,7 +390,7 @@ def mission_lists(rec):
         m = _match(t, ENEMIES)
         if m is None:
             unmapped.append(('character', t))
-        elif m[1]:
+        elif m[1] and t in squad:           # in the palette AND named by a squad
             enemies.add(m[1])
 
     weapons, turrets = set(), set()
