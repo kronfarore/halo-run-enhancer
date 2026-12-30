@@ -19461,8 +19461,8 @@
 				"Target Tracking": {
 					"color": "aggressive",
 					"desc": "Target Tracking",
-					"debug_desc": "\n\nNot offered in Halo 4 (2026-09-17): the regular storm_elite variants define no Firing Pattern Properties of their own and inherit ai\\generic; only the one-mission taxi_driver and wraith_m70 variants carry the block, so the card reached almost nobody. The general **AI Base Target Tracking** card reaches them there.",
-					"game": ["Halo 1", "Halo Reach"],
+					"debug_desc": "\n\nNot offered in Halo 4 (2026-09-17): the regular storm_elite variants define no Firing Pattern Properties of their own and inherit ai\\generic; only the one-mission taxi_driver and wraith_m70 variants carry the block, so the card reached almost nobody. The general **AI Base Target Tracking** card reaches them there.\n\nNot offered in Halo Reach either (2026-12-30, review HJ5): the Elite's own Firing Pattern rows there are all for HUMAN weapons (Assault Rifle, DMR, Grenade Launcher, Magnum, Rocket Launcher, Sniper Rifle, Spartan Laser), which only an Elite handed one by an Armed card reads, and this card's one row wrote a single number of the 28 on them. The patterns of the Covenant weapons are on the shared `ai\\generic`, which the **General Tracking & Leading** card steps there.",
+					"game": ["Halo 1"],
 					"tag": {"Halo 1": "actv characters\\elite\\*", "Halo 2": "char objects\\characters\\elite\\ai\\elite* & objects\\characters\\heretic\\ai\\heretic & objects\\characters\\heretic\\ai\\heretic_leader & objects\\characters\\heretic\\ai\\heretic_major", "Halo 4": "char objects\\characters\\storm_elite\\ai\\storm_elite*"},
 					"split_from": "Target Tracking & Leading",
 					"targets": [
@@ -19472,8 +19472,8 @@
 				"Target Leading": {
 					"color": "aggressive",
 					"desc": "Target Leading",
-					"debug_desc": "\n\nNot offered in Halo 4 (2026-09-17): the regular storm_elite variants define no Firing Pattern Properties of their own and inherit ai\\generic; only the one-mission taxi_driver and wraith_m70 variants carry the block, so the card reached almost nobody. The general **AI Base Target Tracking** card reaches them there.",
-					"game": ["Halo 1", "Halo Reach"],
+					"debug_desc": "\n\nNot offered in Halo 4 (2026-09-17): the regular storm_elite variants define no Firing Pattern Properties of their own and inherit ai\\generic; only the one-mission taxi_driver and wraith_m70 variants carry the block, so the card reached almost nobody. The general **AI Base Target Tracking** card reaches them there.\n\nNot offered in Halo Reach either (2026-12-30, review HJ5): the Elite's own Firing Pattern rows there are all for HUMAN weapons (Assault Rifle, DMR, Grenade Launcher, Magnum, Rocket Launcher, Sniper Rifle, Spartan Laser), which only an Elite handed one by an Armed card reads, and this card's one row wrote a single number of the 28 on them. The patterns of the Covenant weapons are on the shared `ai\\generic`, which the **General Tracking & Leading** card steps there.",
+					"game": ["Halo 1"],
 					"tag": {"Halo 1": "actv characters\\elite\\*", "Halo 2": "char objects\\characters\\elite\\ai\\elite* & objects\\characters\\heretic\\ai\\heretic & objects\\characters\\heretic\\ai\\heretic_leader & objects\\characters\\heretic\\ai\\heretic_major", "Halo 4": "char objects\\characters\\storm_elite\\ai\\storm_elite*"},
 					"split_from": "Target Tracking & Leading",
 					"targets": [
