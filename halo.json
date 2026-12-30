@@ -23352,7 +23352,7 @@
 					"tag": "char objects\\characters\\flood*\\ai\\flood_pureform*",
 					"split_from": "Body Recharge",
 					"targets": [
-						{ "step": "*1.2", "field": "Body Recharge Fraction", "block": "Vitality Properties", "index": "all", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Body Recharge Fraction", "block": "Vitality Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
 					]
 				},
 				"Body Recharge Delay": {
