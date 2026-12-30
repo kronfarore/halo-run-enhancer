@@ -22,17 +22,28 @@ exit /b 1
 :deploy
 python "%~dp0fx_visual_test.py" build "%GAME%"
 if errorlevel 1 goto failed
-if not exist "%DIR%\%LVL%.map.pre_fxscale" copy /y "%DIR%\%LVL%.map" "%DIR%\%LVL%.map.pre_fxscale" >nul
-copy /y "%DIR%\%LVL%_fxscale_test.map" "%DIR%\%LVL%.map" >nul
+if exist "%DIR%\%LVL%.map.pre_fxscale" goto saved
+copy /y "%DIR%\%LVL%.map" "%DIR%\%LVL%.map.pre_fxscale" >nul || goto nosave
+:saved
+copy /y "%DIR%\%LVL%_fxscale_test.map" "%DIR%\%LVL%.map" >nul || goto locked
 echo Test map deployed (%GAME% %LVL%). Live map saved as %LVL%.map.pre_fxscale
 exit /b 0
 
 :restore
 if not exist "%DIR%\%LVL%.map.pre_fxscale" goto nothing
-copy /y "%DIR%\%LVL%.map.pre_fxscale" "%DIR%\%LVL%.map" >nul
+copy /y "%DIR%\%LVL%.map.pre_fxscale" "%DIR%\%LVL%.map" >nul || goto locked
 del "%DIR%\%LVL%.map.pre_fxscale"
 echo Live %LVL% restored.
 exit /b 0
+
+:locked
+echo The map is in use (a level is open in MCC): leave the level, then run this again. Nothing was deleted.
+exit /b 1
+
+:nosave
+if exist "%DIR%\%LVL%.map.pre_fxscale" del "%DIR%\%LVL%.map.pre_fxscale"
+echo The live map could not be saved. Nothing was changed.
+exit /b 1
 
 :nothing
 echo No test deployed for %LVL%.

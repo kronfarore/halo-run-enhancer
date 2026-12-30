@@ -73,7 +73,10 @@ if not exist "%ST%\%MODE%\%REL%" (
 )
 if not exist "%ST%\live_before\%REL%" (
     for %%D in ("%ST%\live_before\%REL%") do if not exist "%%~dpD" mkdir "%%~dpD"
-    copy /y "%LIVE%" "%ST%\live_before\%REL%" >nul && echo   %REL%: live map saved to live_before
+    rem a failed save stops here: the live map is not overwritten, and no incomplete saved copy is left
+    rem behind (the next run would take it for the saved map)
+    copy /y "%LIVE%" "%ST%\live_before\%REL%" >nul || (set /a FAILED+=1 & (if exist "%ST%\live_before\%REL%" del "%ST%\live_before\%REL%") & echo   FAILED %REL% - the live map could not be saved, nothing was changed & exit /b 0)
+    echo   %REL%: live map saved to live_before
 )
 copy /y "%ST%\%MODE%\%REL%" "%LIVE%" >nul || (set /a FAILED+=1 & echo   FAILED %REL% & exit /b 0)
 echo   %REL%: %MODE% copy installed

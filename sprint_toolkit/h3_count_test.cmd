@@ -15,17 +15,28 @@ exit /b 1
 
 :deploy
 if not exist "%MAPS%\%LVL%_count_test.map" goto notest
-if not exist "%MAPS%\%LVL%.map.pre_count" copy /y "%MAPS%\%LVL%.map" "%MAPS%\%LVL%.map.pre_count" >nul
-copy /y "%MAPS%\%LVL%_count_test.map" "%MAPS%\%LVL%.map" >nul
+if exist "%MAPS%\%LVL%.map.pre_count" goto saved
+copy /y "%MAPS%\%LVL%.map" "%MAPS%\%LVL%.map.pre_count" >nul || goto nosave
+:saved
+copy /y "%MAPS%\%LVL%_count_test.map" "%MAPS%\%LVL%.map" >nul || goto locked
 echo Test map deployed. Live %LVL% saved as %LVL%.map.pre_count
 exit /b 0
 
 :restore
 if not exist "%MAPS%\%LVL%.map.pre_count" goto norestore
-copy /y "%MAPS%\%LVL%.map.pre_count" "%MAPS%\%LVL%.map" >nul
+copy /y "%MAPS%\%LVL%.map.pre_count" "%MAPS%\%LVL%.map" >nul || goto locked
 del "%MAPS%\%LVL%.map.pre_count"
 echo Live %LVL% restored.
 exit /b 0
+
+:locked
+echo The map is in use (a level is open in MCC): leave the level, then run this again. Nothing was deleted.
+exit /b 1
+
+:nosave
+if exist "%MAPS%\%LVL%.map.pre_count" del "%MAPS%\%LVL%.map.pre_count"
+echo The live map could not be saved. Nothing was changed.
+exit /b 1
 
 :notest
 echo Test map missing: %LVL%_count_test.map
