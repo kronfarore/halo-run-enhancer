@@ -378,7 +378,15 @@ class Graphs:
         return False
 
     def allows(self, enemy, wclass, wname):
-        """Every graph of the enemy type's folders holds the weapon (no graph = refuse)."""
+        """Every graph of the enemy type's folders holds the weapon (no graph = refuse).
+
+        `denied` -- {(enemy, weapon name id)}, set by arm() once teaching is over -- are the
+        pairs the pass did NOT hand out although the tables may hold the class: a weapon whose
+        GRIP MARKER the map had no room for is in the graph's bytes all the same. Without this
+        such a weapon still reached the species through a mixed fire-team or cell, held
+        without its grip (review R4a FA11, the third case)."""
+        if (enemy, wname) in getattr(self, 'denied', ()):
+            return False
         found = False
         for folder in graph_folders(enemy):
             for _p, g in self.by_folder.get(folder, ()):
@@ -1133,12 +1141,37 @@ def teach(m, hp, graphs, wanted, lost=None):
     was refused is taken out of `taught` again -- its "taught" row becomes a failed row naming
     species and weapon, and `lost` (a dict, if given) gets {(enemy, weapon): what was refused} so
     the caller can say why it is not handed out. It used to stay taught and was handed to units
-    whose graph lacks the class: they spawn unarmed."""
+    whose graph lacks the class: they spawn unarmed. The tables in `graphs` are put back as
+    well, per refused block write (the comment at the undo below; review R4a FA11)."""
     adds, taught, rows, types, grips = {}, {}, [], {}, []
     needs, said_rows = {}, {}            # (enemy, weapon) -> the block writes it rests on / its row
+    # What the PLANNING put into the graphs' tables in memory, per block write, with the value
+    # each entry had before: a refused write is undone from here (below), so that
+    # Graphs.allows answers for the patched bytes everywhere (review R4a FA11).
+    was_wl, was_type = {}, {}            # id(g) -> {name: old class or _GONE}; cls_el -> [(dict, name, old)]
+    _GONE = object()
 
     def need(enemy, w, key):
         needs.setdefault((enemy, w), set()).add(key)
+
+    def put_wl(enemy, w, g, name, cl):
+        """A Weapon List row of graph `g`: weapon name -> class, in the table and in the plan."""
+        was_wl.setdefault(id(g), {}).setdefault(name, g['wl'].get(name, _GONE))
+        g['wl'][name] = cl
+        adds.setdefault(id(g), (g, {}))[1][name] = cl
+        need(enemy, w, ('wl', id(g)))
+
+    def put_type(enemy, w, g, mo, cl, name, src):
+        """An animation type for the weapon under (mode, class) of graph `g`, copied from the
+        type element at `src`: in the table and in the plan."""
+        el = bytearray(m.data[src:src + JM_TYPE_ES])
+        struct.pack_into('<I', el, 0, name)
+        cls_el = g['where'][(mo, cl)]
+        types.setdefault(cls_el, {})[name] = bytes(el)
+        need(enemy, w, ('type', cls_el))
+        table = g['modes'][mo][cl]
+        was_type.setdefault(cls_el, []).append((table, name, table.get(name, _GONE)))
+        table[name] = set(table[m.u32(src)])
 
     def said(enemy, w, row):
         said_rows[(enemy, w)] = row
@@ -1167,9 +1200,7 @@ def teach(m, hp, graphs, wanted, lost=None):
             named = None if base in REPOSE.get(enemy, ()) else _named_type_class(graphs, gs, info)
             if named:
                 for g, cl in named:
-                    g['wl'][info['name']] = cl
-                    adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
-                    need(enemy, w, ('wl', id(g)))
+                    put_wl(enemy, w, g, info['name'], cl)
                 if all(graphs.holds(g, info['class'], info['name']) for g, _c in named):
                     taught.setdefault(enemy, set()).add(w)
                     said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
@@ -1186,15 +1217,9 @@ def teach(m, hp, graphs, wanted, lost=None):
                 dname, plan = pose
                 for g, cl, copies in plan:
                     if cl != info['class']:
-                        g['wl'][info['name']] = cl
-                        adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
-                        need(enemy, w, ('wl', id(g)))
+                        put_wl(enemy, w, g, info['name'], cl)
                     for mo, src in copies:
-                        el = bytearray(m.data[src:src + JM_TYPE_ES])
-                        struct.pack_into('<I', el, 0, info['name'])
-                        types.setdefault(g['where'][(mo, cl)], {})[info['name']] = bytes(el)
-                        need(enemy, w, ('type', g['where'][(mo, cl)]))
-                        g['modes'][mo][cl][info['name']] = set(g['modes'][mo][cl][m.u32(src)])
+                        put_type(enemy, w, g, mo, cl, info['name'], src)
                 if all(graphs.holds(g, info['class'], info['name']) for g, _c, _x in plan):
                     taught.setdefault(enemy, set()).add(w)
                     said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
@@ -1224,9 +1249,7 @@ def teach(m, hp, graphs, wanted, lost=None):
                     plan.append((g, cl))
                 else:
                     for g, cl in plan:
-                        g['wl'][info['name']] = cl
-                        adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
-                        need(enemy, w, ('wl', id(g)))
+                        put_wl(enemy, w, g, info['name'], cl)
                     taught.setdefault(enemy, set()).add(w)
                     said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
                                  'new': 'held as the %s (%d graphs)' % (d, len(gs))})
@@ -1264,15 +1287,9 @@ def teach(m, hp, graphs, wanted, lost=None):
             dname, plan = pose
             for g, cl, copies in plan:
                 if cl != info['class']:
-                    g['wl'][info['name']] = cl
-                    adds.setdefault(id(g), (g, {}))[1][info['name']] = cl
-                    need(enemy, w, ('wl', id(g)))
+                    put_wl(enemy, w, g, info['name'], cl)
                 for mo, src in copies:
-                    el = bytearray(m.data[src:src + JM_TYPE_ES])
-                    struct.pack_into('<I', el, 0, info['name'])
-                    types.setdefault(g['where'][(mo, cl)], {})[info['name']] = bytes(el)
-                    need(enemy, w, ('type', g['where'][(mo, cl)]))
-                    g['modes'][mo][cl][info['name']] = set(g['modes'][mo][cl][m.u32(src)])
+                    put_type(enemy, w, g, mo, cl, info['name'], src)
             if all(graphs.holds(g, info['class'], info['name']) for g, _c, _x in plan):
                 taught.setdefault(enemy, set()).add(w)
                 said(enemy, w, {'tag': 'jmad ' + enemy, 'field': 'taught: ' + base, 'ok': True,
@@ -1311,6 +1328,28 @@ def teach(m, hp, graphs, wanted, lost=None):
         m.data[dst:dst + len(data)] = data
         struct.pack_into('<i', m.data, blk, len(allrows))
         struct.pack_into('<I', m.data, blk + 4, m.off2data(dst))
+    # THE TABLES GO BACK WHERE A WRITE WAS REFUSED, per refused key (review R4a FA11). The two
+    # block writes are whole or not at all per KEY, not per pair: a graph's new Weapon List is
+    # written in one piece from everything adds[id(g)] holds, a class element's new types in
+    # one piece from types[cls_el]. So for a refused key every entry the planning put in for
+    # it goes back to what it was, and the tables equal the patched bytes whatever species
+    # share the graph. They used to keep the entries, and the two places that judge the
+    # members of a MIXED group (the fire-teams' locations, the cells) asked those tables: a
+    # weapon the level does not let a species hold reached it there, and it spawned unarmed.
+    for kind, key in refused:
+        if kind == 'wl':
+            g = adds[key][0]
+            for name, old in was_wl.get(key, {}).items():
+                if old is _GONE:
+                    g['wl'].pop(name, None)
+                else:
+                    g['wl'][name] = old
+        else:
+            for table, name, old in reversed(was_type.get(key, ())):
+                if old is _GONE:
+                    table.pop(name, None)
+                else:
+                    table[name] = old
     # the refusals, carried back to the pairs that rest on them (the docstring)
     for pair, keys in needs.items():
         hit = keys & refused
@@ -1407,6 +1446,14 @@ def arm(m, hp, cards, salt=None):
             del refused[enemy]
         if enemy in usable and not usable[enemy]:
             del usable[enemy]
+    # What stayed refused is not held by that species in a MIXED fire-team or cell either
+    # (Graphs.allows, `denied`): teach() has put the tables back for a refused Weapon List row
+    # or animation type, but a pair that lost only its grip marker is in the tables rightly --
+    # the bytes hold its class -- and this list is the one thing that knows it. Only the
+    # species the weapon was carded for are known here; a pair the species holds natively
+    # (REPOSE) is not on it: its failed re-pose leaves it as the level ships it.
+    graphs.denied = {(enemy, info[w.lower()]['name']) for enemy, ws in refused.items()
+                     for w in ws if info.get(w.lower())}
     handed = sorted(set(wnames[widx[w]] for ok in usable.values() for w in ok))
     rows += borrow_firing(m, hp, handed)
     rows += species_firing(m, hp, [(e, wnames[widx[w]]) for e, ws in usable.items() for w in ws])
