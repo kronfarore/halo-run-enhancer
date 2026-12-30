@@ -5961,10 +5961,36 @@ class ModifierDatabase:
         used = int((offered or {}).get('%s||%s' % (enemy, weapon)) or 0)
         return max(self.ARMED_HELD_FLOOR, base - used)
 
+    @staticmethod
+    def armed_single(weapon_name):
+        """The ONE weapon a held name stands for in the Armed cards: a 'Dual X' is two of
+        X (weap_tag_for hands both names one tag), so it brings X's card and none of its
+        own -- armed_cards."""
+        w = str(weapon_name or '')
+        return w[5:] if w.startswith('Dual ') else weapon_name
+
     def armed_cards(self, mission_id, weapons, game, ally=False, vanished=(), added=(),
                     offered=None):
         """The Armed cards this level can offer for the players' `weapons` -- none for
-        an enemy type a Thunderstorm / Downpour took out of the run."""
+        an enemy type a Thunderstorm / Downpour took out of the run.
+
+        ONE CARD A WEAPON (the user, 2026-12-29, on review FB1: "One per unique weapon.
+        No second card for a dual weapon."). A held 'Dual X' is turned into X BEFORE any
+        test, for enemies and allies alike, so:
+          * X and 'Dual X' held together deal one card an enemy type, 'Armed: X'. They
+            used to deal two, and the two shares then met on one tag path in the patch
+            (_h1/_h2/_h3_enemy_weapons_spec), where the later one replaced the earlier
+            instead of adding to it -- which of the two survived went by the row order;
+          * every test asks about the weapon itself. 'Dual Mauler' is no entry of the
+            port catalog, so the ports test below was skipped for a held Dual port and
+            its Armed card was dealt with ports out of the picks, or on a level without
+            the port (review FB6).
+        A name whose weapon TAG is already taken is dropped as well (the review's
+        re-check, not the user's word; it follows from "one per unique weapon"): ODST
+        with "variants as base" on files 'SMG' and 'Silenced SMG' -- 'Pistol' and 'Auto
+        Magnum' -- under one tag, and two cards for one tag overwrite each other in the
+        patch the same way. Holding both names there takes a change of that option in
+        the middle of a run."""
         if game not in self.ARMED_ENEMIES:
             return []
         cards_key, all_key = self.ARMED_OPTIONS[game]
@@ -6004,7 +6030,7 @@ class ModifierDatabase:
                 return path.lower() in _ew2.NOT_HELD.get(e, ())
             # (Halo 4: the 'storm_' prefix dropped -- h3_enemy_weapons._leaf)
             return leaf(path) in melee and e not in ('Elite', 'Brute')
-        names = []
+        names, taken = [], set()
         fielded = self._fielded_weapons(game) if used is None else None
 
         def ok(w):
@@ -6021,16 +6047,25 @@ class ModifierDatabase:
                         # Halo 1: only weapons some character in the game really spawns
                         # with; Halo 2: weapons ai\generic has firing data for
                         and (used is None or (path.lower() if game == 'Halo 2' else path) in used))
+
+        def take(w):
+            # one card a weapon: the single weapon of a Dual, and one name a weapon tag
+            w = self.armed_single(w)
+            if not ok(w):
+                return
+            key = (self.armed_weapon_path(w, game) or '').lower()
+            if key in taken:
+                return
+            taken.add(key)
+            names.append(w)
         for w in weapons or []:
-            if ok(w):
-                names.append(w)
+            take(w)
         held = list(names)
         if CONFIG.get(all_key):
             # Options -> 'every weapon': the rest of the game's weapons join the draw as
             # ordinary cards (user, 2026-10-16)
             for w in self.get_game_weapons(game):
-                if ok(w):
-                    names.append(w)
+                take(w)
         # WEIGHTS (armed_weight): a held weapon's card is listed that many times -- the
         # SAME card object, so it is one card drawn more often; every draw picks from a
         # plain list, the one draw without replacement uses sample_distinct.
@@ -23079,7 +23114,8 @@ class RunEnhancer:
             return
         t = (card.get('targets') or [{}])[0]
         w, e = t.get('enemy_weapon'), t.get('enemy_type')
-        if w and e and w in (self._run_weapons() or []):
+        # a held 'Dual X' holds X: its Armed card is X's (armed_cards, one card a weapon)
+        if w and e and w in {self.db.armed_single(x) for x in (self._run_weapons() or [])}:
             d = self._armed_offered()
             k = '%s||%s' % (e, w)
             d[k] = int(d.get(k) or 0) + 1
