@@ -3541,6 +3541,10 @@ def _apply_schism(m, game, registry):
 # fire-rate rows for the lower species, applied by the normal ops). Every squad entry
 # moves to the nearest tier in that direction that this map's character palette holds;
 # a tier with nothing in the palette is skipped.
+# Halo 1 asks more of a tier: one of its variants must SPAWN on the level (the rebuilt
+# maps carry every variant of the game in every palette). Where the spawning kinds hold no
+# tier at all in the direction, an enemy the palette holds without spawning it is taken
+# instead (review N11) -- never one of the 20 empty Armed slots.
 #   Covenant  Grunt -> Jackal / Skirmisher / Drone -> Elite / Brute -> Hunter
 #   Flood     Infection -> Carrier -> Combat -> Pure (Halo 3's pure forms)
 # Drones are never moved (a flying swarm replaced by walkers breaks the encounters built
@@ -3590,7 +3594,8 @@ _TS_OUTSIDE = ('sentinel', 'engineer', 'knight', 'pawn', 'bishop', 'juggernaut',
 # The enhancer keeps ladder_view's answer on DISK per map (ModifierDatabase.
 # ladder_can_move): bump this whenever the answer can change for an unchanged map -- a row
 # or word of _TS_FAMILIES, _TS_NEVER_MOVED, _TS_PREFER, the seat rules, a gate.
-LADDER_VIEW_VERSION = 1
+# 2: Halo 1's second-choice targets (review N11).
+LADDER_VIEW_VERSION = 2
 _TS_PREFER = {'Halo 3': 'Brute', 'Halo 3: ODST': 'Brute'}
 _TS_RANKS = ('minor', 'major', 'ultra', 'captain', 'general', 'zealot', 'ranger', 'spec_ops',
              'stealth', 'commander', 'chieftain', 'heavy', 'sniper', 'officer')
@@ -3642,15 +3647,28 @@ def _ts_rank(name):
     return next((r for r in _TS_RANKS if r in leaf), None)
 
 
-def _ts_moves(game, entries, up, down, allowed=None, pools=None):
+def _ts_moves(game, entries, up, down, allowed=None, pools=None, spare=None):
     """{palette index: palette index} from [(name, species, eligible)] -- `up` / `down`
     are the family names whose Thunderstorm / Downpour is active. `allowed(src, dst)`
-    may veto a target (residency); the next tier in that direction is tried then."""
+    may veto a target (residency); the next tier in that direction is tried then.
+
+    `spare` ([bool] per entry, Halo 1): entries that may be moved INTO only as a second
+    choice -- where the eligible ones hold NO tier at all in the source's direction
+    (review N11). Halo 1's eligible entries are the variants that spawn on the level; its
+    spare ones the real enemies the palette holds without spawning them. So a tier that
+    spawns always wins, however far, and only a source with nowhere to go among the
+    spawning kinds reaches for a kind the level never fields: 'Thunderstorm: Elite' on
+    The Pillar of Autumn, whose palette holds a Hunter no squad spawns, moved nobody.
+    Simply counting the spare entries as eligible would have changed skulls that work:
+    the same level's Grunts would be promoted to its unspawned Jackal instead of its
+    Elites."""
     fam_of = [_ts_family(sp, _n, game) for _n, sp, _ok in entries]
-    targets = {}
+    targets, second = {}, {}
     for i, ((name, sp, ok), (fam, fac, tier)) in enumerate(zip(entries, fam_of)):
         if fam and ok:
             targets.setdefault((fac, tier), []).append(i)
+        elif fam and spare and spare[i]:
+            second.setdefault((fac, tier), []).append(i)
     order = [f for f, *_ in _TS_FAMILIES]
     prefer = _TS_PREFER.get(game)
     out = {}
@@ -3660,33 +3678,38 @@ def _ts_moves(game, entries, up, down, allowed=None, pools=None):
         step = 1 if fam in up else -1 if fam in down else 0
         if not step:
             continue
-        tiers = sorted((t for f, t in targets if f == fac and (t - tier) * step > 0),
-                       key=lambda t: abs(t - tier))
-        # the NEAREST tier the palette holds, or nothing: a residency veto never sends a
-        # Grunt past the Jackals to the Elites (user, Halo 4 test 2026-10-05)
-        for t in tiers[:1]:
-            cands = [j for j in targets[(fac, t)] if allowed is None or allowed(i, j)]
-            if not cands:
-                continue
-            fams = sorted({fam_of[j][0] for j in cands},
-                          key=lambda f: (f != prefer, order.index(f)))
-            pool = [j for j in cands if fam_of[j][0] == fams[0]]
-            rank = _ts_rank(name)
-            same = [j for j in pool if _ts_rank(entries[j][0]) == rank]
-            plain = [j for j in pool if _ts_rank(entries[j][0]) is None]
-            out[i] = min(same or plain or pool, key=lambda j: len(entries[j][0]))
-            if pools is not None:
-                pools[i] = pool
-            break
+        for choice in (targets, second):
+            tiers = sorted((t for f, t in choice if f == fac and (t - tier) * step > 0),
+                           key=lambda t: abs(t - tier))
+            # the NEAREST tier the palette holds, or nothing: a residency veto never sends
+            # a Grunt past the Jackals to the Elites (user, Halo 4 test 2026-10-05)
+            for t in tiers[:1]:
+                cands = [j for j in choice[(fac, t)] if allowed is None or allowed(i, j)]
+                if not cands:
+                    continue
+                fams = sorted({fam_of[j][0] for j in cands},
+                              key=lambda f: (f != prefer, order.index(f)))
+                pool = [j for j in cands if fam_of[j][0] == fams[0]]
+                rank = _ts_rank(name)
+                same = [j for j in pool if _ts_rank(entries[j][0]) == rank]
+                plain = [j for j in pool if _ts_rank(entries[j][0]) is None]
+                out[i] = min(same or plain or pool, key=lambda j: len(entries[j][0]))
+                if pools is not None:
+                    pools[i] = pool
+                break
+            if tiers:
+                break               # the second choice only where the first holds no tier
     return out
 
 
 def _ts_h1_palette(m, scnr_base):
-    """Halo 1, what the ladder reads before any write: (names, units, used, ok, seated) --
-    per palette entry its actor variant, the biped that variant wears and whether it may
-    move; `used` {palette index: squads / locations that spawn it}; `seated` the squads
-    the scripts seat. ONE reader for the patch (_apply_ladder) and for the question "can
-    a skull move anyone here" (ladder_view), so the two cannot drift apart."""
+    """Halo 1, what the ladder reads before any write: (names, units, used, ok, seated,
+    spare) -- per palette entry its actor variant, the biped that variant wears and
+    whether it may move; `used` {palette index: squads / locations that spawn it};
+    `seated` the squads the scripts seat; `spare` the entries that are a target only as
+    a second choice (_ts_moves): a real enemy of the map that no squad spawns. ONE
+    reader for the patch (_apply_ladder) and for the question "can a skull move anyone
+    here" (ladder_view), so the two cannot drift apart."""
     import enemy_count as ec
 
     def i16(o):
@@ -3724,9 +3747,17 @@ def _ts_h1_palette(m, scnr_base):
                 o = i16(loc + ec.H1_LOC_ACTOR) if loc is not None else -1
                 c = o if o >= 0 else a
                 used[c] = used.get(c, 0) + 1
-    ok = [bool(n) and not ec._is_human(u) and not ec._is_boss(n) and not ec._is_boss(u)
-          and bool(used.get(k)) for k, (n, u) in enumerate(zip(names, units))]
-    return names, units, used, ok, seated
+    enemy = [bool(n) and not ec._is_human(u) and not ec._is_boss(n) and not ec._is_boss(u)
+             for n, u in zip(names, units)]
+    ok = [e and bool(used.get(k)) for k, e in enumerate(enemy)]
+    # The second choice (review N11): an enemy the level holds and never spawns -- every
+    # rebuilt Halo 1 map carries all the game's variants. Never one of the 20 empty Armed
+    # slots (characters\enhancer\slot NN): they wear a Grunt's biped until the Armed
+    # pass, which runs after the skulls, fills them.
+    slot = 'characters' + chr(92) + 'enhancer' + chr(92)
+    spare = [e and not used.get(k) and not str(names[k]).lower().startswith(slot)
+             for k, e in enumerate(enemy)]
+    return names, units, used, ok, seated, spare
 
 
 def _ts_palette(m, game, scnr_base, lay):
@@ -3758,8 +3789,9 @@ def ladder_view(m, game, moves=True):
       present   families with a palette entry the ladder may move: an enemy on this map,
                 no human, boss, story character or ally (Halo 1: a variant that spawns)
       up, down  families whose Thunderstorm / Downpour moves at least one squad entry
-                HERE: a tier to go to in this palette (Halo 1: one that spawns; Reach:
-                past the residency gate) and an entry that is not held in its seat
+                HERE: a tier to go to in this palette (Halo 1: one that spawns, else an
+                enemy the map holds without spawning it; Reach: past the residency gate)
+                and an entry that is not held in its seat
     A skull that names a family outside `up` / `down` writes nothing on this level (the
     patch then logs the skip row). The offer rules ask this, so that such a skull is
     neither dealt here nor counted as having taken the enemy out of the level (review U5
@@ -3778,7 +3810,7 @@ def ladder_view(m, game, moves=True):
         return {k: (sorted(v) if moves or k not in ('up', 'down') else None)
                 for k, v in out.items()}
     if game == 'Halo 1':
-        names, units, used, ok, _seated = _ts_h1_palette(m, scnr_base)
+        names, units, used, ok, _seated, spare = _ts_h1_palette(m, scnr_base)
         entries = [(n, ec.species(u), o) for n, u, o in zip(names, units, ok)]
         fam_of = [_ts_family(sp, n, game)[0] for n, sp, _o in entries]
         out['filed'] = {f for f in fam_of if f}
@@ -3787,7 +3819,8 @@ def ladder_view(m, game, moves=True):
         for key, up, down in (('up', every, ()), ('down', (), every)) if moves else ():
             # an entry that may move spawns in a squad the scripts do not seat (`ok`
             # asks `used`), so every move of the table is written at least once
-            out[key] = {fam_of[a] for a in _ts_moves(game, entries, set(up), set(down))}
+            out[key] = {fam_of[a] for a in _ts_moves(game, entries, set(up), set(down),
+                                                     spare=spare)}
     else:
         lay, ts = _BETRAYAL.get(game), _TS_LAYOUT.get(game)
         if not lay or not ts:
@@ -3851,13 +3884,16 @@ def _apply_ladder(m, game, registry, up, down):
         moved[k] = moved.get(k, 0) + 1
 
     if game == 'Halo 1':
-        names, units, used, ok, seated = _ts_h1_palette(m, scnr_base)
+        names, units, used, ok, seated, spare = _ts_h1_palette(m, scnr_base)
         pools = {}
         moves = _ts_moves(game, [(n, ec.species(u), o) for n, u, o in zip(names, units, ok)],
-                          up, down, pools=pools)
+                          up, down, pools=pools, spare=spare)
         salt = level_salt(m)
 
         def target(a, addr):
+            # by the spawn weights of the target species. A second-choice target spawns
+            # nowhere (review N11) and has no mix to draw from: every such unit takes the
+            # one variant the table names -- the source's rank where the species has it
             pool = [j for j in pools.get(a, ()) if used.get(j)]
             if len(pool) < 2:
                 return moves[a]

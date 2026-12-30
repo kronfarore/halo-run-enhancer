@@ -6355,7 +6355,10 @@ class ModifierDatabase:
         THIS level (ladder_can_move; review U5 part 3, SK4). "The level lists the enemy"
         did not ask whether there is a tier to move it to: 'Thunderstorm: Elite' was
         dealt on The Pillar of Autumn, where no Hunter spawns -- the patch logged a skip
-        row, the skull's points were paid and every Elite card left the pool. Where the
+        row, the skull's points were paid and every Elite card left the pool. (That pair
+        moves since review N11: the ladder takes the Hunter the level holds without
+        spawning it. Halo 2's Sacred Icon, whose listed Elites are all allies, is such
+        a level today.) Where the
         level's map has not been read the lists decide, as before; the skull may still
         be in force on the next level, where the same question is asked again."""
         active = set(active_names or ())
@@ -6435,10 +6438,11 @@ class ModifierDatabase:
 
         The patcher's own answer, read from the level's patch baseline (halo_patch.
         ladder_view: the palette, team, spawn, seat and residency gates _apply_ladder
-        uses). Neither the skulls' names nor the Missions lists can give it: The Pillar
-        of Autumn lists Elites and its palette holds a Hunter that never spawns, so
-        'Thunderstorm: Elite' moves nobody there, and the all-enemies baselines hold
-        species no list names (review U5 part 3, SK4).
+        uses). Neither the skulls' names nor the Missions lists can give it: 343 Guilty
+        Spark lists Jackals and no Elite, yet 'Thunderstorm: Jackal' moves them there,
+        into an Elite the palette holds without spawning it (review N11); Halo 2's
+        Sacred Icon lists Elites that are all allies and move nowhere; and the
+        all-enemies baselines hold species no list names (review U5 part 3, SK4).
 
         Opening a map takes seconds, so -- like ports_on_level -- the answer is kept on
         DISK against the map's stamp and is only ever read from the map with `scan`
@@ -6517,9 +6521,10 @@ class ModifierDatabase:
                         cards -> 34.
           `mission_id`  a Thunderstorm / Downpour counts only where the ladder can move
                         its enemy on THIS level (ladder_can_move). 'Thunderstorm: Elite'
-                        on The Pillar of Autumn moves nobody, and took all 33 Elite cards
-                        out of the pool there. While the level's map has not been read
-                        the skull counts, as it did before."""
+                        on The Pillar of Autumn moved nobody when this was written, and
+                        took all 33 Elite cards out of the pool there (it moves them
+                        since review N11, so there they do leave now). While the level's
+                        map has not been read the skull counts, as it did before."""
         import halo_patch
         fams = {f: (fac, tier) for f, fac, tier, _w in halo_patch._TS_FAMILIES}
         names = [n for n in active_names or ()
