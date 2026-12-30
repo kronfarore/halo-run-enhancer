@@ -2491,7 +2491,16 @@ def check_lead():
     card's tag may join several projectiles: the weapon has to fire ANY of them, and the cap
     and the speed are then read from the one it fires (of several, the slowest: the gate's
     own choice, rule 17). The pair is checked whether or not the stock speed passes the
-    gate, since a Projectile Velocity pick can open it."""
+    gate, since a Projectile Velocity pick can open it.
+    A pair OUTSIDE the gate at stock speed is judged too, at the speed one reversed
+    Projectile Velocity pick leaves (review R3a, TR3): the app's gate goes by the speed
+    after the run's velocity picks (ModifierDatabase._slow_ok), and the reversed half of a
+    Weapon Identity pair slows the shot on purpose, so a pair that sits AT the limit comes
+    into the offers with one such pick. It is judged at stock x the reversed step if that
+    passes the gate and the weapon's velocity card can be the reversed half in that game.
+    One reversed pick is as far as this goes: a pair that a second one lets in is not
+    judged, and a max set to the flight time after one pick is a little low once a second
+    has slowed the shot further (accepted by the user, 2026-12-29)."""
     cards = [(label, eff, w) for label, eff, w in iter_effects()
              if w and isinstance(eff, dict) and isinstance(eff.get('requires_slow'), dict)
              and not card_ignored(eff)]
@@ -2537,6 +2546,16 @@ def check_lead():
         return out
     limits = he.SLOW_PROJECTILE_BELOW
     leaf_of = lambda x: str(x).rsplit(BS, 1)[-1]
+    # what ONE reversed Projectile Velocity pick does to the speed (x0.8)
+    _rev = hm.parse_operator(hp.invert_step(he.SLOW_SPEED_STEP))
+    slow_k = _rev[1] if _rev and _rev[0] == 'mul' else None
+
+    def reversible(weapon, g):
+        """Can this weapon's Projectile Velocity card be the reversed half of a Weapon
+        Identity pair in `g`? Asked as generate_identity_pairs asks for its `downs`."""
+        return any(m.get('name') == he.SLOW_SPEED_CARD and _APP._game_ok(m, g)
+                   and not he.mod_ignored(m) and _APP.identity_invertible(m, g)
+                   for m in _APP.weapon_mods.get(weapon, ()))
     for label, eff, w in cards:
         for g in declared_games(eff):
             speed = eff['requires_slow'].get(g)
@@ -2568,12 +2587,19 @@ def check_lead():
                        f'names {sorted(leaf_of(x.strip()) for x in ppath.split(" & "))} -- '
                        f'every pick of the card changes a shot this weapon does not fire')
                 continue
+            stock, slowed = speed, False
             if speed >= limits[g]:
-                continue                    # too fast for the gate at stock speed: not judged
+                # too fast for the gate at stock speed: judged only if ONE reversed
+                # velocity pick brings it in (see the docstring)
+                if not (slow_k and speed * slow_k < limits[g] and reversible(w, g)):
+                    continue
+                slowed = True
             fspeed, _fpath, pb = min(both)
             pm = wm
             if fspeed and fspeed > 0:
                 speed = fspeed              # the flight time is the FIRED projectile's
+            if slowed:
+                speed *= slow_k
             lead = pm.read_tag_field(pb, 'Autoaim Leading Maximum Lead Time', plugin(g, 'proj'))
             wp = plugin(g, 'weap')
             rng = wm.read_tag_field(wb, 'Autoaim Range', wp)
@@ -2587,7 +2613,10 @@ def check_lead():
             flight = rng / speed
             only_inv = g in (he.ModifierDatabase._parse_games(eff.get('inverted_only')) or ())
             what = (f'{label} [{g}]: the shot needs {flight:.3f} s to the edge of the autoaim '
-                    f'range ({rng:g} wu at {speed:g} wu/s) and ships a lead cap of {lead:g}')
+                    f'range ({rng:g} wu at {speed:g} wu/s'
+                    + (f', after one reversed {he.SLOW_SPEED_CARD} pick -- at its stock '
+                       f'{stock:g} wu/s the card is not offered' if slowed else '')
+                    + f') and ships a lead cap of {lead:g}')
             if only_inv:
                 inv = hm.parse_operator(str(row.get('inverse_step') or ''))
                 if not inv or inv[0] != 'set' or not inv[1] < flight:

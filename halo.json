@@ -1266,7 +1266,8 @@
 					"tag": { "Halo 1": "proj weapons\\assault rifle\\bullet", "Halo 3": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo Reach": "proj objects\\weapons\\rifle\\assault_rifle\\projectiles\\assault_rifle_bullet", "Halo 4": "proj objects\\weapons\\rifle\\storm_assault_rifle\\projectiles\\storm_assault_rifle_bullet" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.234, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
@@ -9275,7 +9276,8 @@
 					"tag": {"Halo 3": "proj objects\\weapons\\turret\\machinegun_turret\\projectiles\\machinegun_turret_bullet & objects\\vehicles\\warthog\\turrets\\chaingun\\weapon\\bullet", "Halo Reach": "proj objects\\vehicles\\human\\turrets\\machinegun\\weapon\\machinegun_turret\\projectiles\\machinegun_turret_bullet & objects\\vehicles\\human\\warthog\\weapons\\warthog_chaingun\\weapon\\projectiles\\warthog_chaingun_bullet", "Halo 4": "proj objects\\weapons\\turret\\storm_machinegun_turret\\projectiles\\storm_machinegun_turret_bullet & objects\\vehicles\\human\\storm_warthog\\weapons\\storm_warthogchaingun\\weapon\\projectiles\\warthog_chaingun_bullet"},
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.375, "games": ["Halo Reach"], "easier_when": "increased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -13081,7 +13083,7 @@
 					"tag": "proj objects\\weapons\\pistol\\target_laser\\projectiles\\airstrike_marker_round & objects\\weapons\\pistol\\target_laser\\projectiles\\airstrike_turret_round & objects\\weapons\\pistol\\target_laser\\projectiles\\target_laser_tracer",
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 2, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.313, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Explosion Damage": {
@@ -13672,7 +13674,9 @@
 					"tag": { "Halo 4": "proj objects\\weapons\\rifle\\storm_lmg\\projectiles\\storm_lmg_bullet", "Halo 3": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers", "Halo Reach": "proj objects\\weapons\\rifle\\saw\\projectiles\\saw_bullet_h4_original_numbers" },
 					"split_from": "Projectile",
 					"targets": [
-						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"], "easier_when": "increased" }
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.234, "games": ["Halo 3", "Halo 3: ODST"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 1, "games": ["Halo Reach"], "easier_when": "increased" },
+						{ "step": "+0.5", "field": "Autoaim Leading Maximum Lead Time", "min": 0, "max": 0.067, "games": ["Halo 4"], "easier_when": "increased" }
 					]
 				},
 				"Projectile Gravity": {
