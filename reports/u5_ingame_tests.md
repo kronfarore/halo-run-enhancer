@@ -740,7 +740,7 @@ What "the weapon's own rate" is depends on the weapon's kind (the three kinds of
 
 - automatic (Assault Rifle, SMG, the chain guns, the beams): `Rounds Per Second`, rising to `Rounds Per Second Max` where the two differ;
 - one shot a pull (Rocket Launcher, Shotgun, Gauss, the tank and Wraith cannons): 1 / `Fire Recovery Time`;
-- burst and charge weapons (Halo 2's Battle Rifle and Carbine, the Spartan Laser) and melee weapons (sword and hammer have no barrel at all): no single number. A rate card had better leave a 0 alone there.
+- burst and charge weapons (Halo 2's Battle Rifle and Carbine, the Spartan Laser; corrected 2026-12-30, review FA3: Halo 2's Carbine is no burst weapon, its trigger fires the second barrel, one shot a pull) and melee weapons (sword and hammer have no barrel at all): no single number. A rate card had better leave a 0 alone there.
 
 That matches what test 2 read from Bungie's own rows: Reach's `ai\generic` ships 0 only where holding is how the weapon works (Assault Rifle, Focus Rifle, the Plasma Launcher and Spartan Laser with a burst as long as their charge, the Hunter's cannon, turrets, melee). A shipped 0 is a deliberate "hold", not an unset value, so for most of these rows the right treatment is to skip them; only on a plain automatic does a number stand for anything.
 
@@ -807,7 +807,7 @@ Bungie's own rows say the answer matters. They carry numbers on both sides of th
 | Battle Rifle, Halo 3 and ODST | 2.08 | 3.0 and 5.5 |
 | Battle Rifle, Halo 4 | 2.5 | 1.5 and 3.0 |
 | LightRifle, Halo 4 | 2.5 | 1, 4 and 9 |
-| Carbine, Halo 2 (two rounds a pull there) | 2.07 | 4 and 6 |
+| Carbine, Halo 2 (one round a pull; corrected 2026-12-30, review FA3: "two rounds a pull" and 2.07 were read off the weapon's unused first barrel, its trigger fires the second: one shot, 0.14 s recovery) | 7.14 | 4 and 6 |
 | Battle Rifle, Halo 2 | 2.17 | 0 (held), on `ai\generic` and the Flood Elite |
 
 How a burst weapon gains from a higher rate: if pulls beat the recovery as they do on the other weapons, a number above the cadence fires more bursts a second than a held trigger can (the recovery pause is skipped; only the burst's own length is left as a limit), so a rate card works on a 0 row by writing the cadence times its step. If the weapon caps the pulls, every number from the cadence up is the same as 0, and a rate card can only slow such a weapon down. Slowing works either way: a number below the cadence is that many bursts.

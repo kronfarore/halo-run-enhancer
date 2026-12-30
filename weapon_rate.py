@@ -25,8 +25,12 @@ ceil(30 / rate) ticks. So a tag rate of 20 or 25 fires 15, 11 to 13 fire 10, 8 a
 fire 7.5; only a beam (30) outruns a pulled trigger. `own_rate` reports that real rate
 for a held automatic: it is the number that equals the held trigger.
 
-The weapon's own cadence, from its first trigger and first barrel. The trigger's
-Behavior decides which number paces it:
+The weapon's own cadence, from its first trigger and the barrel THAT TRIGGER FIRES: its
+Primary Barrel Index (`fired_barrel`), not simply the first barrel. Halo 2's Carbine keeps
+an unused barrel in front of the live one (two shots a pull with 0.35 s recovery; the
+trigger names the second: one shot, 0.14 s), and read by its first barrel it came out at
+2.07 pulls a second where it fires 7.14 (review R4a FA3). The trigger's Behavior decides
+which number paces it:
 
   held automatic      Behavior 0 ("spew": Assault Rifle, Needler, Plasma Rifle, the
                       beams): Rounds Per Second, the higher bound -- the rate a held
@@ -99,6 +103,10 @@ H1_WEAP_FLAGS, H1_MELEE_BIT = 0x308, 1 << 15
 #:   recovery             Fire Recovery Time, or None
 #:   charging             Charging Time in the trigger element
 #:   behavior             the trigger's Behavior (int16; 0 = spew, the held automatic), or None
+#:   barrel_index         the trigger's Primary Barrel Index (int16): which element of the
+#:                        barrels this trigger fires; -1 or a number past the end is read as
+#:                        barrel 0 (the charge weapons and a one-barrel turret carry -1).
+#:                        Halo 1 has no such field: its triggers ARE its barrels
 #:   rows                 the character's Firing Pattern Properties blocks: (offset, element size)
 #:   row_weapon           the datum index of the row's weapon reference, in the row element
 #:   patterns             (offset of the Firing Patterns block in the row, element size);
@@ -122,27 +130,32 @@ LAYOUT = {
                'difficulty': (0x11C, 0x284)},
     'Halo 2': {'tag': 'char', 'barrels': (0x2D0, 0xEC), 'rps': (0x4, 0x8), 'spf': 0x1E,
                'recovery': 0x20, 'triggers': (0x2C8, 0x40), 'charging': 0x1C, 'behavior': 0x6,
+               'barrel_index': 0x8,
                'rows': ((0xD4, 0x10),), 'row_weapon': 0x4, 'patterns': (0x8, 0x40),
                'heat': (0x154, 0x160, 0xA4), 'burst': (0x20, 0x24, 0x28, 0x2C),
                'difficulty': (0xF8, 0x284)},
     'Halo 3': {'tag': 'char', 'barrels': (0x43C, 0x134), 'rps': (0x4, 0x8), 'spf': 0x1E,
                'recovery': 0x20, 'triggers': (0x430, 0x90), 'charging': 0x1C, 'behavior': 0x6,
+               'barrel_index': 0x8,
                'rows': ((0x180, 0x1C),), 'row_weapon': 0xC, 'patterns': (0x10, 0x40),
                'heat': (0x1C8, 0x1D4, 0xE4), 'burst': (0x20, 0x24, 0x28, 0x2C),
                'difficulty': (0x410, 0x230)},
     'Halo 3: ODST': {'tag': 'char', 'barrels': (0x44C, 0x134), 'rps': (0x4, 0x8), 'spf': 0x1E,
                      'recovery': 0x20, 'triggers': (0x440, 0x90), 'charging': 0x1C, 'behavior': 0x6,
+                     'barrel_index': 0x8,
                      'rows': ((0x1A4, 0x1C),), 'row_weapon': 0xC, 'patterns': (0x10, 0x40),
                      'heat': (0x1D8, 0x1E4, 0xE4), 'burst': (0x20, 0x24, 0x28, 0x2C),
                      'difficulty': (0x420, 0x230)},
     'Halo Reach': {'tag': 'char', 'barrels': (0x408, 0x184), 'rps': (0x4, 0x8), 'spf': 0x26,
                    'recovery': 0x28, 'triggers': (0x3FC, 0x8C), 'charging': 0x1C, 'behavior': 0x6,
+                   'barrel_index': 0x8,
                    'rows': ((0x1F8, 0x1C),), 'row_weapon': 0xC, 'patterns': (0x10, 0x40),
                    'heat': (0x23C, 0x248, 0x150), 'burst': (0x20, 0x24, 0x28, 0x2C),
                    'difficulty': (0x42C, 0x284), 'never_overheats': (0x208, 6)},
     # Halo 4 keeps a second set of rows for extreme range, laid out the same
     'Halo 4': {'tag': 'char', 'barrels': (0x518, 0x190), 'rps': (0x4, 0x8), 'spf': 0x26,
                'recovery': 0x28, 'triggers': (0x50C, 0xAC), 'charging': 0x1C, 'behavior': 0x6,
+               'barrel_index': 0x8,
                'rows': ((0x210, 0x1C), (0x21C, 0x1C)), 'row_weapon': 0xC,
                'patterns': (0x10, 0x40),
                'heat': (0x2F0, 0x2FC, 0x15C), 'burst': (0x20, 0x24, 0x28, 0x2C),
@@ -157,6 +170,7 @@ _PLUGIN_NAMES = {
     'recovery': ('weap', ('Barrels',), 'Fire Recovery Time'),
     'charging': ('weap', ('New Triggers',), 'Charging Time'),
     'behavior': ('weap', ('New Triggers',), 'Behavior'),
+    'barrel_index': ('weap', ('New Triggers',), 'Primary Barrel Index'),
     'rate': ('char', ('Firing Pattern Properties', 'Firing Patterns'), 'Rate Of Fire'),
 }
 _PLUGIN_NAMES_H1 = {
@@ -224,6 +238,20 @@ def weapon_base(m, name):
     return dict(m.find_tags('weap', name)).get(name)
 
 
+def fired_barrel(m, L, barrels, triggers):
+    """The barrel element the weapon's FIRST trigger fires, of `barrels` and `triggers` as
+    follow_all lists them: the one its Primary Barrel Index names. -1, a number past the end,
+    a weapon without a trigger and Halo 1 (no such field) answer the first barrel; None
+    without a barrel."""
+    if not barrels:
+        return None
+    off = L.get('barrel_index')
+    if off is None or not triggers:
+        return barrels[0]
+    i = struct.unpack_from('<h', m.data, triggers[0] + off)[0]
+    return barrels[i] if 0 <= i < len(barrels) else barrels[0]
+
+
 def own_rate(m, game, weapon):
     """(rate, kind) of the weapon of this tag path in this map. `rate` is its own held
     cadence in trigger pulls a second, or None where the weapon has none to stand for a
@@ -248,7 +276,7 @@ def own_rate(m, game, weapon):
         elif triggers and _f32(m, triggers[0] + L['charging']) > 0:
             out = (None, CHARGE)
         else:
-            b = barrels[0]
+            b = fired_barrel(m, L, barrels, triggers)
             shots = struct.unpack_from('<h', m.data, b + L['spf'])[0] if L['spf'] is not None else 0
             rec = _f32(m, b + L['recovery']) if L['recovery'] is not None else 0.0
             spew = L['behavior'] is None or not triggers or \
@@ -371,9 +399,13 @@ def heat_of(m, game, weapon):
     t_off, loss_off, g_off = L['heat']
     threshold, loss = _f32(m, base + t_off), _f32(m, base + loss_off)
     barrels = m.follow_all(base, [L['barrels'][0]], [L['barrels'][1]], 'all')
-    per_round = _f32(m, barrels[0] + g_off) if barrels else 0.0
-    shots = struct.unpack_from('<h', m.data, barrels[0] + L['spf'])[0] \
-        if barrels and L['spf'] is not None else 0
+    # the barrel the first trigger fires, as own_rate reads it: the heat a round and the
+    # rounds a pull have to be those of the barrel whose rate the row is judged by
+    b = fired_barrel(m, L, barrels,
+                     m.follow_all(base, [L['triggers'][0]], [L['triggers'][1]], 'all'))
+    per_round = _f32(m, b + g_off) if b is not None else 0.0
+    shots = struct.unpack_from('<h', m.data, b + L['spf'])[0] \
+        if b is not None and L['spf'] is not None else 0
     if not threshold > 0 or not per_round > 0:
         return None
     return {'round': per_round, 'loss': max(loss, 0.0), 'threshold': threshold,
@@ -548,6 +580,7 @@ def check_layout(game, plugin_of):
         want['spf'] = (L['barrels'], L['spf'])
         want['recovery'] = (L['barrels'], L['recovery'])
         want['behavior'] = (L['triggers'], L['behavior'])
+        want['barrel_index'] = (L['triggers'], L['barrel_index'])
     problems = []
     for key, (cls, chain, field) in sorted(names.items()):
         plug = plugin_of(cls)
