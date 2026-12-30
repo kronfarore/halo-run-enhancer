@@ -4000,6 +4000,11 @@ class ModifierDatabase:
             # (any variant: 'Projectiles Per Shot (Charged)' counts) -- Distribution Function
             # behind Projectiles Per Shot (user, 2026-10-25)
             'requires_pick': mod_data.get('requires_pick'),
+            # Offered only where the card finds a row to change on the level: one of its
+            # enemy's characters owns a row there, as the map ships or because an Armed
+            # pick of the run gives it one (ModifierDatabase._own_row_ok; review N12).
+            # true = in every game the card is offered in, or a list of games.
+            'requires_own_row': mod_data.get('requires_own_row'),
             # An Options gate. `requires_config` names a CONFIG key (and may be
             # per-game, resolved like `tag`); `requires_config_in` optionally lists the
             # values that count as on, for a setting that is a choice rather than a
@@ -4031,8 +4036,8 @@ class ModifierDatabase:
         'harder_when', 'easier_when', 'init_defaults', 'constraints', 'requires_mcc',
         'invert_step',
         'inverse_floor', 'color', 'exclusive', 'invertible', 'inverted_only', 'split_from',
-        'requires_zoom', 'requires_pick', 'requires_slow', 'requires_config',
-        'requires_config_in', 'targets', 'variant_family')
+        'requires_zoom', 'requires_pick', 'requires_own_row', 'requires_slow',
+        'requires_config', 'requires_config_in', 'targets', 'variant_family')
 
     @staticmethod
     def inverted_only(mod, game):
@@ -5491,6 +5496,81 @@ class ModifierDatabase:
         held = (getattr(self, 'card_picks_fn', None) or (lambda _n: ()))(need)
         return m['weapon'] in held or self.resolve_weapon(m['weapon']) in held
 
+    @staticmethod
+    def own_row_gated(m, game):
+        """Does `requires_own_row` hold this card back in `game` (true: in every game the
+        card is offered in; a list: in those games)?"""
+        io = m.get('requires_own_row')
+        if not io or not game:
+            return False
+        return io is True or (isinstance(io, (list, tuple)) and game in io)
+
+    def _own_row_specs(self, game):
+        """[(label, tag, [(field, block, nth)])] of every enemy card `requires_own_row`
+        holds back in `game`, as the card reads there: what halo_patch.own_rows_view is
+        asked about. Sorted, so that the same cards always give the same question."""
+        out = []
+        for mods in self.enemy_mods.values():
+            for m in mods:
+                if not self.own_row_gated(m, game) or not self._game_ok(m, game) \
+                        or mod_ignored(m):
+                    continue
+                tag = resolve_gamed(m.get('tag'), game, self.games)
+                if not isinstance(tag, str) or not tag.strip():
+                    continue
+                rows = []
+                for t in resolve_gamed(m.get('targets'), game, self.games) or ():
+                    if not isinstance(t, dict) or not target_applies(t, game):
+                        continue
+                    field = resolve_gamed(t.get('field'), game, self.games)
+                    if isinstance(field, str):
+                        rows.append([field, resolve_gamed(t.get('block'), game, self.games),
+                                     resolve_gamed(t.get('nth'), game, self.games) or 0])
+                if rows:
+                    out.append([self.get_mod_label(m), tag, rows])
+        return sorted(out, key=lambda x: x[0])
+
+    def own_rows(self, mission_id, scan=False, opener=None):
+        """halo_patch.own_rows_view's answer for this level -- which `requires_own_row`
+        cards find a row on the map as it is, and which weapons an Armed card gives an
+        enemy a row for -- or None while that is not known. Remembered and read as
+        _level_view tells; the question (the cards) is part of what it is remembered
+        under, so a changed card asks again."""
+        return self._level_view(mission_id, 'rows', scan, opener)
+
+    def _own_row_ok(self, m, game):
+        """`requires_own_row`: the card is offered only where it finds a row to change on
+        the level being drafted (review N12; the user, 2026-12-29: "Not strictly behind
+        armed picks, but needs to find at least one Grunt that is moved.").
+
+        From Halo 2 on a species card writes the firing rows its species' characters OWN;
+        a character without one fires by ai\\generic's row, which is the General cards'.
+        So the card changes somebody where a character of its enemy owns a row on this
+        map as it is (the Grunt Ultra's Plasma Pistol, the Reach Grunt's Fuel Rod Gun),
+        or where the run holds an Armed pick that gives the enemy a row there (the
+        Grunts' half rate for a two-handed weapon). Halo 4's Grunts own no row as
+        shipped: there it takes the Armed pick.
+
+        The offer only: a card already picked is patched like any other. Without a level
+        in question (the validator, a card list) the card passes. While the level's map
+        has not been read, or cannot be, the card is held back -- it could not say that
+        it finds anybody."""
+        if not self.own_row_gated(m, game) or not m.get('enemy'):
+            return True
+        mid = (getattr(self, 'current_mission_fn', None) or (lambda: None))()
+        if not mid or self.mission_games.get(mid) != game:
+            return True
+        view = self.own_rows(mid)
+        if view is None:
+            return False
+        if int((view.get('found') or {}).get(self.get_mod_label(m)) or 0) > 0:
+            return True
+        gives = set((view.get('armed') or {}).get(m['enemy']) or ())
+        if not gives:
+            return False
+        held = (getattr(self, 'armed_picks_fn', None) or (lambda _e: ()))(m['enemy'])
+        return any((self.armed_weapon_path(w, game) or '').lower() in gives for w in held)
+
     def filter_blacklisted(self, mods, blacklist, game=None, inverted=False):
         """`inverted`: the caller is drawing the INVERTED half of a Weapon Identity pair,
         the one place an `inverted_only` card may appear (ModifierDatabase.inverted_only)."""
@@ -5512,6 +5592,7 @@ class ModifierDatabase:
                 and self._weapon_fielded(m, game, fielded)
                 and self._zoom_ok(m, game)
                 and self._pick_ok(m)
+                and self._own_row_ok(m, game)
                 and self._slow_ok(m, game)
                 # Enemies the game no longer fields, whose tags nonetheless resolve:
                 # the Flood from ODST on, and the Elites from Halo 3 on. Both are
@@ -6472,8 +6553,9 @@ class ModifierDatabase:
     def _level_view(self, mission_id, kind, scan=False, opener=None):
         """One of the patcher's own answers about a level, read from its patch baseline:
         `kind` 'ladder' = halo_patch.ladder_view (whom a Thunderstorm / Downpour moves),
-        'turns' = halo_patch.turn_view (whom Betrayal and Schism turn). The view's dict, or
-        None while it is not known.
+        'turns' = halo_patch.turn_view (whom Betrayal and Schism turn), 'rows' =
+        halo_patch.own_rows_view (which `requires_own_row` cards find a row to change).
+        The view's dict, or None while it is not known.
 
         Opening a map takes seconds, so -- like ports_on_level -- the answer is kept on
         DISK against the map's stamp and is only ever read from the map with `scan`
@@ -6492,12 +6574,28 @@ class ModifierDatabase:
                 import halo_patch
                 # the answer depends on the map AND on the pass's tables: the version in
                 # the key retires every remembered answer when those change
-                version, read, keys = {
-                    'ladder': (halo_patch.LADDER_VIEW_VERSION, halo_patch.ladder_view,
-                               (('up', list), ('down', list))),
-                    'turns': (halo_patch.TURN_VIEW_VERSION, halo_patch.turn_view,
-                              (('betrayal', int), ('schism', int)))}[kind]
-                ck = '%s|%s|%s|v%d' % (game, mission_id, kind, version)
+                if kind == 'rows':
+                    # asked about the cards that carry the key: they are part of the
+                    # question, so a digest of them is part of what it is kept under
+                    specs = self._own_row_specs(game)
+                    registry = halo_patch.PluginRegistry(
+                        CONFIG.get('assembly_plugins_dir'),
+                        (CONFIG.get('plugin_subdirs_by_game') or {}).get(game))
+                    version, keys = halo_patch.OWN_ROWS_VIEW_VERSION, \
+                        (('found', dict), ('armed', dict))
+
+                    def read(m, g, _specs=specs, _reg=registry):
+                        return halo_patch.own_rows_view(m, g, _reg, _specs)
+                    asked = '|' + hashlib.sha1(json.dumps(specs, sort_keys=True).encode(
+                        'utf-8')).hexdigest()[:12]
+                else:
+                    version, read, keys = {
+                        'ladder': (halo_patch.LADDER_VIEW_VERSION, halo_patch.ladder_view,
+                                   (('up', list), ('down', list))),
+                        'turns': (halo_patch.TURN_VIEW_VERSION, halo_patch.turn_view,
+                                  (('betrayal', int), ('schism', int)))}[kind]
+                    asked = ''
+                ck = '%s|%s|%s|v%d%s' % (game, mission_id, kind, version, asked)
                 ent = _pool_disk().get(ck)
                 stamp = _pool_stamp(src) if scan else pool_stamp_known(src)
                 val = ent.get('value') if (isinstance(ent, dict) and stamp is not None
@@ -6511,7 +6609,8 @@ class ModifierDatabase:
                     out = val
         except (Exception, SystemExit) as e:        # reach_pools exits on a map with no zone tag
             print("%s check of %s failed, not cached: %s" % (
-                'species-ladder' if kind == 'ladder' else 'Betrayal / Schism', mission_id, e))
+                {'ladder': 'species-ladder', 'turns': 'Betrayal / Schism'}.get(
+                    kind, 'own-row card'), mission_id, e))
             out = None
         if out is None and scan:
             self.__dict__.setdefault('_%s_failed' % kind, set()).add(mission_id)
@@ -6591,9 +6690,10 @@ class ModifierDatabase:
     def ladder_level_pending(self, mission_id, active_names=()):
         """Would a draw on this level have to READ its map first? For what the ladder can
         move: only when a Thunderstorm / Downpour is in force or could be dealt. For whom
-        Betrayal and Schism turn: only when one of them could be dealt (review N5). And
-        either only while the answer is not remembered and a read has not already failed
-        this session."""
+        Betrayal and Schism turn: only when one of them could be dealt (review N5). For
+        the cards that need a row to change: only when the game has such a card (review
+        N12). And each only while the answer is not remembered and a read has not already
+        failed this session."""
         game = self.mission_games.get(mission_id)
         if not game:
             return False
@@ -6612,12 +6712,16 @@ class ModifierDatabase:
                                and self._game_ok(m, game) for m in self.skull_pool)
             if (live or dealt_ladder) and self.ladder_can_move(mission_id) is None:
                 return True
-        return (mission_id not in self.__dict__.get('_turns_failed', ())
-                and dealt(self.TURN_SKULLS) and self.skull_turns(mission_id) is None)
+        if (mission_id not in self.__dict__.get('_turns_failed', ())
+                and dealt(self.TURN_SKULLS) and self.skull_turns(mission_id) is None):
+            return True
+        # the cards that are offered only where they find a row (requires_own_row)
+        return (mission_id not in self.__dict__.get('_rows_failed', ())
+                and bool(self._own_row_specs(game)) and self.own_rows(mission_id) is None)
 
     def prewarm_ladder_level(self, mission_id):
-        """Read the level's map for ladder_can_move and skull_turns (no Qt: run it through
-        run_busy). The map is opened once, and only if one of the two answers is not
+        """Read the level's map for ladder_can_move, skull_turns and own_rows (no Qt: run it
+        through run_busy). The map is opened once, and only if one of the answers is not
         remembered."""
         game = self.mission_games.get(mission_id)
         held = []
@@ -6630,10 +6734,12 @@ class ModifierDatabase:
             return held[0]
         self.ladder_can_move(mission_id, scan=True, opener=opener)
         self.skull_turns(mission_id, scan=True, opener=opener)
+        if self._own_row_specs(game):
+            self.own_rows(mission_id, scan=True, opener=opener)
 
     def forget_ladder_levels(self):
         """Drop the per-session memos (Options changed: the maps may have been rebuilt)."""
-        for kind in ('ladder', 'turns'):
+        for kind in ('ladder', 'turns', 'rows'):
             self.__dict__.pop('_%s_memo' % kind, None)
             self.__dict__.pop('_%s_failed' % kind, None)
 
@@ -19285,6 +19391,8 @@ class HaloGUI(QMainWindow):
         self.db.card_picks_fn = self._card_picks
         # net picks of a named card for one weapon (requires_slow: Projectile Velocity)
         self.db.card_count_fn = self._card_count
+        # weapons the run holds an Armed pick for, by enemy type (requires_own_row)
+        self.db.armed_picks_fn = self._armed_picks
         self.loaded_run_path = None   # set when a run is loaded; steers the save default
         self.shared_run_path = None   # this run's file in the shared folder, re-used
         self.enhancer = RunEnhancer(self.db, self.run_state)
@@ -20819,7 +20927,7 @@ class HaloGUI(QMainWindow):
             name = self.db.mission_enemies.get(mid, {}).get('name', mid)
             run_busy(self, lambda: self.db.prewarm_ladder_level(mid),
                      "Reading the map",
-                     "Reading whom the skulls can move or turn on %s" % name)
+                     "Reading whom the skulls and the species cards reach on %s" % name)
         except Exception as e:
             print(f"species-ladder warm-up failed: {e}")
 
@@ -22060,6 +22168,18 @@ class HaloGUI(QMainWindow):
                 n = str(m.get('name') or '')
                 if n == name or n.startswith(name + ' ('):
                     out.add(m['weapon'])
+        return out
+
+    def _armed_picks(self, enemy):
+        """Weapons the run holds an 'Armed: <weapon>' pick for with this enemy type -- any
+        round, and what is selected in the round being drawn. For `requires_own_row`: an
+        Armed card can give an enemy the firing row a species card then finds."""
+        out = set()
+        for m in active_run_mods(self.run_state):
+            for t in (m or {}).get('targets') or ():
+                if isinstance(t, dict) and t.get('enemy_weapon') \
+                        and t.get('enemy_type') == enemy:
+                    out.add(t['enemy_weapon'])
         return out
 
     def _card_count(self, weapon, name):

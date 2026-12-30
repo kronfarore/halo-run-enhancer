@@ -3684,6 +3684,65 @@ def turn_view(m, game):
     return out
 
 
+# CARDS THAT ARE OFFERED ONLY WHERE THEY FIND A ROW TO CHANGE (halo.json "requires_own_row";
+# review N12; the user, 2026-12-29: "We can fix this gap then, creating cards that come
+# into play only once an armed grunt can use it.", then "Not strictly behind armed picks,
+# but needs to find at least one Grunt that is moved.").
+# From Halo 2 on a character fires a weapon by the firing row it OWNS for it, else by the
+# nearest ancestor's, else by ai\generic's. A species card writes the species' own
+# characters and nobody else (the user's rule on own and inherited values), so it changes
+# something only where one of them owns a row: the Grunt Ultra's Plasma Pistol in Halo 2,
+# Halo 3 and ODST, the Reach Grunt's Fuel Rod Gun -- or the row an Armed card gives the
+# Grunts for a two-handed weapon (the half rate). Halo 4's Grunts own none as shipped.
+# own_rows_view is what the offer asks, kept on disk per map like the two views above:
+#   found  {card label: the elements its rows resolve to on this map as it is}
+#   armed  {enemy type: the weapons of the level's palette an Armed card gives that type a
+#           firing row of its own for} -- the Armed passes' own answer (own_row_weapons)
+# The enhancer adds the run: a card is offered where `found` is not 0, or the run holds
+# an Armed pick for its enemy whose weapon is in `armed` (ModifierDatabase._own_row_ok).
+# Bump the version when the answer can change for an unchanged map and unchanged cards:
+# how a row is resolved here, or what own_row_weapons counts.
+OWN_ROWS_VIEW_VERSION = 1
+
+
+def own_rows_view(m, game, registry, specs):
+    """{'found': {label: n}, 'armed': {enemy: [weapon tag paths]}} -- see the note above.
+    `specs`: [(label, tag, [(field, block, nth)])], each card as it reads in this game (its
+    tag may name several paths joined by ' & '). An element is counted once however many
+    of the card's rows reach it and however many names its tag has in the map (the map
+    builder stores identical tags once). Writes nothing."""
+    import sys
+    g = str(game).strip()
+    found = {}
+    for label, tag, rows in specs or ():
+        cls, path = hm.split_tag(tag)
+        plugin = registry.get(cls) if registry else None
+        hit = set()
+        if plugin is not None:
+            bases = {base for part in path.split(' & ')
+                     for _n, base in m.find_tags(cls, part.strip())}
+            for field, block, nth in rows:
+                fld = plugin.find(field, block, nth or 0)
+                if not fld:
+                    continue
+                for base in bases:
+                    if not fld['block_offsets']:
+                        hit.add(base)               # a field of the tag itself
+                    else:
+                        hit.update(m.follow_all(base, fld['block_offsets'],
+                                                fld['block_sizes'], 'all'))
+        found[label] = len(hit)
+    armed = {}
+    me = sys.modules[__name__]
+    if g == 'Halo 2':
+        import h2_enemy_weapons as _ew
+        armed = _ew.own_row_weapons(m, me)
+    elif g in ('Halo 3', 'Halo 3: ODST', 'Halo Reach', 'Halo 4'):
+        import h3_enemy_weapons as _ew
+        armed = _ew.own_row_weapons(m, me, g)
+    return {'found': found, 'armed': armed}
+
+
 # "Thunderstorm" / "Downpour" (this toolkit's versions, per enemy type, user 2026-10-05):
 # Thunderstorm: <enemy> promotes that enemy one SPECIES up its faction's ladder,
 # Downpour: <enemy> demotes it one down (its card also carries x2 shield / vitality /

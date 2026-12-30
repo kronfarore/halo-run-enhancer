@@ -557,36 +557,20 @@ def borrow_firing(m, hp, weapons):
     return rows
 
 
-def grunt_rates(m, hp, weapons):
-    """THE GRUNT HALF RATE for the weapons (tag paths) handed to Grunts: the Grunts fire each
-    two-handed one, heavy support excepted, at half the rate its firing row asks for.
+def _grunt_rate_plan(m, hp, weapons, stand_in=None):
+    """The half rate WORKED OUT, apart from its writes: (grunts, subject, said, tags,
+    jobs_for) -- the Grunt characters in the pass's order, the weapons it halves
+    (grunt_half), the per-weapon record its result rows are made from, the character tags,
+    and jobs_for(character, written): the rows the pass would write on that character,
+    [(weapon, its own row or None, the row read, n patterns, the new pattern bytes, the
+    rates before, the rates after)]. `written`: the rows already given their patterns (two
+    tag paths, one data).
 
-    From Halo 3 on a character's firing data is resolved PER WEAPON up its parent chain and
-    ends at ai\\generic: the stock Grunts hold no row but the Ultra's Plasma Pistol (Halo 3,
-    ODST) and the Reach Grunt's Fuel Rod Gun, and fire everything else by generic's row. So
-    the half does not go to generic (every species reads it) and not to every Grunt either:
-    the Grunt character with no Grunt above it gets ONE row of its own for the weapon and
-    the ranks below inherit it; a Grunt that already owns a row for the weapon has that row
-    halved. The row is the one the character would have read (its own, else the nearest
-    above, else generic's), with a PRIVATE copy of its Firing Patterns -- a copied row shares
-    its sub-blocks, and halving those in place would halve generic's. Each pattern element
-    (one per difficulty) gets half its Rate Of Fire; an element at 0 is the held trigger,
-    the weapon's own cadence, and gets half of that (weapon_rate.own_rate -- the same
-    number the card step uses); where the weapon has no rate of its own (a charge weapon)
-    the 0 stays.
-
-    Left alone: a Grunt path with no unit -- the maps carry empty characters that nobody
-    spawns (Reach's grunt_aggressive / _defensive / _kamikaze, Halo 4's storm_grunt_m10),
-    and the map builder stores identical tags once, so several of them are ONE tag data
-    with elite_berserk or storm_jackal_m40: a row written there would be every sharer's.
-
-    The space comes from halo_patch._h3_reserve, which hands out the ends of the data
-    partitions and may refuse. One request per character, for all its weapons, so that no
-    half-grown block is left behind: when it is refused nothing is written for that
-    character, its Grunts fire those weapons at the full rate, and the rows say so.
-    Result rows."""
+    One computation for grunt_rates, which writes it, and own_row_weapons, which only asks
+    whether there is anything to write (review N12). `stand_in`: {weapon path: donor path},
+    lower case -- a weapon without firing data that borrow_firing gives its donor's rows
+    BEFORE grunt_rates runs; asked before that has happened, the donor's row stands in."""
     import weapon_rate
-    rows = []
     off, es, at = FIRING_BLOCKS[1]
     p_off, p_es = weapon_rate.LAYOUT[GAME]['patterns']
     tags = dict(m.find_tags('char', '*'))
@@ -597,8 +581,7 @@ def grunt_rates(m, hp, weapons):
     grunts = sorted(n for n in tags if enemy_of(n) == 'Grunt'
                     and all(enemy_of(o) == 'Grunt' for o in owners[tags[n]]))
     subject = [w for w in weapons if grunt_half(m, hp, weapon_info(m, w))]
-    if not grunts or not subject:
-        return rows
+    said = {w: {'done': [], 'lost': [], 'change': None, 'own': None} for w in subject}
 
     def chain(name):                    # the character, then the characters it inherits from
         out = []
@@ -611,17 +594,15 @@ def grunt_rates(m, hp, weapons):
         return out
 
     def row_of(base, want):
-        for e in m.follow_all(base, [off], [es], 'all'):
-            if (hp._tag_name_by_id(m, m.u32(e + at)) or '').lower() == want:
-                return e
+        names = (want,) + ((stand_in[want],) if stand_in and stand_in.get(want) else ())
+        elems = m.follow_all(base, [off], [es], 'all')
+        for wn in names:
+            for e in elems:
+                if (hp._tag_name_by_id(m, m.u32(e + at)) or '').lower() == wn:
+                    return e
         return None
 
-    def show(vals):
-        return ' / '.join('%g' % round(v, 3) for v in vals)
-
-    said = {w: {'done': [], 'lost': [], 'change': None, 'own': None} for w in subject}
-    written = set()                     # rows this pass has given their patterns (two paths, one data)
-    for c in grunts:
+    def jobs_for(c, written):
         base = tags[c]
         line = chain(c)
         heads = not any(enemy_of(a) == 'Grunt' for a in line[1:]) \
@@ -659,6 +640,53 @@ def grunt_rates(m, hp, weapons):
                 said[w]['change'] = said[w]['change'] or (was, None)
                 continue
             jobs.append((w, has, src, len(pats), bytes(new), was, now))
+        return jobs
+    return grunts, subject, said, tags, jobs_for
+
+
+def grunt_rates(m, hp, weapons):
+    """THE GRUNT HALF RATE for the weapons (tag paths) handed to Grunts: the Grunts fire each
+    two-handed one, heavy support excepted, at half the rate its firing row asks for.
+
+    From Halo 3 on a character's firing data is resolved PER WEAPON up its parent chain and
+    ends at ai\\generic: the stock Grunts hold no row but the Ultra's Plasma Pistol (Halo 3,
+    ODST) and the Reach Grunt's Fuel Rod Gun, and fire everything else by generic's row. So
+    the half does not go to generic (every species reads it) and not to every Grunt either:
+    the Grunt character with no Grunt above it gets ONE row of its own for the weapon and
+    the ranks below inherit it; a Grunt that already owns a row for the weapon has that row
+    halved. The row is the one the character would have read (its own, else the nearest
+    above, else generic's), with a PRIVATE copy of its Firing Patterns -- a copied row shares
+    its sub-blocks, and halving those in place would halve generic's. Each pattern element
+    (one per difficulty) gets half its Rate Of Fire; an element at 0 is the held trigger,
+    the weapon's own cadence, and gets half of that (weapon_rate.own_rate -- the same
+    number the card step uses); where the weapon has no rate of its own (a charge weapon)
+    the 0 stays.
+
+    Left alone: a Grunt path with no unit -- the maps carry empty characters that nobody
+    spawns (Reach's grunt_aggressive / _defensive / _kamikaze, Halo 4's storm_grunt_m10),
+    and the map builder stores identical tags once, so several of them are ONE tag data
+    with elite_berserk or storm_jackal_m40: a row written there would be every sharer's.
+
+    The space comes from halo_patch._h3_reserve, which hands out the ends of the data
+    partitions and may refuse. One request per character, for all its weapons, so that no
+    half-grown block is left behind: when it is refused nothing is written for that
+    character, its Grunts fire those weapons at the full rate, and the rows say so.
+    Result rows."""
+    import weapon_rate
+    rows = []
+    off, es, at = FIRING_BLOCKS[1]
+    p_off, p_es = weapon_rate.LAYOUT[GAME]['patterns']
+    grunts, subject, said, tags, jobs_for = _grunt_rate_plan(m, hp, weapons)
+    if not grunts or not subject:
+        return rows
+
+    def show(vals):
+        return ' / '.join('%g' % round(v, 3) for v in vals)
+
+    written = set()                     # rows this pass has given their patterns (two paths, one data)
+    for c in grunts:
+        base = tags[c]
+        jobs = jobs_for(c, written)
         if not jobs:
             continue
         n = max(0, m.i32(base + off))
@@ -707,6 +735,49 @@ def grunt_rates(m, hp, weapons):
                          'reason': '%s for the row of %s: those Grunts fire it at the full rate'
                          % (NO_ROOM, ', '.join(_leaf(c) for c in d['lost']))})
     return rows
+
+
+def own_row_weapons(m, hp, game):
+    """{enemy: [weapon tag paths, lower case]}: the weapons of this level's weapon palette
+    that an Armed card gives an enemy type a firing row OF ITS OWN for. Reads only.
+
+    For the cards that are offered only where they find a row to change (halo.json
+    "requires_own_row"; review N12; the user, 2026-12-29: "Not strictly behind armed
+    picks, but needs to find at least one Grunt that is moved."). A character with no row
+    for a weapon fires it by ai\\generic's, which the General cards own; a species card
+    reaches only rows on the species' own characters. Halo 4's Grunts own none as shipped,
+    so there such a card has something to change only once an Armed card put a row there.
+
+    Grunt: the weapons grunt_rates gives a row -- asked of the pass's own computation
+    (_grunt_rate_plan), for every weapon of the palette the Armed cards hand Grunts: not
+    one they keep out (EXCLUDED), not a melee weapon (NOT_TAUGHT: only Elites and Brutes
+    are handed those). A weapon whose firing data borrow_firing supplies first is asked
+    with its donor standing in. A row the Grunt Ultra or the Reach Grunt owns as shipped
+    is in the answer too where the weapon is one the pass halves: the card finds that
+    row either way."""
+    bind(game if game in LAYOUTS else 'Halo 3', m, hp)
+    base = hp._scnr_base(m)
+    cand, stand_in = [], {}
+    for e in m.follow_all(base, [WPAL], [WPAL_ES], 'all'):
+        w = hp._tag_name_by_id(m, m.u32(e + WPAL_ID))
+        leaf = _leaf(w) if w else None
+        if not w or leaf in EXCLUDED or leaf in EXCLUDED_BY_GAME.get(GAME, ()) \
+                or leaf in NOT_TAUGHT or w in cand:
+            continue
+        cand.append(w)
+        donor = FIRING_DONORS.get(leaf)
+        if donor and has_firing(m, hp, w) is False:
+            dtag = next((p for p, _b in m.find_tags('weap', '*') if _leaf(p) == donor), None)
+            if dtag is not None:
+                stand_in[w.lower()] = dtag.lower()
+    grunts, _subject, _said, tags, jobs_for = _grunt_rate_plan(m, hp, cand, stand_in)
+    grunt, seen = set(), set()
+    for c in grunts:
+        if tags[c] in seen:             # two tag paths, one data: asked once
+            continue
+        seen.add(tags[c])
+        grunt.update(j[0].lower() for j in jobs_for(c, set()))
+    return {'Grunt': sorted(grunt)}
 
 
 def _kind(m, hp, info):

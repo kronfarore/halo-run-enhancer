@@ -20735,20 +20735,23 @@
 				"Volume of Fire": {
 					"color": "aggressive",
 					"desc": "More shots a burst: a faster trigger, and longer bursts where the trigger is already at its fastest.",
-					"debug_desc": "Grunts define their own firing pattern in every game, so this never touches anything else. It named no tag past Halo 2 until 2026-08-31 -- the field was live on the grunt tags in Halo 3 and ODST all along (10.0), and the general **Firing Patterns** card could not reach them because they define the block themselves.\\n\\nReach continues the pattern: the grunt tags define the block and ship 1.5, so the card works there by multiplication with no base needed.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does, 15 pulls a second, and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. The difficulty table's Rate of Fire scale is read by Halo 1 alone (played in all six games, 2026-12-29): there a written number fires that many times the scale, so a number is written through it; from Halo 2 on the scale does nothing to an enemy's fire. Enemies overheat in every game by the weapon's own heat numbers; a weapon the game marks as never overheating (Reach's Plasma Repeater) has no limit.",
+					"debug_desc": "Grunts define their own firing pattern in every game, so this never touches anything else. It named no tag past Halo 2 until 2026-08-31 -- the field was live on the grunt tags in Halo 3 and ODST all along (10.0), and the general **Firing Patterns** card could not reach them because they define the block themselves.\\n\\nReach continues the pattern: the grunt tags define the block and ship 1.5, so the card works there by multiplication with no base needed.\n\nVolume of Fire (named Rate of Fire until 2026-12-28; the user's design): a pick raises rate x burst length, the shots a burst. The rate goes up as far as a trigger does, 15 pulls a second, and what is left over multiplies Burst Duration of the same firing row. A held trigger (0) below 15 rounds a second is given the weapon's real rate and stepped; at 15 or more (SMG, chain guns, SAW, beams) it stays held and the burst takes the whole pick; a charge or melee weapon's row is not touched. A weapon with heat lets its burst grow only as far as two bursts in a row from cold do not overheat it, read from the weapon as the run's cards leave it. The difficulty table's Rate of Fire scale is read by Halo 1 alone (played in all six games, 2026-12-29): there a written number fires that many times the scale, so a number is written through it; from Halo 2 on the scale does nothing to an enemy's fire. Enemies overheat in every game by the weapon's own heat numbers; a weapon the game marks as never overheating (Reach's Plasma Repeater) has no limit.\n\nHalo 4 (review N12): its Grunts own no firing row as the levels ship -- they fire by ai\\generic's, which is the General Firing Patterns card's. An Armed card gives them one of their own for a two-handed weapon (their half rate), and from then on this card alone reaches it. So in Halo 4 the card is offered only while the run holds such an Armed pick for a weapon of the level (requires_own_row; the user, 2026-12-29: \"cards that come into play only once an armed grunt can use it\").",
 					"game": [
 						"Halo 1",
 						"Halo 2",
 						"Halo 3",
-						"Halo Reach"
+						"Halo Reach",
+						"Halo 4"
 					],
 					"tag": {
 						"Halo 1": "actv characters\\grunt\\*",
 						"Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt",
 						"Halo 3": "char objects\\characters\\grunt\\ai\\grunt*",
-						"Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*"
+						"Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*",
+						"Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"
 					},
 					"harder_when": "increased",
+					"requires_own_row": ["Halo 4"],
 					"targets": {
 						"Halo 1": [
 							{ "step": "*1.2",
@@ -20776,6 +20779,16 @@
 							}
 						],
 						"Halo Reach": [
+							{ "step": "*1.2",
+								"field": "Rate Of Fire",
+								"zero_from": "weapon", "floor_share": 0.1,
+								"block": "Firing Pattern Properties/Firing Patterns",
+								"index": "all",
+								"min": 0,
+								"harder_when": "increased"
+							}
+						],
+						"Halo 4": [
 							{ "step": "*1.2",
 								"field": "Rate Of Fire",
 								"zero_from": "weapon", "floor_share": 0.1,
@@ -20947,13 +20960,73 @@
 				"Weapon Damage Modifier": {
 					"color": "aggressive",
 					"desc": "Fraction of damage of the weapon used",
+					"debug_desc": "`Weapon Damage Modifier` scales the damage a Grunt deals with its gun. Halo 1: the actor variant's own field. From Halo 2 on it sits on the firing rows (`Firing Pattern Properties / Firing Patterns`), and this card writes the rows the Grunt characters OWN: the Ultra's Plasma Pistol in Halo 2, Halo 3 and ODST (it ships 0, which means unset there -- `zero_is: 1` steps it from the neutral 1.0, as the General card does), the Fuel Rod Gun in Reach (0.45), and the row an Armed card gives the Grunts for a two-handed weapon (their half rate).\n\nOffered only where a Grunt has such a row for the card to change (requires_own_row; review N12; the user, 2026-12-29: \"Not strictly behind armed picks, but needs to find at least one Grunt that is moved.\"): the level holds one as it ships, or the run holds an Armed pick that gives the Grunts one there. In Halo 4, whose Grunts own none as shipped, that means only with an Armed pick. A weapon a Grunt holds no row for goes by ai\\generic's row, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin (the user: \"Skip Marines.\").",
 					"tag": {
-						"Halo 1": "actv characters\\grunt\\*"
+						"Halo 1": "actv characters\\grunt\\*",
+						"Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt",
+						"Halo 3": "char objects\\characters\\grunt\\ai\\grunt*",
+						"Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*",
+						"Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"
 					},
+					"requires_own_row": ["Halo 2", "Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"],
+					"targets": {
+						"Halo 1": [
+							{ "step": "*1.2", "field": "Weapon Damage Modifier", "min": "0", "harder_when": "increased" }
+						],
+						"default": [
+							{ "step": "*1.2", "field": "Weapon Damage Modifier", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "harder_when": "increased" }
+						]
+					},
+					"game": ["Halo 1", "Halo 2", "Halo 3", "Halo Reach", "Halo 4"]
+				},
+				"Bursting": {
+					"color": "aggressive",
+					"desc": "How long Grunts hold the trigger, and how long they pause between bursts.",
+					"debug_desc": "`Burst Duration` (a range) is how long a Grunt's burst lasts and `Burst Separation` (a range) the pause before the next. Longer bursts are harder; longer pauses are easier. Each pair shares one input. The Grunt twin of General Bursting, on the firing rows the Grunt characters OWN: the Ultra's Plasma Pistol in Halo 2, Halo 3 and ODST (0.3..0.4 / 0.3..0.5), the Fuel Rod Gun in Reach, and the row an Armed card gives the Grunts for a two-handed weapon (their half rate). The Volume of Fire card lengthens the same bursts where the trigger is already at its fastest; the two stack.\n\nOffered only where a Grunt has such a row for the card to change (requires_own_row; review N12; the user, 2026-12-29: \"Not strictly behind armed picks, but needs to find at least one Grunt that is moved.\"): the level holds one as it ships, or the run holds an Armed pick that gives the Grunts one there. In Halo 4, whose Grunts own none as shipped, that means only with an Armed pick. A weapon a Grunt holds no row for goes by ai\\generic's row, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin (the user: \"Skip Marines.\").",
+					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
+					"tag": {
+						"Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt",
+						"Halo 3": "char objects\\characters\\grunt\\ai\\grunt*",
+						"Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*",
+						"Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"
+					},
+					"requires_own_row": true,
 					"targets": [
-						{ "step": "*1.2", "field": "Weapon Damage Modifier", "min": "0", "harder_when": "increased" }
-					],
-					"game": "Halo 1"
+						{ "step": "*1.2", "field": "Burst Duration", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Duration", "min": 0, "harder_when": "increased" },
+						{ "step": "*1.2", "field": "Burst Duration Max", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Duration", "min": 0, "harder_when": "increased" },
+						{ "step": "*0.8", "field": "Burst Separation", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Separation", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Burst Separation Max", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Separation", "min": 0, "harder_when": "decreased" }
+					]
+				},
+				"Target Tracking": {
+					"color": "aggressive",
+					"desc": "How tightly Grunts follow you with their aim.",
+					"debug_desc": "`Target Tracking` is how tightly a Grunt follows you with its aim (0..1). On the firing rows the Grunt characters OWN: the Fuel Rod Gun in Reach (0.8 to 1 by difficulty), and the row an Armed card gives the Grunts for a two-handed weapon (ai\\generic's numbers at the time, 0.9 / 1) -- which General Tracking & Leading no longer reaches once the Grunts own it.\n\nOffered only where a Grunt has such a row for the card to change (requires_own_row; review N12; the user, 2026-12-29: \"Not strictly behind armed picks, but needs to find at least one Grunt that is moved.\"): the level holds one as it ships, or the run holds an Armed pick that gives the Grunts one there. In Halo 4, whose Grunts own none as shipped, that means only with an Armed pick. A weapon a Grunt holds no row for goes by ai\\generic's row, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin (the user: \"Skip Marines.\").",
+					"game": ["Halo Reach", "Halo 4"],
+					"tag": {
+						"Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*",
+						"Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"
+					},
+					"harder_when": "increased",
+					"requires_own_row": true,
+					"targets": [
+						{ "step": "*1.2", "field": "Target Tracking", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+					]
+				},
+				"Target Leading": {
+					"color": "aggressive",
+					"desc": "How far ahead of your movement Grunts aim.",
+					"debug_desc": "`Target Leading` is how far ahead of your movement a Grunt aims (0..1). On the firing rows the Grunt characters OWN: the Fuel Rod Gun in Reach (0.4 to 1 by difficulty), and the row an Armed card gives the Grunts for a two-handed weapon (ai\\generic's numbers at the time, 0.5 / 0.9) -- which General Tracking & Leading no longer reaches once the Grunts own it.\n\nOffered only where a Grunt has such a row for the card to change (requires_own_row; review N12; the user, 2026-12-29: \"Not strictly behind armed picks, but needs to find at least one Grunt that is moved.\"): the level holds one as it ships, or the run holds an Armed pick that gives the Grunts one there. In Halo 4, whose Grunts own none as shipped, that means only with an Armed pick. A weapon a Grunt holds no row for goes by ai\\generic's row, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin (the user: \"Skip Marines.\").",
+					"game": ["Halo Reach", "Halo 4"],
+					"tag": {
+						"Halo Reach": "char objects\\characters\\grunt\\ai\\grunt*",
+						"Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"
+					},
+					"harder_when": "increased",
+					"requires_own_row": true,
+					"targets": [
+						{ "step": "+0.5", "field": "Target Leading", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "min": 0, "max": 1, "harder_when": "increased" }
+					]
 				},
 				"Body Vitality": {
 					"color": "defensive",

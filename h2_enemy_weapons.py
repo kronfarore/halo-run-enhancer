@@ -655,6 +655,24 @@ def teach_actions(m, hp, enemy, weapons):
     return rows
 
 
+def _grunt_halves(m, hp, w, i):
+    """(ai\\generic's Firing Pattern Properties element for `w`, its patterns at HALF rate, why
+    not) -- what grunt_rates copies onto the Grunt characters, or the reason there is nothing
+    to copy. `i`: weapon_info of `w`. Shared with own_row_weapons (review N12)."""
+    _pe, pats, fe = entry(m, hp, w, with_fpp=True)
+    if fe is None or not pats:
+        return None, [], 'no ai\\generic firing patterns in this map'
+    halves = []
+    for p in pats:
+        r = struct.unpack_from('<f', m.data, p)[0] or (i['rate'] or 0.0)
+        e = bytearray(m.data[p:p + PAT_ES])
+        struct.pack_into('<f', e, 0, r / 2.0)
+        halves.append(bytes(e))
+    if not halves or not struct.unpack_from('<f', halves[0], 0)[0]:
+        return None, [], 'no rate to halve'
+    return fe, halves, None
+
+
 def grunt_rates(m, hp, weapons):
     """THE GRUNT HALF RATE (user rule): every Grunt character in the map gets its OWN Firing
     Pattern Properties entry for each two-handed, non-heavy weapon handed to Grunts -- ai\\generic's
@@ -669,20 +687,10 @@ def grunt_rates(m, hp, weapons):
         i = weapon_info(m, hp, w)
         if not grunt_half(i):
             continue
-        _pe, pats, fe = entry(m, hp, w, with_fpp=True)
-        if fe is None or not pats:
+        fe, halves, why = _grunt_halves(m, hp, w, i)
+        if why:
             rows.append({'tag': 'char grunt', 'field': 'Grunt half rate: ' + w.split('\\')[-1],
-                         'ok': False, 'reason': 'no ai\\generic firing patterns in this map'})
-            continue
-        halves = []
-        for p in pats:
-            r = struct.unpack_from('<f', m.data, p)[0] or (i['rate'] or 0.0)
-            e = bytearray(m.data[p:p + PAT_ES])
-            struct.pack_into('<f', e, 0, r / 2.0)
-            halves.append(bytes(e))
-        if not halves or not struct.unpack_from('<f', halves[0], 0)[0]:
-            rows.append({'tag': 'char grunt', 'field': 'Grunt half rate: ' + w.split('\\')[-1],
-                         'ok': False, 'reason': 'no rate to halve'})
+                         'ok': False, 'reason': why})
             continue
         n = 0
         for cname, ct in grunts:
@@ -704,6 +712,30 @@ def grunt_rates(m, hp, weapons):
                      'ok': True, 'reason': '%d Grunt characters, rate %s' % (
                          n, ' / '.join('%.3g' % struct.unpack_from('<f', h, 0)[0] for h in halves))})
     return rows
+
+
+def own_row_weapons(m, hp):
+    """{enemy: [weapon tag paths, lower case]}: the weapons of this level's weapon palette
+    that an Armed card gives an enemy type a firing row OF ITS OWN for (Halo 2). Reads
+    only; see h3_enemy_weapons.own_row_weapons for what asks.
+
+    Grunt: the weapons grunt_rates gives every Grunt character a row for, once a Grunt has
+    been handed one: a weapon the Armed cards hand out at all (eligible_weapons), that a
+    Grunt can hold (holdable), two-handed and no heavy support (grunt_half), with patterns
+    on ai\\generic to copy and a rate to halve (_grunt_halves, the pass's own test). None
+    on a map without a Grunt character (Quarantine Zone, The Great Journey)."""
+    base = hp._scnr_base(m)
+    if not any(enemy_of(n) == 'Grunt' for n, _t in m.find_tags('char', 'objects\\characters\\*')):
+        return {'Grunt': []}
+    can = {w.lower() for w in eligible_weapons()}
+    grunt = set()
+    for w in palette(m, hp, base):
+        if not w or w.lower() not in can:
+            continue
+        i = weapon_info(m, hp, w)
+        if grunt_half(i) and holdable(m, hp, 'Grunt', i) and not _grunt_halves(m, hp, w, i)[2]:
+            grunt.add(w.lower())
+    return {'Grunt': sorted(grunt)}
 
 
 def profiles():

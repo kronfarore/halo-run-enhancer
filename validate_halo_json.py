@@ -118,6 +118,13 @@ port_rows_known = []
 # exist -- but the name is right and the cards are what is missing (five earlier commits held
 # such names until the cards were written). Counted, shown with --all, not a problem.
 list_no_cards = []
+# Rule 30's list: a row of a card that is offered only where it finds a row to change
+# (`requires_own_row`), in a game where NO baseline holds the row's block -- the enemy owns
+# no such row as the levels ship (Halo 4's Grunts), and the card is held back there until
+# an Armed pick gives the enemy one (ModifierDatabase._own_row_ok; review N12). The gate
+# is what ACCEPTED's note above asks for in place of an accepted finding. Counted, shown
+# with --all, not a problem.
+own_row_wait = []
 
 
 def report(msg, quiet=False):
@@ -347,6 +354,77 @@ def check_structure():
 
     # 29. Every name in a level's `enemies` list is an enemy family (review R4b FB15).
     check_enemy_names()
+
+    # 30. `requires_own_row` is spelt right and sits on a card it can gate (review N12).
+    check_own_row()
+
+
+def own_row_cards():
+    """{(label, game): enemy} for every card `requires_own_row` holds back in that game."""
+    if _own_row_cards is None:
+        out = {}
+        em = DB.get('Enemy modifiers') or {}
+        for enemy, effs in (em.get('Specific Enemy modifier') or {}).items():
+            for n, e in (effs or {}).items():
+                if not isinstance(e, dict) or card_ignored(e) or not e.get('requires_own_row'):
+                    continue
+                for game in declared_games(e):
+                    if he.ModifierDatabase.own_row_gated(e, game):
+                        out[(f'{enemy}/{n}', game)] = enemy
+        globals()['_own_row_cards'] = out
+    return _own_row_cards
+
+
+_own_row_cards = None
+_own_row_armed = {}             # (game, enemy) -> an Armed card gives it a row on some baseline
+
+
+def check_own_row():
+    """30. `requires_own_row` (review N12): the card is offered only where it finds a row to
+    change -- one its enemy's characters own on the level, as shipped or through an Armed
+    pick (ModifierDatabase._own_row_ok). The key is `true` (every game the card is offered
+    in) or a list of games; a game it names must be one the card is offered in, or the
+    entry gates nothing; and only an enemy's own card can carry it -- the gate asks the
+    Armed picks for the card's enemy. (Whether anything can ever give the enemy the row is
+    asked on the baselines, in check_resolution.)"""
+    species = set((DB.get('Enemy modifiers') or {}).get('Specific Enemy modifier') or {})
+    for label, eff, _weapon in iter_effects():
+        if not isinstance(eff, dict) or 'requires_own_row' not in eff:
+            continue
+        io = eff['requires_own_row']
+        if label.split('/')[0] not in species or label.startswith(('Boss ', 'EnemyGen/')):
+            report(f'{label}: "requires_own_row" is read on an enemy type\'s own cards only '
+                   f'(the gate asks the Armed picks for that enemy) -- here it gates nothing')
+            continue
+        if io is True:
+            continue
+        if not isinstance(io, list) or not io or not all(isinstance(g, str) for g in io):
+            report(f'{label}: "requires_own_row" must be true or a list of games, got {io!r}')
+            continue
+        offered = declared_games(eff)
+        for g in io:
+            if g not in GAMES:
+                report(f'{label}: "requires_own_row" names {g!r}, which is no game')
+            elif g not in offered:
+                report(f'{label}: "requires_own_row" names {g!r}, where the card is not offered')
+
+
+def check_own_row_armed(game, mid, m):
+    """30, on the maps: can an Armed card give this game's enemies a firing row of their own
+    on this baseline (halo_patch.own_rows_view 'armed', the Armed passes' own answer)? Only
+    asked in a game that has a `requires_own_row` card."""
+    enemies = {e for (_label, g), e in own_row_cards().items() if g == game}
+    if not enemies:
+        return
+    try:
+        armed = hp.own_rows_view(m, game, None, [])['armed']
+    except (Exception, SystemExit) as ex:
+        unread(game, mid, f'the Armed passes could not be asked which weapons give an enemy '
+                          f'a firing row ({type(ex).__name__}: {ex}) -- rule 30 NOT applied')
+        return
+    for e in enemies:
+        if armed.get(e):
+            _own_row_armed[(game, e)] = True
 
 
 def check_enemy_names():
@@ -2117,6 +2195,7 @@ def check_resolution():
             check_twins(game, mn, m)        # rule 21
             check_lists(game, mn, m)        # rule 23
             check_dual_flag(game, mn, m)    # rule 27
+            check_own_row_armed(game, mn, m)    # rule 30
             hits = {}
 
             def tags_for(cls, path):
@@ -2335,6 +2414,23 @@ def check_resolution():
                     why = ACCEPTED.get((game, label, field))
                     if why is not None:
                         _seen_accepted.append((game, label, field, why))
+                        continue
+                    waits = own_row_cards().get((label, game))
+                    if waits and not some.get(key):
+                        # 30. the card is held back until an Armed pick gives its enemy
+                        #     the row -- if an Armed card can do that anywhere in the game
+                        if _own_row_armed.get((game, waits)):
+                            own_row_wait.append(
+                                f'{label} [{game}]: {field!r}'
+                                + (f' (block {block!r})' if block else '')
+                                + f' -- no baseline holds it; offered once an Armed card '
+                                  f'gives this enemy ({waits}) a row of its own')
+                        else:
+                            report(f'{label} [{game}]: "requires_own_row", but no baseline '
+                                   f'holds {field!r}' + (f' (block {block!r})' if block else '')
+                                   + f' and no Armed card could give this enemy ({waits}) such '
+                                     f'a row on any of them -- the card is never offered in {game}',
+                                   quiet)
                         continue
                     if some.get(key):
                         # the block is there, the element the row names is not
@@ -2889,6 +2985,15 @@ if __name__ == '__main__':
         else:
             print(f'({len(list_no_cards)} listed enemy(ies) belong to a family without a card '
                   f'offered in that game; --all lists them)')
+    if own_row_wait:
+        if '--all' in sys.argv:
+            print(f'\n----- {len(own_row_wait)} row(s) of a card that waits for an Armed pick: '
+                  f'no baseline holds the row, and the card is not offered until one does -----')
+            for pr in own_row_wait:
+                print(' ', pr)
+        else:
+            print(f'({len(own_row_wait)} row(s) belong to a card that is offered only once an '
+                  f'Armed pick gives its enemy the row; --all lists them)')
     if port_rows_known:
         if '--all' in sys.argv:
             print(f'\n----- {len(port_rows_known)} balance row(s) of a ported weapon whose '
