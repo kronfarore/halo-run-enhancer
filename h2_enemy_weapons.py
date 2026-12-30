@@ -714,28 +714,45 @@ def grunt_rates(m, hp, weapons):
     return rows
 
 
-def own_row_weapons(m, hp):
-    """{enemy: [weapon tag paths, lower case]}: the weapons of this level's weapon palette
-    that an Armed card gives an enemy type a firing row OF ITS OWN for (Halo 2). Reads
-    only; see h3_enemy_weapons.own_row_weapons for what asks.
+def own_row_sources(m, hp):
+    """{enemy: {weapon tag path (lower case): {block name: the row an Armed card copies}}}
+    for Halo 2 -- see h3_enemy_weapons.own_row_sources for what asks and for the shape.
+    Reads only. Asked about the weapons the Armed cards hand out at all (eligible_weapons)
+    that the species can hold (holdable, NOT_HELD).
 
-    Grunt: the weapons grunt_rates gives every Grunt character a row for, once a Grunt has
-    been handed one: a weapon the Armed cards hand out at all (eligible_weapons), that a
-    Grunt can hold (holdable), two-handed and no heavy support (grunt_half), with patterns
-    on ai\\generic to copy and a rate to halve (_grunt_halves, the pass's own test). None
-    on a map without a Grunt character (Quarantine Zone, The Great Journey)."""
+    'Weapons Properties', the aim row: species_skill gives every Grunt and Jackal character
+    without a row for the weapon ai\\generic's, scaled -- where the species has a signature
+    to scale by (skill_ratios) and generic holds the weapon.
+    'Firing Pattern Properties', the firing row, Grunts only: grunt_rates gives every Grunt
+    character one at half rate, for a two-handed weapon that is no heavy support
+    (grunt_half), where generic has patterns to copy and a rate to halve (_grunt_halves).
+    Both only once a unit of the species has really been handed the weapon, which is a
+    share of the level's units and not known here. Nothing on a map without a character of
+    the species (Quarantine Zone and The Great Journey hold no Grunt)."""
     base = hp._scnr_base(m)
-    if not any(enemy_of(n) == 'Grunt' for n, _t in m.find_tags('char', 'objects\\characters\\*')):
-        return {'Grunt': []}
     can = {w.lower() for w in eligible_weapons()}
-    grunt = set()
+    chars = {e: [(n, t) for n, t in m.find_tags('char', _C + '*') if enemy_of(n) == e]
+             for e in SKILL_SPECIES}
+    ratios = {e: (skill_ratios(m, hp, e) if chars[e] else {}) for e in SKILL_SPECIES}
+    out = {}
     for w in palette(m, hp, base):
         if not w or w.lower() not in can:
             continue
         i = weapon_info(m, hp, w)
-        if grunt_half(i) and holdable(m, hp, 'Grunt', i) and not _grunt_halves(m, hp, w, i)[2]:
-            grunt.add(w.lower())
-    return {'Grunt': sorted(grunt)}
+        for enemy in sorted(SKILL_SPECIES):
+            if not ratios[enemy] or w.lower() in NOT_HELD.get(enemy, ()) \
+                    or not holdable(m, hp, enemy, i):
+                continue
+            gen_pe, _p = entry(m, hp, w)
+            if gen_pe is not None and any(_own_props(m, hp, ct, w) is None
+                                          for _n, ct in chars[enemy]):
+                out.setdefault(enemy, {}).setdefault(w.lower(), {})['Weapons Properties'] = gen_pe
+        if chars['Grunt'] and grunt_half(i) and w.lower() not in NOT_HELD.get('Grunt', ()) \
+                and holdable(m, hp, 'Grunt', i):
+            fe, _halves, why = _grunt_halves(m, hp, w, i)
+            if not why:
+                out.setdefault('Grunt', {}).setdefault(w.lower(), {})['Firing Pattern Properties'] = fe
+    return out
 
 
 def profiles():

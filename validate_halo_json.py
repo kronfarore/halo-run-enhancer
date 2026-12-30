@@ -118,12 +118,14 @@ port_rows_known = []
 # exist -- but the name is right and the cards are what is missing (five earlier commits held
 # such names until the cards were written). Counted, shown with --all, not a problem.
 list_no_cards = []
-# Rule 30's list: a row of a card that is offered only where it finds a row to change
-# (`requires_own_row`), in a game where NO baseline holds the row's block -- the enemy owns
-# no such row as the levels ship (Halo 4's Grunts), and the card is held back there until
-# an Armed pick gives the enemy one (ModifierDatabase._own_row_ok; review N12). The gate
-# is what ACCEPTED's note above asks for in place of an accepted finding. Counted, shown
-# with --all, not a problem.
+# Rule 30's list: a card that is offered only where it finds a row to change
+# (`requires_own_row`), in a game where its pick changes NOTHING on any baseline as shipped
+# -- the enemy owns no such row (Halo 4's Grunts own no firing row), or the row it owns
+# holds a 0 that no multiplier moves (a Halo 2 Jackal's chance to fire wildly when dying)
+# -- and the card is held back there until an Armed pick gives the enemy a row the pick
+# does change (ModifierDatabase._own_row_ok; review N12 and N13). The gate is what
+# ACCEPTED's note above asks for in place of an accepted finding. Counted, shown with
+# --all, not a problem.
 own_row_wait = []
 
 
@@ -376,7 +378,8 @@ def own_row_cards():
 
 
 _own_row_cards = None
-_own_row_armed = {}             # (game, enemy) -> an Armed card gives it a row on some baseline
+_own_row_armed = {}             # (label, game) -> an Armed card gives the enemy a row this
+                                # card's pick changes, on some baseline
 
 
 def check_own_row():
@@ -410,21 +413,25 @@ def check_own_row():
 
 
 def check_own_row_armed(game, mid, m):
-    """30, on the maps: can an Armed card give this game's enemies a firing row of their own
-    on this baseline (halo_patch.own_rows_view 'armed', the Armed passes' own answer)? Only
-    asked in a game that has a `requires_own_row` card."""
-    enemies = {e for (_label, g), e in own_row_cards().items() if g == game}
-    if not enemies:
+    """30, on the maps: for each `requires_own_row` card of this game, can an Armed card
+    give its enemy a row on this baseline that the card's pick would change? The app's own
+    answer (halo_patch.own_rows_view 'armed', asked with the app's own reading of the
+    cards, ModifierDatabase._own_row_specs). Only asked in a game that has such a card."""
+    if not any(g == game for (_label, g) in own_row_cards()):
         return
+    specs = _APP._own_row_specs(game)
+    sep = he.CONFIG['blacklist_label_separator']
     try:
-        armed = hp.own_rows_view(m, game, None, [])['armed']
+        import types
+        armed = hp.own_rows_view(m, game, types.SimpleNamespace(
+            get=lambda cls, _g=game: plugin(_g, cls)), specs)['armed']
     except (Exception, SystemExit) as ex:
         unread(game, mid, f'the Armed passes could not be asked which weapons give an enemy '
-                          f'a firing row ({type(ex).__name__}: {ex}) -- rule 30 NOT applied')
+                          f'a row ({type(ex).__name__}: {ex}) -- rule 30 NOT applied')
         return
-    for e in enemies:
-        if armed.get(e):
-            _own_row_armed[(game, e)] = True
+    for label, enemy, _tag, _rows in specs:
+        if armed.get(label):
+            _own_row_armed[(f'{enemy}/{label[len(enemy) + len(sep):]}', game)] = True
 
 
 def check_enemy_names():
@@ -2359,10 +2366,18 @@ def check_resolution():
                                             ' / '.join(str(v) for v in vals) or '?')
 
             if verdicts and all(d and not a for _r, d, a in verdicts):
-                report(f'{label} [{game}]: DEAD BY VALUE -- the default pick changes no '
-                       f'byte on any baseline: '
-                       + '; '.join(said(r, d) for r, d, _a in verdicts[:4])
-                       + (' ...' if len(verdicts) > 4 else ''), quiet)
+                if own_row_cards().get((label, game)) and _own_row_armed.get((label, game)):
+                    # 30. held back until an Armed pick gives its enemy a row the pick
+                    #     changes: on the levels as shipped the card is not offered at all
+                    own_row_wait.append(
+                        f'{label} [{game}]: the default pick changes no byte on any baseline '
+                        f'as shipped ({"; ".join(said(r, d) for r, d, _a in verdicts[:4])}) '
+                        f'-- offered once an Armed card gives this enemy a row it changes')
+                else:
+                    report(f'{label} [{game}]: DEAD BY VALUE -- the default pick changes no '
+                           f'byte on any baseline: '
+                           + '; '.join(said(r, d) for r, d, _a in verdicts[:4])
+                           + (' ...' if len(verdicts) > 4 else ''), quiet)
             else:
                 for r, d, a in verdicts:
                     if d:
@@ -2419,7 +2434,7 @@ def check_resolution():
                     if waits and not some.get(key):
                         # 30. the card is held back until an Armed pick gives its enemy
                         #     the row -- if an Armed card can do that anywhere in the game
-                        if _own_row_armed.get((game, waits)):
+                        if _own_row_armed.get((label, game)):
                             own_row_wait.append(
                                 f'{label} [{game}]: {field!r}'
                                 + (f' (block {block!r})' if block else '')
@@ -2987,13 +3002,14 @@ if __name__ == '__main__':
                   f'offered in that game; --all lists them)')
     if own_row_wait:
         if '--all' in sys.argv:
-            print(f'\n----- {len(own_row_wait)} row(s) of a card that waits for an Armed pick: '
-                  f'no baseline holds the row, and the card is not offered until one does -----')
+            print(f'\n----- {len(own_row_wait)} line(s) of cards that wait for an Armed pick: '
+                  f'the pick changes nothing on any baseline as shipped, and the card is not '
+                  f'offered until an Armed card gives its enemy a row it changes -----')
             for pr in own_row_wait:
                 print(' ', pr)
         else:
-            print(f'({len(own_row_wait)} row(s) belong to a card that is offered only once an '
-                  f'Armed pick gives its enemy the row; --all lists them)')
+            print(f'({len(own_row_wait)} line(s) belong to cards that are offered only once an '
+                  f'Armed pick gives their enemy a row they change; --all lists them)')
     if port_rows_known:
         if '--all' in sys.argv:
             print(f'\n----- {len(port_rows_known)} balance row(s) of a ported weapon whose '

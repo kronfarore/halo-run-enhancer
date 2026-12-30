@@ -20721,6 +20721,7 @@
 				"Maximum Firing Distance": {
 					"color": "aggressive",
 					"desc": "Increases range in witch they can use their weapon",
+					"debug_desc": "From Halo 2 on `Maximum Firing Range` sits on the aim rows (`Weapons Properties`), one a weapon, and this card writes every one the Grunt characters own (review N13). Until then it wrote the first only, so never the row an Armed card gives a Grunt for the weapon it hands him.",
 					"desc_overrides": { "Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Maximum Firing Distance modifier." },
 					"tag": {
 						"Halo 1": "actv characters\\grunt\\*",
@@ -20729,7 +20730,7 @@
 						"Halo 4": "char objects\\characters\\storm_grunt\\ai\\storm_grunt*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": { "Halo 1": "Maximum Firing Distance", "Halo 2": "Maximum Firing Range" }, "harder_when": "increased" }
+						{ "step": "*1.2", "field": { "Halo 1": "Maximum Firing Distance", "Halo 2": "Maximum Firing Range" }, "block": { "Halo 1": null, "Halo 2": "Weapons Properties" }, "index": { "Halo 1": 0, "Halo 2": "all" }, "harder_when": "increased" }
 					]
 				},
 				"Volume of Fire": {
@@ -20820,6 +20821,7 @@
 				"Accuracy Bounds": {
 					"game": ["Halo 2", "Halo 3", "Halo Reach"],
 					"color": "aggressive",
+					"debug_desc": "Writes every aim row (`Weapons Properties`) the Grunt characters own, one a weapon (review N13). Until then it wrote the first only, the stock Plasma Pistol's, and never the row a Halo 2 Armed card gives a Grunt for the weapon it hands him.",
 					"skip_games": ["Halo 4"],
 					"desc": "Accuracy Bounds, Accuracy Bounds Max",
 					"desc_overrides": {"Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Accuracy modifier."},
@@ -20830,14 +20832,15 @@
 						"Halo 1": [
 						],
 						"Halo 2": [
-							{ "step": "*1.2", "field": "Accuracy Bounds", "block": "Weapons Properties", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" },
-							{ "step": "*1.2", "field": "Accuracy Bounds Max", "block": "Weapons Properties", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" }
+							{ "step": "*1.2", "field": "Accuracy Bounds", "block": "Weapons Properties", "index": "all", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" },
+							{ "step": "*1.2", "field": "Accuracy Bounds Max", "block": "Weapons Properties", "index": "all", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" }
 						]
 					}
 				},
 				"Accuracy Time": {
 					"game": ["Halo 2", "Halo 3", "Halo Reach"],
 					"color": "aggressive",
+					"debug_desc": "Writes every aim row (`Weapons Properties`) the Grunt characters own, one a weapon (review N13). Until then it wrote the first only, the stock Plasma Pistol's, and never the row a Halo 2 Armed card gives a Grunt for the weapon it hands him.",
 					"skip_games": ["Halo 4"],
 					"desc": "Accuracy Time",
 					"desc_overrides": {"Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Accuracy modifier."},
@@ -20848,9 +20851,37 @@
 						"Halo 1": [
 						],
 						"Halo 2": [
-							{ "step": "*0.8", "field": "Accuracy Time", "block": "Weapons Properties", "diff_prefix": true, "harder_when": "decreased" }
+							{ "step": "*0.8", "field": "Accuracy Time", "block": "Weapons Properties", "index": "all", "diff_prefix": true, "harder_when": "decreased" }
 						]
 					}
+				},
+				"Surprise Behavior": {
+					"color": "aggressive",
+					"desc": "How quickly Grunts open fire once they spot you.",
+					"debug_desc": "The Grunt twin of General Surprise Behavior, on every aim row (`Weapons Properties`) the Grunt characters own: `First Burst Delay Time` (a range, one input), `Surprise Delay Time` and `Surprise Fire-Wildly Time`. Shorter is harder.\n\nOffered only where a Grunt has a row this pick would change (requires_own_row; review N13: the Halo 2 Grunts' aim rows have the gap the user named for the armed Jackals -- the review session's reading): on the level as it ships, or through an Armed pick of the run, which in Halo 2 gives every Grunt character an aim row for the weapon it hands out (ai\\generic's, scaled by the Grunt's skill). A weapon a Grunt holds no row for goes by ai\\generic's, which is the General card's -- never both. No ally twin.",
+					"game": ["Halo 2"],
+					"tag": {"Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt"},
+					"harder_when": "decreased",
+					"requires_own_row": true,
+					"targets": [
+						{ "step": "*0.8", "field": "First Burst Delay Time", "block": "Weapons Properties", "index": "all", "group": "First Burst Delay", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "First Burst Delay Time Max", "block": "Weapons Properties", "index": "all", "group": "First Burst Delay", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Surprise Delay Time", "block": "Weapons Properties", "index": "all", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Surprise Fire-Wildly Time", "block": "Weapons Properties", "index": "all", "min": 0, "harder_when": "decreased" }
+					]
+				},
+				"Wildfire": {
+					"color": "aggressive",
+					"desc": "How likely a dying Grunt is to spray its weapon as it goes down.",
+					"debug_desc": "The Grunt twin of General Wildfire, on every aim row (`Weapons Properties`) the Grunt characters own: `Death Fire-Wildly Chance` (0..1) and `Death Fire-Wildly Time`. The Grunt's own Plasma Pistol rows hold 0 for both, which no multiplier moves: the card waits for an Armed weapon whose row holds a number (ai\\generic's Battle Rifle 0.2 / 0.5; the sniper weapons hold 0 too).\n\nOffered only where a Grunt has a row this pick would change (requires_own_row; review N13: the Halo 2 Grunts' aim rows have the gap the user named for the armed Jackals -- the review session's reading): on the level as it ships, or through an Armed pick of the run, which in Halo 2 gives every Grunt character an aim row for the weapon it hands out (ai\\generic's, scaled by the Grunt's skill). A weapon a Grunt holds no row for goes by ai\\generic's, which is the General card's -- never both. No ally twin.",
+					"game": ["Halo 2"],
+					"tag": {"Halo 2": "char objects\\characters\\grunt\\ai\\grunt* & objects\\characters\\heretic_grunt\\ai\\heretic_grunt"},
+					"harder_when": "increased",
+					"requires_own_row": true,
+					"targets": [
+						{ "step": "*1.2", "field": "Death Fire-Wildly Chance", "block": "Weapons Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" },
+						{ "step": "*1.2", "field": "Death Fire-Wildly Time", "block": "Weapons Properties", "index": "all", "min": 0, "harder_when": "increased" }
+					]
 				},
 				"Special Damage": {
 					"color": "aggressive",
@@ -21481,9 +21512,10 @@
 				"Target Tracking": {
 					"color": "aggressive",
 					"desc": "Target Tracking",
-					"debug_desc": "Only ten Halo 4 `char` tags define their own `Firing Pattern Properties / Firing Patterns`; the rest inherit `ai\\generic`, which the General modifiers card owns. `storm_jackal` is one of the ten (2 patterns, tracking 0.9, leading 0.5), so this card reaches values nothing else could.\n\n`Target Tracking` is how tightly they follow you, `Target Leading` how far ahead of a moving target they aim. Both are 0..1 and both make the game harder as they rise.",
-					"game": ["Halo 4"],
-					"tag": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*",
+					"debug_desc": "Only ten Halo 4 `char` tags define their own `Firing Pattern Properties / Firing Patterns`; the rest inherit `ai\\generic`, which the General modifiers card owns. `storm_jackal` is one of the ten (2 patterns, tracking 0.9, leading 0.5), so this card reaches values nothing else could.\n\n`Target Tracking` is how tightly they follow you, `Target Leading` how far ahead of a moving target they aim. Both are 0..1 and both make the game harder as they rise.\n\nReach since review N13: the Jackal owns firing rows there too (Needler and Plasma Pistol, four patterns each, tracking 0.9 to 1 by difficulty), and an Armed card adds ai\\generic's row for the weapon it hands him. Offered only where a Jackal has a row this pick would change (requires_own_row; review N13; the user, 2026-12-29: \"Same treatment for Armed Jackals.\"): on the level as it ships, or through an Armed pick of the run. An Armed card gives the Jackals rows of their own for the weapon it hands them -- in Halo 2 an aim row on every Jackal character (ai\\generic's, scaled by the Jackal's skill), in Reach and Halo 4 ai\\generic's aim row and firing row beside the Jackal's own -- and from then on no General card reaches them. A weapon a Jackal holds no row for goes by ai\\generic's, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin.",
+					"game": ["Halo Reach", "Halo 4"],
+					"tag": {"Halo Reach": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
+					"requires_own_row": ["Halo Reach"],
 					"harder_when": "increased",
 					"split_from": "Target Tracking & Leading",
 					"targets": [
@@ -21493,9 +21525,10 @@
 				"Target Leading": {
 					"color": "aggressive",
 					"desc": "Target Leading",
-					"debug_desc": "Only ten Halo 4 `char` tags define their own `Firing Pattern Properties / Firing Patterns`; the rest inherit `ai\\generic`, which the General modifiers card owns. `storm_jackal` is one of the ten (2 patterns, tracking 0.9, leading 0.5), so this card reaches values nothing else could.\n\n`Target Tracking` is how tightly they follow you, `Target Leading` how far ahead of a moving target they aim. Both are 0..1 and both make the game harder as they rise.",
-					"game": ["Halo 4"],
-					"tag": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*",
+					"debug_desc": "Only ten Halo 4 `char` tags define their own `Firing Pattern Properties / Firing Patterns`; the rest inherit `ai\\generic`, which the General modifiers card owns. `storm_jackal` is one of the ten (2 patterns, tracking 0.9, leading 0.5), so this card reaches values nothing else could.\n\n`Target Tracking` is how tightly they follow you, `Target Leading` how far ahead of a moving target they aim. Both are 0..1 and both make the game harder as they rise.\n\nReach since review N13: the Jackal owns firing rows there too (Needler and Plasma Pistol, four patterns each, leading 0.5 to 1 by difficulty), and an Armed card adds ai\\generic's row for the weapon it hands him. Offered only where a Jackal has a row this pick would change (requires_own_row; review N13; the user, 2026-12-29: \"Same treatment for Armed Jackals.\"): on the level as it ships, or through an Armed pick of the run. An Armed card gives the Jackals rows of their own for the weapon it hands them -- in Halo 2 an aim row on every Jackal character (ai\\generic's, scaled by the Jackal's skill), in Reach and Halo 4 ai\\generic's aim row and firing row beside the Jackal's own -- and from then on no General card reaches them. A weapon a Jackal holds no row for goes by ai\\generic's, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin.",
+					"game": ["Halo Reach", "Halo 4"],
+					"tag": {"Halo Reach": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
+					"requires_own_row": ["Halo Reach"],
 					"harder_when": "increased",
 					"split_from": "Target Tracking & Leading",
 					"targets": [
@@ -21824,6 +21857,7 @@
 				"Maximum Firing Distance": {
 					"color": "aggressive",
 					"desc": "Increases range in witch they can use their weapon",
+					"debug_desc": "From Halo 2 on `Maximum Firing Range` sits on the aim rows (`Weapons Properties`), one a weapon, and this card writes every one the Jackal characters own (review N13). Until then it wrote the first only, so never the row an Armed card gives a Jackal for the weapon it hands him.",
 					"desc_overrides": { "Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Maximum Firing Distance modifier." },
 					"tag": {
 						"Halo 1": "actv characters\\jackal\\*",
@@ -21832,7 +21866,7 @@
 						"Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": { "Halo 1": "Maximum Firing Distance", "Halo 2": "Maximum Firing Range" }, "harder_when": "increased" }
+						{ "step": "*1.2", "field": { "Halo 1": "Maximum Firing Distance", "Halo 2": "Maximum Firing Range" }, "block": { "Halo 1": null, "Halo 2": "Weapons Properties" }, "index": { "Halo 1": 0, "Halo 2": "all" }, "harder_when": "increased" }
 					]
 				},
 				"Volume of Fire": {
@@ -21899,37 +21933,37 @@
 					}
 				},
 				"Accuracy Bounds": {
-					"game": ["Halo 2", "Halo 3", "Halo Reach"],
+					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 					"color": "aggressive",
-					"skip_games": ["Halo 4"],
+					"debug_desc": "Writes every aim row (`Weapons Properties`) the Jackal characters own, one a weapon (review N13). Until then it wrote the first only: in Halo 2 the stock Plasma Pistol's and never the row an Armed card gives a Jackal for the weapon it hands him, from Halo 3 to Reach the first of the Jackal's own two to four. Offered in Halo 4 again: the card was switched off there on the finding that its plugin declares no `Accuracy Bounds`, but it declares them per difficulty (`Normal Accuracy Bounds` ...), which is how this row and the General card read them.",
 					"desc": "Accuracy Bounds, Accuracy Bounds Max",
 					"desc_overrides": {"Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Accuracy modifier."},
-					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*"},
+					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
 					"harder_when": "increased",
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
 						],
 						"Halo 2": [
-							{ "step": "+0.2", "field": "Accuracy Bounds", "block": "Weapons Properties", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" },
-							{ "step": "+0.2", "field": "Accuracy Bounds Max", "block": "Weapons Properties", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" }
+							{ "step": "+0.2", "field": "Accuracy Bounds", "block": "Weapons Properties", "index": "all", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" },
+							{ "step": "+0.2", "field": "Accuracy Bounds Max", "block": "Weapons Properties", "index": "all", "diff_prefix": true, "group": "Accuracy Bounds", "harder_when": "increased" }
 						]
 					}
 				},
 				"Accuracy Time": {
-					"game": ["Halo 2", "Halo 3", "Halo Reach"],
+					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
 					"color": "aggressive",
-					"skip_games": ["Halo 4"],
+					"debug_desc": "Writes every aim row (`Weapons Properties`) the Jackal characters own, one a weapon (review N13). Until then it wrote the first only: in Halo 2 the stock Plasma Pistol's and never the row an Armed card gives a Jackal for the weapon it hands him, from Halo 3 to Reach the first of the Jackal's own two to four. Offered in Halo 4 again: the card was switched off there on the finding that its plugin declares no `Accuracy Bounds`, but it declares them per difficulty (`Normal Accuracy Bounds` ...), which is how this row and the General card read them.",
 					"desc": "Accuracy Time",
 					"desc_overrides": {"Halo 3": "In Halo 3 this is one of the few enemies that defines its own values, so it overrides the general Accuracy modifier."},
-					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*"},
+					"tag": {"Halo 1": "actv characters\\jackal\\*", "Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
 					"harder_when": "decreased",
 					"split_from": "Accuracy",
 					"targets": {
 						"Halo 1": [
 						],
 						"Halo 2": [
-							{ "step": "*0.8", "field": "Accuracy Time", "block": "Weapons Properties", "diff_prefix": true, "harder_when": "decreased" }
+							{ "step": "*0.8", "field": "Accuracy Time", "block": "Weapons Properties", "index": "all", "diff_prefix": true, "harder_when": "decreased" }
 						]
 					}
 				},
@@ -21965,13 +21999,64 @@
 				"Weapon Damage Modifier": {
 					"color": "aggressive",
 					"desc": "Fraction of damage of the weapon used",
+					"debug_desc": "`Weapon Damage Modifier` scales the damage a Jackal deals with its gun. Halo 1: the actor variant's own field. In Reach and Halo 4 it sits on the firing rows (`Firing Pattern Properties / Firing Patterns`), and this card writes the rows the Jackal characters OWN: Needler and Plasma Pistol in Reach (0.75 / 0.5), the Plasma Pistol in Halo 4 (0.5), and the row an Armed card adds for the weapon it hands a Jackal. In Halo 2, Halo 3 and ODST the Jackals own no firing row, armed or not: there the General card reaches them.\n\nOffered only where a Jackal has a row this pick would change (requires_own_row; review N13; the user, 2026-12-29: \"Same treatment for Armed Jackals.\"): on the level as it ships, or through an Armed pick of the run. An Armed card gives the Jackals rows of their own for the weapon it hands them -- in Halo 2 an aim row on every Jackal character (ai\\generic's, scaled by the Jackal's skill), in Reach and Halo 4 ai\\generic's aim row and firing row beside the Jackal's own -- and from then on no General card reaches them. A weapon a Jackal holds no row for goes by ai\\generic's, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin.",
 					"tag": {
-						"Halo 1": "actv characters\\jackal\\*"
+						"Halo 1": "actv characters\\jackal\\*",
+						"Halo Reach": "char objects\\characters\\jackal\\ai\\jackal*",
+						"Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"
 					},
+					"requires_own_row": ["Halo Reach", "Halo 4"],
+					"targets": {
+						"Halo 1": [
+							{ "step": "*1.2", "field": "Weapon Damage Modifier", "min": "0", "harder_when": "increased" }
+						],
+						"default": [
+							{ "step": "*1.2", "field": "Weapon Damage Modifier", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "zero_is": 1.0, "min": 0, "harder_when": "increased" }
+						]
+					},
+					"game": ["Halo 1", "Halo Reach", "Halo 4"]
+				},
+				"Bursting": {
+					"color": "aggressive",
+					"desc": "How long Jackals hold the trigger, and how long they pause between bursts.",
+					"debug_desc": "`Burst Duration` (a range) is how long a Jackal's burst lasts and `Burst Separation` (a range) the pause before the next. Longer bursts are harder; longer pauses are easier. Each pair shares one input. The Jackal twin of General Bursting, on the firing rows the Jackal characters OWN: Needler and Plasma Pistol in Reach, the Plasma Pistol in Halo 4, and the row an Armed card adds for the weapon it hands a Jackal. The Volume of Fire card lengthens the same bursts where the trigger is already at its fastest; the two stack.\n\nOffered only where a Jackal has a row this pick would change (requires_own_row; review N13; the user, 2026-12-29: \"Same treatment for Armed Jackals.\"): on the level as it ships, or through an Armed pick of the run. An Armed card gives the Jackals rows of their own for the weapon it hands them -- in Halo 2 an aim row on every Jackal character (ai\\generic's, scaled by the Jackal's skill), in Reach and Halo 4 ai\\generic's aim row and firing row beside the Jackal's own -- and from then on no General card reaches them. A weapon a Jackal holds no row for goes by ai\\generic's, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin.",
+					"game": ["Halo Reach", "Halo 4"],
+					"tag": {"Halo Reach": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
+					"requires_own_row": true,
 					"targets": [
-						{ "step": "*1.2", "field": "Weapon Damage Modifier", "min": "0", "harder_when": "increased" }
-					],
-					"game": "Halo 1"
+						{ "step": "*1.2", "field": "Burst Duration", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Duration", "min": 0, "harder_when": "increased" },
+						{ "step": "*1.2", "field": "Burst Duration Max", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Duration", "min": 0, "harder_when": "increased" },
+						{ "step": "*0.8", "field": "Burst Separation", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Separation", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Burst Separation Max", "block": "Firing Pattern Properties/Firing Patterns", "index": "all", "group": "Burst Separation", "min": 0, "harder_when": "decreased" }
+					]
+				},
+				"Surprise Behavior": {
+					"color": "aggressive",
+					"desc": "How quickly Jackals open fire once they spot you.",
+					"debug_desc": "The Jackal twin of General Surprise Behavior, on every aim row (`Weapons Properties`) the Jackal characters own: `First Burst Delay Time` (a range, one input), `Surprise Delay Time` and `Surprise Fire-Wildly Time`. Shorter is harder.\n\nOffered only where a Jackal has a row this pick would change (requires_own_row; review N13; the user, 2026-12-29: \"Same treatment for Armed Jackals.\"): on the level as it ships, or through an Armed pick of the run. An Armed card gives the Jackals rows of their own for the weapon it hands them -- in Halo 2 an aim row on every Jackal character (ai\\generic's, scaled by the Jackal's skill), in Reach and Halo 4 ai\\generic's aim row and firing row beside the Jackal's own -- and from then on no General card reaches them. A weapon a Jackal holds no row for goes by ai\\generic's, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin.",
+					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
+					"tag": {"Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
+					"harder_when": "decreased",
+					"requires_own_row": true,
+					"targets": [
+						{ "step": "*0.8", "field": "First Burst Delay Time", "block": "Weapons Properties", "index": "all", "group": "First Burst Delay", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "First Burst Delay Time Max", "block": "Weapons Properties", "index": "all", "group": "First Burst Delay", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Surprise Delay Time", "block": "Weapons Properties", "index": "all", "min": 0, "harder_when": "decreased" },
+						{ "step": "*0.8", "field": "Surprise Fire-Wildly Time", "block": "Weapons Properties", "index": "all", "min": 0, "harder_when": "decreased" }
+					]
+				},
+				"Wildfire": {
+					"color": "aggressive",
+					"desc": "How likely a dying Jackal is to spray its weapon as it goes down.",
+					"debug_desc": "The Jackal twin of General Wildfire, on every aim row (`Weapons Properties`) the Jackal characters own: `Death Fire-Wildly Chance` (0..1) and `Death Fire-Wildly Time`. In Halo 2 the Jackal's own Plasma Pistol row holds 0 for both, which no multiplier moves: there the card waits for an Armed weapon whose row holds a number (ai\\generic's Battle Rifle 0.2 / 0.5; the sniper weapons hold 0 too).\n\nOffered only where a Jackal has a row this pick would change (requires_own_row; review N13; the user, 2026-12-29: \"Same treatment for Armed Jackals.\"): on the level as it ships, or through an Armed pick of the run. An Armed card gives the Jackals rows of their own for the weapon it hands them -- in Halo 2 an aim row on every Jackal character (ai\\generic's, scaled by the Jackal's skill), in Reach and Halo 4 ai\\generic's aim row and firing row beside the Jackal's own -- and from then on no General card reaches them. A weapon a Jackal holds no row for goes by ai\\generic's, which is the General card's -- never both (the user's rule on own and inherited values). No ally twin.",
+					"game": ["Halo 2", "Halo 3", "Halo Reach", "Halo 4"],
+					"tag": {"Halo 2": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 3": "char objects\\characters\\jackal\\ai\\jackal*", "Halo 4": "char objects\\characters\\storm_jackal\\ai\\storm_jackal*"},
+					"harder_when": "increased",
+					"requires_own_row": true,
+					"targets": [
+						{ "step": "*1.2", "field": "Death Fire-Wildly Chance", "block": "Weapons Properties", "index": "all", "min": 0, "max": 1, "harder_when": "increased" },
+						{ "step": "*1.2", "field": "Death Fire-Wildly Time", "block": "Weapons Properties", "index": "all", "min": 0, "harder_when": "increased" }
+					]
 				},
 				"Body Vitality": {
 					"color": "defensive",

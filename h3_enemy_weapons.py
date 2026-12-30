@@ -448,17 +448,22 @@ SPECIES_FIRING = {'Halo Reach': ('Jackal', 'Skirmisher'),
                   'Halo 4': ('Jackal',)}
 
 
-def species_firing(m, hp, pairs):
-    """`pairs` = [(enemy, weapon path)]: every palette character of the species whose Weapons
-    Properties / Firing Pattern Properties are non-empty and lack the weapon gets ai/generic's
-    row for it (blocks relocated sorted-free: appended, as borrow_firing does). Result rows."""
-    rows = []
+def _species_firing_plan(m, hp, pairs, stand_in=None):
+    """What species_firing appends, WORKED OUT apart from its writes: yields (character, its
+    tag base, (block offset, element size, weapon datum offset), [(weapon, ai/generic's
+    row)]) for every block of a species character that is non-empty and lacks one of the
+    weapons. A generator: each step is worked out on the map as the steps before left it,
+    exactly as the pass did when the two were one loop (two tag paths can be one data).
+    Shared with own_row_sources, which asks without writing (review N13). `stand_in`:
+    {weapon path: donor path}, lower case, for that caller alone -- a weapon without
+    firing data that borrow_firing gives its donor's rows BEFORE species_firing runs;
+    asked before that has happened, generic's row for the donor stands in for it."""
     pairs = [(e, w) for e, w in pairs if e in SPECIES_FIRING.get(GAME, ())]
     if not pairs:
-        return rows
+        return
     gen = dict(m.find_tags('char', 'ai' + BS + 'generic')).get('ai' + BS + 'generic')
     if gen is None:
-        return rows
+        return
     base = hp._scnr_base(m)
     pal = [hp._tag_name_by_id(m, m.u32(e + CPAL_ID)) for e in m.follow_all(base, [CPAL], [CPAL_ES], 'all')]
     want = {}
@@ -475,29 +480,65 @@ def species_firing(m, hp, pairs):
             if not els:
                 continue                     # an empty block inherits the parent's rows whole
             have = {(hp._tag_name_by_id(m, m.u32(e + at)) or '').lower() for e in els}
-            extra, added = bytearray(), []
+            add = []
             for g in m.follow_all(gen, [off], [es], 'all'):
                 gn = (hp._tag_name_by_id(m, m.u32(g + at)) or '').lower()
-                if gn in ws and gn not in have:
-                    extra += m.data[g:g + es]
-                    added.append(gn.rsplit(BS, 1)[-1])
-                    have.add(gn)
-            if not extra:
-                continue
-            blk = cb + off
-            n = max(0, m.i32(blk))
-            got = hp._h3_reserve(m, [n * es + len(extra)])
-            if not got:
-                rows.append({'tag': 'char ' + c.rsplit(BS, 1)[-1], 'field': 'firing rows (+0x%X)' % off,
-                             'ok': False, 'reason': "%s for ai/generic's rows (%s): the species may "
-                             'hold the weapon without firing it' % (NO_ROOM, ', '.join(added))})
-                continue
-            old = hp._block_base(m, blk)
-            m.data[got[0]:got[0] + n * es] = m.data[old:old + n * es]
-            m.data[got[0] + n * es:got[0] + n * es + len(extra)] = extra
-            struct.pack_into('<iI', m.data, blk, n + len(extra) // es, m.off2data(got[0]))
+                for nm in [gn] + sorted(w for w, d in (stand_in or {}).items() if d == gn):
+                    if nm in ws and nm not in have:
+                        add.append((nm, g))
+                        have.add(nm)
+            if add:
+                yield c, cb, (off, es, at), add
+
+
+def species_firing(m, hp, pairs):
+    """`pairs` = [(enemy, weapon path)]: every palette character of the species whose Weapons
+    Properties / Firing Pattern Properties are non-empty and lack the weapon gets ai/generic's
+    row for it (blocks relocated sorted-free: appended, as borrow_firing does). WHICH rows is
+    _species_firing_plan's answer; this writes them. Result rows.
+
+    A FIRING row is copied WITH its patterns (review N13). A copied row alone goes on
+    pointing at ai/generic's pattern elements: the species' row and generic's were one set
+    of numbers, and a card that stepped the Jackal's row -- its Halo 4 Target Tracking and
+    Target Leading cards did, after an Armed pick -- stepped every character that fires
+    the weapon by generic's row. The Grunts' half-rate row always had its own copy
+    (grunt_rates); now this one has. The space is asked for in ONE request with the row
+    block, so a refusal leaves nothing half-written."""
+    import weapon_rate
+    rows = []
+    p_off, p_es = weapon_rate.LAYOUT[GAME]['patterns']
+    for c, cb, (off, es, at), add in _species_firing_plan(m, hp, pairs):
+        extra = bytearray()
+        for _gn, g in add:
+            extra += m.data[g:g + es]
+        added = [gn.rsplit(BS, 1)[-1] for gn, _g in add]
+        pats = []                           # per appended row: its pattern elements, or b''
+        if off == FIRING_BLOCKS[1][0]:
+            for _gn, g in add:
+                els = m.follow_all(g, [p_off], [p_es], 'all')
+                pats.append(b''.join(bytes(m.data[e:e + p_es]) for e in els))
+        blk = cb + off
+        n = max(0, m.i32(blk))
+        got = hp._h3_reserve(m, [n * es + len(extra)] + [len(p) for p in pats if p])
+        if not got:
             rows.append({'tag': 'char ' + c.rsplit(BS, 1)[-1], 'field': 'firing rows (+0x%X)' % off,
-                         'ok': True, 'new': "ai/generic's " + ', '.join(added)})
+                         'ok': False, 'reason': "%s for ai/generic's rows (%s): the species may "
+                         'hold the weapon without firing it' % (NO_ROOM, ', '.join(added))})
+            continue
+        old = hp._block_base(m, blk)
+        m.data[got[0]:got[0] + n * es] = m.data[old:old + n * es]
+        m.data[got[0] + n * es:got[0] + n * es + len(extra)] = extra
+        spots = iter(got[1:])
+        for i, p in enumerate(pats):
+            if not p:
+                continue
+            spot = next(spots)
+            m.data[spot:spot + len(p)] = p
+            struct.pack_into('<iI', m.data, got[0] + (n + i) * es + p_off,
+                             len(p) // p_es, m.off2data(spot))
+        struct.pack_into('<iI', m.data, blk, n + len(extra) // es, m.off2data(got[0]))
+        rows.append({'tag': 'char ' + c.rsplit(BS, 1)[-1], 'field': 'firing rows (+0x%X)' % off,
+                     'ok': True, 'new': "ai/generic's " + ', '.join(added)})
     return rows
 
 
@@ -737,24 +778,37 @@ def grunt_rates(m, hp, weapons):
     return rows
 
 
-def own_row_weapons(m, hp, game):
-    """{enemy: [weapon tag paths, lower case]}: the weapons of this level's weapon palette
-    that an Armed card gives an enemy type a firing row OF ITS OWN for. Reads only.
+#: the two blocks an Armed card may give a character a row in, by the name the plugins and the
+#: cards call them (FIRING_BLOCKS holds their offsets in the same order)
+ROW_BLOCKS = ('Weapons Properties', 'Firing Pattern Properties')
+
+
+def own_row_sources(m, hp, game):
+    """{enemy: {weapon tag path (lower case): {block name: the row an Armed card copies}}}:
+    for every weapon of this level's weapon palette that an Armed card gives an enemy type
+    a row OF ITS OWN for, the row of the map that copy is made from, by block (ROW_BLOCKS:
+    'Weapons Properties' = the aim row, 'Firing Pattern Properties' = the firing row).
+    Reads only.
 
     For the cards that are offered only where they find a row to change (halo.json
-    "requires_own_row"; review N12; the user, 2026-12-29: "Not strictly behind armed
-    picks, but needs to find at least one Grunt that is moved."). A character with no row
-    for a weapon fires it by ai\\generic's, which the General cards own; a species card
-    reaches only rows on the species' own characters. Halo 4's Grunts own none as shipped,
-    so there such a card has something to change only once an Armed card put a row there.
+    "requires_own_row"; review N12 and N13; the user, 2026-12-29: "Not strictly behind
+    armed picks, but needs to find at least one Grunt that is moved.", "Same treatment
+    for Armed Jackals."). A character with no row for a weapon fires it by ai\\generic's,
+    which the General cards own; a species card reaches only rows on the species' own
+    characters. halo_patch.own_rows_view reads the numbers on these source rows to say
+    whether a card would move anything on the copy.
 
-    Grunt: the weapons grunt_rates gives a row -- asked of the pass's own computation
-    (_grunt_rate_plan), for every weapon of the palette the Armed cards hand Grunts: not
-    one they keep out (EXCLUDED), not a melee weapon (NOT_TAUGHT: only Elites and Brutes
-    are handed those). A weapon whose firing data borrow_firing supplies first is asked
-    with its donor standing in. A row the Grunt Ultra or the Reach Grunt owns as shipped
-    is in the answer too where the weapon is one the pass halves: the card finds that
-    row either way."""
+    Grunt: the firing row grunt_rates gives them at half rate -- asked of the pass's own
+    computation (_grunt_rate_plan), for every palette weapon the Armed cards hand Grunts:
+    not one they keep out (EXCLUDED), not a melee weapon (NOT_TAUGHT: only Elites and
+    Brutes are handed those). A weapon whose firing data borrow_firing supplies first is
+    asked with its donor standing in. A row a Grunt owns as shipped is in the answer too
+    where the pass halves it.
+
+    The species species_firing serves (SPECIES_FIRING: Reach's Jackals and Skirmishers,
+    Halo 4's Jackals): ai\\generic's aim row and firing row for the weapon, each where a
+    character of the species holds rows of that kind and none for the weapon -- the pass's
+    own plan (_species_firing_plan). In Halo 3 and ODST no species gets rows this way."""
     bind(game if game in LAYOUTS else 'Halo 3', m, hp)
     base = hp._scnr_base(m)
     cand, stand_in = [], {}
@@ -770,14 +824,22 @@ def own_row_weapons(m, hp, game):
             dtag = next((p for p, _b in m.find_tags('weap', '*') if _leaf(p) == donor), None)
             if dtag is not None:
                 stand_in[w.lower()] = dtag.lower()
+    out = {}
     grunts, _subject, _said, tags, jobs_for = _grunt_rate_plan(m, hp, cand, stand_in)
-    grunt, seen = set(), set()
+    seen = set()
     for c in grunts:
         if tags[c] in seen:             # two tag paths, one data: asked once
             continue
         seen.add(tags[c])
-        grunt.update(j[0].lower() for j in jobs_for(c, set()))
-    return {'Grunt': sorted(grunt)}
+        for j in jobs_for(c, set()):
+            out.setdefault('Grunt', {}).setdefault(j[0].lower(), {}).setdefault(ROW_BLOCKS[1], j[2])
+    offs = [blk[0] for blk in FIRING_BLOCKS]
+    for enemy in SPECIES_FIRING.get(GAME, ()):
+        for _c, _cb, (off, _es, _at), add in _species_firing_plan(
+                m, hp, [(enemy, w) for w in cand], stand_in):
+            for gn, g in add:
+                out.setdefault(enemy, {}).setdefault(gn, {}).setdefault(ROW_BLOCKS[offs.index(off)], g)
+    return out
 
 
 def _kind(m, hp, info):

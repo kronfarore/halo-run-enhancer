@@ -5505,10 +5505,17 @@ class ModifierDatabase:
             return False
         return io is True or (isinstance(io, (list, tuple)) and game in io)
 
+    #: what of a card row halo_patch.own_rows_view judges by: where it writes, and what its
+    #: default pick does to a number
+    OWN_ROW_KEYS = ('field', 'block', 'nth', 'index', 'step', 'set', 'zero_is', 'min', 'max',
+                    'zero_from', 'floor_share', 'difficulty', 'diff_suffix', 'diff_prefix',
+                    'diff_prefix_nl')
+
     def _own_row_specs(self, game):
-        """[(label, tag, [(field, block, nth)])] of every enemy card `requires_own_row`
-        holds back in `game`, as the card reads there: what halo_patch.own_rows_view is
-        asked about. Sorted, so that the same cards always give the same question."""
+        """[(label, enemy, tag, [row])] of every enemy card `requires_own_row` holds back in
+        `game`, as the card reads there: what halo_patch.own_rows_view is asked about. A
+        row is the OWN_ROW_KEYS of the card's row, each resolved for the game. Sorted, so
+        that the same cards always give the same question."""
         out = []
         for mods in self.enemy_mods.values():
             for m in mods:
@@ -5522,20 +5529,21 @@ class ModifierDatabase:
                 for t in resolve_gamed(m.get('targets'), game, self.games) or ():
                     if not isinstance(t, dict) or not target_applies(t, game):
                         continue
-                    field = resolve_gamed(t.get('field'), game, self.games)
-                    if isinstance(field, str):
-                        rows.append([field, resolve_gamed(t.get('block'), game, self.games),
-                                     resolve_gamed(t.get('nth'), game, self.games) or 0])
+                    row = {k: resolve_gamed(t.get(k), game, self.games)
+                           for k in self.OWN_ROW_KEYS if t.get(k) is not None}
+                    if isinstance(row.get('field'), str):
+                        rows.append(row)
                 if rows:
-                    out.append([self.get_mod_label(m), tag, rows])
+                    out.append([self.get_mod_label(m), m['enemy'], tag, rows])
         return sorted(out, key=lambda x: x[0])
 
     def own_rows(self, mission_id, scan=False, opener=None):
-        """halo_patch.own_rows_view's answer for this level -- which `requires_own_row`
-        cards find a row on the map as it is, and which weapons an Armed card gives an
-        enemy a row for -- or None while that is not known. Remembered and read as
-        _level_view tells; the question (the cards) is part of what it is remembered
-        under, so a changed card asks again."""
+        """halo_patch.own_rows_view's answer for this level -- for each `requires_own_row`
+        card, how many elements of the map as it is its pick would change, and for which
+        weapons an Armed card would give its enemy a row the pick changes -- or None
+        while that is not known. Remembered and read as _level_view tells; the question
+        (the cards) is part of what it is remembered under, so a changed card asks
+        again."""
         return self._level_view(mission_id, 'rows', scan, opener)
 
     def _own_row_ok(self, m, game):
@@ -5543,13 +5551,17 @@ class ModifierDatabase:
         the level being drafted (review N12; the user, 2026-12-29: "Not strictly behind
         armed picks, but needs to find at least one Grunt that is moved.").
 
-        From Halo 2 on a species card writes the firing rows its species' characters OWN;
-        a character without one fires by ai\\generic's row, which is the General cards'.
-        So the card changes somebody where a character of its enemy owns a row on this
-        map as it is (the Grunt Ultra's Plasma Pistol, the Reach Grunt's Fuel Rod Gun),
-        or where the run holds an Armed pick that gives the enemy a row there (the
-        Grunts' half rate for a two-handed weapon). Halo 4's Grunts own no row as
-        shipped: there it takes the Armed pick.
+        From Halo 2 on a species card writes the rows its species' characters OWN; a
+        character without one fires by ai\\generic's row, which is the General cards'.
+        So the card changes somebody where its default pick would change a row a
+        character of its enemy owns on this map as it is (the Grunt Ultra's Plasma
+        Pistol, the Jackals' own weapons), or where the run holds an Armed pick that
+        gives the enemy a row the pick would change (the Grunts' half rate for a
+        two-handed weapon; the Jackals' copies of generic's rows). Judged by VALUE: a
+        Halo 2 Jackal's own row holds 0 for the chance to fire wildly when dying, which
+        no multiplier moves, so that card waits for an Armed weapon whose row holds a
+        number. Halo 4's Grunts own no firing row as shipped: there it takes the Armed
+        pick.
 
         The offer only: a card already picked is patched like any other. Without a level
         in question (the validator, a card list) the card passes. While the level's map
@@ -5563,9 +5575,10 @@ class ModifierDatabase:
         view = self.own_rows(mid)
         if view is None:
             return False
-        if int((view.get('found') or {}).get(self.get_mod_label(m)) or 0) > 0:
+        label = self.get_mod_label(m)
+        if int((view.get('found') or {}).get(label) or 0) > 0:
             return True
-        gives = set((view.get('armed') or {}).get(m['enemy']) or ())
+        gives = set((view.get('armed') or {}).get(label) or ())
         if not gives:
             return False
         held = (getattr(self, 'armed_picks_fn', None) or (lambda _e: ()))(m['enemy'])

@@ -3685,61 +3685,196 @@ def turn_view(m, game):
 
 
 # CARDS THAT ARE OFFERED ONLY WHERE THEY FIND A ROW TO CHANGE (halo.json "requires_own_row";
-# review N12; the user, 2026-12-29: "We can fix this gap then, creating cards that come
-# into play only once an armed grunt can use it.", then "Not strictly behind armed picks,
-# but needs to find at least one Grunt that is moved.").
-# From Halo 2 on a character fires a weapon by the firing row it OWNS for it, else by the
-# nearest ancestor's, else by ai\generic's. A species card writes the species' own
-# characters and nobody else (the user's rule on own and inherited values), so it changes
-# something only where one of them owns a row: the Grunt Ultra's Plasma Pistol in Halo 2,
-# Halo 3 and ODST, the Reach Grunt's Fuel Rod Gun -- or the row an Armed card gives the
-# Grunts for a two-handed weapon (the half rate). Halo 4's Grunts own none as shipped.
-# own_rows_view is what the offer asks, kept on disk per map like the two views above:
-#   found  {card label: the elements its rows resolve to on this map as it is}
-#   armed  {enemy type: the weapons of the level's palette an Armed card gives that type a
-#           firing row of its own for} -- the Armed passes' own answer (own_row_weapons)
-# The enhancer adds the run: a card is offered where `found` is not 0, or the run holds
-# an Armed pick for its enemy whose weapon is in `armed` (ModifierDatabase._own_row_ok).
-# Bump the version when the answer can change for an unchanged map and unchanged cards:
-# how a row is resolved here, or what own_row_weapons counts.
-OWN_ROWS_VIEW_VERSION = 1
+# review N12 and N13; the user, 2026-12-29: "We can fix this gap then, creating cards that
+# come into play only once an armed grunt can use it.", then "Not strictly behind armed
+# picks, but needs to find at least one Grunt that is moved." and "Same treatment for
+# Armed Jackals.").
+# From Halo 2 on a character fires a weapon by the rows it OWNS for it -- an aim row
+# (Weapons Properties) and a firing row (Firing Pattern Properties) -- else by the nearest
+# ancestor's, else by ai\generic's. A species card writes the species' own characters and
+# nobody else (the user's rule on own and inherited values), so it changes something only
+# where one of them owns a row: the Grunt Ultra's Plasma Pistol, the Jackals' own weapons
+# -- or a row an Armed card gives the species: the Grunts' half rate for a two-handed
+# weapon, the Jackals' copies of generic's rows in Reach and Halo 4, the Grunts' and
+# Jackals' scaled aim rows in Halo 2. Halo 4's Grunts own no firing row as shipped.
+#
+# own_rows_view is what the offer asks, kept on disk per map like the two views above.
+# "Finds a Grunt that is MOVED": it counts what the card's default pick would CHANGE, not
+# what merely exists -- a Halo 2 Jackal's own row holds 0 for the chance to fire wildly
+# when dying, and a multiplier leaves it 0, while the row an Armed Battle Rifle gives him
+# holds generic's 0.2:
+#   found  {card label: elements of the map as it is that the card's default pick changes}
+#   armed  {card label: the weapons of the level's palette whose Armed row the pick would
+#           change} -- read on the rows the Armed passes would copy (own_row_sources,
+#           their own plans). A card row that writes only the first entry of a list does
+#           not count here: the Armed row is appended behind the character's own.
+# The enhancer adds the run: a card is offered where `found` is not 0, or the run holds an
+# Armed pick for its enemy whose weapon is in the card's `armed` list
+# (ModifierDatabase._own_row_ok). Bump the version when the answer can change for an
+# unchanged map and unchanged cards: how a row is resolved or judged here, or what
+# own_row_sources names.
+# 2: judged by value, and the Armed answer per card (review N13; 1 counted elements that
+#    exist and named weapons per enemy).
+OWN_ROWS_VIEW_VERSION = 2
+_DIFFICULTIES = ('Easy', 'Normal', 'Hard', 'Impossible')
+
+
+def _pick_moves(t, ftype, raw):
+    """Would a row's DEFAULT pick change this stored value? `t`: the row as its game reads
+    it (step or set, zero_is, min, max); `raw`: the value as stored. The arithmetic of
+    HaloMap.apply_field for a plain row: a placeholder 0 stands for `zero_is`, the bounds
+    hold the result, and a multiplier never lifts a 0 over a positive minimum. A row this
+    cannot follow -- no step of its own, an operator that does not parse, a field that is
+    no number -- counts as one that can change something."""
+    if ftype not in hm.TYPE_FMT:
+        return True
+    step = t.get('step')
+    if isinstance(step, (list, tuple)) and step:
+        step = step[0]
+    if t.get('set') is not None:
+        op = hm.parse_operator('=%s' % t['set']) if not isinstance(t['set'], str) else None
+    else:
+        op = hm.parse_operator(step) if isinstance(step, str) else None
+    if not op:
+        return True
+    old = hm.raw_to_display(ftype, raw)
+    ref = old
+    if t.get('zero_is') is not None and not old:
+        try:
+            ref = float(t['zero_is'])
+        except (TypeError, ValueError):
+            return True
+    new = hm.OP_FUNCS[op[0]](ref, op[1])
+
+    def num(v):
+        try:
+            return None if v is None or isinstance(v, bool) else float(v)
+        except (TypeError, ValueError):
+            return None
+    lo, hi = num(t.get('min')), num(t.get('max'))
+    if lo is not None and not (op[0] == 'mul' and lo > 0 and ref == 0):
+        new = max(new, lo)
+    if hi is not None:
+        new = min(new, hi)
+    if not (ftype in hm.FLOAT_TYPES or ftype in hm.ANGLE_TYPES):
+        new = round(new)
+    return abs(new - old) > 1e-6 * max(1.0, abs(old))
 
 
 def own_rows_view(m, game, registry, specs):
-    """{'found': {label: n}, 'armed': {enemy: [weapon tag paths]}} -- see the note above.
-    `specs`: [(label, tag, [(field, block, nth)])], each card as it reads in this game (its
-    tag may name several paths joined by ' & '). An element is counted once however many
-    of the card's rows reach it and however many names its tag has in the map (the map
-    builder stores identical tags once). Writes nothing."""
+    """{'found': {label: n}, 'armed': {label: [weapon tag paths]}} -- see the note above.
+    `specs`: [(label, enemy, tag, [row])], each card as it reads in this game: its tag may
+    name several paths joined by ' & '; a row is {'field', 'block', 'nth', 'index', 'step',
+    'set', 'zero_is', 'min', 'max', 'zero_from', and the difficulty-flavour keys}. An
+    element is counted once however many rows reach it and however many names its tag has
+    in the map (the map builder stores identical tags once). Writes nothing."""
     import sys
+    import weapon_rate
     g = str(game).strip()
-    found = {}
-    for label, tag, rows in specs or ():
+    me = sys.modules[__name__]
+    sources = {}
+    if g == 'Halo 2':
+        import h2_enemy_weapons as _ew
+        sources = _ew.own_row_sources(m, me)
+    elif g in ('Halo 3', 'Halo 3: ODST', 'Halo Reach', 'Halo 4'):
+        import h3_enemy_weapons as _ew
+        sources = _ew.own_row_sources(m, me, g)
+
+    def flavours(t):
+        """The plugin names a row's field goes by: one, or one a difficulty."""
+        if any(t.get(k) for k in ('difficulty', 'diff_suffix', 'diff_prefix', 'diff_prefix_nl')):
+            return list(dict.fromkeys(apply_difficulty(t['field'], t, d) for d in _DIFFICULTIES))
+        return [t['field']]
+
+    def rate_step(t):
+        """A Volume of Fire row's step as weapon_rate wants it (the validator's rule 24)."""
+        op = hm.parse_operator(t.get('step')) if isinstance(t.get('step'), str) else None
+
+        def num(v):
+            try:
+                return None if v is None or isinstance(v, bool) else float(v)
+            except (TypeError, ValueError):
+                return None
+        lo, hi, fs = num(t.get('min')), num(t.get('max')), num(t.get('floor_share'))
+
+        def step(ref):
+            want = hm.OP_FUNCS[op[0]](ref, op[1]) if op else ref
+            if lo is not None:
+                want = max(want, lo)
+            if hi is not None:
+                want = min(want, hi)
+            if fs is not None and ref > 0:
+                want = max(want, fs * ref)
+            return want
+        return step
+
+    found, armed = {}, {}
+    for label, enemy, tag, rows in specs or ():
         cls, path = hm.split_tag(tag)
         plugin = registry.get(cls) if registry else None
-        hit = set()
+        hit, weapons = set(), []
         if plugin is not None:
             bases = {base for part in path.split(' & ')
                      for _n, base in m.find_tags(cls, part.strip())}
-            for field, block, nth in rows:
-                fld = plugin.find(field, block, nth or 0)
-                if not fld:
-                    continue
+            flds = [(t, fld) for t in rows for fld in (
+                plugin.find(nm, t.get('block'), t.get('nth') or 0) for nm in flavours(t)) if fld]
+            # ---- the map as it is
+            for t, fld in flds:
+                idx = t.get('index')
+                idx = 0 if idx in (None, '') else idx
                 for base in bases:
                     if not fld['block_offsets']:
-                        hit.add(base)               # a field of the tag itself
+                        leaves = [base]                 # a field of the tag itself
                     else:
-                        hit.update(m.follow_all(base, fld['block_offsets'],
-                                                fld['block_sizes'], 'all'))
+                        try:
+                            leaves = m.follow_all(base, fld['block_offsets'],
+                                                  fld['block_sizes'], idx)
+                        except Exception:               # an index spec the walk refuses
+                            leaves = []
+                    if not leaves:
+                        continue
+                    if t.get('zero_from') == 'weapon':
+                        # an enemy's Rate Of Fire is a Volume of Fire step: the rate or,
+                        # where the trigger is at its fastest, the burst -- judged as
+                        # apply_run works it out
+                        if weapon_rate.volume_moves(m, g, base,
+                                                    lambda i: _tag_name_by_id(m, i), rate_step(t)):
+                            hit.update(leaves)
+                        continue
+                    if fld['type'] not in hm.TYPE_FMT:
+                        hit.update(leaves)
+                        continue
+                    fmt = hm.TYPE_FMT[fld['type']][0]
+                    hit.update(leaf for leaf in leaves if _pick_moves(
+                        t, fld['type'], struct.unpack_from(fmt, m.data, leaf + fld['offset'])[0]))
+            # ---- the rows an Armed card would copy for this card's enemy
+            for w, srcs in sorted((sources.get(enemy) or {}).items()):
+                moves = False
+                for t, fld in flds:
+                    # an Armed row is appended behind the character's own rows: a card row
+                    # that writes only the first entry of the list never reaches it
+                    if str(t.get('index')) != 'all' or not fld['block_offsets']:
+                        continue
+                    src = srcs.get(fld['block_chain'][0])
+                    if src is None:
+                        continue
+                    if t.get('zero_from') == 'weapon':
+                        moves = True                    # the half rate is a number above 0
+                        break
+                    leaves = [src] if len(fld['block_offsets']) == 1 else m.follow_all(
+                        src, fld['block_offsets'][1:], fld['block_sizes'][1:], 'all')
+                    if fld['type'] not in hm.TYPE_FMT:
+                        moves = bool(leaves)
+                    else:
+                        fmt = hm.TYPE_FMT[fld['type']][0]
+                        moves = any(_pick_moves(t, fld['type'], struct.unpack_from(
+                            fmt, m.data, leaf + fld['offset'])[0]) for leaf in leaves)
+                    if moves:
+                        break
+                if moves:
+                    weapons.append(w)
         found[label] = len(hit)
-    armed = {}
-    me = sys.modules[__name__]
-    if g == 'Halo 2':
-        import h2_enemy_weapons as _ew
-        armed = _ew.own_row_weapons(m, me)
-    elif g in ('Halo 3', 'Halo 3: ODST', 'Halo Reach', 'Halo 4'):
-        import h3_enemy_weapons as _ew
-        armed = _ew.own_row_weapons(m, me, g)
+        armed[label] = weapons
     return {'found': found, 'armed': armed}
 
 
