@@ -2170,19 +2170,19 @@
 					"split_from": "Heat Recovery",
 					"targets": {
 						"Halo 1": [
-							{ "step": "*0.8", "field": "Heat Loss Per Second", "easier_when": "decreased" }
+							{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased" }
 						],
 						"Halo 4": [
-							{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" },
-							{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" }
+							{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" },
+							{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" }
 						],
 						"Halo Reach": [
-							{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" },
-							{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" }
+							{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" },
+							{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" }
 						],
 						"Halo 2": [
-							{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" },
-							{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" }
+							{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" },
+							{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" }
 						]
 					}
 				},
@@ -2254,8 +2254,8 @@
 					"tag": { "Halo 1": "weap weapons\\plasma pistol\\plasma pistol", "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo Reach": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 4": "weap objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol & objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol_pve" },
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "group": "Age Generated Per Round", "easier_when": "increased" },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "increased" }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "group": "Age Generated Per Round", "easier_when": "decreased" },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "decreased" }
 					]
 				},
 				"Heat Per Round (Charged)": {
@@ -2271,8 +2271,8 @@
 					"tag": { "Halo 1": "weap weapons\\plasma pistol\\plasma pistol", "Halo 2": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 3": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo Reach": "weap objects\\weapons\\pistol\\plasma_pistol\\plasma_pistol", "Halo 4": "weap objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol & objects\\weapons\\pistol\\storm_plasma_pistol\\storm_plasma_pistol_pve" },
 					"split_from": "Per Round (Charged)",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "index": 1, "group": "Age Generated Per Round", "easier_when": "increased" },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "increased" }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": { "Halo 1": "Triggers", "Halo 2": "Barrels" }, "index": 1, "group": "Age Generated Per Round", "easier_when": "decreased" },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 1, "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "decreased" }
 					]
 				},
 				"Charged Drain Rate": {
@@ -4551,8 +4551,8 @@
 					"tag": {"Halo 2": "weap objects\\weapons\\rifle\\brute_plasma_rifle\\brute_plasma_rifle", "Halo 3: ODST": "weap objects\\weapons\\rifle\\plasma_rifle_red\\plasma_rifle_red"},
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" }
 					]
 				},
 				"Zoom": {
@@ -4661,7 +4661,7 @@
 					"tag": {"Halo 2": "weap objects\\weapons\\rifle\\brute_plasma_rifle\\brute_plasma_rifle", "Halo 3: ODST": "weap objects\\weapons\\rifle\\plasma_rifle_red\\plasma_rifle_red"},
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "easier_when": "increased" }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "easier_when": "decreased" }
 					]
 				},
 				"Dual Weapon Error": {
@@ -5532,9 +5532,9 @@
 					"game": ["Halo 2", "Halo 3", "Halo 4", "Halo 1"],
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "easier_when": "decreased", "games": ["Halo 1"] }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
 				"Heat Per Round": {
@@ -5553,9 +5553,9 @@
 					"game": ["Halo 2", "Halo 3", "Halo 4", "Halo 1"],
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "increased" },
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 1"] }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "decreased" },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 1"] }
 					]
 				},
 				"Salvo Shooting": {
@@ -6477,8 +6477,8 @@
 					"game": ["Halo 2", "Halo 3", "Halo 4", "Halo 1"],
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
 						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
@@ -6498,8 +6498,8 @@
 					"game": ["Halo 2", "Halo 3", "Halo 4", "Halo 1"],
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "index": "all", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": "all", "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "increased" },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "index": "all", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 2", "Halo 3", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": "all", "games": ["Halo 3", "Halo 3: ODST", "Halo 4"], "group": "Age Generated Per Round", "easier_when": "decreased" },
 						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 1"] }
 					]
 				},
@@ -6742,8 +6742,8 @@
 					"tag": {"Halo 2": "weap objects\\characters\\sentinel_aggressor\\weapons\\beam_elim\\sent_agg_beam_elim"},
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" }
 					]
 				},
 				"Heat Per Round": {
@@ -6763,7 +6763,7 @@
 					"tag": {"Halo 2": "weap objects\\characters\\sentinel_aggressor\\weapons\\beam_elim\\sent_agg_beam_elim"},
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "increased" }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased" }
 					]
 				},
 				"Salvo Shooting": {
@@ -7777,8 +7777,8 @@
 					"tag": "weap objects\\weapons\\rifle\\spike_rifle\\spike_rifle",
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "min": 0, "group": "Heat Loss", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "min": 0, "group": "Heat Loss", "easier_when": "decreased" }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "min": 0, "group": "Heat Loss", "easier_when": "increased" },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "min": 0, "group": "Heat Loss", "easier_when": "increased" }
 					]
 				},
 				"Per Round": {
@@ -8515,11 +8515,11 @@
 					"tag": { "Halo 3": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser", "Halo Reach": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser", "Halo 4": "weap objects\\weapons\\support_high\\storm_spartan_laser\\storm_spartan_laser", "Halo 1": "weap weapons\\spartan laser\\spartan laser", "Halo 2": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"] },
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 3", "Halo 3: ODST", "Halo Reach", "Halo 4"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Melee Damage": {
@@ -8627,10 +8627,10 @@
 					"tag": { "default": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser", "Halo 4": "weap objects\\weapons\\support_high\\storm_spartan_laser\\storm_spartan_laser", "Halo 1": "weap weapons\\spartan laser\\spartan laser", "Halo 2": "weap objects\\weapons\\support_high\\spartan_laser\\spartan_laser" },
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "index": 1, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 1, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 1"] },
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 2"] }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "index": 1, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 1, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 3", "Halo Reach", "Halo 4", "Halo 3: ODST"] },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 1"] },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 2"] }
 					]
 				},
 				"Impact Radius": {
@@ -8939,8 +8939,8 @@
 					"tag": "weap objects\\weapons\\turret\\flamethrower\\flamethrower",
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "increased" },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "increased" }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased" },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased" }
 					]
 				},
 				"Zoom": {
@@ -11019,10 +11019,10 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle", "Halo 4": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle", "Halo 1": "weap weapons\\focus rifle\\focus rifle", "Halo 2": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 4"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 4"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 4"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 4"] },
 						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] },
 						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] }
@@ -11046,10 +11046,10 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle", "Halo 4": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle", "Halo 1": "weap weapons\\focus rifle\\focus rifle", "Halo 2": "weap objects\\weapons\\rifle\\focus_rifle\\focus_rifle" },
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "index": "all", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 4"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": "all", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 4"] },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "index": "all", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 4"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": "all", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 4"] },
 						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 2"] }
 					]
@@ -12287,11 +12287,11 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher", "Halo 1": "weap weapons\\plasma launcher\\plasma launcher", "Halo 2": "weap objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "easier_when": "decreased", "games": ["Halo 1"] },
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 2"] }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] }
 					]
 				},
 				"Heat Per Round": {
@@ -12311,10 +12311,10 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher", "Halo 1": "weap weapons\\plasma launcher\\plasma launcher", "Halo 2": "weap objects\\weapons\\support_high\\plasma_launcher\\plasma_launcher" },
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 1"], "index": "all" },
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "easier_when": "increased", "games": ["Halo 2"], "index": "all" }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 1"], "index": "all" },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "easier_when": "decreased", "games": ["Halo 2"], "index": "all" }
 					]
 				},
 				"Projectile Range": {
@@ -12692,8 +12692,8 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater", "Halo 1": "weap weapons\\plasma repeater\\plasma repeater", "Halo 2": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo Reach"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo Reach"] },
 						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] },
 						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] },
 						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 2"] }
@@ -12717,8 +12717,8 @@
 					"tag": { "Halo Reach": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater", "Halo 1": "weap weapons\\plasma repeater\\plasma repeater", "Halo 2": "weap objects\\weapons\\rifle\\plasma_repeater\\plasma_repeater" },
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo Reach"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo Reach"] },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo Reach"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "index": 0, "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo Reach"] },
 						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 1"] },
 						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 2"] }
 					]
@@ -13339,8 +13339,8 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine", "Halo 1": "weap weapons\\storm rifle\\storm rifle" },
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 4"] },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased", "games": ["Halo 4"] },
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 4"] },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased", "games": ["Halo 4"] },
 						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
@@ -13455,8 +13455,8 @@
 					"tag": { "Halo 4": "weap objects\\weapons\\rifle\\storm_assault_carbine\\storm_assault_carbine", "Halo 1": "weap weapons\\storm rifle\\storm rifle" },
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 4"] },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "increased", "games": ["Halo 4"] },
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 4"] },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 4"] },
 						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Triggers", "group": "Age Generated Per Round", "easier_when": "decreased", "games": ["Halo 1"] }
 					]
 				}
@@ -15307,7 +15307,7 @@
 					"game": ["Halo 1"],
 					"tag": { "Halo 1": "weap weapons\\boltshot\\boltshot" },
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "easier_when": "decreased", "games": ["Halo 1"] }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "easier_when": "increased", "games": ["Halo 1"] }
 					]
 				},
 				"Heat Per Round (Charged)": {
@@ -15441,8 +15441,8 @@
 					"tag": "weap objects\\weapons\\rifle\\storm_rail_gun\\storm_rail_gun_pve",
 					"split_from": "Heat Recovery",
 					"targets": [
-						{ "step": "*0.8", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" },
-						{ "step": "*0.8", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "decreased" }
+						{ "step": "*1.2", "field": "Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" },
+						{ "step": "*1.2", "field": "Overheated Heat Loss Per Second", "group": "Heat Loss", "easier_when": "increased" }
 					]
 				},
 				"Melee Damage": {
@@ -15527,14 +15527,14 @@
 				"Age Per Round": {
 					"ignore": "yes",
 					"note": "Held out (review U5 WP2, dead by value): in every game it is offered in the default pick changes no byte on any baseline -- see dead_by_value for what was read.",
-					"dead_by_value": {"Halo 4": "[Age Generated Per Round] *1.2 on 0.0; [Campaign Age Generated Per Round] *1.2 on 0.0"},
+					"dead_by_value": {"Halo 4": "[Age Generated Per Round] *0.8 on 0.0; [Campaign Age Generated Per Round] *0.8 on 0.0"},
 					"desc": "Age Generated Per Round, Campaign Age Generated Per Round",
 					"game": ["Halo 4"],
 					"tag": "weap objects\\weapons\\rifle\\storm_rail_gun\\storm_rail_gun_pve",
 					"split_from": "Per Round",
 					"targets": [
-						{ "step": "*1.2", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "index": 1, "easier_when": "increased" },
-						{ "step": "*1.2", "field": "Campaign Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "index": 1, "easier_when": "increased" }
+						{ "step": "*0.8", "field": "Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "index": 1, "easier_when": "decreased" },
+						{ "step": "*0.8", "field": "Campaign Age Generated Per Round", "block": "Barrels", "group": "Age Generated Per Round", "index": 1, "easier_when": "decreased" }
 					]
 				},
 				"Impact Radius": {

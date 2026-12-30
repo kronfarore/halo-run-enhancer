@@ -44,7 +44,25 @@ LOWER_IS_BETTER = ('time', 'delay', 'error', 'penalty', 'cooldown', 'spread', 'n
                    # a period is the time between two events ('Shield Boost Period');
                    # 'Spew Frequency' is one too, whatever it is called: 'Min/max time
                    # between spawning each infection form' (review U5 EN5)
-                   'period', 'spew frequency')
+                   'period', 'spew frequency',
+                   # the battery a round costs ('Age Generated Per Round', 'Campaign Age
+                   # Generated Per Round'): less of it helps its holder
+                   'age generated')
+# ... but NOT these, although they hold one of the words above: heat LOSS is the cooling
+# rate ('Heat Loss Per Second', 'Overheated Heat Loss Per Second'), and more of it helps
+# its holder. The user, 2026-12-29: "Heat Loss should be higher to help and Age Per Round
+# lower to benefit the player." The guess by name had read 'heat' and stepped the cooling
+# down, and had no word for the battery cost and stepped it up: 70 of 99 rows, turned by
+# review N1 (2026-12-30).
+HIGHER_IS_BETTER = ('heat loss',)
+
+
+def lower_is_better(field_json):
+    """The guess by NAME, for a row with no direction key and no preset to go by: does its
+    holder gain when this field goes down? `field_json`: the row's field, dumped and lowered."""
+    if any(w in field_json for w in HIGHER_IS_BETTER):
+        return False
+    return any(w in field_json for w in LOWER_IS_BETTER)
 
 
 def arg(name, default):
@@ -173,7 +191,7 @@ def main():
             # holder is the player on player-side cards and the enemy on enemy cards,
             # and both want the field to move the way that helps THEM.
             f = json.dumps(t['field']).lower()
-            lower_better = any(w in f for w in LOWER_IS_BETTER)
+            lower_better = lower_is_better(f)
             up, how = (not lower_better), 'GUESS'
         if pre and pre[0] in ('add', 'sub'):
             per = abs(pre[1]) / cnt
@@ -193,7 +211,7 @@ def main():
         report[how] += 1
         tail = ('preset ' + ('%s %s' % pre if pre else '')) if pre else ''
         if (how == 'direction' and inherited and up and have is None
-                and any(w in json.dumps(t['field']).lower() for w in LOWER_IS_BETTER)):
+                and lower_is_better(json.dumps(t['field']).lower())):
             # One card-level key over rows of opposite meaning: the Skirmisher's 'Body
             # Recharge' said 'increased' once, for the fraction, and its delay and
             # its time were stepped up with it (review U5 EN5). The step is still
