@@ -10117,17 +10117,12 @@ class MagnitudeEditorDialog(QDialog):
         return out
 
     @staticmethod
-    def _betrayal_drawn(skulls):
-        return any(MagnitudeEditorDialog._skull_name(s) == 'betrayal' for s in (skulls or ()))
-
-    @staticmethod
     def _humans_hostile(skulls):
         """Is a skull drawn that makes humans the enemy -- Betrayal, or Halo 1's
         Insurrection (every enemy encounter a Marine)? The Marine rows of the score table
         are then flipped to pay out (the user, 2026-12-28: "Marines pay like enemies
-        under this skull"; review R2c-u4, D1). The human VEHICLE rows stay on Betrayal
-        alone (_betrayal_drawn): Insurrection does not move the squads the scripts seat
-        in a vehicle, so whoever drives a Warthog there is still the player's ally."""
+        under this skull"; review R2c-u4, D1), and the human VEHICLE rows with them
+        (_apply_vehicle_scoring; the user, 2026-12-29, review N16: "Should pay as well.")."""
         import scoredb_patch
         return scoredb_patch.humans_hostile(skulls)
 
@@ -10261,10 +10256,15 @@ class MagnitudeEditorDialog(QDialog):
         Legendary: -400 = -100 x4). Positive when EITHER holds, so neither switch can
         undo the other:
 
-          * the Betrayal skull is active (with Betrayal scoring on), every game -- the
-            Marines driving them are enemies then (NOT under Halo 1's Insurrection,
-            though it flips the Marine rows: it leaves vehicle crews as they are, so a
-            Warthog's driver is still an ally there);
+          * a skull that makes humans the enemy is active (_humans_hostile: Betrayal in
+            every game, Halo 1's Insurrection), with Betrayal scoring on -- the rows pay
+            like the Marine rows do. Insurrection was left out until review N16; the
+            user, 2026-12-29: "Should pay as well.", and once more: "should pay as well
+            is the consistent way". In Halo 1 itself nothing comes of it in play: a
+            Warthog, a Scorpion and a Pelican cannot be destroyed there (the user
+            confirms; their body vitality is 0 by the tags), so no human vehicle row is
+            charged or paid in Halo 1 under either skull. scoredb.xml is one file for all
+            games, so the rows stay turned until the next patch, as the Marine rows do;
           * Options -> Bugfixes `bugfix_h2_vehicle_score`, Halo 2 only, on a level with
             no human ally (halo_patch.h2_level_has_human_allies, read from the patched
             map, so an ally card's Marines count): only an enemy can be driving one.
@@ -10279,14 +10279,15 @@ class MagnitudeEditorDialog(QDialog):
         if not os.path.exists(path):
             # a failure only when there was something to invert (Betrayal scoring says the
             # same); with nothing to do there is nothing to revert either (review U4 N8)
-            on = bool(CONFIG.get('betrayal_marines_score') and self._betrayal_drawn(skulls))
+            on = bool(CONFIG.get('betrayal_marines_score') and self._humans_hostile(skulls))
             return [{'tag': scoredb_patch.SCOREDB_REL, 'effect': 'Vehicle scoring',
                      'field': 'human vehicle rows', 'ok': not on, 'skip': not on,
                      'reason': 'scoredb.xml not found under the MCC folder -- set the '
                                'MCC root in Options'}] if on else []
         why = []
-        if CONFIG.get('betrayal_marines_score') and self._betrayal_drawn(skulls):
-            why.append('Betrayal')
+        if CONFIG.get('betrayal_marines_score') and self._humans_hostile(skulls):
+            # the row names the skull that is drawn: Betrayal, or Insurrection
+            why.append(self._hostile_human_skull(skulls))
         elif CONFIG.get('bugfix_h2_vehicle_score') and self.game == 'Halo 2':
             try:
                 if not self._hp.h2_level_has_human_allies(map_path):
@@ -12834,8 +12835,9 @@ class MagnitudeEditorDialog(QDialog):
                     label=("Setting how Marines score" if drawn
                            else "Putting Marine scoring back")
                           + self._first_push_note('score')))
-        # The human vehicle rows, every patch: Betrayal or the Halo 2 bugfix inverts
-        # them, neither puts them back (and the revert needs no flag to find it)
+        # The human vehicle rows, every patch: a skull that makes humans the enemy
+        # (Betrayal, Halo 1's Insurrection) or the Halo 2 bugfix inverts them, none of
+        # them puts them back (and the revert needs no flag to find it)
         results.extend(self._run_busy(
             lambda: self._apply_vehicle_scoring(skulls, map_path),
             title="Vehicle scoring", label="Setting how human vehicles score"
