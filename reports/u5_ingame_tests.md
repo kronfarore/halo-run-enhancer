@@ -991,7 +991,7 @@ How the last column is read: a shield that breaks on beam n lost between an n-th
 
 | Own rate | Weapons with a held (0) row |
 |---|---|
-| 30 (kept at 0 already) | Halo 2 the four Sentinel and Enforcer beams; Halo 3 and ODST the Sentinel's and the auto turret's beam, the Monitor's; Reach the Focus Rifle; Halo 4 the Sentinel beam, the Mammoth's gun |
+| 30 (kept at 0 already) | Halo 2 the four Sentinel and Enforcer beams; Halo 3 and ODST the Sentinel's and the auto turret's beam, the Monitor's; Reach the Focus Rifle; Halo 4 the Sentinel beam (corrected 2026-12-30, review FA9: the Mammoth's main gun stood here too and is no beam -- it fires ONE shot a fire with a recovery of 6 s, about 0.17 shots a second; a held trigger with Shots Per Fire 1 waits out its recovery, `rof_test.jsonl` 'recb') |
 | 20 to 25 (filled and stepped today: a step would LOWER their fire) | Halo 2 the SAW port (20) and the Enforcer's needler (25); Halo 4 the SAW (20) |
 | 15 (filled and stepped today: a step up changes nothing) | SMG (Halo 2, Halo 3, ODST, the silenced one too), the chain gun turrets of every game, Halo 3's and ODST's Flamethrower and anti-infantry turret, Reach's and Halo 4's tank machine gun, Halo 4's Suppressor |
 

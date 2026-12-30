@@ -41,6 +41,16 @@ which number paces it:
                       to 15, recovery 0.33 s), and a Plasma Rifle staged at 30 rounds a
                       second with a recovery time overheated as fast as 30 a second
                       does (sprint_toolkit/reports/rof_test.jsonl, all five games).
+                      That holds for Shots Per Fire 0, which is what these weapons
+                      carry. With Shots Per Fire exactly 1 the held trigger DOES wait
+                      out its Fire Recovery Time, rounded UP to whole ticks (the same
+                      file, the 'recb' records, all five games: 0.11333 s is 4 ticks,
+                      7.5 a second): such a weapon is paced like the one-shot weapons
+                      below, by 30 / the recovery in whole ticks, or by its Rounds Per
+                      Second where that is slower. Halo 4's Mammoth main gun (6 s:
+                      one shot in six seconds) and Reach's Shade flak cannon (1 s)
+                      are the shipped ones (review R4a FA9: read without this, both
+                      came out as 30-a-second beams).
   one shot a pull     every other Behavior (Magnum, Sniper Rifle, Shotgun, Rocket
                       Launcher, and the Fuel Rod Gun, whose Shots Per Fire is 0):
                       1 / Fire Recovery Time, or its Rounds Per Second where that is
@@ -59,7 +69,9 @@ which number paces it:
 Halo 1 triggers have no Behavior, no Shots Per Fire and no Fire Recovery Time: the
 trigger's Rounds Per Second is the cadence, rounded to ticks the same way. The
 one-shot-a-pull and burst cadences are NOT rounded here: they lie within 4 % of what
-the ticks give, and no enemy was counted on them.
+the ticks give, and no enemy was counted on them. The one exception is the HELD
+trigger with one shot a fire (above): its recovery is rounded up to whole ticks, as it
+was measured.
 
 What a card step does with all this -- the rate as far as a trigger goes, the rest on the
 burst, within what the weapon's heat allows -- is "Volume of Fire": see the notes above
@@ -71,6 +83,7 @@ times a second is still a steady beam, at about six tenths of the held one's dam
 Offsets are fixed per game (LAYOUT) and checked against the Assembly plugins by
 `check_layout` -- the validator calls it, so a plugin that moves a field is reported.
 Nothing here writes to a map."""
+import math
 import struct
 
 BS = chr(92)
@@ -83,6 +96,11 @@ TICK = 30.0
 #: ticks. Seen in Reach on a beam and on a bolt weapon (reports/u5_ingame_tests.md, boots
 #: `beam` and `pulls`): every Rate Of Fire from 15 to 1000 did what 15 does.
 PULL_CEILING = TICK / 2.0
+#: a Fire Recovery Time is rounded UP to whole ticks (the held one-shot trigger, `cadence`);
+#: this much of a tick is forgiven first. The tags store a time of N ticks as N x float32(1 /
+#: 30), which reads back a hair OVER N ticks -- the Mammoth main gun's 6 s is stored as
+#: 6.0000005, 180.00001 ticks -- and must not count as N + 1.
+RECOVERY_TICK_SLACK = 1e-3
 #: the difficulties in the order of the globals' per-difficulty fields (the tool's names)
 DIFFICULTIES = ('Easy', 'Normal', 'Hard', 'Impossible')
 _DIFFICULTY_ALIASES = {'heroic': 'Hard', 'legendary': 'Impossible'}
@@ -216,12 +234,23 @@ def cadence(rps_lo, rps_hi, shots, recovery, spew=True):
     """(pulls a second or None, AUTO / RECOVERY / BURST / NONE) of one barrel's numbers --
     the rule of this module's docstring, without the charge and melee tests. `spew`: the
     trigger is the held automatic (Behavior 0; every Halo 1 trigger); its rate is the
-    REAL one, `held_rate` of the higher Rounds Per Second."""
+    REAL one, `held_rate` of the higher Rounds Per Second.
+
+    A held trigger with Shots Per Fire EXACTLY 1 and a Fire Recovery Time is no automatic:
+    it fires one shot and waits out the recovery, rounded UP to whole ticks (measured,
+    rof_test.jsonl 'recb'; RECOVERY_TICK_SLACK), and is answered as a one-shot weapon --
+    the slower of that and its Rounds Per Second as the ticks let it fire. Shots Per Fire
+    0 stays the automatic whose recovery is not read: the Needler, the SAW and the chain
+    guns rest on it."""
     rps = max(rps_lo or 0.0, rps_hi or 0.0)
     recovery = recovery if recovery and recovery > 0 else 0.0
     if shots and shots > 1 and rps > 0:
         return 1.0 / (shots / rps + recovery), BURST
     if spew:
+        if shots == 1 and recovery:
+            ticks = max(1, int(math.ceil(recovery * TICK - RECOVERY_TICK_SLACK)))
+            paced = TICK / ticks
+            return (min(paced, held_rate(rps)) if rps > 0 else paced), RECOVERY
         return (held_rate(rps), AUTO) if rps > 0 else (None, NONE)
     # one shot a pull: the recovery time, or a Rounds Per Second that is set and slower
     # (0 and one a tick are no limit)
