@@ -102,6 +102,11 @@ def install(name, baseline=True):
     pristine state now, since nothing in a run should ever undo the rebuild. The
     shipped original is kept as `<map>.map.shipped`, a name apply_run never looks at,
     so nothing is lost and Steam verification is not needed to get it back.
+
+    `baseline=False` installs the LIVE map only: no baseline is published and nothing is
+    pruned -- the kit's build output stays, since the baseline does not hold this build
+    yet. prepare_map installs so and publishes the baseline itself, at its end, from the
+    prepared map (review R4a FA7).
     """
     dst = os.path.join(GAME, name + '.map')
     bak, shipped = baseline_of(dst), dst + '.shipped'
@@ -132,9 +137,15 @@ def install(name, baseline=True):
     if src != dst:
         shutil.copy2(src, dst)
     print('  installed the EK build (%d bytes)' % os.path.getsize(dst))
-    if baseline and src != bak and not publish_baseline(name):
-        # prune() deletes the kit's build output because "the map and the baseline both
-        # hold it" -- not true of a baseline that was held back.
+    if not baseline:
+        # The caller publishes the baseline itself, later (prepare_map: at its end, from
+        # the PREPARED map). prune() deletes the kit's build output because "the map and
+        # the baseline both hold it" -- not true yet. It used to run here all the same
+        # (review R4a FA7); run --prune, or prune(), once the baseline is written.
+        print('  not pruning: this install does not publish the baseline')
+        return
+    if src != bak and not publish_baseline(name):
+        # ...and not true of a baseline that was held back either.
         print('  not pruning: the baseline was not published')
         return
     prune(name)
@@ -259,7 +270,8 @@ def main(argv=None):
                          'this after anything that edits an installed map')
     ap.add_argument('--platform', default='pc')
     ap.add_argument('--no-baseline', action='store_true',
-                    help='install without repointing .bak at the rebuild')
+                    help='install without repointing .bak at the rebuild (the kit\'s build '
+                         'output is then kept: --prune it once the baseline is written)')
     a = ap.parse_args(argv)
     if a.build:
         build(a.build, a.platform)

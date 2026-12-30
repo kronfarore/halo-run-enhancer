@@ -18,9 +18,14 @@ map_overlap_check.py has the reasons). Step 4 is the one step here that can grow
 the three multiplayer objects of NOT_PLACEABLE get no palette slot unless --placeable
 names them; an installed map that is not as the kit builds it is not prepared at all (it
 would be copied over the baseline, a patch included); and when the preparation did ask
-the map for room, NOTHING is written -- neither the live map nor the baseline. Set
-HALO_ALLOW_GROWN_BASELINE=1 to write both all the same. odst_prepare_baselines.py is the
-tool that prepares the kit builds straight into the baseline store, with the same rules.
+the map for room, the PREPARATION is not written: the baseline stays exactly as it was.
+The live map stays as it was too with --skip-build; without it this tool has installed
+the kit build first, so the live map is then the RAW kit build, unprepared (review R4a
+FA7: it used to publish that raw build as the baseline as well, before the preparation,
+and then say "NOTHING WRITTEN"). The baseline is written once, at the very end, from the
+prepared map. Set HALO_ALLOW_GROWN_BASELINE=1 to write both all the same.
+odst_prepare_baselines.py is the tool that prepares the kit builds straight into the
+baseline store, with the same rules.
 
 WHAT YOU MUST DO FIRST, ONCE PER LEVEL, IN GUERILLA
 Open `tags\levels\atlas\<map>\<map>.scenario` and give each cut weapon a Player
@@ -865,7 +870,12 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
         if not EK.build(name):
             print('  !! build failed; leaving %s alone' % name)
             return False
-        EK.install(name)                       # also repoints .bak and prunes copies
+        # The LIVE map only. The baseline is published at the end, from the prepared map:
+        # published here it was the raw kit build, and a stop further down left that
+        # unprepared build as the baseline every later patch starts from, with no copy
+        # of the earlier one (review R4a FA7). The kit's build output is kept until then
+        # (EK.prune below).
+        EK.install(name, baseline=False)
 
     m = HP.open_map(path, GAME)
     zb = Z._zone_tag(m)['base']
@@ -944,9 +954,16 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
     # holds a grown block, and the baseline below would carry it for good.
     regions, size = OV.grown(m)
     if regions and not OV.allowed():
-        print('  !! NOTHING WRITTEN: the preparation grew %d block(s) (%d bytes) at the end '
+        print('  !! NOT PREPARED: the preparation grew %d block(s) (%d bytes) at the end '
               'of a data partition, and the baseline would carry them' % (regions, size))
         OV.explain(['%d block(s), %d bytes, grown by this preparation' % (regions, size)])
+        if do_build:
+            # say what is true: the kit build was installed above
+            print('  The live %s.map is the RAW kit build this run installed, without the '
+                  'preparation. The baseline is untouched: %s' % (name, V.baseline_for(GAME, path)))
+            print('  Prepare it again with --skip-build and without what asked for room.')
+        else:
+            print('  Nothing was written: neither the live map nor the baseline.')
         return False
 
     m.save(path)
@@ -957,6 +974,10 @@ def prepare(name, do_build=True, placeable=(), verify_only=False,
     os.makedirs(os.path.dirname(bak), exist_ok=True)
     shutil.copy2(path, bak)
     print('    saved, and the baseline updated to match (%s)' % bak)
+    if do_build:
+        # now the map and the baseline both hold this build: the kit's output and the
+        # redundant copies can go (EK.install left them, because it published nothing)
+        EK.prune(name)
 
     m2 = HP.open_map(path, GAME)
     zb2 = Z._zone_tag(m2)['base']
