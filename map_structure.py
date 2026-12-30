@@ -425,9 +425,13 @@ class Tail(object):
     lo, hi      the usable part, 16-aligned: [the LATER of zero and last, + margin] .. [end - margin]
     index       True when the structure in front of the tail is the tag index (its length is not
                 settled, so this tail is the one to use LAST)
-    ok / why    False with the reason when the tail's start cannot be trusted
+    ok / why    False with the reason when the tail offers nothing: its start cannot be trusted,
+                or it is too short
+    short       True when it is ONLY too short: the end is as the kit builds it, and `why` is a
+                remark, no sign of an earlier patch (review R4a FA12)
     """
-    __slots__ = ('part', 'start', 'end', 'zero', 'last', 'owner', 'lo', 'hi', 'index', 'ok', 'why')
+    __slots__ = ('part', 'start', 'end', 'zero', 'last', 'owner', 'lo', 'hi', 'index', 'ok', 'why',
+                 'short')
 
     @property
     def usable(self):
@@ -437,7 +441,8 @@ class Tail(object):
         return ('Tail(partition %d, zero run %#x..%#x %d bytes, last structure ends %#x (%+d), usable '
                 '[%#x..%#x) %d%s)' % (self.part, self.zero, self.end, self.end - self.zero, self.last,
                                       self.last - self.zero, self.lo, self.hi, self.usable,
-                                      '' if self.ok else ' NOT TRUSTED: ' + self.why))
+                                      '' if self.ok else
+                                      (' NO ROOM: ' if self.short else ' NOT TRUSTED: ') + self.why))
 
 
 def tails(m, game=None, plugins=None, margin=MARGIN, w=None):
@@ -447,7 +452,12 @@ def tails(m, game=None, plugins=None, margin=MARGIN, w=None):
     A tail is trusted only when the last non-zero byte in front of its zero run lies inside a structure
     the walk knows (or within INDEX_SLOP bytes behind the tag index header); a tag whose class has no
     plugin and whose root lies at or behind the last known structure makes it untrusted too. An
-    untrusted tail offers nothing: unknown bytes in front of free space are no bound."""
+    untrusted tail offers nothing: unknown bytes in front of free space are no bound.
+
+    A trusted end can still be too short to hold a block (fewer than two margins and 16 bytes behind
+    its last structure). That alone says nothing about the map: the kit's data simply stops close to
+    the partition's end. Such a tail is `short` -- it offers nothing and is no objection to the map.
+    The one short end that MAY be a patched one is named as such, with both readings (below)."""
     w = w or Walk(m, game, plugins).run()
     d = m.data
     io = getattr(m, 'index_header_off', None)
@@ -460,7 +470,7 @@ def tails(m, game=None, plugins=None, margin=MARGIN, w=None):
         t.last, li = w.last_end(fb, fb + sz)
         t.owner = w.describe(li) if li is not None else 'no structure'
         t.index = li is not None and w.T[li] < 0
-        t.ok, t.why = True, ''
+        t.ok, t.why, t.short = True, '', False
         first = max(t.zero, t.last)
         t.lo = (first + margin + 15) & ~15
         t.hi = (t.end - margin) & ~15
@@ -479,10 +489,24 @@ def tails(m, game=None, plugins=None, margin=MARGIN, w=None):
                 t.ok, t.why = False, ('a tag without a plugin has its root at %#x, at or behind the last '
                                       'known structure' % unknown[k])
         if t.ok and t.hi - t.lo < 16:
-            # a block handed out at an end stops at most 16 bytes short of `hi`: a structure that
-            # ends there is a grown block of an earlier patch, not the game's own data
-            t.ok, t.why = False, ('grown blocks already lie at its end (this map was patched before)'
-                                  if t.last >= t.hi - 16 else 'shorter than the two margins')
+            # No room for a block. A sign of an earlier patch? Only where the last structure ends
+            # as a block handed out at this end does: halo_patch._h3_place puts a request at
+            # (top - total) & ~15 with top <= hi, so the block stops 0 to 15 bytes below `hi` (16 is
+            # taken too) -- 64 to 80 bytes before a partition end that lies on a 16-byte boundary.
+            # The kit's own data can stop there as well, so that text names both readings and the
+            # end stays an objection. Every other short end is as the kit builds it (review R4a
+            # FA12): until then ANY last structure within 80 bytes of the end read "this map was
+            # patched before", and a freshly built level whose data stops there was refused as a
+            # baseline for nothing.
+            if t.hi - 16 <= t.last <= t.hi:
+                t.ok, t.why = False, ('its last structure ends %d bytes before the end of the partition, '
+                                      'which is where a grown block at an end stops: EITHER grown blocks '
+                                      'already lie there (this map was patched before) OR the kit\'s own '
+                                      'data happens to stop there' % (t.end - t.last))
+            else:
+                t.ok, t.short = False, True
+                t.why = ('too short to offer room: %d byte(s) behind its last structure, a block needs '
+                         '%d' % (t.end - first, 2 * margin + 16))
         if t.ok:
             for x in (t.lo, t.hi - 4):
                 p = m.off2data(x)

@@ -22,7 +22,9 @@ It prints, per map:
               and Halo 4 the list runs to hundreds and thousands and is no sign of anything.
 
   AS A BASELINE   whether anything speaks against making this file the patcher's baseline: a pair,
-              or a partition end that is not as tool builds it (baseline_objections).
+              or a partition end that is not as tool builds it (baseline_objections). A partition
+              end that is as tool builds it and only too short to hold a grown block is a REMARK
+              there, not an objection (remarks).
 
 What it can and cannot say (map_structure.py): a pair is proof of a write into live data; no pair is
 not proof of none -- a block that landed in bytes no plugin describes, or exactly on another block's
@@ -39,7 +41,11 @@ A baseline is what every patch starts from. Two things must never get into one:
 `grown(m)` answers the first for a map object a tool has just changed; `baseline_objections(path)`
 answers both for a file, as far as map data can: it sees a grown block (its partition end is no
 longer as tool builds it, or two structures share bytes) and NOT a patch that only changed values in
-place. odst_ek_build / reach_ek_build `publish_baseline`, prepare_map.prepare, odst_dualwield and
+place. A partition end with too little room for a block is no objection by itself (review R4a
+FA12): the kit's data can stop close to a 64 KiB boundary. It is printed as a remark, because
+one thing looks the same: a block the allocator of before 2026-12-26 wrote upwards from the start
+of a zero run can end anywhere in an end (its writes into LIVE data are what the pairs catch).
+odst_ek_build / reach_ek_build `publish_baseline`, prepare_map.prepare, odst_dualwield and
 odst_prepare_baselines hold back on them; HALO_ALLOW_GROWN_BASELINE=1 in the environment lets one
 command write the baseline all the same.
 """
@@ -90,7 +96,10 @@ def objections(r):
     A map as tool builds it has no two structures on the same bytes and every data partition ends in
     its own last structure and then zeros; all 36 baselines read so (2026-12-26). A block that was
     grown in the map shows as one of: a pair; a structure that ends where _h3_reserve hands space
-    out; bytes behind the last known structure. A patch that grew nothing is not seen."""
+    out; bytes behind the last known structure. A patch that grew nothing is not seen.
+
+    An end that is as tool builds it and only too short to hold a block is NOT one of them: it is
+    a remark (remarks), and the map is fit."""
     w, out = r['walk'], []
     if r['pairs']:
         i, j = r['pairs'][0]
@@ -98,15 +107,34 @@ def objections(r):
         out.append('%d pair(s) of its structures share bytes, so a block was written into live data '
                    '(the first: %s  /  %s)' % (len(r['pairs']), w.describe(i, at)[:160], w.describe(j, at)[:160]))
     for t in r['tails']:
-        if not t.ok:
+        if not t.ok and not t.short:
             out.append('the end of data partition %d is not as tool builds it: %s' % (t.part, t.why))
     return out
 
 
-def baseline_objections(path, game, plugins=None):
-    """objections() for a map FILE, opened read-only. A file that cannot be checked is an objection."""
+def remarks(r):
+    """What is worth a line about the map of this check() result and is NO objection: [sentence].
+
+    A partition end that is as tool builds it and too short to hold a grown block
+    (map_structure.Tail.short). Nothing is wrong with such a map: that end simply gives the patcher
+    no room. It stays in the output because it is all that is left to see of one case the rules of
+    today do not tell apart -- a block of the old allocator (before 2026-12-26) that ends there."""
+    return ['the end of data partition %d has no room for a grown block (%s); no sign of a patch by '
+            'itself' % (t.part, t.why) for t in r['tails'] if not t.ok and t.short]
+
+
+def baseline_objections(path, game, plugins=None, out=print):
+    """objections() for a map FILE, opened read-only. A file that cannot be checked is an objection.
+
+    The remarks() of the file are printed through `out` (None = not at all), so that every tool
+    that asks this question shows them without a line of its own."""
     try:
-        return objections(check(path, game, plugins))
+        r = check(path, game, plugins)
+        why = objections(r)
+        if out is not None:
+            for s in remarks(r):
+                out('  remark, no objection: %s' % s)
+        return why
     except Exception as e:
         return ['it could not be checked (%s: %s)' % (type(e).__name__, e)]
 
@@ -139,17 +167,20 @@ def report(path, game, orphans=False, limit=20, out=print):
             'usable [%#x..%#x) %d%s' % (t.part, t.start, t.end, t.zero, t.end - t.zero, t.last,
                                         t.last - t.zero, t.lo, t.hi, t.usable,
                                         ' -- used last (tag index)' if t.index and t.ok else
-                                        ('' if t.ok else ' -- NOT TRUSTED: ' + t.why)))
+                                        ('' if t.ok else
+                                         (' -- NO ROOM: ' if t.short else ' -- NOT TRUSTED: ') + t.why)))
         out('         last structure: %s' % t.owner[:200])
     if orphans:
         out('   ORPHANS %d' % len(orph))
         for pi, a, e, nz in orph[:limit]:
             out('      partition %d [%#x..%#x) %d bytes, %d non-zero; first 16: %s'
                 % (pi, a, e, e - a, nz, bytes(m.data[a:a + 16]).hex(' ', 4)))
-    r['objections'] = objections(r)
+    r['objections'], r['remarks'] = objections(r), remarks(r)
     out('   AS A BASELINE: %s' % ('nothing speaks against it' if not r['objections'] else 'NO'))
     for s in r['objections']:
         out('      - %s' % s)
+    for s in r['remarks']:
+        out('      remark, no objection: %s' % s)
     st = os.stat(path)
     out('   file unchanged: %s' % ((st.st_size, st.st_mtime_ns) == r['stat']))
     return r

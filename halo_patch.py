@@ -6070,6 +6070,8 @@ def slack_rows(m):
     taken = getattr(m, '_h3_reserved', None) or ()
     usable = sum(t.usable for t in tails)
     left = sum(_tail_free_top(m, t, taken) - t.lo for t in tails if t.ok)
+    # t.why of an end that is only too short is neutral wording (map_structure.Tail.short,
+    # review R4a FA12): it used to read "this map was patched before" here as well.
     bad = ['partition %d (%s)' % (t.part, t.why) for t in tails if not t.ok]
     return [{'effect': 'free space', 'ok': False,
              'reason': '%d request(s) for room to grow a block were refused or cut short. '
