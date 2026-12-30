@@ -651,9 +651,9 @@
 				"skip_games": ["Halo Reach", "Halo 4"],
 				"tag": "matg globals\\globals",
 				"targets": [
-					{ "step": "-0.2","field": "Stun Movement Penalty", "block": "Player Information", "index": "all", "group": "Stun Penalty", "easier_when": "decreased" },
-					{ "step": "-0.2","field": "Stun Turning Penalty", "block": "Player Information", "index": "all", "group": "Stun Penalty", "easier_when": "decreased" },
-					{ "step": "-0.2","field": "Stun Jumping Penalty", "block": "Player Information", "index": "all", "group": "Stun Penalty", "easier_when": "decreased" }
+					{ "step": "-0.2","field": "Stun Movement Penalty", "block": "Player Information", "index": "all", "group": "Stun Penalty", "min": 0, "easier_when": "decreased" },
+					{ "step": "-0.2","field": "Stun Turning Penalty", "block": "Player Information", "index": "all", "group": "Stun Penalty", "min": 0, "easier_when": "decreased" },
+					{ "step": "-0.2","field": "Stun Jumping Penalty", "block": "Player Information", "index": "all", "group": "Stun Penalty", "min": 0, "easier_when": "decreased" }
 				]
 			},
 			"Stun Time": {
