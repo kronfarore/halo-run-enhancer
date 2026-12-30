@@ -1,20 +1,29 @@
 r"""Settle how ODST hands starting weapons to co-op players. Needs two players, one
 start, no checkpoint.
 
+WHAT IT IS STILL FOR (review N4, 2026-12-30)
+--------------------------------------------
+The enhancer writes no pick into a starting profile any more: the starting weapons are
+placed at the enhancer markers, and in ODST every player profile is emptied. So the
+answer of this probe no longer decides what the patcher writes, and the two things it
+was written to choose between are gone from the enhancer: the route that put player
+1's pick into Primary and player 2's into Secondary of one profile, and the option
+`odst_profiles_by_insertion` with halo_patch.odst_profile_for behind it. It is kept as
+what it is, a way to SEE which profile each co-op player reads -- nobody has seen that
+in the game -- and it writes its two weapons itself now, through the patcher's slot
+primitive. (The call it used before, into the enhancer's profile writer, never reached
+profile 1 in ODST: that writer kept profile 0 only.)
+
 THE QUESTION
 ------------
-Two models are consistent with everything the map files say, and they disagree about
-what the patcher should write:
+Two models are consistent with everything the map files say:
 
-  SHARED   the two co-op players read the SAME profile; player 1's pick goes in its
-           Primary slot and player 2's in its Secondary. Both players then spawn
-           holding both weapons. This is what the tool does today, and it is the
-           likeliest explanation for "every profile had both weapons".
+  SHARED   the two co-op players read the SAME profile, Primary and Secondary. It was
+           the likeliest explanation for "every profile had both weapons" while the
+           enhancer still wrote both picks into one profile.
 
   PER-PLAYER  each player reads their OWN profile -- player i gets profile
-           (insertion ordinal * 4 + i) -- and each profile's Primary is that player's
-           pick. This is what odst_profile_for() implements, behind
-           `odst_profiles_by_insertion`, and what the profile NAMES imply: ONI Alpha
+           (insertion ordinal * 4 + i). This is what the profile NAMES imply: ONI Alpha
            Site calls its first four Player / odst02 / odst03 / odst04.
 
 THE PROBE
@@ -28,11 +37,8 @@ Then start the level in two-player co-op and look at what each player is HOLDING
 the very first frame, before touching anything.
 
     player 1 has A and player 2 has B      -> PER-PLAYER. The stride's player axis is
-                                              real; turn odst_profiles_by_insertion on
-                                              and it can replace both old switches.
-    both players have A                    -> SHARED. Profiles are not per-player;
-                                              odst_profile_for is wrong and should be
-                                              dropped, and the today-behaviour stands.
+                                              real.
+    both players have A                    -> SHARED. Profiles are not per-player.
     both players have A and B (two guns)   -> SHARED, and the secondary emptying did
                                               not take -- rerun with --keep-secondary
                                               to see which slot each weapon came from.
@@ -92,6 +98,31 @@ def find_weapon(m, short):
     for p, _ in m.find_tags('weap', '*'):
         if p.rsplit(chr(92), 1)[-1] == short:
             return 'weap ' + p
+    return None
+
+
+def write_primary(m, registry, slots, idx, tag, empty_secondary):
+    """Weapon `tag` ('weap <path>') into the Primary slot of profile `idx`, with the
+    weapon's own full magazines; the Secondary emptied when asked. None, or why not.
+
+    Through halo_patch's slot primitives: the enhancer's own patch has no function
+    that writes a weapon into a profile any more (review N4)."""
+    base, boff, esize, count = slots
+    name = tag.split(' ', 1)[1] if tag.startswith('weap ') else tag
+    poff = m.follow(base, [boff], [esize], idx) if 0 <= idx < count else None
+    if poff is None:
+        return 'profile %d is not in this map' % idx
+    refid = hp._weap_ref_id(m, name, GAME)
+    if refid is None:
+        return 'weapon not in this map: %s' % name.rsplit(chr(92), 1)[-1]
+    loaded = total = None
+    wb, plug = hp._weap_base(m, name), registry.get('weap')
+    if wb is not None and plug is not None:
+        loaded = m.read_tag_field(wb, 'Rounds Loaded Maximum', plug, block='Magazines', index=0)
+        total = m.read_tag_field(wb, 'Rounds Total Maximum', plug, block='Magazines', index=0)
+    hp._write_starting_weapon(m, poff, 'primary', refid, loaded or 0, total or 0, GAME)
+    if empty_secondary:
+        hp._null_starting_weapon(m, poff, 'secondary', GAME)
     return None
 
 
@@ -170,14 +201,10 @@ def main():
             return 1
 
     for idx, tag, lbl in ((0, tag_a, 'A ' + args.a), (1, tag_b, 'B ' + args.b)):
-        spec = {'primary': tag, 'profiles': [idx],
-                'null_empty_slots': not args.keep_secondary}
-        res = hp._apply_starting_equipment(m, GAME, reg, spec)
-        ok = [r for r in res if r.get('ok') and not r.get('skip')]
-        print('  profile %d <- %-28s %s' % (idx, lbl, 'written' if ok else 'FAILED'))
-        for r in res:
-            if not r.get('ok'):
-                print('      %s' % r.get('reason'))
+        why = write_primary(m, reg, slots, idx, tag, not args.keep_secondary)
+        print('  profile %d <- %-28s %s' % (idx, lbl, 'written' if why is None else 'FAILED'))
+        if why:
+            print('      %s' % why)
     m.save()
 
     print()

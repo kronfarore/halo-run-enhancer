@@ -1798,15 +1798,6 @@ def _h2_profile_names(m, scnr_base, boff, esize, count):
     return out
 
 
-#: ODST profile names that are not one of the insertion point's groups of four, which
-#: odst_profile_for's stride must not land on. Every ODST map trails its sixteen
-#: spawn profiles with them (Mombasa Streets has fourteen `weapon insert`). Read from
-#: H3ODSTEK's level scripts 2026-11-27: no script names `weapon insert`, and
-#: `insertion_profile` IS a player's -- sc110, sc130 and sc140 hand it to all four
-#: players (reset TRUE) at their later insertion points -- so both writes that sweep
-#: every profile take them (_odst_player_profiles).
-_SCRIPTED_PROFILE_NAMES = ('weapon insert', 'insertion_profile')
-
 #: ODST profiles a level's scripts hand an AI SQUAD, not a player. Every
 #: unit_add_equipment in the nine levels' scripts (H3ODSTEK, 2026-11-27): Kizingo
 #: Boulevard arms sq_dutch with profile_dutch, Uplift Reserve two pod squads; all the
@@ -1815,61 +1806,35 @@ _ODST_AI_PROFILE_NAMES = ('profile_dutch', 'profile_pod_03_allies_01',
                           'profile_pod_04_allies_med')
 
 
-def _is_scripted_profile(name):
-    return str(name or '').strip().lower() in _SCRIPTED_PROFILE_NAMES
-
-
 def _is_odst_ai_profile(name):
     return str(name or '').strip().lower() in _ODST_AI_PROFILE_NAMES
 
 
 def _odst_player_profiles(names):
     """Indices of every ODST profile a player can be handed: all of them but the ones
-    a level's scripts give an AI squad. One rule for both sweeps -- arming every
-    profile (the profile route) and emptying every profile (placed weapons) -- so the
-    two cannot disagree about whose profile is whose."""
+    a level's scripts give an AI squad. These are the profiles the placed weapons
+    empty (_empty_starting_weapons).
+
+    The trailing profiles count as players' too. Every ODST map follows its sixteen
+    spawn profiles (four insertion points of four co-op players, by their names and
+    their number; never confirmed in the game) with `weapon insert` and
+    `insertion_profile` ones. Read from H3ODSTEK's level scripts 2026-11-27: no script
+    names `weapon insert`, and `insertion_profile` IS a player's -- sc110, sc130 and
+    sc140 hand it to all four players (reset TRUE) at their later insertion points.
+
+    (Until review N4 the same list also served a route that ARMED every profile, and a
+    second one, `odst_profile_for`, that picked one profile a player by a stride of
+    four. Both wrote picks into profiles and are gone with every other such route.)"""
     return [i for i, n in enumerate(names) if not _is_odst_ai_profile(n)]
-
-
-def odst_profile_for(m, game, scnr_base, boff, esize, count, insertion_ordinal, player):
-    """Index of the Player Starting Profile ODST uses for `player` at the
-    `insertion_ordinal`-th live insertion point, or None.
-
-    UNVERIFIED IN GAME -- this is the phase-4 test. The stride of four is inferred from
-    naming and count across all nine maps: ODST supports four co-op players, every map
-    declares exactly four starting locations per insertion point, and ONI Alpha Site
-    names its first eight profiles
-
-        0..3   Player, odst02, odst03, odst04
-        4..7   dutch,  odst02, odst03, odst04
-
-    which is one group of four per insertion point, player-major, with player 1 named
-    for the character whose flashback it is (sc130 is Dutch's). Maps that do not name
-    their profiles ship sixteen generic `player starting profile_N` -- four points'
-    worth -- followed by the scripted ones.
-
-    `insertion_ordinal` is the position of the insertion point among those the level
-    actually uses, ascending, NOT the raw insertion index: Mombasa Streets uses 0, 7
-    and 8, and its profile groups are 0-3, 4-7, 8-11.
-    """
-    idx = insertion_ordinal * 4 + player
-    if not (0 <= idx < count):
-        return None
-    poff = m.follow(scnr_base, [boff], [esize], idx)
-    if poff is None:
-        return None
-    nm = _profile_name(m, poff)
-    if _is_scripted_profile(nm) or _is_odst_ai_profile(nm):
-        return None
-    return idx
 
 
 def _h2_own_profiles(names):
     """Indices of the LEVEL's own starting profiles, i.e. everything before the
-    toolkit's appended `ab_*` ones. Writing the run's weapons into `ab_sprint`
-    replaces the `unarmed` token the sprint ability is built on, and on
-    08b_deltacontrol -- the one map with a single profile -- `ab_sprint` lands at
-    index 1, exactly where the default [0, 1] write goes."""
+    toolkit's appended `ab_*` ones. Emptying `ab_sprint` takes away the `unarmed`
+    token the sprint ability is built on, and on 08b_deltacontrol -- the one map with
+    a single profile -- `ab_sprint` sits at index 1, exactly where a fixed "profiles 0
+    and 1" lands. So the emptying asks THIS list, never a fixed pair
+    (_empty_starting_weapons)."""
     return [i for i, n in enumerate(names)
             if not n.strip().lower().startswith(_H2_TOOL_PROFILE_PREFIX)]
 
@@ -1885,9 +1850,16 @@ def _h2_add_respawn_profile(m, registry):
     Every Halo 2 campaign map ships two -- index 0 for the initial spawn and index 1
     for respawning, named outright as such on 03a/03b ('respawn profile') and 07b
     ('coop respawn') -- EXCEPT 08b_deltacontrol, which ships exactly one. So a co-op
-    death on The Great Journey respawns you with whatever the engine falls back to
-    rather than with the run's weapons, and there is no profile for the patcher to
-    write them into either.
+    death on The Great Journey respawns you with whatever the engine falls back to,
+    and the two respawn options have no profile of the level's own to act on there.
+
+    What the copy is for (no pick is written into any profile since review N4; the
+    user, 2026-12-29: "Add a respawn profile where Halo 2 lacks one - stays."): with
+    "Keep coop respawn weapons vanilla" it holds the level's own weapons for a respawn;
+    without that option it is emptied with the other profiles, like every level's
+    respawn profile. It must be added BEFORE the emptying (apply_run), or the copy
+    would be taken from a profile that is already empty. Whether the engine really takes
+    index 1 for a respawn on this level is not settled by any map data.
 
     The new element is a verbatim copy of profile 0, so every field this code does
     not model (health/shield scales, grenade counts, the two weapon tagRefs and their
@@ -1948,7 +1920,7 @@ def _h2_add_respawn_profile(m, registry):
         m.data[base:base + (count + 1) * esize] = b''.join(elems)
     # The level's compiled scripts name starting profiles by INDEX (a constant of value
     # type 24 holds it): moving ab_sprint from 1 to 2 would make the sprint script hand out
-    # the respawn copy -- the run's weapons -- instead of the sprint token (08b, 2026-10-25)
+    # the respawn copy instead of the sprint token (08b, 2026-10-25)
     shifted = _h2_shift_profile_refs(m, scnr_base, want) if want < last else 0
     return {'effect': 'respawn profile', 'ok': True,
             'field': 'Player Starting Profile',
@@ -2351,6 +2323,11 @@ def _scnr_base(m):
 
 
 def _write_starting_weapon(m, poff, slot, refid, loaded, total, game):
+    """Write a weapon into one slot of a Player Starting Profile element.
+
+    The enhancer's patch writes no pick into a profile any more (review N4; see
+    _empty_starting_weapons): this, _weap_ref_id and _h3_ident_salt are kept for the
+    kit's own tools, whose test maps hand the player a weapon through the profile."""
     lay = _STARTING_SLOTS[game]
     s = lay[slot]
     ro = poff + s['ref']
@@ -2519,15 +2496,58 @@ def _clear_profile_loadout(m, game, registry, equipment=False, grenades=False):
     return out
 
 
-def _apply_starting_equipment(m, game, registry, starting):
-    """Set the player Starting Profile weapons from the run's picks. `starting` =
-    {'primary': weap-tag or None, 'secondary': weap-tag or None, 'profiles': [..]}.
-    Rounds come from each weap tag's CURRENT Magazines values (so a Magazine effect
-    already applied this run carries through; else vanilla). Missing weapons are
-    skipped, not written (safety net)."""
+def _empty_starting_weapons(m, game, registry, starting):
+    """Empty the weapon slots of the Player Starting Profiles: the other half of PLACING
+    the run's weapons at the enhancer markers, and the two respawn options.
+
+    `starting` = {'empty': bool, 'skip_respawn': bool, 'null_respawn': bool}
+      empty         the run places its starting weapons (Options -> Set starting
+                    weapons): every profile a player starts or respawns on loses both
+                    weapons. Leaving them would hand the player the same weapon twice,
+                    once in hand and once on the floor, and the floor copy would look
+                    like it had failed to work.
+      skip_respawn  "Keep coop respawn weapons vanilla": the respawn profiles are left
+                    as the level ships them.
+      null_respawn  "Empty the coop respawn weapons": the respawn profiles are emptied,
+                    whether or not the run places anything.
+
+    NO PICK IS WRITTEN INTO A PROFILE (review N4; the user, 2026-12-29: "Starting profile
+    use should be removed entirely from the enhancer and replaced with the use of the
+    enhancer markers. The only relevant profile options, are the ones that clear
+    them."). Until then this function was _apply_starting_equipment and also wrote the
+    picks: the off position of the six "Place starting weapons" switches, Halo 3's
+    "arm every Chief profile", ODST's "every starting profile" and "profile by
+    insertion point", a configured profile list, and a fallback for a level without
+    markers. What is left is the emptying those routes shared with placing, unchanged.
+    apply_run calls it only on a level that HAS the players' markers (or for
+    null_respawn, which the user ticked on purpose): a level without them keeps its own
+    loadout.
+
+    WHICH PROFILES, per game:
+      Halo 3      by role (_h3_profile_role): every Chief and every Dervish profile. A
+                  role's lowest-indexed profile is the one the level spawns that
+                  character on and is emptied outright; the others only where a slot
+                  holds something (a scripted weaponless profile reads the same either
+                  way, so that only keeps the row's count honest). Respawn profiles by
+                  role too, not by a fixed index 1.
+      ODST        every profile a player can be handed (_odst_player_profiles), at
+                  every entry, whatever the respawn options say (the user, 2026-11-27):
+                  only the profiles a level's scripts give an AI squad keep their
+                  weapons. The code knows no respawn profile here -- "Keep coop respawn
+                  weapons vanilla" does nothing in ODST (the user, 2026-12-29: "If that
+                  is the case, it can stay out.").
+      Reach, H4   by name (_reach_profiles): every player profile; the respawn ones by
+                  their name. An index means nothing there -- index 1 is
+                  `sp_heroic_initial` on Nightfall.
+      Halo 2      the LEVEL'S OWN profiles (_h2_own_profiles), the first and the second:
+                  never the ability toolkit's `ab_sprint`. A fixed [0, 1] emptied it on
+                  The Great Journey whenever the respawn profile was not added, and
+                  "Empty the coop respawn weapons" emptied it there too (review N4).
+      Halo 1      profiles 0 and 1.
+    In Halo 1 and Halo 2 the second profile is the respawn one.
+    """
     out = []
     scnr_plug = registry.get('scnr')
-    weap_plug = registry.get('weap')
     scnr_base = _scnr_base(m)
     if scnr_plug is None or scnr_base is None:
         return [{'effect': 'starting weapons', 'ok': False,
@@ -2544,8 +2564,10 @@ def _apply_starting_equipment(m, game, registry, starting):
     boff = bf['block_offsets'][-1]
     esize = bf['block_sizes'][-1]
     count = m.i32(scnr_base + boff)
-    third_gen = str(game).strip() in THIRD_GEN_GAMES
-    salt = _h3_ident_salt(m, scnr_base, boff, esize, count) if third_gen else None
+    game_s = str(game).strip()
+    empty = bool(starting.get('empty'))
+    null_respawn = bool(starting.get('null_respawn'))
+    hold_respawn = bool(starting.get('skip_respawn')) or null_respawn
 
     def _null_profiles(idxs, label):
         for i in idxs:
@@ -2557,249 +2579,73 @@ def _apply_starting_equipment(m, game, registry, starting):
             out.append({'effect': 'starting weapons', 'field': label(i),
                         'ok': True, 'old': 'weapons', 'new': 'emptied (null)'})
 
-    # A plan of (weapon slot, [profile indices], weap tag, report label). Halo 3 is
-    # the only game where the two picks land on different profiles rather than the
-    # two slots of the same one (#8): each player is a character of their own there.
-    prim, sec = starting.get('primary'), starting.get('secondary')
-    if starting.get('spawn_instead'):
-        # The picks are being PLACED at the markers instead of written into a profile.
-        # Clearing the slots is the other half of that, not a separate option: leaving
-        # them set would hand the player the same weapon twice, once in hand and once
-        # on the floor, and the floor copy would look like it had failed to work.
-        prim = sec = None
-        # (Halo 3 co-op's second weapons travel in their own keys)
-        starting = dict(starting, null_empty_slots=True, primary2=None, secondary2=None)
-    if game == 'Halo 3':
-        # ALWAYS (review N3): the spec's `h3_coop` came from the option "2-player coop",
-        # which is gone -- "we drop the option completely" (the user, 2026-12-29). Off,
-        # it sent Halo 3 down the branch below, both picks into profile 0.
+    # A plan of (weapon slot, [profile indices], report label, guard).
+    if game_s == 'Halo 3':
         roles = {}
         for i in range(count):
             poff = m.follow(scnr_base, [boff], [esize], i)
             if poff is None:
                 continue
-            nm = bytes(m.data[poff:poff + 0x20]).split(b'\0')[0].decode('latin1', 'replace')
-            roles[i] = _h3_profile_role(i, nm)
+            roles[i] = _h3_profile_role(i, _profile_name(m, poff))
         # The coop options act on the respawn profiles here, not on a fixed index 1.
-        null_respawn = bool(starting.get('null_respawn'))
-        hold_respawn = bool(starting.get('skip_respawn')) or null_respawn
         if null_respawn:
             _null_profiles([i for i, (r, resp) in sorted(roles.items()) if r and resp],
                            lambda i: f'Profile {i} (respawn)')
-        def _of(role):
-            return [i for i, (r, resp) in sorted(roles.items())
-                    if r == role and not (hold_respawn and resp)]
-        # guard_empty: this path matches profiles by role rather than by an index the
-        # user named, so it can sweep in scripted weaponless ones (chief_pre_training).
-        #
-        # BOTH slots, not just the primary. Each character here belongs to one player,
-        # so their profile carries that player's loadout: their first pick primary,
-        # their second (if the run has given them one) secondary. Naming only the
-        # primary left the map's own secondary in place, so every co-op spawn came with
-        # a free vanilla gun on top of the pick -- profile 0 of 030_outskirts is
-        # needler / battle_rifle, and the battle rifle survived every patch.
-        #
-        # The guard has to make ONE exception. Crow's Nest ships `player starting
-        # profile_0` as NULL/NULL and spawns the player on it, so guarding it leaves
-        # both players empty-handed -- the very bug the solo path was just fixed for.
-        # A role's LOWEST-indexed profile is the one the level spawns that character
-        # on, so that one is written unguarded and the rest stay guarded.
+
         def _split(role):
-            got = _of(role)
+            got = [i for i, (r, resp) in sorted(roles.items())
+                   if r == role and not (hold_respawn and resp)]
             return (got[:1], got[1:]) if got else ([], [])
 
-        chief_first, chief_rest = _split('chief')
-        derv_first, derv_rest = _split('dervish')
         plan = []
-        for slot, tag, label in (('primary', prim, 'Chief Weapon'),
-                                 ('secondary', starting.get('primary2'),
-                                  'Chief Second Weapon')):
-            plan.append((slot, chief_first, tag, label, False))
-            if chief_rest:
-                plan.append((slot, chief_rest, tag, label + ' (other profiles)', True))
-        for slot, tag, label in (('primary', sec, 'Dervish Weapon'),
-                                 ('secondary', starting.get('secondary2'),
-                                  'Dervish Second Weapon')):
-            plan.append((slot, derv_first, tag, label, False))
-            if derv_rest:
-                plan.append((slot, derv_rest, tag, label + ' (other profiles)', True))
+        for first, rest, who in (_split('chief') + ('Chief',), _split('dervish') + ('Dervish',)):
+            for slot, label in (('primary', who + ' Weapon'), ('secondary', who + ' Second Weapon')):
+                plan.append((slot, first, label, False))
+                if rest:
+                    plan.append((slot, rest, label + ' (other profiles)', True))
     else:
-        # Every other game: both picks go on the same profile(s), P1 as Primary and P2
-        # as Secondary. (Halo 3 never comes here any more, review N3: what is written
-        # for it below -- the `third_gen` test, the sweep of the chief profiles at the
-        # end of this branch -- now serves ODST or nobody.)
-        # Profile 0 for third-generation games. ODST was briefly given every profile
-        # not named *allies*, on the theory that its per-insertion-point profiles meant
-        # profile 0 was never the live one. That was wrong: a profile problem would
-        # fail every weapon uniformly, and in practice one weapon failed everywhere
-        # while another worked on most maps. It was also unsafe — ODST names NPC
-        # profiles 'dutch', 'buck', 'odst02', 'Player' and plain 'a', so "not allies"
-        # armed squadmates.
-        default = [0] if third_gen else [0, 1]
-        reach_roles = None
-        if str(game).strip() in ('Halo Reach',) or str(game).strip() in FIFTH_GEN_GAMES:
-            # Reach's profiles are keyed by difficulty AND co-op AND insertion area,
-            # so there is no fixed index to write. Every non-respawn player profile
-            # gets the picks; the respawn ones are left to the respawn options below.
-            reach_roles = _reach_profiles(m, game, scnr_base, boff, esize, count)
-            # Default is every player profile, respawns included -- the pre-H3 [0, 1]
-            # meant "spawn and respawn", and this is that same intent spelled out for a
-            # map that can have nine of them. The respawn options subtract from it.
-            hold = bool(starting.get('skip_respawn')) or bool(starting.get('null_respawn'))
-            default = [i for i, (pl, resp) in sorted(reach_roles.items())
-                       if pl and not (hold and resp)] or [0]
-        if str(game).strip() in SECOND_GEN_GAMES:
-            # Halo 2's own profiles only: index 1 is the ability toolkit's `ab_sprint`
-            # on 08b_deltacontrol (the one map that ships a single profile), and
-            # arming it would replace the `unarmed` token the sprint ability needs.
-            own = _h2_own_profiles(_h2_profile_names(m, scnr_base, boff, esize, count))
-            default = own[:2] or [0]
-        nulls = [p for p in (starting.get('null_profiles') or []) if 0 <= p < count]
-        if reach_roles is not None:
+        names = _h2_profile_names(m, scnr_base, boff, esize, count)
+        if game_s == 'Halo Reach' or game_s in FIFTH_GEN_GAMES:
+            roles = _reach_profiles(m, game, scnr_base, boff, esize, count)
+            profiles = [i for i, (pl, resp) in sorted(roles.items())
+                        if pl and not (hold_respawn and resp)] or [0]
             # "Empty respawn weapons" means index 1 everywhere else. In Reach index 1
             # is `sp_heroic_initial` on Nightfall and `default_coop` on ONI Sword Base,
             # so honouring it literally emptied a profile the player STARTS on. Ask the
             # names instead, and empty every real respawn profile.
-            nulls = ([i for i, (pl, resp) in sorted(reach_roles.items()) if pl and resp]
-                     if starting.get('null_respawn') else [])
-        _null_profiles(nulls, lambda i: f'Profile {i}')
-        if starting.get('by_insertion'):
-            # Each player gets the profile their OWN insertion point uses, so the picks
-            # follow the player instead of being sprayed across every profile. Both
-            # players' profiles are collected here and written together, because this
-            # branch feeds the same single `profiles` list the rest of the pre-H3 path
-            # uses (P1 primary / P2 secondary on each profile) -- which is right for
-            # ODST, where the two co-op players share a slot pair per profile group.
-            wanted = []
-            for ordinal in range(len(odst_player_starts(m, game)) or 1):
-                for player in range(2):
-                    p = odst_profile_for(m, game, scnr_base, boff, esize, count,
-                                         ordinal, player)
-                    if p is not None and p not in wanted:
-                        wanted.append(p)
-            profiles = wanted or [0]
-        elif starting.get('all_profiles'):
-            # Deliberate blanket write (ODST option, TO BE REMOVED with the profile
-            # route -- user 2026-11-27). Which profile ODST spawns the player on follows
-            # the insertion point and can change mid-mission, so a run that must not
-            # lose its picks arms every one of them.
-            #
-            # Every PLAYER's, that is (fixed 2026-11-27 from the level scripts): it used
-            # to skip insertion_profile, which three levels hand all four players at
-            # their later insertion points (reset TRUE, so those entries lost the run's
-            # weapons), and to arm the three profiles scripts give AI squads (Dutch on
-            # Kizingo Boulevard, two pod squads on Uplift Reserve).
-            names = _h2_profile_names(m, scnr_base, boff, esize, count)
+            nulls = [i for i, (pl, resp) in sorted(roles.items()) if pl and resp]
+        elif game_s == 'Halo 3: ODST':
             profiles = _odst_player_profiles(names)
+            nulls = [1]
         else:
-            if reach_roles is not None:
-                # The configured index list ([0, 1] by default) means nothing in Reach,
-                # where the same two indices are Normal-initial and Heroic-initial on
-                # one map and single/co-op on the next. Role selection wins outright.
-                profiles = list(default)
-            else:
-                profiles = [i for i in (starting.get('profiles') or default)
-                            if 0 <= i < count]
-                if third_gen:
-                    profiles = [i for i in profiles if i == 0]
-        if starting.get('spawn_instead') and str(game).strip() == 'Halo 3: ODST':
-            # Placed weapons replace the profile for EVERY player at EVERY entry, so
-            # every player profile is emptied and the ODST profile options are IGNORED
-            # (user, 2026-11-27: the two routes contradict each other). Those options
-            # choose which profiles to ARM, and profile 0 alone left player 2 and the
-            # other entries holding the map's guns on top of the placed ones. That
-            # includes insertion_profile, which Uplift Reserve, ONI Alpha Site and NMPD
-            # HQ hand all four players at their later insertion points. Only the
-            # profiles a level's scripts give an AI squad keep their weapons.
-            names = _h2_profile_names(m, scnr_base, boff, esize, count)
-            profiles = _odst_player_profiles(names)
-        # No guard here: these profiles were named outright, and a map that starts
-        # the player unarmed on purpose (Halo 1's a10) should still honour the picks.
-        plan = [('primary', profiles, prim, 'Primary Weapon', False),
-                ('secondary', profiles, sec, 'Secondary Weapon', False)]
-        # Halo 3 solo: which profile is live depends on the ENTRY POINT. Crow's Nest
-        # gives the player a profile per rally point (`ins_motorpool` and friends each
-        # call unit_add_equipment with chief_insertion) while the level-start path
-        # applies none, so arming index 0 alone leaves several entries untouched.
-        # Sweep the other chief-role profiles too, GUARDED so a scripted weaponless
-        # state (chief_pre_training) stays weaponless.
-        #
-        # Placed weapons sweep them whatever the option says (user, 2026-11-27: the
-        # option is a profile-route one, to be removed, and must not decide how much
-        # of the profile route a placing run leaves behind). Emptying with the guard on
-        # only skips slots already empty, so every chief profile ends up weaponless.
-        if game == 'Halo 3' and (starting.get('h3_all_chief')
-                                 or starting.get('spawn_instead')):
-            roles = {}
-            for i in range(count):
-                poff = m.follow(scnr_base, [boff], [esize], i)
-                if poff is None:
-                    continue
-                nm = bytes(m.data[poff:poff + 0x20]).split(b'\0')[0].decode('latin1', 'replace')
-                roles[i] = _h3_profile_role(i, nm)
-            extra = [i for i, (r, _resp) in sorted(roles.items())
-                     if r == 'chief' and i not in profiles]
-            if extra:
-                plan += [('primary', extra, prim, 'Chief Weapon (other profiles)', True),
-                         ('secondary', extra, sec, 'Chief Second Weapon (other profiles)', True)]
+            # Halo 1 and Halo 2: the initial profile and the respawn one. Halo 2's by
+            # the level's own profiles, so the toolkit's `ab_sprint` is never one of
+            # them (docstring); Halo 1 ships no toolkit profile.
+            own = (_h2_own_profiles(names) if game_s in SECOND_GEN_GAMES
+                   else list(range(count)))
+            profiles = (own[:1] + ([] if hold_respawn else own[1:2])) or [0]
+            nulls = own[1:2]
+        _null_profiles([i for i in nulls if 0 <= i < count] if null_respawn else [],
+                       lambda i: f'Profile {i}')
+        plan = [('primary', profiles, 'Primary Weapon', False),
+                ('secondary', profiles, 'Secondary Weapon', False)]
 
-    null_empty = bool(starting.get('null_empty_slots'))
-    for slot, profiles, tag, label, guard_empty in plan:
-        if not tag:
-            # #5: nothing to put here (a grenade pick, or no second player). Empty the
-            # slot so the setting visibly takes effect instead of leaving the map's
-            # vanilla weapon in place. Profiles already empty are left alone.
-            if null_empty:
-                n = 0
-                for i in profiles:
-                    poff = m.follow(scnr_base, [boff], [esize], i)
-                    # Emptying asks whether THIS slot is already empty: a guarded
-                    # profile with a null Primary but a weapon in its Secondary used
-                    # to be skipped whole and kept that weapon (user, 2026-11-04:
-                    # 010's Battle Rifle with the empty-profile option on). Emptying
-                    # never arms a scripted weaponless profile, so it needs no guard.
-                    if poff is None or (guard_empty and _profile_is_empty(m, poff, game, slot)):
-                        continue
-                    _null_starting_weapon(m, poff, slot, game)
-                    n += 1
-                if n:
-                    out.append({'effect': 'starting weapons', 'field': label, 'ok': True,
-                                'old': 'map default', 'new': f'emptied on {n} profile(s)'})
-            continue
-        _, name = hm.split_tag(tag)
-        short = name.rsplit(chr(92), 1)[-1]
-        refid = _weap_ref_id(m, name, game, salt)
-        if refid is None:      # SAFETY NET: weapon tag absent from this map
-            out.append({'effect': 'starting weapons', 'field': label,
-                        'ok': False, 'reason': f'weapon not in this map: {short}'})
-            continue
-        wb = _weap_base(m, name)
-        loaded = total = None
-        if wb is not None and weap_plug is not None:
-            loaded = m.read_tag_field(wb, 'Rounds Loaded Maximum', weap_plug, block='Magazines', index=0)
-            total = m.read_tag_field(wb, 'Rounds Total Maximum', weap_plug, block='Magazines', index=0)
-        # Battery weapons (energy sword, plasma pistol) have no Magazines block, so
-        # there are no counts to copy. Vanilla profiles store 0 for these, not the
-        # -1 the plugin calls "weapon default" (-1 didn't actually read back as a
-        # default in testing), so match vanilla rather than leaving the replaced
-        # weapon's counts behind.
-        loaded = 0 if loaded is None else loaded
-        total = 0 if total is None else total
+    if not empty:
+        return out
+    for slot, profiles, label, guard_empty in plan:
         n = 0
         for i in profiles:
             poff = m.follow(scnr_base, [boff], [esize], i)
-            if poff is None:
+            # A guarded profile is asked per SLOT: one with a null Primary but a weapon
+            # in its Secondary used to be skipped whole and kept that weapon (user,
+            # 2026-11-04: 010's Battle Rifle with the empty-profile option on).
+            if poff is None or (guard_empty and _profile_is_empty(m, poff, game, slot)):
                 continue
-            # A null Primary is deliberate: it's a scripted empty-handed state
-            # (chief_pre_training, no_weapon_profile, injured_profile...). Arming
-            # those breaks the scene, so leave any weaponless profile weaponless.
-            if guard_empty and _profile_is_empty(m, poff, game):
-                continue
-            _write_starting_weapon(m, poff, slot, refid, loaded, total, game)
+            _null_starting_weapon(m, poff, slot, game)
             n += 1
-        out.append({'effect': 'starting weapons', 'field': label,
-                    'ok': True, 'old': short,
-                    'new': f'set on {n} profile(s) ({loaded}/{total} rounds)'})
+        if n:
+            out.append({'effect': 'starting weapons', 'field': label, 'ok': True,
+                        'old': 'map default', 'new': f'emptied on {n} profile(s)'})
     return out
 
 
@@ -5484,9 +5330,11 @@ def _block_base(m, off):
 
 # --- Halo 3 starting equipment -------------------------------------------------
 # H3 has no "Starting Equipment" profile field (Reach added one; in H3 that offset is
-# the Editor Folder Index). What it can do is PLACE equipment, and an item sitting on
-# a Player Starting Location is walked into the instant the level loads. Confirmed
-# in-game on 020_base.
+# the Editor Folder Index). What it can do is PLACE equipment, and an item placed where
+# the player starts is walked into as the level loads. That place is the player's
+# ENHANCER MARKER, in every game (review N4; the user, 2026-12-29: "Markers are the way
+# to go."); until then this file also placed on a Player Starting Location, or at a
+# hand-picked spot near one.
 #
 # A placement only appears if ALL of these hold:
 #   Can Attach To BSP Flags @0x50 includes the BSP that loads there,
@@ -5494,8 +5342,6 @@ def _block_base(m, off):
 #   Editor Folder Index @0x42 is -1, or the scenario script's object_destroy_folder
 #     calls delete it wherever it is,
 #   Position @0x8 is exact — placed equipment never settles under gravity.
-_H3_SPAWNS = (0x24C, 0x18)              # Player Starting Locations block
-_H3_SPAWN_BSP, _H3_SPAWN_TYPE = 0x14, 0x16
 _EQ_PALETTE, _EQ_NAME, _EQ_FLAGS, _EQ_POS = 0x0, 0x2, 0x4, 0x8
 _EQ_NODES, _EQ_UID, _EQ_FOLDER, _EQ_ATTACH, _EQ_GAMEFLAGS = 0x24, 0x38, 0x42, 0x50, 0x5C
 _PLACE_NOT_AUTO, _PLACE_NEVER = 1 << 0, 1 << 3
@@ -5623,7 +5469,11 @@ def h3_player_spawns(m, game='Halo 3'):
     Deliberately index-based, NOT filtered by Campaign Player Type: every H3 map has
     exactly four, but seven maps label them {chief, dervish, 4, 4} while Tsavo
     Highway, Floodgate and Cortana label all four as type 0. Matching on type would
-    silently place nothing for player 2 on those levels. Index 0 is the solo spawn."""
+    silently place nothing for player 2 on those levels. Index 0 is the solo spawn.
+
+    No placer of this file reads these any more: the enhancer markers are the only drop
+    points (review N4). Two kit tools do (reach_place.py, weapon_availability.py), and
+    odst_player_starts below serves ODST's shared drops beside the markers."""
     lay = _SPAWNS_BY_GAME.get(str(game).strip(), _SPAWNS_BY_GAME['Halo 3'])
     boff, esize = lay['block']
     bsp_at = lay['bsp']
@@ -5765,35 +5615,6 @@ def _odst_teleport_points(m):
     for scene in sorted(by_scene):
         pts = list(by_scene[scene].values())
         out.append((tuple(sum(c) / len(pts) for c in zip(*pts)), -1))
-    return out
-
-
-def _spawn_clusters(spawns, radius=8.0):
-    """Distinct player-start PLACES, each keeping the entries that merged into it.
-
-    Returns [(rep_pos, rep_bsp, [(pos, bsp), ...])].
-
-    ODST levels list one starting location per player per insertion point -- Mombasa
-    Streets has 21 for 4 real places, Tayari Plaza 22 for 3 -- so equipping "the spawn"
-    has to mean equipping each PLACE, not each entry. The radius only has to separate
-    insertion points from co-op slots at the same one; the closest distinct pair
-    measured is 6.6 units apart.
-
-    The MEMBERS are what makes per-player equipment possible: a place's members are its
-    co-op slots (0.5 to 4 units apart on the levels measured), listed in the scenario's
-    player order, so player i can be equipped at member i instead of both players
-    sharing one drop between them.
-    """
-    out = []
-    for pos, bsp in spawns:
-        for i, (p, b, members) in enumerate(out):
-            if math.dist(pos, p) < radius:
-                if b < 0 <= bsp:
-                    out[i] = (p, bsp, members)   # keep whichever entry knows its BSP
-                members.append((pos, bsp))
-                break
-        else:
-            out.append((pos, bsp, [(pos, bsp)]))
     return out
 
 
@@ -6125,61 +5946,17 @@ def _concrete_tag(m, cls, name, prefer=()):
     return hits[0] if hits else None
 
 
-# Hand-picked drop points (world pos) for maps where the Player Starting Location is
-# unusable — a cinematic/vehicle spot, or spawn-protected. Confirmed reachable in-game.
-# Maps not listed drop on the player spawn. See the project memory on BSP/streaming.
-#
-# KEEP THESE. Measured 2026-08-16 against the ODST machinery (_spawn_is_dead +
-# _live_equipment_spot), which does NOT supersede them: the live-equipment fallback
-# lands 66u from the 020_base anchor and 98u from 120_halo's, where those maps' own
-# spawns are 14u and 12u away. The two mechanisms detect different faults — the
-# heuristic finds an ISOLATED spawn (Kikowani's sits 240u from anything), while these
-# maps' spawns are perfectly populated and merely unreachable while a cinematic or
-# vehicle ride owns the player. 100_citadel is the proof: its spawn is 266u from the
-# on-foot start yet reads "live", because the Pelican it rides in on has objects
-# around it. No positional test can see that; only playing the level can.
-#
-# 040_voi is NOT a counter-example. _spawn_is_dead flags it, but all four of its
-# spawns agree, carry a valid BSP mask, and sit 30u from the nearest crate — open
-# ground, not the 240u void the 15u threshold was tuned for. H3 does not run that
-# check anyway.
-_H3_LOADOUT_ANCHOR = {
-    '020_base':    (-25.8, 44.4, -7.2),      # hallway by the armory racks
-    '100_citadel': (-254.0, 215.2, -10.5),   # the on-foot start after the Pelican
-    '120_halo':    (-269.6, -424.1, -10.0),  # just before the drop to the control centre
-    # REACH. Its starting locations are the least trustworthy of any game -- six of ten
-    # are isolated, because most missions begin in a cinematic or a vehicle and the
-    # player is put down somewhere the scenario never records.
-    #
-    # m20: the supply cluster the player described, found by its Target Locator, which
-    # is the one landmark here that is unique in the file. Everything they listed is
-    # within 1.2 units of it and all of it is AUTO -- so this is demonstrably a spot
-    # the engine spawns pickups at and the player reaches:
-    #
-    #   target_laser  (-57.3, 34.7, 13.1)   attach 0x10  auto   "a target locator"
-    #   dmr           (-57.4, 35.9, 13.1)   attach 0x10  auto   "2 dmr"
-    #   dmr           (-57.5, 35.8, 13.1)   attach 0x10  auto
-    #   equipment_case (-58.1, 33.1, 12.8)  attach 0x10  auto   the "crates" -- scenery
-    #   equipment_case (-57.3, 34.6, 12.9)  attach 0x10  auto   cases the guns sit in
-    #   equipment_case (-57.4, 35.8, 12.9)  attach 0x10  auto
-    #
-    # The third case holds nothing in vanilla, which is where the two armor locks the
-    # player sees must come from -- no armor_lockup placement exists in ANY class on
-    # this map, so they are script-spawned. The player was right that they are not ours.
-    # This is ~106 units from the declared starting location, which is the measure of
-    # how little that location is worth on Reach.
-    'm20':         (-56.8, 34.3, 13.1),
-}
-
-# (map -> equipment basenames) that do NOT stream at that map's start — their model
-# resources are only loaded in a later zone, so a placement at the start renders
-# nothing (baked in the PVS, unfixable). Such a piece is dropped instead on the nearest
-# weapon in a BSP where it DOES stream. Confirmed in-game 2026-07-23.
-_H3_NO_START_STREAM = {
-    '040_voi':     frozenset({'gravlift_equipment'}),
-    '070_waste':   frozenset({'autoturret_equipment'}),
-    '100_citadel': frozenset({'autoturret_equipment'}),
-}
+# (Until review N4 a table of hand-picked drop points stood here, _H3_LOADOUT_ANCHOR, for
+# levels whose Player Starting Location is unusable -- Crow's Nest, The Covenant, Halo and
+# Reach's ONI Sword Base -- and beside it _H3_NO_START_STREAM, which moved the Gravity Lift on
+# The Storm and the Auto Turret on The Ark and The Covenant from the start to the nearest
+# weapon. Both are gone with the start point placement code: every starting item goes to the
+# player's enhancer marker, those three pieces included (the user, 2026-12-29: "No, remove
+# the start point placement code. Markers are the way to go." and "They should also go to
+# the marker now."). The second table was made on 2026-07-23, when these pieces did not load
+# at the start of those levels; the rebuilt levels report all equipment as loaded from the
+# start (sprint_toolkit/reports/h3_map_audit.txt). That they now APPEAR at the marker is
+# inferred from that report and was not seen in the game when this was written.)
 
 
 # Every object placement carries the same Can Attach To BSP Flags at 0x50 and the
@@ -6233,82 +6010,18 @@ def _nearest_placement_mask(m, pos, game):
     return best[1] if best else None
 
 
-# A Player Starting Location the game never uses sits in empty space. Measured across
-# all 19 H3 and ODST levels, spawn 0 is 0.2-9.9 units from the nearest placement on
-# seventeen of them and then jumps to 28.6 (Kikowani Station) and 30.0 (040_voi) -- a
-# real gap, not a threshold fitted to one map. Kikowani is the confirmed case: a live
-# scan put the player ~240 units from its spawn, among crates and decals, while the
-# spawn itself has nothing near it but the other three spawns. So isolation finds a
-# dead spawn without hand-picking an anchor per map, which is what Halo 3 needs today.
-_DEAD_SPAWN_UNITS = 15.0
-
-
-def _spawn_is_dead(m, pos, game):
-    """True if nothing in the level sits near this spawn, so the game cannot be
-    starting the player there."""
-    blocks = _PLACEMENT_BLOCKS.get(str(game).strip())
-    scnr = _scnr_base(m)
-    if not blocks or scnr is None:
-        return False
-    limit = _DEAD_SPAWN_UNITS ** 2
-    for off, esize in blocks.values():
-        n, base = m.i32(scnr + off), _block_base(m, scnr + off)
-        if not base or n <= 0:
-            continue
-        for i in range(n):
-            p = struct.unpack_from('<fff', m.data, base + i * esize + _PLACE_POS)
-            if any(v != v for v in p):
-                continue
-            if sum((a - b) ** 2 for a, b in zip(p, pos)) <= limit:
-                return False
-    return True
-
-
-def _live_equipment_spot(m, game, near=None):
-    """Position and mask of an equipment placement that actually renders.
-
-    Used when the spawn is dead: a pickup spot the level itself uses is somewhere
-    the player demonstrably goes. A zero attach mask means the placement never
-    renders, so those are skipped -- on Kikowani that is exactly what separates the
-    two far-flung placements from the four beside the real start.
-
-    `near` picks the CLOSEST such spot to a point instead of the first in the block.
-    Taking the first is arbitrary, and on Reach arbitrary is a long way: it put the
-    drop 128 units from m20's starting location when a valid spot sat at 71, and 537
-    units away on m52. The starting location may not be exactly where the player is
-    put down, but it is the level's own declaration of where the mission begins, so
-    it is a far better anchor than block order."""
-    lay = _MAP_EQUIPMENT.get(str(game).strip())
-    scnr = _scnr_base(m)
-    if not lay or scnr is None:
-        return None
-    off, esize = lay['items']
-    n, base = m.i32(scnr + off), _block_base(m, scnr + off)
-    best = None
-    for i in range(max(0, n)):
-        e = base + i * esize
-        att = _mask_get(m, e, game)
-        if not att:
-            continue
-        p = struct.unpack_from('<fff', m.data, e + _EQ_POS)
-        if any(v != v for v in p):          # NaN guard, as in _spawn_is_dead
-            continue
-        if near is None:
-            return p, att
-        d = sum((a - b) ** 2 for a, b in zip(p, near))
-        if best is None or d < best[0]:
-            best = (d, p, att)
-    return (best[1], best[2]) if best else None
-
-
 def _h3_mask_at(m, pos, game='Halo 3'):
     """Attach mask of the nearest vanilla placement to `pos` — approximates which BSP
     is loaded there, so a placement dropped at pos attaches to the right BSP.
 
-    ODST looks at every placement type; Halo 3 keeps its weapons-only behaviour, whose
-    curated start anchors were tuned in-game against exactly that answer. Widening it
+    ODST looks at every placement type; Halo 3 keeps its weapons-only behaviour, the
+    answer its placed starting items were confirmed against in game. Widening it
     there would change masks on maps that already work, with no evidence of a problem
     to fix — the ODST tables are present so it can be switched over if that changes.
+
+    This is the attach mask of every Halo 3 and ODST ENHANCER MARKER
+    (_player_marker_points): the marker placements themselves ship with mask 0 in
+    Halo 3. It is not start point code and stayed when that went (review N4).
     """
     # Reach joins ODST here. Scanning EVERY placement class beats scanning weapons
     # alone, and Reach needs it more than either: its starting locations sit far from
@@ -6394,30 +6107,6 @@ def _spread_slots_bsp(N, slot_masks, assign):
         for k in range(c):                       # evenly spaced, distinct for c<=len
             taken[valid[min(len(valid) - 1, int((k + 0.5) * len(valid) / c))]] = key
     return taken
-
-
-def _h3_fallback_weapon(m, from_pos, equip_mask, used):
-    """Nearest vanilla weapon placement (index not in `used`) whose attach mask overlaps
-    equip_mask — i.e. a designer-placed floor spot in the first BSP zone where a piece
-    that can't stream at the start DOES stream. Returns (index, pos, mask) or None."""
-    lay = _MAP_WEAPONS['Halo 3']
-    wo, we = lay['weapons']
-    scnr = _scnr_base(m)
-    wN, wb = max(0, m.i32(scnr + wo)), _block_base(m, scnr + wo)
-    cands = []
-    for i in range(wN) if wb else []:
-        if i in used:
-            continue
-        e = wb + i * we
-        att = struct.unpack_from('<H', m.data, e + _EQ_ATTACH)[0]
-        if att & equip_mask:
-            wp = struct.unpack_from('<fff', m.data, e + _EQ_POS)
-            cands.append((sum((a - b) ** 2 for a, b in zip(wp, from_pos)), i, wp, att & equip_mask))
-    if not cands:
-        return None
-    cands.sort(key=lambda c: c[0])
-    _, i, wp, mask = cands[0]
-    return i, wp, mask
 
 
 _AUTOTURRET_EQUIP = r'objects\equipment\autoturret_equipment\autoturret_equipment'
@@ -6976,46 +6665,55 @@ def reach_enable_marker(m, game, index):
 
 
 def reach_spawn_ready(m, game):
-    """Can this map actually take placed weapons? True only if it carries markers."""
+    """Does this map carry ANY placement whose name begins with enhancer_marker (Reach,
+    Halo 4, Halo 1, Halo 2)? The loose test: a misspelt name passes it. Whether a
+    patch may place starting items is asked of players_have_markers instead."""
     return str(game).strip() in MARKER_GAMES and bool(reach_named_markers(m, game))
 
 
-def spawn_weapons_ready(m, game):
-    """Can this map take PLACED starting weapons? Reach and Halo 4 only with enhancer
-    markers; Halo 3 at its own player spawns (or curated start anchor), which every
-    level has."""
-    if str(game).strip() == 'Halo 3':
-        return bool(h3_player_spawns(m, game))
-    if str(game).strip() == 'Halo 3: ODST':
-        # Markers only: ODST's starting locations carry no BSP, and its insertion-0
-        # start is not where the hub re-entries put the player (all nine levels carry
-        # enhancer_marker1/2 since 2026-11-26).
-        return bool(player_marker_slots(m, game))
-    return reach_spawn_ready(m, game)
+def players_have_markers(m, game):
+    """Can this map take PLACED starting items -- weapons, equipment, grenades? Only
+    with the players' own enhancer markers, in every game (review N4; the user,
+    2026-12-29: "Starting profile use should be removed entirely from the enhancer and
+    replaced with the use of the enhancer markers.", and on a map without them: "leave
+    the level's own loadout alone and say so in the patch report.").
+
+    Asked of player_marker_slots, the reader the placers use: `enhancer_marker<player>`
+    and a player's further positions. Not of "any name that begins with
+    enhancer_marker" -- that test let a misspelt name through (enhancer_marker_1): the
+    profiles were emptied and nothing was placed. Until this entry it was
+    spawn_weapons_ready, asked for the WEAPONS alone, and Halo 3 passed it on its
+    Player Starting Locations, which every level has."""
+    return bool(player_marker_slots(m, game))
 
 
 def _apply_spawn_weapons_h3(m, game, spec, registry=None):
-    """Halo 3: hand the players their weapons by PLACING them at their spawn.
+    """Halo 3 and ODST: hand the players their weapons by PLACING them at their
+    enhancer markers.
 
-    The Starting Profile cannot give every weapon. Measured on 030 (2026-09-14): a
+    A Starting Profile could not give every weapon. Measured on 030 (2026-09-14): a
     machinegun_turret written into the Dervish profile, 400/400 rounds and an ok row,
     never reached the player's hands. A placed weapon works for anything the level can
-    load, so this is Reach's marker mode with Halo 3's own drop points: the curated
-    start anchor where the level has one, else each player's Player Starting Location
-    and its BSP (player 2 falls back to the last one). A level's `enhancer_marker<i>`
-    wins over both. A weapon the level's palette lacks gets a palette entry, exactly as
-    starting equipment does; a tag the map does not ship at all is reported, not guessed.
+    load. A weapon the level's palette lacks gets a palette entry, exactly as starting
+    equipment does; a tag the map does not ship at all is reported, not guessed.
+
+    MARKERS ONLY, in both games (review N4; the user, 2026-12-29: "No, remove the start
+    point placement code. Markers are the way to go."). Each player's weapons go to
+    EVERY marker they own (player_marker_slots: Mombasa Streets gives each player
+    three); player 2 without a marker of their own shares player 1's, as before. Until
+    then Halo 3 fell from the marker to a hand-picked start anchor (Crow's Nest, The
+    Covenant, Halo) and from there to the Player Starting Location. A level without
+    markers is refused here, and apply_run does not come here for one: it leaves that
+    level's loadout alone and says so. A player who has no marker to go to gets a row
+    for each weapon, never the start point.
 
     The placements that only bring a weapon into the map -- Not Automatically,
     unnamed, no editor folder -- are REUSED, moved to the drop points (user,
     2026-10-31 for Cortana, whose block was full), and since 2026-11-27 FIRST, before
     the block grows: Mombasa Streets' 29 included.
 
-    ODST takes the same path (user, 2026-11-26), markers only: each player's weapons go
-    to EVERY marker they own (player_marker_slots) plus the shared drops beside them
-    (_odst_shared_drops: the hub's re-entry teleports), the points the starting
-    equipment uses. A level without markers is refused (spawn_weapons_ready), so the
-    profile path stays in charge there.
+    ODST adds the shared drops beside the markers (_odst_shared_drops: the hub's
+    re-entry teleports), the points the starting equipment uses.
     """
     out = []
     lay = _MAP_WEAPONS.get(game)
@@ -7023,21 +6721,15 @@ def _apply_spawn_weapons_h3(m, game, spec, registry=None):
     groups = [[t for t in (g or []) if t] for g in (spec.get('groups') or [])]
     if not lay or scnr is None or not any(groups):
         return out
-    spawns = h3_player_spawns(m, game)
-    if not spawns:
-        return [{'effect': 'spawned weapons', 'ok': False,
-                 'reason': 'no player starting locations'}]
-    anchor = _H3_LOADOUT_ANCHOR.get(str(getattr(m, 'internal_name', '') or ''))
-    anchor_mask = _h3_mask_at(m, anchor, game) if anchor else None
     # Every marker a player owns (player_marker_slots: Mombasa Streets gives each player
     # three), and on ODST the shared drops beside them -- the same points the starting
     # equipment uses, so a player finds weapons and gear together.
     markers = _player_marker_points(m, game, scnr)
+    if not markers:
+        return [{'effect': 'spawned weapons', 'ok': False,
+                 'reason': 'no enhancer markers on this map'}]
     shared = []
     if game == 'Halo 3: ODST':
-        if not markers:
-            return [{'effect': 'spawned weapons', 'ok': False,
-                     'reason': 'no enhancer markers on this map'}]
         shared = _odst_shared_drops(m, game,
                                     [q for lst in markers.values() for q, _mm, _nm in lst],
                                     bool(spec.get('all_insertions')))
@@ -7077,14 +6769,15 @@ def _apply_spawn_weapons_h3(m, game, spec, registry=None):
         if pts:
             drops += ([(0, j, gi, d) for j, d in enumerate(pts)]
                       + [(1, j, gi, d) for j, d in enumerate(shared)])
-        elif anchor:
-            drops.append((0, 0, gi, (anchor, anchor_mask, 'start anchor')))
-        else:
-            si = min(gi, len(spawns) - 1)
-            pos, bsp = spawns[si]
-            mask = ((1 << bsp) if bsp is not None and bsp >= 0
-                    else _h3_mask_at(m, pos, game))
-            drops.append((0, 0, gi, (pos, mask, 'spawn %d' % si)))
+            continue
+        # This player has no marker to go to, their own or player 1's (a level that
+        # carries only enhancer_marker2). Said, weapon by weapon: until review N4 the
+        # weapons went to the start point instead, and with that gone they would have
+        # vanished without a word.
+        for t in dict.fromkeys(g):
+            out.append({'effect': 'spawned weapons',
+                        'field': str(t).rsplit(chr(92), 1)[-1], 'ok': False,
+                        'reason': 'no %s%d on this map' % (REACH_MARKER_PREFIX, gi + 1)})
     drops.sort(key=lambda d: d[:3])
     for _rank, _j, gi, ((ax, ay, az), mask, where) in drops:
         for wi, t in enumerate(groups[gi]):
@@ -7107,7 +6800,7 @@ def _apply_spawn_weapons_h3(m, game, spec, registry=None):
                     new_pal.append(datum)
                 new_idx[key] = pi
             # the first weapon on the drop point, the rest ringed round it -- keyed by
-            # the POSITION so two players sharing an anchor do not stack
+            # the POSITION so two players sharing a marker do not stack
             rkey = (round(ax, 2), round(ay, 2), round(az, 2))
             k = ring.get(rkey, 0)
             ring[rkey] = k + 1
@@ -7468,7 +7161,8 @@ def _h2_palette(m, scnr, lay, cls, wanted):
     return pal, names
 
 
-def _h2_place_at_markers(m, block, groups, registry=None, radius=0.25, stack=False):
+def _h2_place_at_markers(m, block, groups, registry=None, radius=0.25, stack=False,
+                         tally=None):
     """Halo 2: APPEND placements of `groups` (group i -> enhancer_marker<i+1>) to the
     scenario's weapons or equipment block. Second-generation scenario: placements
     share Halo 1's head (palette index, name, flags, position, rotation) plus a unique
@@ -7476,7 +7170,11 @@ def _h2_place_at_markers(m, block, groups, registry=None, radius=0.25, stack=Fal
     of one the map already has, so every field not modelled keeps a known-good value;
     its BSP fields come from the MARKER (so it attaches where the marker does), and the
     block grows through Halo2Map.grow_block (relocate to end of image, proven by the
-    respawn profile and squad passes)."""
+    respawn profile and squad passes).
+
+    `tally`, when a dict, counts what was placed: {(group index, index in the group):
+    placements} (the grenade rows are written from it, _apply_spawn_grenades). By
+    position, not by name: a tag can be placed as a palette variant of another name."""
     game = 'Halo 2'
     out = []
     eff = 'spawned weapons' if block == 'weapons' else 'starting grenades'
@@ -7514,7 +7212,7 @@ def _h2_place_at_markers(m, block, groups, registry=None, radius=0.25, stack=Fal
         placeable = [t for t in g if pal.get(str(t).replace('/', chr(92)).lower()) is not None]
         n = len(placeable)
         seat = 0
-        for t in g:
+        for ti, t in enumerate(g):
             short = str(t).rsplit(chr(92), 1)[-1]
             pi = pal.get(str(t).replace('/', chr(92)).lower())
             if pi is None:
@@ -7535,12 +7233,12 @@ def _h2_place_at_markers(m, block, groups, registry=None, radius=0.25, stack=Fal
                                               block='Magazines', index=0)
                     total = m.read_tag_field(wb, 'Rounds Total Maximum', weap_plug,
                                              block='Magazines', index=0)
-            plan.append((pi, pos, short, key, mk, loaded, total))
+            plan.append((pi, pos, short, key, mk, loaded, total, (gi, ti)))
     if not plan:
         return out
     uids = _h2_free_unique_ids(m, scnr, len(plan))
     elems = []
-    for (pi, pos, short, key, mk, loaded, total), uid in zip(plan, uids):
+    for (pi, pos, short, key, mk, loaded, total, _at), uid in zip(plan, uids):
         if N and base:
             e = bytearray(m.data[base:base + bes])          # a working element of this block
         else:
@@ -7564,11 +7262,13 @@ def _h2_place_at_markers(m, block, groups, registry=None, radius=0.25, stack=Fal
                              max(-32768, min(32767, int(loaded or 0))))
         elems.append(bytes(e))
     m.grow_block(scnr, boff, bes, elems)
-    for pi, pos, short, key, mk, loaded, total in plan:
+    for pi, pos, short, key, mk, loaded, total, at in plan:
         new = 'placed at (%.1f, %.1f, %.1f)' % pos
         if block == 'weapons':
             new += ', %d/%d rounds' % (int(loaded or 0), int(total or 0))
         out.append({'effect': eff, 'field': short, 'ok': True, 'old': key, 'new': new})
+        if tally is not None:
+            tally[at] = tally.get(at, 0) + 1
     return out
 
 
@@ -7631,12 +7331,14 @@ def _spawn_fallbacks(m, game, spec):
 
 
 def _apply_spawn_weapons(m, game, spec, registry=None):
-    """Reach: hand a player their weapons by PLACING them at the marker.
+    """Hand a player their weapons by PLACING them at the marker: the one way the run's
+    starting weapons reach a player, in every game (review N4).
 
-    The alternative to writing the Starting Profile. A profile weapon is in the
-    player's hands on the first frame; a placed one lies at their feet and is picked
-    up, which is the point -- the level's own opening loadout survives, and a run can
-    hand over several weapons at once without inventing profile slots for them.
+    A placed weapon lies at the player's feet and is picked up, and a run can hand over
+    several at once -- a Starting Profile has two slots, and no pick is written into
+    one any more. The profiles' own weapons are emptied by the same patch
+    (_empty_starting_weapons), so nothing arrives twice. This body is Reach's and Halo
+    4's; the other games have placers of their own, called from here.
 
     `spec` = {'groups': [[weap tag path, ...], ...]}: group i belongs to player i+1 and
     goes to `enhancer_marker<i+1>`. Every tag in a group is placed, so the caller
@@ -7652,10 +7354,10 @@ def _apply_spawn_weapons(m, game, spec, registry=None):
     Weapons ring the marker at `radius` so a handful of them stay individually
     reachable, and are placed Create At Rest so they stay where they are put.
 
-    Each carries FULL magazines read from its own weap tag, exactly as the Starting
-    Profile path does: these weapons are the run's starting weapons, so a Magazine
-    card already applied this run has to reach them too. Reading the tag rather than
-    copying the template's counts is what makes that work -- the ops run before this.
+    Each carries FULL magazines read from its own weap tag: these weapons are the
+    run's starting weapons, so a Magazine card already applied this run has to reach
+    them too. Reading the tag rather than copying the template's counts is what makes
+    that work -- the ops run before this.
 
     An UPGRADED weapon the level does not carry gives way to its base first
     (_spawn_fallbacks), in every game.
@@ -8144,11 +7846,18 @@ def _h4_ability_visibility(m, mode):
 
 
 def _apply_spawn_grenades(m, game, registry, spec):
-    """Place each player's drafted grenade types at their starting weapons' drop point,
-    stacked EXACTLY on it, as many as the type's Maximum Count (a shared value, the
-    most any player can carry). `spec` = {'groups': [[Grenades block index, ...] per
-    player]}. Reach and Halo 4 drop on the player's enhancer marker; Halo 3 and ODST
-    where their starting equipment goes (curated anchor, spawn or insertion start)."""
+    """Place each player's drafted grenade types at their enhancer marker, stacked
+    EXACTLY on it, as many as the type's Maximum Count (a shared value, the most any
+    player can carry). `spec` = {'groups': [[Grenades block index, ...] per player]}.
+    The marker in every game (review N4); Halo 3 and ODST at every marker the player
+    owns, ODST at the shared drops beside them as well.
+
+    THE ROW IS WRITTEN AFTER THE PLACEMENT (review N4). It used to be written first,
+    "N on the marker", whatever the placer then did: on a level without markers a
+    success row stood beside the failed one, and in Reach and Halo 4 a player without
+    a marker lost their grenades under a row that reported success. Now a type gets its
+    row only for what the placer put down (`tally`), and what it refused is the placer's
+    own failed row."""
     game = str(game).strip()
     groups = spec.get('groups') or []
     if not any(groups):
@@ -8157,59 +7866,86 @@ def _apply_spawn_grenades(m, game, registry, spec):
                     'Halo 4'):
         return [{'effect': 'starting grenades', 'ok': True, 'skip': True,
                  'reason': 'not built for %s yet' % game}]
-    out, tag_groups = [], []
-    for g in groups:
+    rows, tag_groups = [], []   # rows: a finished row, or (group, tag, first, count)
+    for gi, g in enumerate(groups):
         tg = []
         for idx in g:
             sup = grenade_supply(m, game, registry, idx)
             if not sup or sup[0] <= 0:
-                out.append({'effect': 'starting grenades', 'field': 'grenade %d' % idx,
-                            'ok': True, 'skip': True,
-                            'reason': 'no grenade of that type on this map'})
+                rows.append({'effect': 'starting grenades', 'field': 'grenade %d' % idx,
+                             'ok': True, 'skip': True,
+                             'reason': 'no grenade of that type on this map'})
                 continue
             count, tag = sup
+            rows.append((gi, tag, len(tg), count))
             tg += [tag] * count
-            # ODST levels without enhancer markers drop at the insertion start
-            where = ('at the start' if game == 'Halo 3: ODST'
-                     and not reach_named_markers(m, game) else 'on the marker')
-            out.append({'effect': 'starting grenades',
-                        'field': tag.rsplit(chr(92), 1)[-1], 'ok': True,
-                        'old': 'none',
-                        'new': '%d %s (the Maximum Count)' % (count, where)})
         tag_groups.append(tg)
-    if game == 'Halo 2':
+    # what the placer put down: {(group, index in the group's list): placements}, and
+    # {('points', group): how many drop points that player has}
+    tally = {}
+    if not any(tag_groups):
+        placed = []
+    elif game == 'Halo 2':
         # Halo 2's own placer (second-generation scenario), stacked on the marker
-        return out + [r for r in _h2_place_at_markers(m, 'equipment', tag_groups,
-                                                      stack=True) if not r.get('ok')]
-    if game == 'Halo 1':
+        placed = _h2_place_at_markers(m, 'equipment', tag_groups, stack=True, tally=tally)
+    elif game == 'Halo 1':
         # Halo 1's own placer (first-generation scenario), stacked on the marker
-        return out + [r for r in _h1_place_equipment_at_markers(m, tag_groups)
-                      if not r.get('ok')]
-    points = None
-    if game in MARKER_GAMES:
-        named = reach_named_markers(m, game)
-        E = _MAP_EQUIPMENT[game]
-        eoff, ees = E['items']
-        scnr = _scnr_base(m)
-        ebase = _block_base(m, scnr + eoff)
-        points = []
-        for gi in range(len(tag_groups)):
-            idx = named.get('%s%d' % (REACH_MARKER_PREFIX, gi + 1))
-            if idx is None:
-                points.append(None)
-                continue
-            e = ebase + idx * ees
-            points.append((struct.unpack_from('<fff', m.data, e + _EQ_POS),
-                           _mask_get(m, e, game)))
-        if not any(points):
-            return out + [{'effect': 'starting grenades', 'ok': False,
-                           'reason': 'this map carries no enhancer markers'}]
-    placed = _apply_spawn_equipment(m, game, {'groups': tag_groups, 'points': points,
-                                              'stack': True})
-    return out + [r for r in placed if not r.get('ok')]
+        placed = _h1_place_equipment_at_markers(m, tag_groups, tally=tally)
+    else:
+        points = None
+        if game in MARKER_GAMES:
+            named = reach_named_markers(m, game)
+            E = _MAP_EQUIPMENT[game]
+            eoff, ees = E['items']
+            scnr = _scnr_base(m)
+            ebase = _block_base(m, scnr + eoff)
+            points = []
+            for gi in range(len(tag_groups)):
+                idx = named.get('%s%d' % (REACH_MARKER_PREFIX, gi + 1))
+                if idx is None:
+                    points.append(None)
+                    continue
+                e = ebase + idx * ees
+                points.append((struct.unpack_from('<fff', m.data, e + _EQ_POS),
+                               _mask_get(m, e, game)))
+        if points is not None and not any(points):
+            placed = [{'effect': 'starting grenades', 'ok': False,
+                       'reason': 'this map carries no enhancer markers'}]
+        else:
+            placed = _apply_spawn_equipment(m, game, {'groups': tag_groups,
+                                                      'points': points, 'stack': True},
+                                            tally=tally)
+    out = []
+    for r in rows:
+        if isinstance(r, dict):
+            out.append(r)
+            continue
+        gi, tag, first, count = r
+        leaf = tag.rsplit(chr(92), 1)[-1]
+        got = sum(tally.get((gi, ti), 0) for ti in range(first, first + count))
+        want = count * max(1, tally.get(('points', gi), 1))
+        if got <= 0:
+            continue                    # nothing put down: the placer's row says why
+        out.append({'effect': 'starting grenades', 'field': leaf, 'ok': True,
+                    'old': 'none',
+                    'new': ('%d on the marker (the Maximum Count)' % count if got >= want
+                            else '%d of %d placed (the Maximum Count is %d a marker)'
+                                 % (got, want, count))})
+    # The placer's refusals, under this pass's own name (Halo 3 to Halo 4 place through
+    # the equipment placer, whose rows say 'starting equipment'), each ONCE: a group
+    # holds a grenade as many times as its Maximum Count, and the Halo 1 and Halo 2
+    # placers answer copy by copy.
+    seen = set()
+    for r in placed:
+        key = (r.get('field'), r.get('reason'))
+        if r.get('ok') or key in seen:
+            continue
+        seen.add(key)
+        out.append(dict(r, effect='starting grenades'))
+    return out
 
 
-def _h1_place_equipment_at_markers(m, groups):
+def _h1_place_equipment_at_markers(m, groups, tally=None):
     """Halo 1: APPEND equipment placements of `groups` (eqip tag paths; group i ->
     enhancer_marker<i+1>), each stacked exactly on its marker. First-generation
     scenario, so the same shape _apply_spawn_weapons_h1 writes: palette index (0x0),
@@ -8217,7 +7953,10 @@ def _h1_place_equipment_at_markers(m, groups):
     rotation (0x14). A type the level never placed (a30 stocks only the frag) gets a
     palette entry first -- copy of entry 0 with the tag's name pointer and id -- as long
     as its tag is in the cache, which a grenade always is (globals references it).
-    Both blocks grow through HaloMap.grow_block (relocate to EOF, repoint)."""
+    Both blocks grow through HaloMap.grow_block (relocate to EOF, repoint).
+
+    `tally`, when a dict, counts what was placed: {(group index, index in the group):
+    placements}."""
     game = 'Halo 1'
     eff = 'starting grenades'
     out = []
@@ -8275,7 +8014,7 @@ def _h1_place_equipment_at_markers(m, groups):
                             'ok': False, 'reason': 'no %s on this map' % key})
             continue
         ax, ay, az = struct.unpack_from('<fff', m.data, base + idx * ees + _EQ_POS)
-        for t in g:
+        for ti, t in enumerate(g):
             short = str(t).rsplit(chr(92), 1)[-1]
             pi = pal.get(_k(t))
             if pi is None:
@@ -8289,29 +8028,53 @@ def _h1_place_equipment_at_markers(m, groups):
             struct.pack_into('<fff', e, _EQ_POS, ax, ay, az + LIFT)
             struct.pack_into('<fff', e, 0x14, 0.0, 0.0, 0.0)     # rotation
             elems.append(bytes(e))
-            done.append((short, key, (ax, ay, az + LIFT)))
+            done.append((short, key, (ax, ay, az + LIFT), (gi, ti)))
     if elems:
         m.grow_block(scnr, eoff, ees, elems)
-    for short, key, pos in done:
+    for short, key, pos, at in done:
         out.append({'effect': eff, 'field': short, 'ok': True, 'old': key,
                     'new': 'placed at (%.1f, %.1f, %.1f)' % pos})
+        if tally is not None:
+            tally[at] = tally.get(at, 0) + 1
     return out
 
 
-def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
-    """Grant Halo 3 starting equipment by APPENDING placements at the player start.
+def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False, tally=None):
+    """Grant starting equipment by placing it at the players' ENHANCER MARKERS (Halo 3,
+    ODST, Reach, Halo 4; the grenades of those games come through here too).
 
     `spec` = {'groups': [[eqip tag path, ...], ...]}. Group i is player i's items:
     group 0 -> player 1, group 1 -> player 2; the enhancer always hands both (review
-    N3). Each group drops at that player's start — the curated
-    _H3_LOADOUT_ANCHOR where the spawn is unusable, else the Player Starting Location.
+    N3). `points`, when the caller has worked the drop points out itself (the grenades
+    in Reach and Halo 4): [(pos, mask) or None per group]. `stack`: every item exactly
+    on its point, no ring.
 
-    A piece that does not stream at the start (_H3_NO_START_STREAM) can't render there,
-    so it falls back to the nearest weapon in a BSP where it does stream; several such
-    pieces spread across the nearest distinct weapons rather than stacking on one.
+    MARKERS ONLY (review N4; the user, 2026-12-29: "No, remove the start point placement
+    code. Markers are the way to go.", and on the scope: "Start-point code: In every
+    game yes."). A group goes to its player's marker; in Halo 3 and ODST to EVERY marker
+    the player owns, player 2 without one sharing player 1's, and in ODST also to the
+    shared drops beside the markers. A level without markers is refused with a row
+    (apply_run does not come here for one), and a player without a marker gets a row
+    an item. What went:
+      * the Player Starting Location, the hand-picked start anchor in its place
+        (Crow's Nest, The Covenant, Halo; Reach's ONI Sword Base), and the search for a
+        live pickup spot where the start is unused (ODST, Reach, Halo 4);
+      * ODST's insertion-0 starts with the hub's teleport points as a SECOND route (the
+        teleport points beside the markers stay: _odst_shared_drops);
+      * the table that moved three Halo 3 pieces from the start to the nearest weapon
+        (the Gravity Lift on The Storm, the Auto Turret on The Ark and The Covenant; the
+        user: "They should also go to the marker now.");
+      * and, in Reach and Halo 4, switching on an inert placement of the piece WHEREVER
+        it stands on a level without named markers. That route is neither a marker nor
+        a start point and was not named in the question put to the owner: that it goes
+        with the rest is the review session's reading.
 
     Appending rather than reusing a vanilla placement is the point: relocating an
-    existing one would delete that pickup from wherever the level put it."""
+    existing one would delete that pickup from wherever the level put it.
+
+    `tally`, when a dict, is filled with what was placed: {(group index, index in the
+    group): placements} and {('points', group index): that player's drop points} (the
+    grenade rows are written from it, _apply_spawn_grenades)."""
     out = []
     lay = _MAP_EQUIPMENT.get(str(game).strip())
     scnr_base = _scnr_base(m)
@@ -8329,22 +8092,17 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
     _pn = [_tag_name_by_id(m, m.u32(_pb + i * lay['palette'][1] + lay['pal_id_at']))
            for i in range(max(0, m.i32(scnr_base + lay['palette'][0])))] if _pb else []
     groups = [[_concrete_tag(m, 'eqip', t, _pn) or t for t in g] for g in groups]
-    # REACH: prefer flipping a marker the map already carries over inventing a spot.
+    # REACH: prefer flipping a marker the map already carries over appending.
     # A rebuilt Reach map ships one inert placement per ability, put where the designer
-    # wants it; enabling that is both more reliable than a derived position and the
+    # wants it; enabling that is both more reliable than an appended copy and the
     # only route that works at all for an ability the vanilla cache cannot spawn (see
-    # reach_equipment_markers). Anything with no marker falls through to the append
-    # path below, which is what still serves Halo 3 and ODST.
+    # reach_equipment_markers). What no such placement serves is appended at the
+    # player's marker below, which is also how Halo 3 and ODST place everything.
     points = spec.get('points')         # [(pos, mask) or None per group]: fixed drops
     stack = bool(spec.get('stack'))     # every item exactly ON its point, no ring
     if str(game).strip() in ('Halo 3', 'Halo 3: ODST') and not points:
-        # ODST takes the same route as soon as its levels carry enhancer_marker1/2
-        # (user, 2026-11-22: markers are coming); until then reach_named_markers finds
-        # none and the insertion-start drop below stays in charge.
-        # The rebuilt Halo 3 maps carry enhancer_marker1/2, and the starting weapons
-        # already go there (_apply_spawn_weapons_h3) -- the equipment went to the
-        # start anchor or the Player Starting Location instead, 130 units away on The
-        # Storm (play session 2026-11-21). Not the Reach route above: Halo 3's marker
+        # Halo 3 and ODST: the players' markers, where the starting weapons go too
+        # (_apply_spawn_weapons_h3). Not the Reach route below: Halo 3's marker
         # placements ship with Can Attach To BSP 0 and would never render if enabled,
         # so the items are APPENDED at the marker with the mask of the BSP there.
         # Player 2 without a marker of their own shares marker 1.
@@ -8386,7 +8144,7 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
         # position; the rest of the inert equipment is the level's own -- ammo crates
         # and script drops scattered through the mission. Repointing one of those does
         # two bad things at once: it drops the ability tens of units from the player,
-        # no better than the start anchor, and it deletes a pickup the level meant to
+        # no better than the start anchor was, and it deletes a pickup the level meant to
         # offer. Measured on m20: the first free "spare" was a rocket_launcher_ammo
         # crate 40 units away.
         anchors = []
@@ -8416,8 +8174,10 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
                 # a piece anywhere, and on Midnight the ones for thruster, vision, jet
                 # pack and hologram sit at the trench start, ~4400 units from the crash
                 # markers -- enabled there, the pickups were simply out of reach.
+                # (With no named marker at all nothing is near: until review N4 such a
+                # level had the piece switched on WHEREVER it stood.)
                 mine = [i for i in by_tag.get(key, [])
-                        if i not in used and (not anchors or _near_cluster(i))]
+                        if i not in used and _near_cluster(i)]
                 if mine:
                     i = mine[0]
                     used.add(i)
@@ -8450,7 +8210,8 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
         #    way grenades already are. It used to fall through to the Player Starting
         #    Location: with the cluster spent, player 2's pieces all landed "on spawn 1"
         #    on Halo 4 (marker_placement_audit, 2026-11-27). A player without a marker
-        #    keeps that old fallback for everyone, so nobody's pieces are dropped.
+        #    gets a row for each piece (below); the other player keeps theirs -- one
+        #    missing marker used to send BOTH players' pieces to the start point.
         if named:
             pts = []
             for gi in range(len(groups)):
@@ -8461,8 +8222,11 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
                 e = _ib + slot * lay['items'][1]
                 pts.append((struct.unpack_from('<fff', m.data, e + _EQ_POS),
                             _mask_get(m, e, game)))
-            if all(pts[gi] is not None for gi, g in enumerate(groups) if g):
-                points = pts
+            points = pts
+    if not points or not any(points):
+        # No marker to place at (a direct caller: apply_run asks before it comes here).
+        return out + [{'effect': 'starting equipment', 'ok': False,
+                       'reason': 'this map carries no enhancer markers'}]
     eqo = _eq_offsets(game)
     ioff, ies = lay['items']
     poff, pes = lay['palette']
@@ -8486,47 +8250,6 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
         if isinstance(nm, str):
             pal[nm.replace('/', '\\').lower()] = i
 
-    spawns = h3_player_spawns(m, game)
-    if not spawns and not points:
-        return [{'effect': 'starting equipment', 'ok': False,
-                 'reason': 'no player starting locations'}]
-
-    map_id = str(getattr(m, 'internal_name', '') or '')
-    anchor = _H3_LOADOUT_ANCHOR.get(map_id)
-    skip = _H3_NO_START_STREAM.get(map_id, frozenset())
-    anchor_mask = _h3_mask_at(m, anchor, game) if anchor else None
-    dead_spawn = None
-
-    # Some levels keep a Player Starting Location the game never uses. Kikowani
-    # Station's four sit in empty space ~240 units from where the player actually
-    # starts, so anything dropped on them is placed somewhere nobody goes. Detect that
-    # instead of curating another anchor by hand, and fall back to a pickup spot the
-    # level itself uses -- on Kikowani those land ~12 units from the real start.
-    # ODST only for now. 040_voi's spawn is just as isolated (30.0 units), but Halo 3
-    # levels have not been re-tested against this and H3 starting equipment works
-    # today, so moving its drop point is a separate, verifiable change.
-    # Reach joins ODST here too, and it is the bigger case: SIX of its ten campaign
-    # maps have an isolated starting location (m20 m30 m45 m52 m60 m70), against one
-    # in Halo 3 and one in ODST. Reach starts most missions from a cinematic or a
-    # vehicle, so the scenario's Player Starting Location is frequently not where the
-    # player is put down -- which is why equipment dropped there was never found.
-    if (not anchor and not points
-            and str(game).strip() in ('Halo 3: ODST', 'Halo Reach', 'Halo 4')
-            and _spawn_is_dead(m, spawns[0][0], game)):
-        # anchored on the starting location, not on block order
-        spot = _live_equipment_spot(m, game, near=spawns[0][0])
-        if spot:
-            anchor, anchor_mask = spot
-            dead_spawn = spawns[0][0]
-            out.append({'effect': 'starting equipment', 'field': 'anchor', 'ok': True,
-                        'note': 'player start (%.0f, %.0f, %.0f) is unused by this '
-                                'level; dropping at (%.0f, %.0f, %.0f) instead'
-                                % (tuple(dead_spawn) + tuple(anchor))})
-        else:
-            return [{'effect': 'starting equipment', 'ok': False,
-                     'reason': 'player start is unused by this level and it has no '
-                               'placed equipment to fall back to'}]
-
     def _resolve_pi(tag, key, label):
         """Palette index for a tag (appending an entry if needed), or (None, None) with
         a skip already emitted. Second value = whether a palette entry was appended."""
@@ -8547,152 +8270,62 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
         new_pal_idx[key] = pi
         return pi, True
 
-    plan = []                   # (pi, pos, mask, label, bkey, added, mode)
+    plan = []                   # (pi, pos, mask, label, bkey, added, (group, index))
     prio = []                   # (target index, item index, player) per plan entry
     new_pal = []                # datums to append to the palette, in assignment order
     new_pal_idx = {}            # path key -> the palette index it will get
-    used_weapons = set()        # weapon placements already used as a fallback drop
-    # ODST levels start the player at an INSERTION POINT, and the scenario says which
-    # locations belong to which one. Insertion 0 is the mission's real start and holds
-    # exactly four locations on every ODST map -- the four co-op players, in player
-    # order -- so player i is equipped at insertion-0 location i and nowhere else.
-    #
-    # This replaces clustering every starting location on the map together. That could
-    # not tell a start from a mid-mission revert point, so it armed all of them: ONI
-    # Alpha Site resolved to 5 places and dropped a player's single Invincibility pick
-    # at all five. It also merged one place's four co-op slots (0.5-4 units apart) into
-    # a single point, which is why the two players shared a drop and swapping their
-    # loadouts moved nothing visible.
-    #
-    # `extra` keeps the old behaviour available where it is actually earned: the hub's
-    # scripted teleport destinations (six of Mombasa Streets' eight level-select start
-    # points, which no starting location covers), and -- opt in -- the level's other
-    # insertion points. Halo 3 is untouched: its four spawns ARE the two players'
-    # starts, with no insertion points involved.
-    odst = str(game).strip() == 'Halo 3: ODST'
-    starts = None                   # [(pos, bsp) per player] at insertion 0
-    extra = []                      # additional (pos, bsp) drops, shared by all players
-    if odst and not anchor and not points:
-        by_ip = odst_player_starts(m, game)
-        starts = by_ip.get(ODST_START_INSERTION) or None
-        if starts:
-            tp = _odst_teleport_points(m)
-            if odst_all_insertions:
-                survival = odst_survival_insertions(m)     # Firefight's: never
-                for ip, locs in sorted(by_ip.items()):
-                    if ip != ODST_START_INSERTION and ip not in survival:
-                        tp = tp + list(locs)
-            # de-duplicate against the starts and each other, so a teleport point that
-            # lands on a start does not double the drop there
-            seen_pts = list(starts)
-            for pos, bsp in tp:
-                if not any(math.dist(pos, p) < 8.0 for p, _ in seen_pts):
-                    seen_pts.append((pos, bsp))
-                    extra.append((pos, bsp))
-
-    def _mask_for(pos, bsp):
-        # ODST and Reach spawns carry no BSP index (ODST uses insertion points, Reach
-        # stores -1), so the BSP a placement must ATTACH to is derived from the
-        # nearest vanilla placement there instead — the same approximation the curated
-        # anchors already use. Getting this mask wrong is silent: the object is in the
-        # scenario, has a valid type, and simply cannot attach to the BSP it stands
-        # in, so nothing spawns.
-        return (1 << bsp) if bsp >= 0 else _h3_mask_at(m, pos, game)
-
     ring = {}                   # base-point key -> how many items dropped there so far
-    fallback_done = set()       # (label, group) already given a fallback drop
     for si, items in enumerate(groups):
         if not items:
             continue
-        if points and si < len(points) and points[si]:
-            # One (pos, mask) drop point, or a LIST of (pos, mask, label): a player
-            # who owns several markers, plus any shared drops.
-            pts = points[si] if isinstance(points[si], list) else [
-                (points[si][0], points[si][1], 'enhancer marker %d' % (si + 1))]
-            targets = [('point:%s' % q[2], q[0], q[1]) for q in pts]
-        elif points:
-            continue                    # this player has no marker: nothing to stack on
-        elif anchor:
-            targets = [('anchor', anchor, anchor_mask)]
-        elif starts is not None:
-            # Player si's own start, plus whatever `extra` earned a shared drop. A
-            # level with fewer starting locations than players (none ship that way, but
-            # a modified scenario could) falls back to the last one rather than
-            # equipping nobody.
-            pos, bsp = starts[si] if si < len(starts) else starts[-1]
-            targets = [('start%d' % si, pos, _mask_for(pos, bsp))]
-            targets += [('extra%d.%d' % (i, si), p, _mask_for(p, b))
-                        for i, (p, b) in enumerate(extra)]
-        elif si < len(spawns):
-            targets = [(si, spawns[si][0], _mask_for(*spawns[si]))]
-        elif spawns:
-            # FEWER LOCATIONS THAN PLAYERS. Reach's m50, m70 and m70_bonus declare
-            # exactly ONE Player Starting Location, so player 2 matched nothing here
-            # and was reported as a skip -- they got no equipment at all, on three of
-            # the ten maps. Fall back to the last location, which is what the ODST
-            # branch above already does for the same reason; the ring offset below is
-            # what keeps two players' items from landing inside each other.
-            pos, bsp = spawns[-1]
-            targets = [(si, pos, _mask_for(pos, bsp))]
-        else:
-            # a non-error outcome (a level with no starting locations at all)
-            for tag in items:
+        pts = points[si] if si < len(points) else None
+        if not pts:
+            # This player has no marker. A row an item, never the start point: until
+            # review N4 `elif points: continue` dropped the items without a word.
+            for tag in dict.fromkeys(items):
                 out.append({'effect': 'starting equipment',
-                            'field': str(tag).rsplit('\\', 1)[-1], 'ok': True, 'skip': True,
-                            'reason': f'no player starting location {si}'})
+                            'field': str(tag).rsplit(chr(92), 1)[-1], 'ok': False,
+                            'reason': 'no %s%d on this map' % (REACH_MARKER_PREFIX, si + 1)})
             continue
+        # One (pos, mask) drop point, or a LIST of (pos, mask, label): a player who
+        # owns several markers, plus any shared drops.
+        if not isinstance(pts, list):
+            pts = [(pts[0], pts[1], 'enhancer marker %d' % (si + 1))]
+        targets = [('point:%s' % q[2], q[0], q[1]) for q in pts]
+        if tally is not None:
+            tally[('points', si)] = len(targets)
         for tj, (bkey, base_pos, base_mask) in enumerate(targets):
             n0 = len(plan)
-            for tag in items:
-                key = str(tag).replace('/', '\\').lower()
-                label = str(tag).rsplit('\\', 1)[-1]
+            for ti, tag in enumerate(items):
+                key = str(tag).replace('/', chr(92)).lower()
+                label = str(tag).rsplit(chr(92), 1)[-1]
                 pi, added = _resolve_pi(tag, key, label)
                 if pi is None:
                     continue
-                if label in skip:
-                    # can't stream at the start -> drop on the nearest weapon in a BSP
-                    # where it does; multiple such pieces spread over distinct weapons.
-                    # Once per piece, not once per cluster: the fallback spot is chosen
-                    # by proximity and would otherwise consume a weapon per cluster.
-                    if (label, si) in fallback_done:
-                        continue
-                    emask = _h3_stream_mask(m, ioff, ies, pi)
-                    fb = _h3_fallback_weapon(m, base_pos, emask, used_weapons) if emask else None
-                    if fb is None:
-                        out.append({'effect': 'starting equipment', 'field': label,
-                                    'ok': True, 'skip': True,
-                                    'reason': "can't spawn at start, no fallback spot"})
-                        fallback_done.add((label, si))
-                        continue
-                    used_weapons.add(fb[0])
-                    fallback_done.add((label, si))
-                    plan.append((pi, fb[1], fb[2], label, bkey, added, 'fallback'))
-                else:
-                    # Tight ring around the base point so multiple items don't
-                    # interpenetrate. Keyed by the POSITION, not by the player or
-                    # cluster: where two players share a base point -- which is now
-                    # the normal case on the three Reach maps with a single starting
-                    # location -- a per-player ring restarted at angle 0 for each of
-                    # them and stacked both loadouts on the same spot.
-                    rkey = (round(base_pos[0], 2), round(base_pos[1], 2),
-                            round(base_pos[2], 2))
-                    kk = ring.get(rkey, 0)
-                    ring[rkey] = kk + 1
-                    ang = kk * 1.9
-                    # 0.8 units is too tight for Reach: a ring of six abilities at
-                    # that radius on m20 put five of them INSIDE the equipment cases
-                    # the level's guns sit in -- one was visible but stuck in a wall
-                    # and the rest could not be found at all. 2.0 clears that scenery.
-                    # Halo 3 and ODST keep 0.8, where the drops are shipped and
-                    # confirmed in game and a wider ring is an untested change.
-                    # Halo 4 takes Reach's spacing: same scale of level and the same
-                    # habit of putting pickups inside weapon racks and cases.
-                    rad = 2.0 if str(game).strip() in MARKER_GAMES else 0.8
-                    if stack:
-                        rad = 0.0         # grenades: all exactly on the marker
-                    p = (base_pos[0] + rad * math.cos(ang),
-                         base_pos[1] + rad * math.sin(ang), base_pos[2])
-                    plan.append((pi, p, base_mask, label, bkey, added, 'start'))
+                # Tight ring around the base point so multiple items don't
+                # interpenetrate. Keyed by the POSITION, not by the player: where two
+                # players share a base point (player 2 at player 1's marker) a
+                # per-player ring restarted at angle 0 for each of them and stacked
+                # both loadouts on the same spot.
+                rkey = (round(base_pos[0], 2), round(base_pos[1], 2),
+                        round(base_pos[2], 2))
+                kk = ring.get(rkey, 0)
+                ring[rkey] = kk + 1
+                ang = kk * 1.9
+                # 0.8 units is too tight for Reach: a ring of six abilities at
+                # that radius on m20 put five of them INSIDE the equipment cases
+                # the level's guns sit in -- one was visible but stuck in a wall
+                # and the rest could not be found at all. 2.0 clears that scenery.
+                # Halo 3 and ODST keep 0.8, where the drops are shipped and
+                # confirmed in game and a wider ring is an untested change.
+                # Halo 4 takes Reach's spacing: same scale of level and the same
+                # habit of putting pickups inside weapon racks and cases.
+                rad = 2.0 if str(game).strip() in MARKER_GAMES else 0.8
+                if stack:
+                    rad = 0.0         # grenades: all exactly on the marker
+                p = (base_pos[0] + rad * math.cos(ang),
+                     base_pos[1] + rad * math.sin(ang), base_pos[2])
+                plan.append((pi, p, base_mask, label, bkey, added, (si, ti)))
             tidx = {str(t).rsplit(chr(92), 1)[-1]: i for i, t in enumerate(items)}
             prio += [(tj, tidx.get(plan[x][3], 0), si) for x in range(n0, len(plan))]
     if not plan:
@@ -8762,7 +8395,7 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
     nxt = max(u & 0xFFFF for u in uids) + 1
     salt = uids[tmpl] >> 16
 
-    for k, (pi, pos, mask, label, bkey, added, mode) in enumerate(plan):
+    for k, (pi, pos, mask, label, bkey, added, at) in enumerate(plan):
         e = dest + (N + k) * ies
         m.data[e:e + ies] = m.data[base + tmpl * ies: base + (tmpl + 1) * ies]
         struct.pack_into('<h', m.data, e + _EQ_PALETTE, pi)
@@ -8797,35 +8430,26 @@ def _apply_spawn_equipment(m, game, spec, odst_all_insertions=False):
             # Reach has no Multiplayer Flags on a placement at all, so there is
             # nothing to clear -- writing anyway would corrupt whatever it does keep.
             struct.pack_into('<H', m.data, e + eqo['gameflags'], 0)  # campaign, not MP-only
-        if mode == 'fallback':
-            where = "at nearest weapon (can't stream at start)"
-        elif str(bkey).startswith('point:'):
-            # a fixed drop point: an enhancer marker (by name), a grenade marker, or a
-            # shared ODST drop -- the label travels in the key
-            where = 'at ' + str(bkey)[6:]
-        elif anchor:
-            where = 'at start anchor'
-        else:
-            # bkey names the drop point: a cluster id on ODST (one per insertion
-            # point), else the player index whose start it is.
-            where = ('at start cluster %s' % str(bkey)[1:] if str(bkey).startswith('c')
-                     else 'on spawn %s' % bkey)
+        # a drop point by its label: an enhancer marker (by name), a grenade marker, or
+        # a shared ODST drop -- the label travels in the key
+        where = 'at ' + str(bkey)[6:]
         row = {'effect': 'starting equipment', 'field': label, 'ok': True,
                'old': 'not present', 'new': where + (' (+palette)' if added else '')}
         if str(game).strip() == 'Halo 4':
-            row['note'] = ('appended, not a marker -- no enhancer_marker on this map, so '
-                           'it lies at the level start; place the markers in Sapien to '
-                           'put it where you want it')
+            row['note'] = ('appended at the marker -- no inert placement of this piece '
+                           'was left near it to switch on')
         if str(game).strip() == 'Halo Reach':
-            # An APPENDED Reach placement is a guess in two ways: this map ships no
-            # marker for the piece, and if the vanilla cache never uses that ability
-            # it will not spawn here no matter how the placement reads. Measured on
-            # m10: three of six spawned from a patched-in placement, all six from the
-            # rebuild. Say so on the row rather than letting a silent no-show look
-            # like a patcher bug.
-            row['note'] = ('appended, not a marker -- if it does not appear this map '
+            # An APPENDED Reach placement is a guess: the map ships no inert placement
+            # of the piece near the marker, and if the vanilla cache never uses that
+            # ability it will not spawn here no matter how the placement reads.
+            # Measured on m10: three of six spawned from a patched-in placement, all
+            # six from the rebuild. Say so on the row rather than letting a silent
+            # no-show look like a patcher bug.
+            row['note'] = ('appended at the marker -- if it does not appear this map '
                            'needs rebuilding with the ability placed '
                            '(weapon_availability.py --equipment)')
+        if tally is not None:
+            tally[at] = tally.get(at, 0) + 1
         out.append(row)
 
     # repoint the placements last, so the map stays consistent if anything above raised
@@ -12364,8 +11988,10 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
               player_armour=False, no_immunities=False, h1_levels=None,
               baseline_root=None, map_subdir=None):
     """Apply a plan to the map. Each plan item: {tag, name, ops:[{field, block,
-    difficulty, op_str}]}. `starting` optionally sets the player Starting Profile
-    weapons. Returns (results, backup_path). The map is only saved (and a one-time
+    difficulty, op_str}]}. `starting` optionally EMPTIES the player Starting Profiles'
+    weapons (_empty_starting_weapons: the other half of the weapons that
+    `spawn_weapons` places at the enhancer markers; no pick is written into a profile).
+    Returns (results, backup_path). The map is only saved (and a one-time
     .bak made) if at least one write succeeds.
 
     Patching is idempotent: whenever a .bak (the pristine original) exists, the
@@ -13083,33 +12709,50 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
                 results.append(_r)
 
     if add_respawn_profile and str(game).strip() in SECOND_GEN_GAMES:
-        # Before the starting-weapon write below, so a profile added here is armed by
-        # this same patch instead of only by the next one. Structural (it relocates
-        # the profile block to end-of-image), and a no-op on the 13 maps that already
-        # ship a respawn profile of their own.
+        # BEFORE the emptying below: the copy is taken from profile 0 as the level
+        # ships it. With "Keep coop respawn weapons vanilla" it then holds the level's
+        # own weapons for a respawn; without it, it is emptied with the others. Behind
+        # the emptying the copy would be empty either way (the user, 2026-12-29: "Add
+        # a respawn profile where Halo 2 lacks one - stays."). Structural (it relocates
+        # the profile block to end-of-image), and a no-op on the 12 maps that already
+        # ship a respawn profile of their own. It acts on a level without markers too.
         _rp = _h2_add_respawn_profile(m, registry)
         if _rp is not None:                 # None = the map already has one
             results.append(_rp)
 
+    # THE MARKERS DECIDE, once, for weapons, equipment and grenades together (review N4;
+    # the user, 2026-12-29: "Starting profile use should be removed entirely from the
+    # enhancer and replaced with the use of the enhancer markers.", and on a map without
+    # them: "Should not exist, but leave the level's own loadout alone and say so in
+    # the patch report."). Before anything is emptied: without a marker there is
+    # nowhere to place, and emptying the profiles all the same would leave the player
+    # with nothing at all. Until then only the WEAPONS passed a gate -- and fell back to
+    # writing the picks into the profile -- while equipment and grenades went to the
+    # start point (Halo 3, ODST, Reach, Halo 4) or failed under a row that said they
+    # had been placed.
+    #
+    # What still acts on such a level, as before and by the user's own choice of those
+    # options: "Empty the coop respawn weapons", the clearing of "Use Previous Mission
+    # Weapons" below, the two "remove the level's own ..." options, the Halo 2 respawn
+    # profile above and Halo 3's "keep weapons after the Guilty Spark fight".
+    if ((starting or {}).get('empty') or spawn_weapons or spawn_equipment
+            or spawn_grenades) and not players_have_markers(m, game):
+        if starting:
+            starting = dict(starting, empty=False)
+        spawn_weapons = spawn_equipment = spawn_grenades = None
+        results.append({'effect': 'starting items', 'ok': False,
+                        'reason': 'this map carries no enhancer marker for a player '
+                                  '(%s1, %s2): its own starting loadout is left as it '
+                                  'is, and nothing is placed'
+                                  % (REACH_MARKER_PREFIX, REACH_MARKER_PREFIX)})
+
     if starting:
-        # After the ops (so any Magazine effect is already in the weap tags),
-        # set the player Starting Profile weapons + rounds from the run's picks.
-        if starting.get('spawn_instead') and not spawn_weapons_ready(m, game):
-            # Clearing the profile is only half of placing the weapons, and doing
-            # half leaves the player with nothing at all -- worse than either mode
-            # on its own. With no markers there is nowhere to place them, so write
-            # the profile as usual and say why.
-            starting = dict(starting, spawn_instead=False)
-            spawn_weapons = None
-            results.append({'effect': 'spawned weapons', 'ok': False,
-                            'reason': 'no enhancer markers on this map; wrote the '
-                                      'starting profile instead'})
-        results.extend(_apply_starting_equipment(m, game, registry, starting))
+        results.extend(_empty_starting_weapons(m, game, registry, starting))
         results.extend(_clear_previous_mission_weapons(m, game))
 
     if clear_profile_equipment or clear_profile_grenades:
-        # AFTER the starting-weapon write: Reach tells its player profiles apart by the
-        # armour ability ref this empties.
+        # AFTER the emptying of the weapon slots: Reach tells its player profiles apart
+        # by the armour ability ref this empties.
         results.extend(_clear_profile_loadout(m, game, registry,
                                               equipment=clear_profile_equipment,
                                               grenades=clear_profile_grenades))

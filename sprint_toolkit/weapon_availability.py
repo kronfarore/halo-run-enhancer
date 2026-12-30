@@ -524,9 +524,9 @@ def _equipment_rows(m, game, indent='      '):
     if not lay:
         return 0
     if game in HP.MARKER_GAMES:
-        # Which positions the patcher hands a player's picks to. Without them the
-        # abilities land on the level's starting location, and spawned weapons have
-        # nowhere to go at all.
+        # Which positions the patcher hands a player's picks to. Without them nothing
+        # is placed at all -- weapons, abilities or grenades -- and the level keeps its
+        # own starting loadout (review N4: no start point placement any more).
         named = HP.reach_named_markers(m, game)
         print('%s%-26s %s' % (indent, 'enhancer markers',
                               ', '.join('%s = equipment #%d' % kv

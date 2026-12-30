@@ -435,16 +435,13 @@ OPTION_KEYS = ('target_difficulty', 'remove_single_game_mods', 'remove_boss_mods
                'spawn_starting_grenades', 'step_strength',
                'reach_pools_from_map', 'h4_pools_from_map',
                'h1_pools_from_map', 'h2_pools_from_map', 'h3_pools_from_map',
-               'reach_spawn_starting_weapons', 'reach_spawn_all_weapons',
+               'reach_spawn_all_weapons',
                'reach_placement_radius',
                'reach_equipment_drop', 'h4_equipment_drop', 'h4_hostile_sentinels',
                'reach_keep_loadout', 'reach_skip_space', 'par_time_scale',
                'h4_skip_flight', 'h4_keep_loadout', 'h3_keep_loadout', 'h4_ability_visibility',
-               'h4_spawn_starting_weapons', 'h4_spawn_all_weapons',
-               'h3_spawn_starting_weapons', 'h3_spawn_all_weapons',
-               'odst_spawn_starting_weapons', 'odst_spawn_all_weapons',
-               'h1_spawn_starting_weapons', 'h1_spawn_all_weapons',
-               'h2_spawn_starting_weapons', 'h2_spawn_all_weapons',
+               'h4_spawn_all_weapons', 'h3_spawn_all_weapons', 'odst_spawn_all_weapons',
+               'h1_spawn_all_weapons', 'h2_spawn_all_weapons',
                'h1_replace_first_weapons', 'h1_enemy_weapon_enabled',
                'h1_enemy_weapon_fallback', 'h1_enemy_weapon_cards', 'h1_armed_all_weapons',
                'h2_enemy_weapon_cards', 'h2_armed_all_weapons', 'h2_allies_any_weapon',
@@ -481,11 +478,11 @@ OPTION_KEYS = ('target_difficulty', 'remove_single_game_mods', 'remove_boss_mods
                'odst_red_plasma_as_brute', 'odst_variants_as_base',
                'odst_downgrade_unupgraded', 'odst_shield_into_health',
                'odst_patch_hub', 'odst_pools_from_map',
-               'odst_all_starting_profiles', 'odst_ai_equipment_drops', 'odst_skip_tutorial',
+               'odst_ai_equipment_drops', 'odst_skip_tutorial',
                'odst_body_recharge', 'odst_body_recharge_delay',
                'odst_body_recharge_time', 'odst_body_recharge_pct',
                'odst_escort_buff', 'odst_equipment_all_insertions',
-               'odst_profiles_by_insertion', 'carry_magnitudes_across_games',
+               'carry_magnitudes_across_games',
                'other_chance', 'other_weights', 'other_hero_enabled', 'armed_max_share',
                'other_exhaust_enabled', 'other_skull_enabled', 'other_ally_enabled',
                'other_bane_enabled', 'identity_other_card',
@@ -496,7 +493,6 @@ OPTION_KEYS = ('target_difficulty', 'remove_single_game_mods', 'remove_boss_mods
                'player_armour_rows', 'no_immunities', 'vehicle_cards', 'flood_grenades',
                'set_starting_equipment', 'equipment_all_selected',
                'h2_add_respawn_profile', 'h2_extra_squads', 'h2_tartarus', 'swap_player_loadouts',
-               'h3_all_chief_profiles',
                'starting_vitality_cards',
                'remove_superflare_jammer', 'remove_invincibility_invisibility',
                'equipment_lines_enabled', 'equipment_lines',
@@ -968,8 +964,10 @@ def _backup_before_import(path):
 
 
 # Settings first saved by v0.7.2, the version that made placing the starting weapons the
-# default. A save writes every key it knows, so a file that holds one of these was written
-# with placement ON by default, and an 'off' in it is somebody's choice.
+# default, and with it "place every selected weapon". A save writes every key it knows, so
+# a file that holds one of these was written with that ON by default, and an 'off' in it
+# is somebody's choice. (The placement switches themselves are gone, review N4: an older
+# file's `*_spawn_starting_weapons` is no setting of this version and is dropped.)
 SPAWN_DEFAULT_ON_KEYS = ('weapon_ports_balance', 'weapon_ports_balance_anims',
                          'difficulty_scaling_pct')
 SPAWN_KEY_GAMES = {'h1': 'Halo 1', 'h2': 'Halo 2', 'h3': 'Halo 3', 'odst': 'Halo 3: ODST',
@@ -1009,16 +1007,17 @@ def import_old_install(info, do_settings=True, do_presets=True):
         if rep['settings_error'] is None:
             merged = {k: CONFIG.get(k) for k in SETTINGS_KEYS}
             imported = [k for k in SETTINGS_KEYS if k in old]
-            # Placing the starting weapons became the default with v0.7.2 (2026-10-31, ODST
+            # "Place every selected weapon" became the default with v0.7.2 (2026-10-31, ODST
             # apart): an 'off' in a file from BEFORE that is most likely the old default,
             # not a choice -- the same rule RunState.from_dict applies to run files saved
             # before spawn_options_v2. Kept at this version's. A later file's 'off' is a
             # choice (or ODST's own default) and is imported like any other value; it was
-            # dropped too, with a message untrue for ODST (review R2b, I2).
+            # dropped too, with a message untrue for ODST (review R2b, I2). The rule also
+            # covered the six "Place starting weapons" switches until they went (review N4).
             before_v072 = not any(k in old for k in SPAWN_DEFAULT_ON_KEYS)
             rep['settings_spawn_default'] = [
                 k for k in imported if before_v072 and CONFIG.get(k)
-                and k.endswith(('_spawn_starting_weapons', '_spawn_all_weapons'))
+                and k.endswith('_spawn_all_weapons')
                 and old[k] is False]
             imported = [k for k in imported if k not in rep['settings_spawn_default']]
             # a folder set here is not blanked by a file that never set it (docstring)
@@ -1124,25 +1123,29 @@ CONFIG = {
     # ...and each round a held weapon's cards were not offered, its weight in that
     # choice rises by this much (0.5 = +50% per round); offered -> back to 1.
     "weapon_card_pity": 0.5,
-    # When patching, set the scenario's starting Primary/Secondary Weapon to the
-    # players' picked weapons (profiles 0 & 1: single-player + co-op start).
+    # When patching, PLACE the players' picked weapons at their enhancer markers
+    # (enhancer_marker1 for player 1, enhancer_marker2 for player 2) and empty the
+    # level's own starting weapons, so nothing arrives twice. It is the one way the
+    # run's weapons reach a player: no pick is written into a Starting Profile any more
+    # (review N4; the user, 2026-12-29: "Starting profile use should be removed entirely
+    # from the enhancer and replaced with the use of the enhancer markers. The only
+    # relevant profile options, are the ones that clear them."). Gone with it: the six
+    # per-game "Place starting weapons" switches (*_spawn_starting_weapons), Halo 3's
+    # "arm every Chief profile" (h3_all_chief_profiles), ODST's "every starting profile"
+    # and "profile by insertion point" (odst_all_starting_profiles,
+    # odst_profiles_by_insertion) and the profile list starting_weapon_profiles. A level
+    # WITHOUT markers keeps its own loadout, and the patch report says so.
     "set_starting_weapons": True,
-    "starting_weapon_profiles": [0, 1],
     # Halo 2 only. Every H2 campaign map ships two Player Starting Profiles --
     # 0 for the initial spawn, 1 for respawning, named outright as such on
     # 03a/03b ("respawn profile") and 07b ("coop respawn") -- except
     # 08b_deltacontrol, which ships exactly one. This adds the missing second
-    # profile as a copy of the first, so a co-op death on The Great Journey
-    # respawns with the run's weapons like every other level. Structural: it
-    # relocates the profile block, so it is worth being able to turn off.
+    # profile as a copy of the first, so The Great Journey has a respawn profile of
+    # its own like every other level: with "Keep coop respawn weapons vanilla" it
+    # holds the level's own weapons for a co-op death, without it it is emptied with
+    # the others (the user, 2026-12-29: it "stays"). Structural: it relocates the
+    # profile block, so it is worth being able to turn off.
     "h2_add_respawn_profile": True,
-    # Halo 3 solo: also write the run's weapons into every other Chief-role
-    # starting profile, not just index 0. Crow's Nest hands the player a profile
-    # per rally point and applies NONE at level start, so index 0 alone leaves
-    # entries unarmed. Scripted weaponless profiles are still skipped.
-    # TO BE REMOVED with the profile route (user, 2026-11-27); ignored whenever
-    # h3_spawn_starting_weapons places the weapons.
-    "h3_all_chief_profiles": True,
     # Write player 1's loadout where player 2's would go and vice versa — starting
     # weapons, starting equipment and abilities together. Only affects what is
     # PATCHED; the run itself, the cards and the history are untouched. For when
@@ -1165,15 +1168,15 @@ CONFIG = {
     # lets him die for real -- one health bar, no phases. Killable needs the kit's
     # fight-end branch (sprint_toolkit/h2_tartarus_kit.py) in the built 08b.
     "h2_tartarus": {"hp_mult": 1.0, "killable": False},
-    # Halo 3 only. H3's Player Starting Profile has no equipment field (Reach added
-    # one), so the run's picked equipment is granted by APPENDING a placement onto the
-    # player's starting location — the item is walked into as the level loads. Vanilla
+    # Halo 3, ODST, Reach, Halo 4. H3's Player Starting Profile has no equipment field
+    # (Reach added one), so the run's picked equipment is granted by PLACING it at the
+    # player's enhancer marker — the item is walked into as the level loads. Vanilla
     # placements are never touched. A piece the level doesn't stock in its palette is
     # added to it (the equipment models ship in every map); only a piece whose tag the
-    # map never loads at all is skipped. On vehicle/cinematic starts where nothing can
-    # spawn on the exact start point, a per-map anchor drops it at the nearest reachable
-    # spot instead. Player 1's lands on spawn 0, player 2's on 1. By default only the
-    # FIRST equipment each player carries is placed.
+    # map never loads at all is skipped. Player 1's goes to marker 1, player 2's to
+    # marker 2; a level without markers gets none, and the patch report says so (review
+    # N4: until then it went to the Player Starting Location or to a hand-picked spot
+    # near it). By default only the FIRST equipment each player carries is placed.
     "set_starting_equipment": False,
     # Place EVERY equipment each player carries, not just their first.
     "equipment_all_selected": False,
@@ -1184,8 +1187,8 @@ CONFIG = {
     # always has a pile of their own, player 1 at marker 1 and player 2 at marker 2,
     # and in Halo 3 each pick is its own character's -- review N3 = R4b FB12; the user,
     # 2026-12-29: "In that case, we drop the option completely.")
-    "coop_no_starting_weapons": False,      # #1: don't give the coop profile (index 1) the picks
-    "null_coop_starting_equipment": False,  # #2: empty the coop profile's starting weapons
+    "coop_no_starting_weapons": False,      # #1: the respawn profiles keep the level's own weapons
+    "null_coop_starting_equipment": False,  # #2: empty the respawn profiles' starting weapons
     # When a Zoom effect is applied to a weapon that has no vanilla scope (e.g.
     # Brute Shot, Sentinel Beam), copy a scope overlay from a scoped weapon on the
     # map into its HUD so the zoom actually shows a scope. Structurally grows the
@@ -1282,7 +1285,6 @@ CONFIG = {
     "h1_pools_from_map": False,
     "h2_pools_from_map": False,
     "h3_pools_from_map": False,
-    "reach_spawn_starting_weapons": True,
     "reach_spawn_all_weapons": True,
     "reach_placement_radius": 0.25,
     # A dying player drops the armour ability they carry. Vanilla campaign ships the
@@ -1315,13 +1317,7 @@ CONFIG = {
     # careerdb.xml times (read at MCC start) and, from Halo 3 on, the map's own
     # Time Bonuses thresholds.
     "par_time_scale": 1.0,
-    "h4_spawn_starting_weapons": True,
     "h4_spawn_all_weapons": True,
-    # Halo 3's counterpart, placing at the player spawn (no markers needed). The
-    # profile cannot give every weapon -- a turret written into it never arrives.
-    "h3_spawn_starting_weapons": True,
-    "h1_spawn_starting_weapons": True,
-    "h2_spawn_starting_weapons": True,
     "h2_spawn_all_weapons": True,
     # Halo 1 enemy weapons (h1_enemy_weapons.py): replace every enemy variant carrying a
     # player's STARTING weapon; per-enemy switch and fallback weapon (None = Auto).
@@ -1561,16 +1557,6 @@ CONFIG = {
     # Derived from the map rather than hardcoded, so a level that was never prepared
     # correctly offers less instead of offering weapons that will not appear.
     "odst_pools_from_map": False,
-    # ODST chooses the player's Starting Profile from the insertion point, and which
-    # one is live can change as a mission progresses -- so the picks can be written to
-    # profile 0 and the game can spawn the player on another one holding the map's
-    # vanilla weapons. With this on, EVERY profile in the scenario gets the run's
-    # starting weapons, so wherever the game spawns you the loadout is right.
-    # Only PLAYER profiles since 2026-11-27 (insertion_profile included, the three
-    # AI-squad ones skipped: halo_patch._odst_player_profiles).
-    # TO BE REMOVED with the profile route (user, 2026-11-27); ignored whenever
-    # odst_spawn_starting_weapons places the weapons.
-    "odst_all_starting_profiles": False,
     # ODST sets "Never Dropped By AI" on every equipment PICKUP tag; Halo 3 sets it on
     # none. That is why Brutes never drop equipment in ODST, and why a Brute Drop
     # Chance card has nothing to act on there. With this on, the flag is cleared on
@@ -1595,19 +1581,11 @@ CONFIG = {
     # (Campaign Metagame -> Survival), never a campaign start. The placers now skip
     # those, so this has nothing left to add and its Options row is gone.
     "odst_equipment_all_insertions": False,
-    # ODST's placed-weapon mode (2026-11-26): the picks go to every enhancer marker the
-    # player owns plus the hub's re-entry points, the profile slots are emptied. Off
-    # until a boot confirms it; the profile route is the one known to work.
-    "odst_spawn_starting_weapons": False,
+    # ODST's placed weapons (2026-11-26): the picks go to every enhancer marker the
+    # player owns plus the hub's re-entry points, and every player profile is emptied.
+    # The only way since review N4; until then a switch, off by default, beside the
+    # profile route. With this off, only each player's first weapon is placed.
     "odst_spawn_all_weapons": False,
-    # Give each ODST player the starting profile their own insertion point uses,
-    # instead of writing profile 0 (player 1 only) or every profile (which also arms
-    # the co-op slots of insertion points you are not at). UNVERIFIED in game — the
-    # stride of four is inferred from profile naming and count; see
-    # halo_patch.odst_profile_for.
-    # TO BE REMOVED with the profile route (user, 2026-11-27); ignored whenever
-    # odst_spawn_starting_weapons places the weapons.
-    "odst_profiles_by_insertion": False,
     # Moving a run up a game used to blank every operator box: the preset key carries
     # both the tag and the game, and both change between engines, so a Halo 2 leg's
     # magnitudes could never be found again in Halo 3. On, a card with no value yet in
@@ -4485,8 +4463,8 @@ class ModifierDatabase:
 
     def eqip_tag_for(self, name, game):
         """The `eqip ...` tag for a piece of equipment, taken from any of its effects.
-        The counterpart of weap_tag_for, used to grant Halo 3 starting equipment by
-        placing it on the player spawn. None if unknown.
+        The counterpart of weap_tag_for, used to grant starting equipment by placing
+        it at the player's enhancer marker. None if unknown.
 
         The same rules as weap_tag_for, plus one it can afford because equipment cards
         are few: a card that does not exist in `game` names no tag there. Auto Turret's
@@ -6740,11 +6718,12 @@ class RunState:
         # so the loaded run behaves as saved). Only known option keys are honored.
         opts = data.get('options') or {}
         state.options = {k: opts[k] for k in OPTION_KEYS if k in opts}
-        # Placing the starting weapons became the default in every game (user,
-        # 2026-10-31); a file saved before that never chose 'off', it just had the old one
+        # Placing the starting weapons -- every selected one -- became the default in
+        # every game (user, 2026-10-31); a file saved before that never chose 'off', it
+        # just had the old one. (The placement switches are no option any more, review N4.)
         if not data.get('spawn_options_v2'):
             state.options = {k: v for k, v in state.options.items()
-                             if not k.endswith(('_spawn_starting_weapons', '_spawn_all_weapons'))}
+                             if not k.endswith('_spawn_all_weapons')}
         # Equipment upgrade lines came after a run that has no say on them: it keeps
         # playing as it was saved, with no table lines and no refunds (equipment lines
         # plan, section 9). The built-in Sprint and Camo lines need no option.
@@ -7759,9 +7738,9 @@ class StartDialog(QDialog):
                 if rep.get('settings_spawn_default'):
                     games = [n for p, n in SPAWN_KEY_GAMES.items()
                              if any(k.startswith(p + '_') for k in rep['settings_spawn_default'])]
-                    lines.append("   Starting-weapon placement was off in the older file (the "
-                                 "default before v0.7.2); it stays on here for %s. Switch it "
-                                 "off in Options if you want it off." % ", ".join(games))
+                    lines.append("   'Place every selected weapon' was off in the older file "
+                                 "(the default before v0.7.2); it stays on here for %s. Switch "
+                                 "it off in Options if you want it off." % ", ".join(games))
                 if rep.get('settings_folders_kept'):
                     lines.append("   Kept as set here (the older install had none): "
                                  + ", ".join("%s = %s" % (k, CONFIG.get(k))
@@ -11397,9 +11376,9 @@ class MagnitudeEditorDialog(QDialog):
     def _player_slots(self):
         """(slot 1, slot 2) as run-state player keys, honouring the swap option.
 
-        "Slot 1" is whatever the game treats as the first player: the Primary starting
-        weapon before Halo 3, the Chief in Halo 3 co-op, spawn 0's equipment, and
-        ability0. Swapping here rather than at each call site is what keeps weapons,
+        "Slot 1" is whatever the game treats as the first player: the weapons,
+        grenades and equipment at enhancer_marker1, and ability0. Swapping here rather
+        than at each call site is what keeps weapons,
         equipment and abilities swapping TOGETHER — they are three separate specs and
         a per-spec flag would inevitably drift apart.
         """
@@ -11433,156 +11412,32 @@ class MagnitudeEditorDialog(QDialog):
                 'fraction': int(CONFIG.get('odst_body_recharge_pct', 100)) / 100.0}
 
     def _starting_weapons_spec(self):
-        """Starting-weapons spec from the run's picks (Primary = P1's first weapon,
-        Secondary = P2's). Coop is profile index 1: #1 can exclude it from the picked
-        weapons, #2 can empty it entirely. Returns None if nothing to do.
+        """What the patcher is to EMPTY in the level's Player Starting Profiles, or None:
 
-        A held weapon that exists here only as a switched-off port is skipped, like the
-        spawn placer skips it, and reported in `_starting_skips` (rows _apply appends)."""
-        self._starting_skips = []
+            'empty'         the run places its starting weapons (Options -> Set starting
+                            weapons), so the profiles' own weapons go -- nothing is to
+                            arrive twice, once in hand and once on the floor
+            'skip_respawn'  "Keep coop respawn weapons vanilla"
+            'null_respawn'  "Empty the coop respawn weapons", with or without placing
+
+        NO PICK TRAVELS IN IT (review N4; the user, 2026-12-29: "Starting profile use
+        should be removed entirely from the enhancer and replaced with the use of the
+        enhancer markers. The only relevant profile options, are the ones that clear
+        them."). Until then this built the profile route: each player's first weapon as
+        Primary / Secondary, Halo 3's second weapons, a profile list, ODST's "every
+        profile" and "by insertion point", Halo 3's "every Chief profile", and the
+        flag that said whether the picks were placed instead. The weapons are
+        _spawn_weapons_spec's alone now; which profiles are emptied the patcher works
+        out from the map (halo_patch._empty_starting_weapons)."""
         if not self.parent_gui:
             return None
-        rs = getattr(self.parent_gui, 'run_state', None)
-        db = getattr(self.parent_gui, 'db', None)
-        if rs is None or db is None:
-            return None
+        empty = self._places_starting_weapons()
         null_coop = bool(CONFIG.get('null_coop_starting_equipment'))    # #2
-        # #1: also implied by #2 — don't hand the picked weapons to the coop profile.
-        skip_coop = bool(CONFIG.get('coop_no_starting_weapons')) or null_coop
-        prim = sec = prim2 = sec2 = None
-        if CONFIG.get('set_starting_weapons'):
-            slot1, slot2 = self._player_slots()
-            p1 = getattr(rs, slot1 + '_weapon', None)
-            p2 = getattr(rs, slot2 + '_weapon', None)
-            # grenades and equipment aren't a valid Primary/Secondary starting weapon
-            # (weap_tag_for would already return None for either — this just documents
-            # why, and skips the lookup)
-            fielded = db._fielded_weapons(self.game)
-
-            def _startable(w):
-                if not (bool(w) and not is_sprint_item(w)
-                        and not db.is_grenade(w) and not db.is_equipment(w)):
-                    return False
-                if self._port_only_off(w, db):
-                    if any(s.get('field') == w for s in self._starting_skips):
-                        return False                  # reported once already
-                    self._starting_skips.append({
-                        'effect': 'starting weapons', 'field': w, 'ok': True, 'skip': True,
-                        'reason': '%s: a ported weapon, and its port is off (Options -> '
-                                  'Weapon ports) -- the map\'s vanilla loadout stays' % w})
-                    return False
-                # A weapon this game does not field at all. weap_tag_for ends in ANOTHER
-                # game's tag for it, so _first stopped at a Railgun carried into ODST, the
-                # patcher said "weapon not in this map", and the Rocket Launcher the player
-                # also held never arrived (review R2b, W2). By the rule of _weapon_fielded,
-                # NOT the bare level lists: `w` comes here after _upgraded(), and an upgrade
-                # (Halo 2's Sentinel Eliminator Beam, ODST's Silenced SMG as an upgrade) is
-                # on no level list.
-                base = w[5:] if str(w).startswith('Dual ') else w
-                if base not in fielded and db.resolve_weapon(base) not in fielded:
-                    if not any(s.get('field') == w for s in self._starting_skips):
-                        self._starting_skips.append({
-                            'effect': 'starting weapons', 'field': w, 'ok': True, 'skip': True,
-                            'reason': '%s: %s has no such weapon -- not a starting weapon '
-                                      'here' % (w, self.game)})
-                    return False
-                return True
-
-            def _upgraded(weapon, player):
-                """Start with the UPGRADE of this weapon once the player has drafted it.
-
-                Taking Silenced SMG after starting with the SMG has to move the loadout
-                onto the silenced one -- otherwise the upgrade is a card that changes
-                nothing about what the player spawns holding. Bases are compared through
-                resolve_weapon because an upgrade's base may be an alias of the name
-                actually held (Auto Magnum bases on "Magnum", an alias of "Pistol").
-                """
-                if not weapon:
-                    return weapon
-                owned = set(rs.weapons_for(player))
-                want = db.resolve_weapon(weapon)
-                for up, base in weapon_upgrades().items():
-                    if up in owned and db.resolve_weapon(base) == want:
-                        return up
-                return weapon
-
-            def _first(player, held):
-                """(weapon, tag): the player's current pick when it is a gun this game
-                has, else their FIRST weapon in the run that is.
-
-                The current pick can be a grenade or an ability: Run2's Player 1 drew
-                the Plasma Grenade first, so their profile slot was emptied and the
-                Rocket Launcher they also held never arrived in ODST (co-op run
-                2026-11-14, Mombasa Streets / Tayari Plaza / Uplift Reserve). Halo 3's
-                placer walks every held weapon and never hit this; the profile route
-                looked at the first pick only."""
-                for w in [held] + list(rs.weapons_for(player)):
-                    w = _upgraded(w, player)
-                    if _startable(w):
-                        t = db.weap_tag_for(w, self.game)
-                        if t:
-                            return w, t
-                return held, None
-
-            p1, prim = _first(slot1, _upgraded(p1, slot1))
-            p2, sec = _first(slot2, _upgraded(p2, slot2))
-
-            def _second(player, first):
-                """That player's next startable weapon after `first`.
-
-                Only Halo 3 co-op uses it: there each character is one player, so the
-                two slots of their profile are that player's own loadout rather than
-                one slot each for P1 and P2."""
-                for w in rs.weapons_for(player):
-                    w = _upgraded(w, player)
-                    if w != first and _startable(w):
-                        t = db.weap_tag_for(w, self.game)
-                        if t:
-                            return t
-                return None
-
-            prim2 = _second(slot1, p1)
-            sec2 = _second(slot2, p2)
-        # #8: Halo 3 has two playable characters: each pick is its own character's
-        # weapon (P1 -> Chief, P2 -> Dervish) and the coop options act on the respawn
-        # profiles. Always -- the patcher takes Halo 3 that way without being told
-        # (the option that switched it off is gone, review N3).
-        profiles = [p for p in CONFIG.get('starting_weapon_profiles', [0, 1])
-                    if not (skip_coop and p == 1)]
-        null_profiles = [1] if null_coop else []
-        # #5: with the option on, a slot we can't fill is emptied rather than left
-        # holding the map's vanilla weapon — otherwise picking a grenade (or a weapon
-        # this map lacks) silently leaves the vanilla gun in place, which reads as the
-        # setting having done nothing.
-        null_empty = bool(CONFIG.get('set_starting_weapons'))
-        if not (prim or sec or prim2 or sec2) and not (null_profiles or null_empty):
+        if not (empty or null_coop):
             return None
-        # ODST picks the starting profile from the insertion point, and which one is
-        # live can change mid-mission — so a run can spawn on a profile the patch never
-        # touched and lose its weapons. With this on, every profile gets the picks.
-        # This, by_insertion and h3_all_chief are the PROFILE ROUTE, to be removed
-        # (user, 2026-11-27): they still travel in the spec, but the patcher ignores
-        # them whenever spawn_instead places the weapons, and they only act on a level
-        # that falls back to the profile for want of markers.
-        all_profiles = (self.game == 'Halo 3: ODST'
-                        and bool(CONFIG.get('odst_all_starting_profiles')))
-        # The targeted alternative to the blanket write: give each player the profile
-        # their own insertion point uses, rather than one profile or all of them.
-        # Opt-in and UNVERIFIED — see halo_patch.odst_profile_for and phase 4 of the
-        # placement plan. It wins over all_profiles when both are set, since it is the
-        # more specific instruction.
-        by_insertion = (self.game == 'Halo 3: ODST'
-                        and bool(CONFIG.get('odst_profiles_by_insertion')))
-        return {'primary': prim, 'secondary': sec, 'null_empty_slots': null_empty,
-                'primary2': prim2, 'secondary2': sec2,
-                'all_profiles': all_profiles and not by_insertion,
-                'by_insertion': by_insertion,
-                'profiles': profiles, 'null_profiles': null_profiles,
-                'h3_all_chief': (self.game == 'Halo 3'
-                                 and bool(CONFIG.get('h3_all_chief_profiles', True))),
-                'skip_respawn': bool(CONFIG.get('coop_no_starting_weapons')),
-                'null_respawn': null_coop,
-                'spawn_instead': self._reach_spawns_weapons()}
+        return {'empty': empty,
+                'skip_respawn': bool(CONFIG.get('coop_no_starting_weapons')),   # #1
+                'null_respawn': null_coop}
 
     def _sprint_spec(self):
         """Ability config for this patch. None outside Halo 1 and Halo 2 (no ability maps
@@ -11708,33 +11563,57 @@ class MagnitudeEditorDialog(QDialog):
             'card_reports': card_reports,
         }
 
-    def _reach_spawns_weapons(self):
-        """Is this run handing weapons over by PLACING them rather than by profile?
+    def _places_starting_weapons(self):
+        """Does this run hand its starting weapons over? Then they are PLACED at the
+        enhancer markers, in every game: the one way since review N4. (It was
+        _reach_spawns_weapons, and asked one of six per-game switches as well; their off
+        position wrote the picks into the Starting Profile.)"""
+        return bool(CONFIG.get('set_starting_weapons'))
 
-        Reach and Halo 4 each have their own switch: a user preparing one game's maps
-        in Sapien should not flip the other game's loadout over with it."""
-        key = {'Halo Reach': 'reach_spawn_starting_weapons',
-               'Halo 4': 'h4_spawn_starting_weapons',
-               'Halo 3': 'h3_spawn_starting_weapons',
-               'Halo 3: ODST': 'odst_spawn_starting_weapons',
-               'Halo 1': 'h1_spawn_starting_weapons',
-               'Halo 2': 'h2_spawn_starting_weapons'}.get(self.game)
-        return (key is not None
-                and bool(CONFIG.get('set_starting_weapons'))
-                and bool(CONFIG.get(key)))
+    def _note_unplaced(self, weapon, db):
+        """A held weapon the run cannot place in this game gets ONE skip row
+        (`_starting_skips`, which _apply appends to the results): a ported weapon whose
+        port is switched off (review U4 B10), or a weapon this game does not field at all
+        (review R2b, W2: a Railgun carried into ODST). Grenades, equipment and abilities
+        are no starting weapons and are passed over without a word, as they always were.
+
+        The rows used to come from the profile route's own choice of a first weapon,
+        which ran beside the placer; with that route gone (review N4) the placer's walk
+        writes them."""
+        if (not weapon or is_sprint_item(weapon) or db.is_grenade(weapon)
+                or db.is_equipment(weapon)
+                or any(s.get('field') == weapon for s in self._starting_skips)):
+            return
+        if self._port_only_off(weapon, db):
+            reason = ('%s: a ported weapon, and its port is off (Options -> Weapon ports) '
+                      '-- not placed' % weapon)
+        else:
+            # By the rule of _weapon_fielded, NOT the bare level lists: an upgrade
+            # (Halo 2's Sentinel Eliminator Beam, ODST's Silenced SMG as an upgrade) is
+            # on no level list.
+            fielded = db._fielded_weapons(self.game)
+            base = weapon[5:] if str(weapon).startswith('Dual ') else weapon
+            if base in fielded or db.resolve_weapon(base) in fielded:
+                return
+            reason = '%s: %s has no such weapon -- not a starting weapon here' % (
+                weapon, self.game)
+        self._starting_skips.append({'effect': 'starting weapons', 'field': weapon,
+                                     'ok': True, 'skip': True, 'reason': reason})
 
     def _spawn_weapons_spec(self):
-        """Reach: the weapons to place at each player's marker.
+        """The weapons to place at each player's enhancer marker, in every game.
 
-        The alternative to the Starting Profile. Player 1's weapons go to
-        `enhancer_marker1` and player 2's to `enhancer_marker2`; by default only each
-        player's FIRST weapon is placed, and the 'all selected' option places every
-        weapon they hold, stacked at the same spot.
+        Player 1's weapons go to `enhancer_marker1` and player 2's to
+        `enhancer_marker2`; by default only each player's FIRST weapon is placed, and
+        the 'place every selected weapon' option of the game places every weapon they
+        hold, ringed round the same spot. It is the one way a starting weapon reaches a
+        player (review N4): no pick is written into a Starting Profile.
 
-        Returns None unless the run is actually in that mode, so the patcher's
-        profile path stays untouched for everyone else.
+        Returns None when 'Set starting weapons' is off. A held weapon that cannot be
+        placed in this game is reported in `_starting_skips` (_note_unplaced).
         """
-        if not self._reach_spawns_weapons():
+        self._starting_skips = []
+        if not self._places_starting_weapons():
             return None
         rs = getattr(self.parent_gui, 'run_state', None)
         db = getattr(self.parent_gui, 'db', None)
@@ -11807,8 +11686,8 @@ class MagnitudeEditorDialog(QDialog):
             placed once: as the upgrade the player drafted where this game has it,
             else as the base. Until then this route placed the raw held names: with
             "place every selected weapon" on, the base AND its upgrade; with it off,
-            the first held weapon, which is the base -- while the profile route has
-            always handed over the upgrade (_upgraded). Where only the LEVEL lacks the
+            the first held weapon, which is the base -- while the profile route (gone
+            since review N4) had always handed over the upgrade. Where only the LEVEL lacks the
             upgrade (Halo 2's Sentinel Eliminator Beam is in two of thirteen), the
             placer puts the base there and says so (`fallback`)."""
             names = [w for w in (names or []) if w and not db.is_equipment(w)]
@@ -11835,6 +11714,7 @@ class MagnitudeEditorDialog(QDialog):
                     fallback[pth] = base_pth
                 pth = pth or base_pth
                 if not pth:
+                    self._note_unplaced(w, db)
                     continue                # a weapon this game does not field
                 done.add(fam)
                 if pth not in seen:
@@ -11913,13 +11793,13 @@ class MagnitudeEditorDialog(QDialog):
         return {'groups': groups} if any(groups) else None
 
     def _spawn_equipment_spec(self):
-        """Halo 3 starting equipment: the equipment each player carries, appended as
-        placements on their spawn.
+        """Starting equipment (Halo 3, ODST, Reach, Halo 4): the equipment each player
+        carries, placed at their enhancer marker.
 
-        H3's Player Starting Profile has no equipment field at all, so unlike starting
-        weapons this cannot be written into a profile — the item is placed on the
-        starting location and walked into as the level loads. Player 1's equipment goes
-        on spawn 0 and player 2's on spawn 1. By default only each player's first
+        H3's Player Starting Profile has no equipment field at all, so the item is
+        placed and walked into as the level loads. Player 1's equipment goes to
+        `enhancer_marker1` and player 2's to `enhancer_marker2` (review N4: never the
+        Player Starting Location any more). By default only each player's first
         equipment is placed; the 'all selected' option places everything they carry."""
         if (not equipment_placement_supported(self.game)
                 or not CONFIG.get('set_starting_equipment')):
@@ -12561,7 +12441,9 @@ class MagnitudeEditorDialog(QDialog):
                                    "Enter at least one operator, or set starting / map weapons.")
             return
 
-        extras = ([] + (["set starting weapons"] if starting else [])
+        extras = ([] + (["place the starting weapons at the enhancer markers"]
+                        if spawn_weapons else [])
+                  + (["empty the level's own starting weapons"] if starting else [])
                   + ([f"place {sum(len(g) for g in spawn_equipment['groups'])} "
                       f"starting equipment"] if spawn_equipment else [])
                   + (["scatter map weapons"] if weapon_swaps else [])
@@ -12779,7 +12661,8 @@ class MagnitudeEditorDialog(QDialog):
             results.append({'tag': eff.get('tag'), 'effect': eff.get('name'),
                             'ok': True, 'skip': True, 'reason': 'no value changed'})
 
-        # a held weapon the Starting Profile left alone because its port is off (U4 B10)
+        # a held weapon the run could not place here: its port is off (U4 B10), or the
+        # game has no such weapon (_spawn_weapons_spec, _note_unplaced)
         results.extend(getattr(self, '_starting_skips', None) or [])
 
         # Metagame scores last, and never fatally: it writes a different file than the
@@ -13728,6 +13611,20 @@ class OptionsDialog(QDialog):
     def _dll_val(sp):
         return None if sp.value() < 0 else int(sp.value())
 
+    def _follow_starting_weapons(self, box):
+        """A game's 'place every selected weapon' box is live only while the starting
+        weapons are placed at all ('Set starting weapons', Loadout). Greyed, not
+        unticked: the choice is still there when the master switch comes back on.
+
+        Until review N4 each game had a switch of its own in front of this box ("Place
+        starting weapons at the markers instead of the profile"), and six copies of a
+        helper that also unticked it. Placing is the only way now, so the six boxes
+        follow the one switch that is left."""
+        def sync(_on=None):
+            box.setEnabled(self.starting_weapons_cb.isChecked())
+        self.starting_weapons_cb.toggled.connect(sync)
+        sync()
+
     def _opt_page(self, name):
         page = self._opt_pages.get(name)
         if page is None:
@@ -14366,34 +14263,42 @@ class OptionsDialog(QDialog):
         lform = QFormLayout(load_g)
         lform.setLabelAlignment(Qt.AlignRight)
 
-        self.starting_weapons_cb = QCheckBox("Set starting weapons from picks (scenario profiles 0 & 1)")
+        self.starting_weapons_cb = QCheckBox("Place starting weapons from picks at the enhancer markers")
         self.starting_weapons_cb.setChecked(bool(CONFIG.get('set_starting_weapons')))
-        self.starting_weapons_cb.setToolTip("On patch: The first weapon picked by each player is set as the starting\n"
-                                            "weapon for every map IF the weapon is available on the map.\n"
-                                            "Check out co-op settings for 2 player and get the rebuild maps to have all weapons on all maps.")
+        self.starting_weapons_cb.setToolTip(
+            "On patch: the weapons each player picked are PLACED on the floor at that "
+            "player's enhancer marker, to be picked up -- player 1's at enhancer_marker1, "
+            "player 2's at enhancer_marker2 -- IF the weapon is available on the map. The "
+            "level's own starting weapons are emptied, so nothing arrives twice.\n\n"
+            "Each game has its own 'place every selected weapon' switch (Options, the "
+            "game's box): off, only the first weapon of each player is placed.\n\n"
+            "Needs a map REBUILT with the markers in it. A mission without them is left "
+            "alone: it keeps its own starting loadout, nothing is placed, and the patch "
+            "report says so.\n\n"
+            "Check out the co-op settings for the weapons you respawn with, and get the "
+            "rebuilt maps to have all weapons on all maps.")
         lform.addRow("Starting weapons:", self.starting_weapons_cb)
 
-        self.starting_equipment_cb = QCheckBox("Place first equipment per player at their spawn (Halo 3)")
+        self.starting_equipment_cb = QCheckBox(
+            "Place first equipment per player at their enhancer marker (Halo 3, ODST, Reach, Halo 4)")
         self.starting_equipment_cb.setChecked(bool(CONFIG.get('set_starting_equipment')))
         self.starting_equipment_cb.setToolTip(
-            "Halo 3 only. Halo 3's starting profile has no equipment field, so a picked "
-            "piece is granted by PLACING it near the player's starting location — you "
-            "walk into it as the level loads. Player 1's first equipment goes at their "
-            "start, player 2's at theirs. "
-            "A NEW placement is added, so the level's own equipment is untouched. If the "
-            "piece isn't in the level's palette it's added; only a piece the map never "
-            "loads is skipped.\n\n"
-            "Note: a few levels start you in a vehicle or mid-cinematic, so the drop uses "
-            "a hand-picked reachable spot there instead of the raw spawn. And a piece the "
-            "level only streams later (e.g. Auto Turret on some maps) can't appear at the "
-            "start at all — it's placed on the nearest weapon in the first area where it "
-            "does load, so you pick it up a little way in rather than underfoot.")
+            "Halo 3's starting profile has no equipment field, so a picked piece is "
+            "granted by PLACING it at the player's enhancer marker — you walk into it "
+            "as the level loads. Player 1's first equipment goes to enhancer_marker1, "
+            "player 2's to enhancer_marker2. "
+            "A NEW placement is added, so the level's own equipment is untouched (Reach "
+            "and Halo 4 first switch on the placement a rebuilt map carries for that "
+            "ability beside the marker). If the piece isn't in the level's palette it's "
+            "added; only a piece the map never loads is skipped.\n\n"
+            "A mission without the markers gets no starting equipment, and the patch "
+            "report says so.")
         lform.addRow("Starting equipment:", self.starting_equipment_cb)
 
         self.equipment_all_selected_cb = QCheckBox("Place every equipment each player carries, not just the first")
         self.equipment_all_selected_cb.setChecked(bool(CONFIG.get('equipment_all_selected')))
         self.equipment_all_selected_cb.setToolTip(
-            "On: every piece of equipment a player has picked up is placed on their spawn. "
+            "On: every piece of equipment a player has picked up is placed at their marker. "
             "Off: only their first. Needs 'Starting equipment'.")
 
         # #5: all-carried is meaningless without starting equipment — gate it.
@@ -14716,14 +14621,18 @@ class OptionsDialog(QDialog):
         cform.setLabelAlignment(Qt.AlignRight)
 
         # Rename per #6: these act on the profiles the player RESPAWNS with in coop.
-        # H1/H2: the coop starting-profile (index 1). H3 has many more profiles, so
-        # which are start-of-map vs respawn still needs verifying in-game — see the
-        # note handed back to the user.
+        # H1/H2: the level's second starting profile. H3 and Reach / Halo 4 tell their
+        # respawn profiles by role and by name; which of H3's are start-of-map and
+        # which respawn was never verified in game. ODST: the code knows no respawn
+        # profile there (halo_patch._empty_starting_weapons).
         self.coop_no_start_cb = QCheckBox("Keep coop respawn weapons vanilla")
         self.coop_no_start_cb.setChecked(bool(CONFIG.get('coop_no_starting_weapons')))
-        self.coop_no_start_cb.setToolTip("Don't change the weapons you respawn with in coop play — keeps them "
-                                         "vanilla. The picked starting weapons still apply to player 1's "
-                                         "start-of-map loadout.")
+        self.coop_no_start_cb.setToolTip(
+            "Don't empty the weapons you RESPAWN with in coop play — the level's own "
+            "stay in the respawn profiles, for anybody who would rather not respawn "
+            "without a weapon. Placing the starting weapons empties those profiles too "
+            "otherwise. Your picks lie at the enhancer markers either way.\n\n"
+            "Does nothing in ODST: placing empties every player profile there.")
         cform.addRow("Vanilla respawn weapons:", self.coop_no_start_cb)
 
         self.coop_null_cb = QCheckBox("Empty the coop respawn weapons (null)")
@@ -14743,8 +14652,10 @@ class OptionsDialog(QDialog):
         self.h2_respawn_cb.setToolTip(
             "Halo 2 gives each level two Player Starting Profiles — one for the initial "
             "spawn, one for respawning — except The Great Journey (08b), which ships only "
-            "one, so there is nothing there for the patcher to put your respawn weapons "
-            "in. This adds the missing profile as a copy of the first. It restructures "
+            "one. This adds the missing profile as a copy of the first, so the two "
+            "respawn options above have a respawn profile to act on there: with 'Keep "
+            "coop respawn weapons vanilla' it holds the level's own weapons for a co-op "
+            "death, otherwise it is emptied like every other level's. It restructures "
             "the map (the profile block is relocated), which is why it can be turned "
             "off; levels that already have a respawn profile are left alone.")
         self.swap_players_cb = QCheckBox("Swap player 1 and player 2 loadouts")
@@ -15470,8 +15381,9 @@ class OptionsDialog(QDialog):
             "Each grenade type a player has drafted is placed where their starting "
             "weapons are dropped, stacked exactly on the marker, as many as that type's "
             "Maximum Count (the most a player can carry -- a shared value, so a Maximum "
-            "Count card changes it). Halo 1, Halo 2, Reach and Halo 4 use the enhancer "
-            "marker; Halo 3 and ODST the spot their starting equipment goes.")
+            "Count card changes it). Every game uses the player's enhancer marker (Halo 3 "
+            "and ODST: every marker that player owns). A mission without markers gets "
+            "none, and the patch report says so.")
         allform.addRow("", self.spawn_grenades_cb)
 
         # The player's own armour rows (player_armour.py). Effective / Hardened cards build
@@ -15565,41 +15477,28 @@ class OptionsDialog(QDialog):
 
         self.ignore_elite_h3_cb = QCheckBox("Ignore Elite enemy effects in Halo 3 (they're allies)")
 
-        # First in the ODST box, under the name every other game gives it (user,
-        # 2026-11-27).
-        self.odst_spawn_weapons_cb = QCheckBox(
-            "Place starting weapons at the enhancer markers instead of the profile")
-        self.odst_spawn_weapons_cb.setChecked(bool(CONFIG.get('odst_spawn_starting_weapons')))
-        self.odst_spawn_weapons_cb.setToolTip(
-            "Off: the run writes its weapon picks into the Starting Profile, so you begin "
-            "the level holding them.\n\nOn: they are PLACED on the floor to be picked up "
-            "-- player 1's at enhancer_marker1, player 2's at enhancer_marker2, and at any "
-            "more markers that player owns (Mombasa Streets: 10/11 and 20/21) -- plus the "
-            "hub's re-entry points.\n\nEVERY player profile is emptied so "
-            "nothing arrives twice, and the ODST profile options (to be removed) are "
-            "greyed out and ignored; only the profiles a level's scripts give allied "
-            "squads keep their weapons. A level "
-            "without markers keeps the profile and says so. Needs 'Set starting "
-            "weapons'. Not yet confirmed in game.")
-        odform.addRow("Starting weapons:", self.odst_spawn_weapons_cb)
-        self.odst_spawn_all_cb = QCheckBox("↳ place every selected weapon, not just the first")
+        # First in the ODST box (user, 2026-11-27). Until review N4 the switch that
+        # chose between placing and the profile stood in front of it, off by default:
+        # placing is the only way now, in ODST as everywhere.
+        self.odst_spawn_all_cb = QCheckBox("Place every selected weapon, not just the first")
         self.odst_spawn_all_cb.setChecked(bool(CONFIG.get('odst_spawn_all_weapons')))
         self.odst_spawn_all_cb.setToolTip(
-            "Off: only each player's first weapon is placed, as a profile would give it. "
+            "The starting weapons are PLACED on the floor to be picked up -- player 1's "
+            "at enhancer_marker1, player 2's at enhancer_marker2, and at any more markers "
+            "that player owns (Mombasa Streets: 10/11 and 20/21) -- plus the hub's "
+            "re-entry points. EVERY player profile is emptied so nothing arrives twice; "
+            "only the profiles a level's scripts give allied squads keep their weapons."
+            "\n\n"
+            "Off: only each player's first weapon is placed. "
             "On: every weapon that player holds is placed, ringed round each marker."
             "\n\nA level holds 128 weapon placements. The placements that only exist to "
             "bring a weapon into the map are used first (Mombasa Streets has 29), then "
             "the free ones (Mombasa Streets: 48). If both run out, the copies at the "
-            "shared points are the ones left out, never a player's own markers.")
-
-        def _sync_odst_spawn(on=None):
-            on = self.odst_spawn_weapons_cb.isChecked()
-            self.odst_spawn_all_cb.setEnabled(on)
-            if not on:
-                self.odst_spawn_all_cb.setChecked(False)
-        self.odst_spawn_weapons_cb.toggled.connect(_sync_odst_spawn)
-        _sync_odst_spawn()
-        odform.addRow("", self.odst_spawn_all_cb)
+            "shared points are the ones left out, never a player's own markers.\n\n"
+            "Needs 'Set starting weapons' (Loadout). A level without markers is left "
+            "alone and the patch report says so.")
+        self._follow_starting_weapons(self.odst_spawn_all_cb)
+        odform.addRow("Starting weapons:", self.odst_spawn_all_cb)
 
         self.red_plasma_cb = QCheckBox("ODST: treat the Red Plasma Rifle as the Brute Plasma Rifle")
         self.red_plasma_cb.setChecked(bool(CONFIG.get('odst_red_plasma_as_brute')))
@@ -15660,59 +15559,6 @@ class OptionsDialog(QDialog):
             "A level that was not prepared offers less instead of weapons that would "
             "never appear.")
         odform.addRow("Weapon pools:", self.odst_pools_cb)
-
-        # The PROFILE ROUTE options, TO BE REMOVED (user, 2026-11-27): 'Starting
-        # weapons' at the top of this box places the weapons instead, and the two
-        # routes contradict each other, so these are greyed out while it is ticked and
-        # the patcher ignores them whenever it places. Their saved value still applies
-        # on a level that cannot place (no markers) and falls back to the profile.
-        _PROFILE_ROUTE_NOTE = (
-            "TO BE REMOVED: 'Starting weapons' at the top of this box replaces the "
-            "profile route. Greyed out and ignored while that is ticked (a level without "
-            "markers falls back to the profile, and this applies there).\n\n")
-        self.odst_all_profiles_cb = QCheckBox(
-            "ODST: write the starting weapons to EVERY starting profile (to be removed)")
-        self.odst_all_profiles_cb.setChecked(
-            bool(CONFIG.get('odst_all_starting_profiles')))
-        self.odst_all_profiles_cb.setToolTip(
-            _PROFILE_ROUTE_NOTE +
-            "ODST picks the player's Starting Profile from the insertion point, and "
-            "which one is live can change as a mission progresses — so the run's "
-            "weapons can be written to profile 0 and the game can still spawn you on "
-            "another profile holding the map's vanilla guns.\n\nWith this on, every "
-            "player profile in the scenario gets the picked starting weapons, so the "
-            "loadout is right wherever the game puts you — insertion_profile included, "
-            "which Uplift Reserve, ONI Alpha Site and NMPD HQ hand all four players at "
-            "their later insertion points. The three profiles a level's scripts give "
-            "allied squads (Dutch on Kizingo Boulevard, two pod squads on Uplift "
-            "Reserve) keep their own weapons.")
-        odform.addRow("ODST profiles:", self.odst_all_profiles_cb)
-
-        self.odst_prof_ins_cb = QCheckBox(
-            "ODST: give each player the profile their own insertion point uses "
-            "(to be removed)")
-        self.odst_prof_ins_cb.setChecked(bool(CONFIG.get('odst_profiles_by_insertion')))
-        self.odst_prof_ins_cb.setToolTip(
-            _PROFILE_ROUTE_NOTE +
-            "The targeted alternative to the two blunt options above: instead of "
-            "profile 0 (player 1 only) or every profile (which also arms co-op slots "
-            "you are not standing in), each player gets the profile their own "
-            "insertion point uses.\n\nODST declares four starting locations per "
-            "insertion point — one per co-op player — and its profiles run "
-            "in matching groups of four. ONI Alpha Site names them outright: Player / "
-            "odst02 / odst03 / odst04 for the first entry, then dutch and the same "
-            "three for the second.\n\nNOT YET CONFIRMED IN GAME. The grouping is "
-            "inferred from naming and count across all nine maps; it needs one co-op "
-            "run entering a mission from two different insertion points to prove. "
-            "Overrides the blanket write when both are ticked.")
-        odform.addRow("", self.odst_prof_ins_cb)
-
-        def _sync_odst_profile_route(on=None):
-            placing = self.odst_spawn_weapons_cb.isChecked()
-            for cb in (self.odst_all_profiles_cb, self.odst_prof_ins_cb):
-                cb.setEnabled(not placing)      # greyed, not unticked: the fallback
-        self.odst_spawn_weapons_cb.toggled.connect(_sync_odst_profile_route)
-        _sync_odst_profile_route()
 
         self.odst_ai_drops_cb = QCheckBox("ODST: let AI drop equipment again")
         self.odst_ai_drops_cb.setChecked(bool(CONFIG.get('odst_ai_equipment_drops')))
@@ -15852,50 +15698,22 @@ class OptionsDialog(QDialog):
         self.ignore_elite_h3_cb.setToolTip("On by default. In Halo 3 the Elites fight alongside you, "
                                            "so Elite enemy modifiers would tune your allies — this skips "
                                            "them when patching a Halo 3 map. Turn off to patch them anyway.")
-        # Profile route, TO BE REMOVED (user, 2026-11-27) -- see _PROFILE_ROUTE_NOTE.
-        self.h3_all_chief_cb = QCheckBox(
-            "Arm every Chief starting profile, not just the first (to be removed)")
-        self.h3_all_chief_cb.setChecked(bool(CONFIG.get('h3_all_chief_profiles', True)))
-        self.h3_all_chief_cb.setToolTip(
-            "TO BE REMOVED: 'Starting weapons' below replaces the profile route. Greyed "
-            "out and ignored while that is ticked — placing empties every Chief profile "
-            "regardless (a level without markers falls back to the profile, and this "
-            "applies there).\n\n"
-            "Halo 3 hands the player a starting profile per ENTRY POINT — Crow’s Nest "
-            "gives one at each rally point and none at all at level start — so writing "
-            "only the first profile can leave you spawning empty-handed. This writes "
-            "every Chief-role profile. Profiles a script deliberately leaves weaponless "
-            "are still skipped.")
-        form.addRow("Halo 3 profiles:", self.h3_all_chief_cb)
         form.addRow("Halo 3 Elites:", self.ignore_elite_h3_cb)
 
-        self.h3_spawn_weapons_cb = QCheckBox(
-            "Place starting weapons at the spawn instead of the profile")
-        self.h3_spawn_weapons_cb.setChecked(bool(CONFIG.get('h3_spawn_starting_weapons')))
-        self.h3_spawn_weapons_cb.setToolTip(
-            "The starting profile cannot hand out every weapon: a turret written into it "
-            "never reaches your hands. With this on, each player's starting weapon is "
-            "PLACED at their enhancer marker (else their spawn, or the level's start "
-            "anchor) to be picked up, and every player profile's weapon slots are "
-            "emptied so you do not get it twice. 'Halo 3 profiles' is ignored while this "
-            "is on. Needs 'Set starting weapons'.")
-        form.addRow("Starting weapons:", self.h3_spawn_weapons_cb)
-        self.h3_spawn_all_cb = QCheckBox("↳ place every selected weapon, not just the first")
+        self.h3_spawn_all_cb = QCheckBox("Place every selected weapon, not just the first")
         self.h3_spawn_all_cb.setChecked(bool(CONFIG.get('h3_spawn_all_weapons')))
         self.h3_spawn_all_cb.setToolTip(
-            "Off: only each player's first weapon is placed, as a profile would give it. "
-            "On: every weapon that player holds is placed, ringed round their marker or "
-            "spawn.")
-
-        def _sync_h3_spawn(on=None):
-            on = self.h3_spawn_weapons_cb.isChecked()
-            self.h3_spawn_all_cb.setEnabled(on)
-            if not on:
-                self.h3_spawn_all_cb.setChecked(False)
-            self.h3_all_chief_cb.setEnabled(not on)   # greyed, not unticked: the fallback
-        self.h3_spawn_weapons_cb.toggled.connect(_sync_h3_spawn)
-        _sync_h3_spawn()
-        form.addRow("", self.h3_spawn_all_cb)
+            "The starting weapons are PLACED at each player's enhancer marker to be "
+            "picked up, and every player profile's weapon slots are emptied so you do "
+            "not get them twice. (A starting profile could not hand out every weapon: a "
+            "turret written into it never reached your hands.)\n\n"
+            "Off: only each player's first weapon is placed. "
+            "On: every weapon that player holds is placed, ringed round their marker."
+            "\n\n"
+            "Needs 'Set starting weapons' (Loadout). A level without markers is left "
+            "alone and the patch report says so.")
+        self._follow_starting_weapons(self.h3_spawn_all_cb)
+        form.addRow("Starting weapons:", self.h3_spawn_all_cb)
         self.h3_keep_loadout_cb = QCheckBox("Halo: keep weapons after the Guilty Spark fight")
         self.h3_keep_loadout_cb.setChecked(bool(CONFIG.get('h3_keep_loadout', True)))
         self.h3_keep_loadout_cb.setToolTip(
@@ -15904,32 +15722,20 @@ class OptionsDialog(QDialog):
             "loses its reset and its profiles are emptied, so you keep your weapons.")
         form.addRow("Travel sections:", self.h3_keep_loadout_cb)
 
-        self.h1_spawn_weapons_cb = QCheckBox(
-            "Place starting weapons at the enhancer marker instead of the profile")
-        self.h1_spawn_weapons_cb.setChecked(bool(CONFIG.get('h1_spawn_starting_weapons')))
-        self.h1_spawn_weapons_cb.setToolTip(
-            "Halo 1 hands the player their weapons through the starting profile, which "
-            "has room for two. With this on they are PLACED at enhancer_marker1 (and "
-            "player 2's at enhancer_marker2) to be picked up instead, so a run can hand "
-            "over as many as it likes and the level's own opening loadout survives."
-            "\n\n"
-            "Needs 'Set starting weapons', and a map REBUILT with the markers in it -- a "
-            "mission without them is left alone and says so.")
-        h1form.addRow("Starting weapons:", self.h1_spawn_weapons_cb)
-        self.h1_spawn_all_cb = QCheckBox("↳ place every selected weapon, not just the first")
+        self.h1_spawn_all_cb = QCheckBox("Place every selected weapon, not just the first")
         self.h1_spawn_all_cb.setChecked(bool(CONFIG.get('h1_spawn_all_weapons')))
         self.h1_spawn_all_cb.setToolTip(
-            "Off: only each player's first weapon is placed, as a profile would give it. "
-            "On: every weapon that player holds is placed, ringed round the marker.")
-
-        def _sync_h1_spawn(on=None):
-            on = self.h1_spawn_weapons_cb.isChecked()
-            self.h1_spawn_all_cb.setEnabled(on)
-            if not on:
-                self.h1_spawn_all_cb.setChecked(False)
-        self.h1_spawn_weapons_cb.toggled.connect(_sync_h1_spawn)
-        _sync_h1_spawn()
-        h1form.addRow("", self.h1_spawn_all_cb)
+            "The starting weapons are PLACED at enhancer_marker1 (and player 2's at "
+            "enhancer_marker2) to be picked up, so a run can hand over as many as it "
+            "likes -- a starting profile has room for two. The level's own starting "
+            "weapons are emptied, so nothing arrives twice.\n\n"
+            "Off: only each player's first weapon is placed. "
+            "On: every weapon that player holds is placed, ringed round the marker."
+            "\n\n"
+            "Needs 'Set starting weapons' (Loadout), and a map REBUILT with the markers "
+            "in it -- a mission without them is left alone and says so.")
+        self._follow_starting_weapons(self.h1_spawn_all_cb)
+        h1form.addRow("Starting weapons:", self.h1_spawn_all_cb)
 
         # Weapon pools (user, 2026-11-29: in every game, in plain words)
         self.h1_pools_cb = QCheckBox("Offer every weapon this level's map can hand out")
@@ -16140,39 +15946,22 @@ class OptionsDialog(QDialog):
             "keeps its own list, so you are never given something that will not appear.")
         rcform.addRow("Weapon pools:", self.reach_pools_cb)
 
-        self.reach_spawn_weapons_cb = QCheckBox(
-            "Reach: place the starting weapons at the markers instead")
-        self.reach_spawn_weapons_cb.setChecked(
-            bool(CONFIG.get('reach_spawn_starting_weapons')))
-        self.reach_spawn_weapons_cb.setToolTip(
-            "Off: the run writes its weapon picks into the Player Starting Profile, so "
-            "the player begins the level holding them. "
-            "On: the profile weapon slots are CLEARED and the picks are placed on the "
-            "floor at the enhancer markers instead -- player 1's at marker 1, player "
-            "2's at marker 2 -- to be picked up. The level's own opening loadout "
-            "survives, and the run can hand over more weapons than a profile has slots "
-            "for. Needs a rebuilt map: without markers there is nowhere to put them, "
-            "and the run says so rather than quietly arming nobody.")
-        rcform.addRow("Starting weapons:", self.reach_spawn_weapons_cb)
-
         self.reach_spawn_all_cb = QCheckBox(
-            "↳ place every selected weapon, not just the first")
+            "Reach: place every selected weapon, not just the first")
         self.reach_spawn_all_cb.setChecked(bool(CONFIG.get('reach_spawn_all_weapons')))
         self.reach_spawn_all_cb.setToolTip(
-            "Off: only each player's first weapon is placed, which matches what a "
-            "profile could have given them. "
-            "On: every weapon that player holds is placed, stacked at their marker. "
-            "They overlap, which is untidy and perfectly usable -- it is the only way "
-            "to hand over an arsenal a two-slot profile cannot express.")
-
-        def _sync_reach_spawn(on=None):
-            on = self.reach_spawn_weapons_cb.isChecked()
-            self.reach_spawn_all_cb.setEnabled(on)
-            if not on:
-                self.reach_spawn_all_cb.setChecked(False)
-        self.reach_spawn_weapons_cb.toggled.connect(_sync_reach_spawn)
-        _sync_reach_spawn()
-        rcform.addRow("", self.reach_spawn_all_cb)
+            "The starting weapons are placed on the floor at the enhancer markers -- "
+            "player 1's at marker 1, player 2's at marker 2 -- to be picked up, and the "
+            "starting profiles' weapon slots are CLEARED so nothing arrives twice. The "
+            "run can hand over more weapons than a profile has slots for.\n\n"
+            "Off: only each player's first weapon is placed. "
+            "On: every weapon that player holds is placed, ringed round their marker "
+            "(the radius below).\n\n"
+            "Needs 'Set starting weapons' (Loadout) and a rebuilt map: without markers "
+            "there is nowhere to put them, so the level keeps its own loadout and the "
+            "patch report says so.")
+        self._follow_starting_weapons(self.reach_spawn_all_cb)
+        rcform.addRow("Starting weapons:", self.reach_spawn_all_cb)
 
         self.reach_radius = QDoubleSpinBox()
         self.reach_radius.setRange(0.0, 5.0)
@@ -16292,37 +16081,22 @@ class OptionsDialog(QDialog):
             "given something that will not appear.")
         h4form.addRow("Weapon pools:", self.h4_pools_cb)
 
-        # The same marker hand-over Reach has. Its own switch, because the markers are
-        # placed per game in Sapien -- turning it on for Reach says nothing about
-        # whether the Halo 4 maps have been prepared yet.
-        self.h4_spawn_weapons_cb = QCheckBox(
-            "Halo 4: place the starting weapons at the markers instead")
-        self.h4_spawn_weapons_cb.setChecked(
-            bool(CONFIG.get('h4_spawn_starting_weapons')))
-        self.h4_spawn_weapons_cb.setToolTip(
-            "Off: the run writes its weapon picks into the Player Starting Profile, so "
-            "the player begins the level holding them. "
-            "On: the profile weapon slots are CLEARED and the picks are placed on the "
-            "floor at the enhancer markers instead -- player 1's at enhancer_marker1, "
-            "player 2's at enhancer_marker2 -- to be picked up. A map without the "
-            "markers falls back to the starting profile, and the run says so.")
-        h4form.addRow("Starting weapons:", self.h4_spawn_weapons_cb)
+        # The same marker hand-over Reach has.
         self.h4_spawn_all_cb = QCheckBox(
-            "↳ place every selected weapon, not just the first")
+            "Halo 4: place every selected weapon, not just the first")
         self.h4_spawn_all_cb.setChecked(bool(CONFIG.get('h4_spawn_all_weapons')))
         self.h4_spawn_all_cb.setToolTip(
+            "The starting weapons are placed on the floor at the enhancer markers -- "
+            "player 1's at enhancer_marker1, player 2's at enhancer_marker2 -- to be "
+            "picked up, and the starting profiles' weapon slots are CLEARED so nothing "
+            "arrives twice.\n\n"
             "Off: only each player's first weapon is placed. "
             "On: every weapon that player holds is placed in a ring around their "
-            "marker.")
-
-        def _sync_h4_spawn(on=None):
-            on = self.h4_spawn_weapons_cb.isChecked()
-            self.h4_spawn_all_cb.setEnabled(on)
-            if not on:
-                self.h4_spawn_all_cb.setChecked(False)
-        self.h4_spawn_weapons_cb.toggled.connect(_sync_h4_spawn)
-        _sync_h4_spawn()
-        h4form.addRow("", self.h4_spawn_all_cb)
+            "marker.\n\n"
+            "Needs 'Set starting weapons' (Loadout). A map without the markers keeps "
+            "its own loadout, and the patch report says so.")
+        self._follow_starting_weapons(self.h4_spawn_all_cb)
+        h4form.addRow("Starting weapons:", self.h4_spawn_all_cb)
 
         self.h4_equipment_drop_cb = QCheckBox(
             "Halo 4: players drop their armor ability on death")
@@ -16643,34 +16417,22 @@ class OptionsDialog(QDialog):
         h2form = QFormLayout(h2g)
         h2form.setLabelAlignment(Qt.AlignRight)
 
-        self.h2_spawn_weapons_cb = QCheckBox(
-            "Place starting weapons at the enhancer marker instead of the profile")
-        self.h2_spawn_weapons_cb.setChecked(bool(CONFIG.get('h2_spawn_starting_weapons')))
-        self.h2_spawn_weapons_cb.setToolTip(
-            "Halo 2 hands the player their weapons through the starting profile, which "
-            "has room for two. With this on they are PLACED at enhancer_marker1 (and "
-            "player 2's at enhancer_marker2) to be picked up instead, so a run can hand "
-            "over as many as it likes. Any weapon whose tag the map carries can be "
-            "placed, even one the level never put down itself."
-            "\n\n"
-            "Needs 'Set starting weapons', and a map REBUILT with the markers in it -- a "
-            "mission without them is left alone and says so. Starting grenades (their own "
-            "option) are placed on the same markers.")
-        h2form.addRow("Starting weapons:", self.h2_spawn_weapons_cb)
-        self.h2_spawn_all_cb = QCheckBox("↳ place every selected weapon, not just the first")
+        self.h2_spawn_all_cb = QCheckBox("Place every selected weapon, not just the first")
         self.h2_spawn_all_cb.setChecked(bool(CONFIG.get('h2_spawn_all_weapons')))
         self.h2_spawn_all_cb.setToolTip(
-            "Off: only each player's first weapon is placed, as a profile would give it. "
-            "On: every weapon that player holds is placed, ringed round the marker.")
-
-        def _sync_h2_spawn(on=None):
-            on = self.h2_spawn_weapons_cb.isChecked()
-            self.h2_spawn_all_cb.setEnabled(on)
-            if not on:
-                self.h2_spawn_all_cb.setChecked(False)
-        self.h2_spawn_weapons_cb.toggled.connect(_sync_h2_spawn)
-        _sync_h2_spawn()
-        h2form.addRow("", self.h2_spawn_all_cb)
+            "The starting weapons are PLACED at enhancer_marker1 (and player 2's at "
+            "enhancer_marker2) to be picked up, so a run can hand over as many as it "
+            "likes -- a starting profile has room for two. Any weapon whose tag the map "
+            "carries can be placed, even one the level never put down itself. The "
+            "level's own starting weapons are emptied, so nothing arrives twice.\n\n"
+            "Off: only each player's first weapon is placed. "
+            "On: every weapon that player holds is placed, ringed round the marker."
+            "\n\n"
+            "Needs 'Set starting weapons' (Loadout), and a map REBUILT with the markers "
+            "in it -- a mission without them is left alone and says so. Starting "
+            "grenades (their own option) are placed on the same markers.")
+        self._follow_starting_weapons(self.h2_spawn_all_cb)
+        h2form.addRow("Starting weapons:", self.h2_spawn_all_cb)
 
         # Weapon pools (user, 2026-11-29: in every game, in plain words)
         self.h2_pools_cb = QCheckBox("Offer every weapon this level's map can hand out")
@@ -17912,11 +17674,8 @@ class OptionsDialog(QDialog):
             'h4_ability_visibility': 'emissive_body' if self.h4_ability_vis_cb.isChecked() else '',
             'h4_equipment_drop': self.h4_equipment_drop_cb.isChecked(),
             'h4_hostile_sentinels': self.h4_hostile_sentinels_cb.isChecked(),
-            'h3_spawn_starting_weapons': self.h3_spawn_weapons_cb.isChecked(),
             'h3_spawn_all_weapons': self.h3_spawn_all_cb.isChecked(),
-            'h1_spawn_starting_weapons': self.h1_spawn_weapons_cb.isChecked(),
             'h1_spawn_all_weapons': self.h1_spawn_all_cb.isChecked(),
-            'h2_spawn_starting_weapons': self.h2_spawn_weapons_cb.isChecked(),
             'h2_spawn_all_weapons': self.h2_spawn_all_cb.isChecked(),
             'h2_enemy_weapon_cards': self.h2_armed_cards_cb.isChecked(),
             'h3_enemy_weapon_cards': self.h3_armed_cards_cb.isChecked(),
@@ -17963,12 +17722,9 @@ class OptionsDialog(QDialog):
             'h1_pools_from_map': self.h1_pools_cb.isChecked(),
             'h2_pools_from_map': self.h2_pools_cb.isChecked(),
             'h3_pools_from_map': self.h3_pools_cb.isChecked(),
-            'reach_spawn_starting_weapons': self.reach_spawn_weapons_cb.isChecked(),
             'reach_spawn_all_weapons': self.reach_spawn_all_cb.isChecked(),
             'reach_placement_radius': float(self.reach_radius.value()),
-            'h4_spawn_starting_weapons': self.h4_spawn_weapons_cb.isChecked(),
             'h4_spawn_all_weapons': self.h4_spawn_all_cb.isChecked(),
-            'odst_all_starting_profiles': self.odst_all_profiles_cb.isChecked(),
             'odst_ai_equipment_drops': self.odst_ai_drops_cb.isChecked(),
             'odst_skip_tutorial': self.odst_skip_tutorial_cb.isChecked(),
             'odst_body_recharge': self.odst_body_recharge_cb.isChecked(),
@@ -17977,9 +17733,7 @@ class OptionsDialog(QDialog):
             'odst_body_recharge_pct': self.odst_body_recharge_pct.value(),
             'odst_escort_buff': self.odst_escort_cb.isChecked(),
             'odst_equipment_all_insertions': bool(CONFIG.get('odst_equipment_all_insertions')),
-            'odst_spawn_starting_weapons': self.odst_spawn_weapons_cb.isChecked(),
             'odst_spawn_all_weapons': self.odst_spawn_all_cb.isChecked(),
-            'odst_profiles_by_insertion': self.odst_prof_ins_cb.isChecked(),
             'other_chance': round(self.other_chance.value(), 2),
             'armed_max_share': round(self.armed_max_share.value() / 100.0, 2),
             'other_weights': {k: round(sp.value(), 1)
@@ -18064,7 +17818,6 @@ class OptionsDialog(QDialog):
             'coop_no_starting_weapons': self.coop_no_start_cb.isChecked(),
             'null_coop_starting_equipment': self.coop_null_cb.isChecked(),
             'h2_add_respawn_profile': self.h2_respawn_cb.isChecked(),
-            'h3_all_chief_profiles': self.h3_all_chief_cb.isChecked(),
             # Not in OPTION_KEYS: these are machine paths, not run settings, so
             # they must NOT be snapshotted into a saved run and restored onto a
             # co-op partner's machine. values() is also used to write CONFIG, so

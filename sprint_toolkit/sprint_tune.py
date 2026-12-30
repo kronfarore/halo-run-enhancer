@@ -176,6 +176,36 @@ def set_profile_shield(m, value, skip_substr='sprint'):
     return set_profile_vitality(m, 'shield', value, skip_substr)
 
 
+def set_profile_weapon(m, registry, path, profiles=(0, 1)):
+    """Weapon `path` (a weap tag path) as the PRIMARY weapon of the level's starting
+    profiles 0 and 1 (the initial one and the respawn one), with the full magazines of
+    the weapon's own tag. Returns ([profile indices written], loaded, total), or None
+    when the tag is not in this map.
+
+    Through halo_patch's slot primitive. The enhancer's own patch has no function that
+    writes a weapon into a profile any more (review N4, 2026-12-30): it places the run's
+    weapons at the enhancer markers and empties the profiles. This CLI is the kit's
+    tuning tool and keeps the profile, which needs no marker in the map."""
+    refid = hp._weap_ref_id(m, path, 'Halo 1')
+    if refid is None:
+        return None
+    loaded = total = None
+    wb, plug = hp._weap_base(m, path), registry.get('weap')
+    if wb is not None and plug is not None:
+        loaded = m.read_tag_field(wb, 'Rounds Loaded Maximum', plug, block='Magazines', index=0)
+        total = m.read_tag_field(wb, 'Rounds Total Maximum', plug, block='Magazines', index=0)
+    loaded, total = loaded or 0, total or 0          # a battery weapon: 0 / 0, as shipped
+    scnr = [k for k in m.tags if k[0] == 'scnr'][0]
+    meta = m.tags[scnr]
+    cnt = m.i32(meta + PROFILE_BLOCK)
+    ptr = (m.u32(meta + PROFILE_BLOCK + 4) - m.magic) & 0xFFFFFFFF
+    done = [i for i in profiles if 0 <= i < cnt]
+    for i in done:
+        hp._write_starting_weapon(m, ptr + i * PROFILE_ELEM, 'primary', refid, loaded,
+                                  total, 'Halo 1')
+    return done, loaded, total
+
+
 def read_global(m, name):
     """Read a script-global's current value without writing. Same layout as
     set_global. Returns the value, or None if the global isn't in this map."""
@@ -496,7 +526,7 @@ def main():
         else:
             print('  !! global %s not found (map lacks the ability script)' % gname)
 
-    # Starting weapon, via the patcher's own Starting Profile writer. A bare name like
+    # Starting weapon, into the Starting Profile (set_profile_weapon). A bare name like
     # "assault rifle" expands to the usual weapons\<n>\<n> tag path.
     if a.start_weapon:
         w = a.start_weapon
@@ -505,13 +535,14 @@ def main():
         if not m.find_tags('weap', w):
             print('  !! no such weapon tag on this map: %s' % w)
         else:
-            # _apply_starting_equipment takes halo.json-style "<class> <path>" tags.
-            res = hp._apply_starting_equipment(m, 'Halo 1', reg,
-                                               {'primary': 'weap ' + w, 'secondary': None})
-            for r in res:
-                print('  start weapon: %s %s' % (r.get('field', ''),
-                                                 r.get('new') or r.get('reason', '')))
-                ok += 1 if r.get('ok') else 0
+            got = set_profile_weapon(m, reg, w)
+            if got is None:
+                print('  start weapon: Primary Weapon weapon not in this map: %s'
+                      % w.rsplit('\\', 1)[-1])
+            else:
+                print('  start weapon: Primary Weapon set on %d profile(s) (%d/%d rounds)'
+                      % (len(got[0]), got[1], got[2]))
+                ok += 1
 
     # Spawn modifiers: the vanilla mechanism -- Starting Shield/Health Modifier on the
     # player profiles. Not script globals; a scnr edit, so they work on any map with

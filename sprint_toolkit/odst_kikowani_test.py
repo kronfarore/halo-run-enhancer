@@ -131,19 +131,28 @@ def write_equipment(m):
         if isinstance(nm, str) and nm not in tags:
             tags.append(nm)
     print('  equipment ring at %s from %d palette entr(ies)' % (REAL, len(tags)))
-    res = HP._apply_spawn_equipment(m, GAME, {'groups': [tags]})
+    # The placer is handed THIS tool's own drop point. It places starting equipment at
+    # the players' enhancer markers and nowhere else (review N4: the start point code
+    # is gone, and a level without markers is refused), which is not what this test
+    # wants: the measured position, markers or not.
+    io, ies = lay['items']
+    n0 = m.i32(scnr + io)
+    mask = HP._h3_mask_at(m, REAL, GAME) or 0x0002
+    res = HP._apply_spawn_equipment(
+        m, GAME, {'groups': [tags], 'points': [[(REAL, mask, 'the measured start')]]})
     for r in res:
         print('    %s' % {k: v for k, v in r.items() if k != 'effect'})
-    # move whatever it just appended onto the real position, in a tight ring
-    io, ies = lay['items']
+    # move what it just appended onto the real position, in two rings
     n = m.i32(scnr + io)
     base = HP._block_base(m, scnr + io)
-    mask = HP._h3_mask_at(m, REAL, GAME) or 0x0002
     # TWO rings, because "nothing spawned" and "spawn protection ate it" look
     # identical from one ring. On Halo 3 every item 0-1u from the spawn was deleted
     # while everything 8u out survived, so the inner ring is the one at risk. If only
     # the outer ring appears, that is spawn protection, not a placement failure.
-    added = list(range(max(0, n - len(tags)), n))
+    # ONLY what the placer appended (the block's growth). It used to take the last
+    # len(tags) placements of the block on trust: where the placer appended fewer --
+    # or nothing -- those were the level's own equipment, and they were moved.
+    added = list(range(n0, n))
     inner, outer = added[:2], added[2:]
     for group, radius in ((inner, 1.6), (outer, 8.0)):
         for k, i in enumerate(group):
