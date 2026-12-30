@@ -368,14 +368,30 @@ class Plugin:
 
     # Assembly leaves some fields the engine DOES read as hidden 'Unknown' leaves; a
     # card needs a real name for them. Keyed (plugin folder, tag group), lower case:
-    # {offset: (assembly name, our name)} -- root-level fields only, and only while the
-    # plugin still calls the leaf by the Assembly name.
+    # {where: (assembly name, our name)} -- `where` is the offset for a field of the tag
+    # itself and (block chain, offset) for one inside a block -- and only while the plugin
+    # still calls the leaf by the Assembly name.
     FIELD_RENAMES = {
         # Halo 1 proj +0x1F2: the HEK pad after Detonation Noise, read by halo1.dll's
         # supercombine count patch (sprint_toolkit/h1_supercombine_count.py). Same name
         # as the Halo 2+ field so one card target serves every game.
         ('halo1mcc', 'proj'): {0x1F2: ('Unknown', 'Super Detonation Projectile Count')},
         ('halo1', 'proj'): {0x1F2: ('Unknown', 'Super Detonation Projectile Count')},
+        # ODST, two typed leaves ODSTMCC hides as 'Unknown' where Halo3MCC names them, in
+        # blocks of the same element size that hold Halo 3's numbers (review N6; the user,
+        # 2026-12-29: "ODST should behave like H3 from what I understand."). Named as in
+        # Halo 3, so the card row that steps the field there steps it in ODST:
+        #   char Pre-Search Properties +0x20, int16 (0x24 an element): Halo 3's 'Max
+        #     Suppress Count'. Read on all 18 baselines: of the 15 char tags both games
+        #     carry with the block, 13 hold it byte for byte (ODST's elite and
+        #     floodcombat_base carry the Brute's three elements), and the count is the same
+        #     on every one a card steps -- brute 5 / 6 / 4, brute_chieftain_weapon 6,
+        #     jackal 2 / 1 / 2, hunter 1, flood_pureform_ranged 2, sentinel_aggressor 2.
+        #   weap New Triggers +0x8C, float32 (0x90 an element): Halo 3's 'Lock-On Grace
+        #     Time', 1.0 on the Missile Pod in both games, beside the two lock-on timers
+        #     ODSTMCC does name (+0x84, +0x88).
+        ('odstmcc', 'char'): {(('Pre-Search Properties',), 0x20): ('Unknown', 'Max Suppress Count')},
+        ('odstmcc', 'weap'): {(('New Triggers',), 0x8C): ('Unknown', 'Lock-On Grace Time')},
     }
 
     # A leaf Assembly lists WITHOUT A TYPE inside a block (`<undefined name="Unknown">`)
@@ -400,7 +416,7 @@ class Plugin:
         if not ren:
             return
         for f in self.fields:
-            hit = ren.get(f['offset']) if not f['block_chain'] else None
+            hit = ren.get((tuple(f['block_chain']), f['offset']) if f['block_chain'] else f['offset'])
             if hit and f['name'] == hit[0]:
                 f['name'] = hit[1]
 
