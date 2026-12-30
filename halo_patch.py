@@ -4884,14 +4884,33 @@ _MAP_EQUIPMENT = {
 }
 
 
-def map_equipment_placement_count(m, game):
-    """How many equipment placements the level has — the denominator for an
-    equipment replacement percentage."""
+def _equipment_swap_slots(m, game):
+    """The equipment placements a Map Presence swap may TAKE, as indices: the ones that
+    spawn (_swap_eligible) without the named markers, which are the players' own
+    positions (reach_protected_slots). ONE list for the swap and for the number the
+    patch window shows before it (review FB8), so the two cannot differ.
+
+    Counting the markers made ONI Alpha Site read as '2 placements' when both were its
+    markers -- the level has no equipment placement that spawns on its own."""
     lay = _MAP_EQUIPMENT.get(str(game).strip())
     scnr_base = _scnr_base(m)
     if not lay or scnr_base is None:
-        return 0
-    return max(0, m.i32(scnr_base + lay['items'][0]))
+        return []
+    ioff, ies = lay['items']
+    N = m.i32(scnr_base + ioff)
+    if N <= 0:
+        return []
+    ibase = _block_base(m, scnr_base + ioff)
+    _prot = reach_protected_slots(m, game, block='equipment')
+    return [i for i in _swap_eligible(m, ibase, ies, N, game) if i not in _prot]
+
+
+def map_equipment_placement_count(m, game):
+    """How many equipment placements an equipment Map Presence share is taken of: the
+    ones the swap may take (_equipment_swap_slots), NOT every placement of the level.
+    The patch window shows it before the patch; the result row names the same number
+    ('N spawning placements'). 0 if the game has no known layout."""
+    return len(_equipment_swap_slots(m, game))
 
 
 def _append_equipment_palette(m, lay, scnr_base, datums):
@@ -4989,11 +5008,8 @@ def _apply_equipment_swaps(m, game, swaps):
                             'field': want[datum].rsplit(chr(92), 1)[-1], 'ok': True,
                             'old': 'not in this level', 'new': 'added to the palette'})
 
-    # Only placements a swap may TAKE: the enhancer markers are protected (below), and
-    # counting them made ONI Alpha Site read as '2 placements' when both were its
-    # markers -- the level has no equipment placement that spawns on its own.
-    _prot = reach_protected_slots(m, game, block='equipment')
-    elig = [i for i in _swap_eligible(m, ibase, ies, N, game) if i not in _prot]
+    # Only placements a swap may TAKE (the patch window counts the same list)
+    elig = _equipment_swap_slots(m, game)
     NE = len(elig)
     assign = []
     for tag, rate in (swaps or {}).items():
@@ -9100,14 +9116,46 @@ def _apply_crate_weapon_swaps(m, game, swaps):
     return out
 
 
-def map_weapon_placement_count(m, game):
-    """How many weapon placements the level has — the denominator a Map Presence
-    percentage applies to. 0 if the game has no known layout."""
+def _weapon_swap_slots(m, game):
+    """The weapon placements a Map Presence swap may TAKE, as indices: the ones that
+    spawn (_swap_eligible), without the named weapon markers -- the players' own
+    positions (reach_protected_slots) -- and without every Target Locator: an
+    objective, not a normal weapon (user, 2026-12-14). ONI Sword Base and Halo 4's
+    Infinity gate progress on holding one, and Infinity's script creates its Locator by
+    name and hands another over -- a swapped one stops the level.
+
+    ONE list for the swap and for the number the patch window shows before it (review
+    FB8), so the two cannot differ. Read off the map as it is: a palette the swap has
+    just grown changes nothing here, no placement points at the new entries yet."""
     lay = _MAP_WEAPONS.get(str(game).strip())
     scnr_base = _scnr_base(m)
     if not lay or scnr_base is None:
-        return 0
-    return max(0, m.i32(scnr_base + lay['weapons'][0]))
+        return []
+    woff, wes = lay['weapons']
+    poff, pes = lay['palette']
+    N = m.i32(scnr_base + woff)
+    if N <= 0:
+        return []
+    wbase = _block_base(m, scnr_base + woff)
+    pbase = _block_base(m, scnr_base + poff)
+    _objective = set()
+    for i in range(max(0, m.i32(scnr_base + poff))):
+        n = _tag_name_by_id(m, m.u32(pbase + i * pes + lay['pal_id_at']))
+        if n and 'target_laser' in str(n).lower():
+            _objective.add(i)
+    _prot = reach_protected_slots(m, game, block='weapons')
+    return [i for i in _swap_eligible(m, wbase, wes, N, game) if i not in _prot
+            and struct.unpack_from('<h', m.data, wbase + i * wes
+                                   + lay['palette_index'])[0] not in _objective]
+
+
+def map_weapon_placement_count(m, game):
+    """How many weapon placements a Map Presence share is taken of: the ones the swap
+    may take (_weapon_swap_slots), NOT every placement of the level -- a rebuilt map
+    carries a run of hidden ones (The Silent Cartographer: 14 of 56, The Great Journey:
+    5 of 30). The patch window shows it before the patch; the result row names the same
+    number ('N spawning placements'). 0 if the game has no known layout."""
+    return len(_weapon_swap_slots(m, game))
 
 
 def _apply_weapon_swaps(m, game, registry, swaps):
@@ -9161,16 +9209,9 @@ def _apply_weapon_swaps(m, game, registry, swaps):
                             'field': want[datum].rsplit(chr(92), 1)[-1], 'ok': True,
                             'old': 'not in this level', 'new': 'added to the palette'})
 
-    # only placements a swap may take: named weapon markers are protected (below)
-    _prot = reach_protected_slots(m, game, block='weapons')
-    # ...and every Target Locator: an objective, not a normal weapon (user, 2026-12-14).
-    # ONI Sword Base and Halo 4's Infinity gate progress on holding one, and Infinity's
-    # script creates its Locator by name and hands another over -- a swapped one stops
-    # the level.
-    _objective = {i for i, n in pal.items() if n and 'target_laser' in str(n).lower()}
-    elig = [i for i in _swap_eligible(m, wbase, wes, N, game) if i not in _prot
-            and struct.unpack_from('<h', m.data, wbase + i * wes
-                                   + lay['palette_index'])[0] not in _objective]
+    # only placements a swap may take: no marker, no Target Locator (the patch window
+    # counts the same list)
+    elig = _weapon_swap_slots(m, game)
     NE = len(elig)
     assign = []          # (palette_index, count, rounds_left, rounds_loaded, short)
     for tag, rate in swaps.items():

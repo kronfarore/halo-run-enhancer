@@ -8750,8 +8750,10 @@ class MagnitudeEditorDialog(QDialog):
                 return "relative drop weight on Brutes"
         if target.get('map_equip'):
             try:
+                # the placements the swap may take, as the patch counts them (review FB8)
                 n = self._hp.map_equipment_placement_count(m, self.game)
-                return f'{n} equipment placements on this level  (+0.1 = 10% of them per pick)'
+                return (f'{n} equipment placements on this level that spawn'
+                        f'  (+0.1 = 10% of them per pick)')
             except Exception:
                 return "percentage of the level's equipment placements"
         if target.get('function_output'):
@@ -8774,10 +8776,12 @@ class MagnitudeEditorDialog(QDialog):
                     % (target.get('enemy_type') or 'enemies', target['enemy_weapon']))
         if target.get('map_swap'):
             # Not a tag field — the magnitude is a percentage of the level's weapon
-            # placements. Show how many there are so the % means something.
+            # placements that spawn. Show how many there are so the % means something:
+            # the number the swap itself counts (review FB8), not every placement.
             try:
                 n = self._hp.map_weapon_placement_count(m, self.game)
-                return f'{n} weapon placements on this level  (+0.1 = 10% of them per pick)'
+                return (f'{n} weapon placements on this level that spawn'
+                        f'  (+0.1 = 10% of them per pick)')
             except Exception:
                 return 'percentage of the level\'s weapon placements'
         if target.get('sword_drain'):
