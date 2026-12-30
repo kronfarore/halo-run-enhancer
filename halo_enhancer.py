@@ -12892,8 +12892,10 @@ class MagnitudeEditorDialog(QDialog):
     def _saturated_effects(self, results):
         """Effects of this patch whose EVERY field has reached its bound (user,
         2026-09-27: all fields, not any). A field is at its bound when every write it
-        made landed on its min or max, or its zoom ladder is used up. A field with no
-        min, max or ladder can always move, so its card never saturates."""
+        made landed on its min or max, its zoom ladder is used up, or the pick is a
+        reversed one and the row's reversed step is a set (the same number at every
+        pick). A field with no min, max or ladder can always move, so its card never
+        saturates."""
         by_effect = {}
         for r in results or []:
             if r.get('ok') and not r.get('skip') and isinstance(r.get('new'), (int, float)):
@@ -12906,11 +12908,13 @@ class MagnitudeEditorDialog(QDialog):
             seen.add(key)
             rows = [(t, le) for e, t, le in self.rows if e is eff]
             fields = []
+            texts = {}                           # id(row) -> what its box holds
             for t, le in rows:
                 txt = row_value(le).strip()
                 if not txt and not t.get('from_zero'):
                     continue                     # left alone: not part of this card now
                 fields.append(t)
+                texts[id(t)] = txt
             if not fields:
                 continue
             ok = True
@@ -12958,6 +12962,21 @@ class MagnitudeEditorDialog(QDialog):
                         continue
                     ok = False
                     break
+                # A reversed SET (`inverse_step` "=0.24": a reversed Projectile Lead Time, the
+                # start of a reversed Misfire) writes the same number at every further pick,
+                # wherever the row's min and max lie: it is used up after ONE pick. Asked the
+                # way _stacked_op asks -- the inverse step applies only while the box still
+                # shows the row's default; a number typed over it stacks like any other and
+                # is judged by the limits below. Without this the reversed-only Lead Time
+                # cards were never offered for the blacklist (the value sits between its min 0
+                # and max 1 for good), and a held pair goes on being offered in every Weapon
+                # Identity round (review R3b, HJ8). A card with a second, stepping row is still
+                # judged by that row: a reversed Misfire counts as used up only once its
+                # chance has reached 1.
+                itxt = texts.get(id(t), '')
+                if inv and str(t.get('inverse_step') or '').startswith('=') \
+                        and (not itxt or self._is_default_step(t, itxt)):
+                    continue
                 lo, hi = t.get('min'), t.get('max')
                 if lo is None and hi is None:
                     ok = False
