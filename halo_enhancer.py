@@ -14044,6 +14044,8 @@ class OptionsDialog(QDialog):
         self.restore_bak_btn.setToolTip(
             "Copy every map\u2019s preserved copy back over the live map, for every game "
             "(Halo 2\u2019s live in a parallel _bak folder, and .vanilla.bak wins over .bak). "
+            "A map that is gone from its folder \u2014 a Steam update deletes modded maps \u2014 "
+            "is put back from its preserved copy too; the question names those maps. "
             "Note a preserved copy is only as pristine as whatever wrote it last \u2014 after "
             "an Editing Kit rebuild it holds THAT build, not the shipped map.")
         self.restore_bak_btn.clicked.connect(self._restore_all_bak)
@@ -18639,39 +18641,65 @@ class OptionsDialog(QDialog):
         this install several .bak files hold EK rebuilds on purpose, and restoring those
         is a legitimate reason to press this. The confirmation names the source kind
         instead of quietly deciding for you.
+
+        A MAP THAT IS GONE is put back too (review N18; the user, 2026-12-29: "Yes."). A
+        Steam update deletes modded maps in place, and such a map used to count as "no
+        preserved copy -- left alone" although its copy lay in the Baselines folder: the
+        copies were looked up under the live file, and there was none. Its path is now
+        worked out from the mission (map_vault.expected: the level's own file name,
+        never a match by the start of the name), its copies are found under that path,
+        and the best one is copied there. The question and the closing message NAME
+        those maps. No folder is created: a game whose map folder is not there is not
+        installed and is left alone.
         """
         map_vault = self._vault_module("Restore all .bak")
         if map_vault is None:
             return
-        jobs, lines = [], []
+        jobs, lines, back = [], [], []
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             for game in map_vault.MAP_FOLDER:
-                got, missing = [], 0
+                got, missing, gone, lost = [], 0, [], []
                 try:
                     names = map_vault.maps_for(game)
                 except Exception as e:
                     lines.append("%s: %s" % (game, e))
                     continue
+                if not os.path.isdir(map_vault.map_dir(game)):
+                    lines.append("%s: not installed (no map folder) \u2014 left alone" % game)
+                    continue
                 for n in names:
                     live = map_vault.resolve(game, n)
-                    origs = (map_vault.originals(game, live,
-                                                 CONFIG.get('baseline_root') or None)
-                             if live else [])
+                    there = live is not None
+                    if not there:
+                        live = map_vault.expected(game, n)      # where it should be
+                    origs = map_vault.originals(game, live,
+                                                CONFIG.get('baseline_root') or None)
                     if origs:
                         got.append((origs[0][0], live, origs[0][1]))
-                    else:
+                        if not there:
+                            gone.append(os.path.basename(live))
+                    elif there:
                         missing += 1
+                    else:
+                        lost.append(os.path.basename(live))
                 if got:
                     kinds = sorted({k for _s, _d, k in got})
                     lines.append("%s: %d of %d map(s), from %s"
                                  % (game, len(got), len(names), ", ".join(kinds)))
                     jobs += got
+                    if gone:
+                        lines.append("      %d of them GONE from the folder, put back: %s"
+                                     % (len(gone), ", ".join(gone)))
+                        back += [(game, g) for g in gone]
                     if missing:
                         lines.append("      %d have no preserved copy \u2014 left alone"
                                      % missing)
                 else:
                     lines.append("%s: no preserved copies at all" % game)
+                if lost:
+                    lines.append("      %d gone and without a preserved copy \u2014 nothing "
+                                 "to put back: %s" % (len(lost), ", ".join(lost)))
         finally:
             QApplication.restoreOverrideCursor()
 
@@ -18688,7 +18716,7 @@ class OptionsDialog(QDialog):
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             return
 
-        done, failed = 0, []
+        done, failed, bad = 0, [], set()
         QApplication.setOverrideCursor(Qt.WaitCursor)
         try:
             for src, dst, _kind in jobs:
@@ -18697,9 +18725,15 @@ class OptionsDialog(QDialog):
                     done += 1
                 except Exception as e:
                     failed.append("%s: %s" % (os.path.basename(dst), e))
+                    bad.add(os.path.basename(dst))
         finally:
             QApplication.restoreOverrideCursor()
         msg = "Restored %d map(s) from their preserved copies." % done
+        # by name: the maps that were not in their folder before and are now
+        back = ["%s: %s" % (game, g) for game, g in back if g not in bad]
+        if back:
+            msg += ("\n\n%d of them had been gone from the folder and were put back:\n%s"
+                    % (len(back), "\n".join("    " + b for b in back)))
         if failed:
             msg += "\n\nFailed:\n" + "\n".join(failed[:10])
         QMessageBox.information(self, "Restore all .bak", msg)

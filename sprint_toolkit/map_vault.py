@@ -176,8 +176,24 @@ def resolve(game, name):
     return None
 
 
+def expected(game, name):
+    """Where the map file of a halo.json key SHOULD be, whether or not it is there: the
+    level's own file name for Halo 2 and Halo 3 (halo_patch.MISSION_MAP_FILES), `<key>.map`
+    everywhere else -- the path `resolve` answers while the file exists, and what
+    halo_patch.default_map_path answers for a map that does not.
+
+    For a map that is GONE (a Steam update deletes modded maps in place): its preserved
+    copies are named after this path (`originals`), and the enhancer's 'Restore all .bak'
+    puts the best of them back here (review N18). Never a match by the start of the name
+    (review R2c-val, V7: that answered with a test copy or another level's file)."""
+    import halo_patch
+    named = halo_patch.MISSION_MAP_FILES.get(str(name))
+    return os.path.join(map_dir(game), (named or str(name)) + '.map')
+
+
 def originals(game, path, baseline_root=None):
-    """Candidate pristine copies for a map, best first.
+    """Candidate pristine copies for a map, best first. `path` need not exist: the copies
+    of a map that is gone are found all the same (`expected`).
 
     Conventions differ per game. H1/H3/ODST keep `<map>.bak` beside the map (and this
     toolkit adds `<map>.shipped`), while Halo 2 keeps a whole parallel directory,
