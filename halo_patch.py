@@ -6487,9 +6487,9 @@ _OBJECT_NAMES = {
     'Halo 3':       (0xA8, 0x24, 'ascii'),
     'Halo 3: ODST': (0xC4, 0x24, 'ascii'),
     'Halo Reach':   (0xF0, 0x08, 'sid'),
-    # Halo 4 keeps Reach's 8-byte stringID entry. The per-map calibration carries over
-    # unchanged: on Dawn it lands `enhancer_marker1`/`2` on equipment placements 0 and
-    # 1, the two the user placed in Sapien.
+    # Halo 4 keeps Reach's 8-byte stringID entry, read the same way (resolve_stringid):
+    # on Dawn `enhancer_marker1`/`2` are equipment placements 0 and 1, the two the user
+    # placed in Sapien.
     'Halo 4':       (0x144, 0x08, 'sid'),
 }
 #: Games whose prepared maps carry NAMED enhancer markers, and so hand the player's
@@ -6516,65 +6516,6 @@ def _reach_named_placements(m, game, block):
         if ni >= 0:
             out.append((i, ni))
     return out
-
-
-def _reach_name_delta(m, game, wanted):
-    """Offset from an Object Names stringID index to the real string-table index.
-
-    Calibrated per map, never hardcoded. Scored only over placements that are NAMED
-    AND inert: a marker is by definition a placement the designer named and left
-    flagged Not Automatically, and that pair of conditions is what makes exactly one
-    offset fit. Scoring more loosely ties, because the sids and the table indices are
-    both sequential -- every offset then lines up the same number of pairs and the
-    winner is arbitrary.
-    """
-    cache = getattr(m, '_reach_delta', None)
-    if cache is not None:
-        return cache
-    spec = _OBJECT_NAMES[str(game).strip()]
-    off, esize, _kind = spec
-    scnr = _scnr_base(m)
-    obase = _block_base(m, scnr + off)
-    ocount = max(0, m.i32(scnr + off))
-    never = 1 << _eq_offsets(game)['never_bit']
-    pairs = []
-    for block in ('equipment', 'weapons'):
-        lay = (_MAP_WEAPONS if block == 'weapons' else _MAP_EQUIPMENT).get(
-            str(game).strip())
-        if not lay:
-            continue
-        ioff, ies = lay['weapons' if block == 'weapons' else 'items']
-        ibase = _block_base(m, scnr + ioff)
-        for pi, ni in _reach_named_placements(m, game, block):
-            if not (0 <= ni < ocount) or not ibase:
-                continue
-            fl = struct.unpack_from('<I', m.data, ibase + pi * ies + _EQ_FLAGS)[0]
-            if not (fl & (_PLACE_NOT_AUTO | never)):
-                continue                       # a marker is inert; this one is live
-            sid = struct.unpack_from('<I', m.data, obase + ni * esize)[0] & 0xFFFF
-            pairs.append((block, ni, sid))
-    # Two offsets can explain the same number of markers, and then picking whichever
-    # was scanned first is a coin toss that has already landed wrong: on m52 the true
-    # offset 4747 names equipment 29 and 30 -- the ability pair the designer marked --
-    # while 4870 names an unrelated rocket launcher and its ammo crate 540 units away,
-    # and the launcher scans first. So a tie is broken on shape instead of order.
-    # Markers are placed as a set: they live in ONE placement block and their Object
-    # Names entries sit together. A coincidence rarely does both.
-    best, best_key = None, None
-    for _blk, _ni, sid in pairs:
-        for ti in wanted:
-            d = ti - sid
-            hit = [(b2, n2) for (b2, n2, s2) in pairs if (s2 + d) in wanted]
-            if not hit:
-                continue
-            targets = {s2 + d for (_b2, _n2, s2) in pairs if (s2 + d) in wanted}
-            entries = [n2 for (_b2, n2) in hit]
-            key = (len(targets), -len({b2 for (b2, _n2) in hit}),
-                   -(max(entries) - min(entries)))
-            if best_key is None or key > best_key:
-                best, best_key = d, key
-    m._reach_delta = best if (best_key and best_key[0]) else None
-    return m._reach_delta
 
 
 def reach_named_markers(m, game, prefix=REACH_MARKER_PREFIX, block='equipment'):
@@ -6607,7 +6548,7 @@ def reach_named_markers(m, game, prefix=REACH_MARKER_PREFIX, block='equipment'):
     if not named:
         return {}
     if kind == 'ascii':
-        # Halo 3 / ODST store the name inline, so no calibration is needed.
+        # Halo 1, Halo 2, Halo 3 and ODST store the name inline.
         out = {}
         for pi, ni in named:
             if not (0 <= ni < ocount):
@@ -6618,25 +6559,24 @@ def reach_named_markers(m, game, prefix=REACH_MARKER_PREFIX, block='equipment'):
             if nm.startswith(prefix):
                 out[nm] = pi
         return out
-    if not (hasattr(m, '_locate_stringids') and m._locate_stringids()):
-        return {}
-    wanted = {}
-    for i in range(getattr(m, 'str_tbl_count', 0)):
-        s = m._string_at(i)
-        if s and s.startswith(prefix):
-            wanted[i] = s
-    if not wanted:
-        return {}
-    delta = _reach_name_delta(m, game, wanted)
-    if delta is None:
+    # Reach / Halo 4: the entry is a string id, and the cache header's own table says
+    # which string that is (resolve_stringid; review U6 S1). The name is READ, whole 32-bit
+    # id in, never worked out from a guessed offset: until review R4a FA1 this reader cut
+    # the id to 16 bits and VOTED on the distance between ids and the string table, and
+    # on New Alexandria two distances explained the two marker names equally well -- the
+    # first one scanned won, and the level's own rocket ammo (placement 20) was taken for
+    # player 1's marker and the real marker 1 (29) for player 2's (the real pair is 29 and
+    # 30). The resolver answers None for an id it does not hold; such a placement has no
+    # name this reader knows and is passed over.
+    resolve = getattr(m, 'resolve_stringid', None)
+    if resolve is None:
         return {}
     out = {}
     for pi, ni in named:
         if not (0 <= ni < ocount):
             continue
-        sid = struct.unpack_from('<I', m.data, obase + ni * esize)[0] & 0xFFFF
-        nm = wanted.get(sid + delta)
-        if nm:
+        nm = resolve(struct.unpack_from('<I', m.data, obase + ni * esize)[0])
+        if nm and nm.startswith(prefix):
             out[nm] = pi
     return out
 
