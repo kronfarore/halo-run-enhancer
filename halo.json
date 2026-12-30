@@ -9824,6 +9824,8 @@
 				},
 				"Ammo Inventory": {
 					"desc": "Rounds Total Maximum",
+					"ignore": "yes",
+					"note": "Held out (review HJ6; the user, 2026-12-29: 'Hold the inventory card out. Only keep the ammo loaded card.'). The pod has no reserve (8 loaded, 0 in inventory), so this card stepped Rounds Total Maximum itself, and the Ammo Loaded card's derived row works that total out again from reserve plus loaded: picked before Ammo Loaded this pick was lost (12 / 0 / 12), picked after it the total said 18 beside 12 loaded.",
 					"game": "Halo 3",
 					"tag": "weap objects\\weapons\\turret\\missile_pod\\missile_pod & objects\\weapons\\turret\\missile_pod\\missile_pod_integrated",
 					"split_from": "Magazine",
