@@ -19487,7 +19487,7 @@
 						"Halo 1": "actv characters\\elite\\*"
 					},
 					"targets": [
-						{ "step": "*1.2", "field": "Weapon Damage Modifier", "min": "0", "harder_when": "increased" }
+						{ "step": "*1.2", "field": "Weapon Damage Modifier", "zero_is": 1.0, "min": "0", "harder_when": "increased" }
 					],
 					"game": "Halo 1"
 				},
