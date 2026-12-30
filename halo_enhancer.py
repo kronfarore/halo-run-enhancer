@@ -9124,7 +9124,18 @@ class MagnitudeEditorDialog(QDialog):
         Operators carry cleanly: `*1.5` means the same thing whatever the vanilla value
         underneath it is, which is the whole point of storing an operator rather than a
         number. The earlier game's TAG is read from the card's own definition rather
-        than guessed, so this can only ever find the same card's own history."""
+        than guessed, so this can only ever find the same card's own history.
+
+        The earlier game's OWNER too (review R4b, FB9). A card can share tag and name
+        with another owner's card in one game and not in the next: its number is then
+        saved under 'name [owner]' there (halo_patch.preset_key) and under the plain key
+        here, or the other way round. Looked up with THIS game's owner -- as _preset_get
+        builds its key -- three enemy cards lost their number on the way up: the Flood
+        Combat Form's and the Brute's Maximum Firing Distance from Halo 2, the Flood
+        Infection Form's Melee Timing into Reach and Halo 4. The key is therefore built
+        with the owner the card has in THAT game (_owner_in_game), and where it has none
+        there the plain key is its proper one. No second read under another key: a number
+        from before the owner keys is a file of an older version."""
         field = target.get('field')
         if not isinstance(field, str):
             return None
@@ -9139,16 +9150,28 @@ class MagnitudeEditorDialog(QDialog):
             tag = resolve_gamed(src['tag'], g, games)
             if not isinstance(tag, str) or not tag:
                 continue
-            if self._at_default_mark(eff, field, game=g, tag=tag):
+            k = self._hp.preset_key(tag, eff['name'], field, g,
+                                    owner=self._owner_in_game(db, src, tag, g, games))
+            if k in self.presets and self.presets[k] is None:
                 # put back to its default there on purpose: the nearest earlier game
                 # decides, so nothing is carried past it (review R4b, FB4). An EMPTIED box
                 # ('', "leave the field alone") is still stepped over: the user's answer
                 # speaks of the default only.
                 return None
-            val = self._preset_get(eff, field, game=g, tag=tag)
+            val = self.presets.get(k)
             if val not in (None, '') and not isinstance(val, list):
                 return val, g
         return None
+
+    @staticmethod
+    def _owner_in_game(db, src, tag, game, games):
+        """The owner this card's remembered numbers are kept under in `game`, or None where
+        it is no namesake there: ModifierDatabase.namesake_owner on the card's definition
+        as resolved for THAT game (its tag and its rows)."""
+        probe = dict(src)
+        probe['tag'] = tag
+        probe['targets'] = resolve_targets_for_game(src.get('targets'), game, games)
+        return db.namesake_owner(probe, game)
 
     def _fallback_preset_value(self, eff, target):
         src_field = self._FIELD_CARRYOVER.get(target.get('field'))
