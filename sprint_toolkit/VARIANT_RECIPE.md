@@ -297,6 +297,17 @@ their `skull` key (`h1_species_swap.apply_factions`).
 - EVERY enemy encounter becomes the faction. So does every allied encounter, which stays
   on the player's side (team Human 2). Allied story or scripted humans (wounded, sitting,
   suicidal, cinematic) and turret / vehicle drivers are left alone.
+- **Left alone:** an encounter that mixes sides or holds a boss; a scripted set piece
+  (`setpiece_names`); an allied encounter with a squad the scripts seat; and the CREWS of
+  an enemy encounter (`seated_squads`): every squad a seat call names (`vehicle_load_magic`,
+  `ai_go_to_vehicle`, `ai_vehicle_encounter`; by squad OR platoon name, through nested
+  calls) and every `bound` squad. The foot soldiers beside a crew ARE converted (the user,
+  2026-12-29, review N31), and the crew takes their team with the encounter. Such an
+  encounter stays whole when any other set-piece call names it, when a seat call names it
+  as a whole, or when it holds nothing but crews. On the ten baselines: 179 enemies (Insane)
+  in 13 encounters are converted that one seated squad used to keep out -- Halo 28, Assault
+  on the Control Room 107, Two Betrayals 42, Keyes 2. The Incursion cards (section 6) keep
+  the old rule. Not seen in the game yet.
 - **Species mapping:** a replaced species takes the same POSITION in the target ladder.
   - Covenant: Grunt 1, Jackal 2, Elite 3, Hunter 4.
   - Flood: infection 1, carrier 2, combat Human 3, combat Elite 4.

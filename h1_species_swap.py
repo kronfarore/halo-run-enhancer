@@ -217,9 +217,16 @@ def anchor_copy(path):
 
 
 # ----------------------------------------------------------------------------- scripts
-def setpiece_names(m, why=None):
+def setpiece_names(m, why=None, full=None):
     """Lower-case encounter names some script treats as a set piece (SETPIECE_WORDS):
-    an ai name argument of such a call, directly or through (ai_actors X)."""
+    an ai name argument of such a call, directly or through (ai_actors X).
+
+    The answer cuts every name at the slash, and the Incursion cards (apply) and
+    sprint_toolkit/h1_species_swap_check.py go by it as it is. `why` collects {encounter:
+    {function names}}; `full` collects {encounter: {(function name, the name as the
+    script writes it)}} -- 'encounter', 'encounter/squad' or 'encounter/platoon' -- for
+    the faction skulls, which have to know WHICH squads a seat call names
+    (seated_squads)."""
     import enemy_count as ec
     t = ec._tree(m, 'Halo 1')
     blob = ec._h1_strings(m)
@@ -257,7 +264,51 @@ def setpiece_names(m, why=None):
                     out.add(n.split('/')[0])
                     if why is not None:
                         why.setdefault(n.split('/')[0], set()).add(fname)
+                    if full is not None:
+                        full.setdefault(n.split('/')[0], set()).add((fname, n))
     return out
+
+
+#: the script calls that SEAT a squad: put it into a dropship, a vehicle or a turret
+#: (vehicle_load_magic), send it to one (ai_go_to_vehicle), or tie an encounter to its
+#: vehicles (ai_vehicle_encounter)
+SEAT_CALLS = ('vehicle_load_magic', 'ai_go_to_vehicle', 'ai_vehicle_encounter')
+
+
+def seated_squads(m, e, calls):
+    """The squads of encounter `e` (an _encounters row) that are CREWS, as offsets -- or
+    None when the encounter is a scripted scene for another reason and has to be left
+    alone as a whole. `calls`: setpiece_names' `full`.
+
+    For the faction skulls and an encounter that holds a squad the scripts seat (review
+    N31; the user, 2026-12-29: the seated crews stay as they are, the foot soldiers of
+    their group are converted). The encounter qualifies when EVERY set-piece call that
+    names it is a seat call (SEAT_CALLS) and none of them names the encounter as a whole:
+    a command list, a teleport, an attachment, a custom animation or a set_team on it, or
+    a seat call for all of it, keeps it a scripted scene.
+
+    Crews, kept: every squad a seat call names and every squad marked `bound`
+    (enemy_count.h1_squads: vehicle_load_magic names it directly). The part after the
+    slash is a squad OR A PLATOON -- on Halo every dropship call names a platoon
+    ('first_wave/wave_1_lz_toon') -- so every squad of a named platoon is kept. By the
+    calls and not by `bound` alone: 27 more squads of the ten levels are crews that are
+    sent to a seat with ai_go_to_vehicle or loaded through a nested call (Keyes' two
+    Banshee pilots). Squads that are not placed are answered too: the pass hands every
+    squad of an encounter to _convert_squad."""
+    import enemy_count as ec
+    mine = calls.get(e['name'], ())
+    if any(fn not in SEAT_CALLS or '/' not in n for fn, n in mine):
+        return None
+    named = {n.split('/', 1)[1] for _fn, n in mine}
+    toons = [m.data[q:q + 0x20].split(b'\0')[0].decode('latin-1').strip().lower()
+             for q in m.follow_all(e['off'], [ec.H1_PLATOONS], [ec.H1_PLATOON_SZ], 'all')]
+    kept = set()
+    for sq in e['squads']:
+        pi = _i16(m, sq['off'] + ec.H1_PLATOON)
+        if sq['bound'] or sq['name'].split('/', 1)[1] in named or (
+                0 <= pi < len(toons) and toons[pi] in named):
+            kept.add(sq['off'])
+    return kept
 
 
 # ----------------------------------------------------------------------------- palette
@@ -641,6 +692,25 @@ def _pick(m, lv, sw, rng, src, entries):
 # encounter goes to the faction with the fewest actors so far, in a seeded order), so
 # they fight each other. Runs BEFORE Thunderstorm / Downpour and the Incursion cards.
 #
+# LEFT ALONE: an encounter that mixes sides or holds a boss; a scripted set piece
+# (setpiece_names); an ALLIED encounter with a squad the scripts seat; and the CREWS of an
+# enemy encounter -- every squad the scripts seat in a dropship, a vehicle or a turret
+# (seated_squads). The foot soldiers beside such a crew ARE converted (review N31; the
+# user, 2026-12-29: "Yes, convert them", "Only the seated squads stay Covenant. A group
+# shares one team, so those crews then fight on the rebels' side."; the crews: "None",
+# leave every seated crew as it is). Until then one seated squad kept its whole encounter
+# out. Counted on the ten baselines, Insane: 179 enemies in 13 encounters are converted
+# now -- Halo 28, Assault on the Control Room 107, Two Betrayals 42, Keyes 2 -- while 90
+# crew squads stay; 7 more encounters hold nothing but crews and 6 are scripted scenes for
+# another reason (both of The Truth and Reconciliation's and The Maw's one among them):
+# those 13 stay whole.
+# The rule is for all four skulls: the user answered for Insurrection, one rule for the
+# pass is the review's reading. An encounter's team follows its conversion, so a kept crew
+# takes the converted soldiers' team (inferred, not seen in the game: it then fights beside
+# them). An encounter whose crews only WALK to a vehicle (ai_go_to_vehicle, no squad
+# seated by vehicle_load_magic) is a set piece as before and stays whole. The Incursion
+# cards keep their own rule (apply): there one seated squad still keeps the encounter out.
+#
 # A replaced species takes the same POSITION in the target faction's ladder (the
 # Thunderstorm ladders): Covenant Grunt 1, Jackal 2, Elite 3, Hunter 4; Flood infection
 # 1, carrier 2, combat Human 3, combat Elite / stealth 4 (the user's Flood ranking);
@@ -735,11 +805,13 @@ def apply_factions(m, hp, factions, levels=None):
 
     sw = Swapper(m, lv, index_fn)
     encs = _encounters(m, lv, ec.h1_squads(m))
-    sets = setpiece_names(m)
+    calls = {}
+    sets = setpiece_names(m, full=calls)
     scen = next((n for c, n in m.tags if c == 'scnr'), '')
     rng = random.Random('%s|%s' % (scen, '+'.join(factions)))
     sides = {'enemy': [], 'ally': []}
     left = {'set piece': 0, 'seated by script': 0, 'mixed / boss': 0}
+    crews = [0, 0]              # seated squads kept, and the converted encounters they are in
     for e in encs:
         live = [s for s in e['squads'] if s['chars'] and s['placed']]
         if not live:
@@ -753,13 +825,28 @@ def apply_factions(m, hp, factions, levels=None):
         if side is None:
             left['mixed / boss'] += 1
             continue
+        e['kept'] = set()
         if any(s['bound'] for s in e['squads']):
-            left['seated by script'] += 1
-            continue
-        if e['name'] in sets:
+            # a squad the scripts seat. An ENEMY encounter: the crews stay, the foot
+            # soldiers beside them are converted (seated_squads, review N31) -- unless it
+            # is a scripted scene for another reason, or holds nothing but crews: then
+            # it stays whole, as every such encounter did, and never enters the pass (a
+            # squad of it that is not placed would be repointed and flip the team of
+            # the seated crews). This stands in place of the set-piece test too: the
+            # very call that seats a squad makes its encounter a set-piece name.
+            kept = seated_squads(m, e, calls) if side == 'enemy' else None
+            if kept is None or all(s['off'] in kept for s in live):
+                left['seated by script'] += 1
+                continue
+            e['kept'] = kept
+            crews[0] += len(kept)
+            crews[1] += 1
+        elif e['name'] in sets:
             left['set piece'] += 1
             continue
-        sides[side].append((e, sum(max(0, s['insane']) for s in live)))
+        # a kept crew is no part of the weight that splits the encounters between skulls
+        sides[side].append((e, sum(max(0, s['insane']) for s in live
+                                   if s['off'] not in e['kept'])))
     rows = []
     for side in ('enemy', 'ally'):
         order = list(sides[side])
@@ -778,6 +865,8 @@ def apply_factions(m, hp, factions, levels=None):
             for e in got[f]:
                 n = 0
                 for s in e['squads']:
+                    if s['off'] in e['kept']:
+                        continue            # a seated crew, placed or not: stays as it is
                     n += _convert_squad(m, lv, sw, rng, s,
                                         lambda src, f=f: faction_entries(f, src))
                 if n:           # the team follows a conversion (U3 D2, as in apply)
@@ -796,7 +885,7 @@ def apply_factions(m, hp, factions, levels=None):
                 # skip row now, and it names its side: the reason is all a skipped or failed
                 # row shows. An actor of ANOTHER faction that was left as it was (no resident
                 # variant, no rung for its rank) keeps the failure.
-                actors = [c for e in got[f] for s in e['squads']
+                actors = [c for e in got[f] for s in e['squads'] if s['off'] not in e['kept']
                           for c in _squad_actors(m, lv, s)]
                 if all(faction_of(c) in (None, f) for c in actors):
                     rows.append({'effect': FACTION_NAMES[f], 'tag': 'scnr', 'field': 'Faction',
@@ -818,10 +907,15 @@ def apply_factions(m, hp, factions, levels=None):
                          'new': '-> %s, team %d in %d of %d encounter(s) (%d squads changed)%s' % (
                              f, team, flipped, len(got[f]), changed,
                              '' if side == 'enemy' else ', still allied')})
-    if any(left.values()):
+    if any(left.values()) or crews[0]:
+        # 'seated by script': encounters left whole for a seated squad (allied ones, ones
+        # that are a scripted scene for another reason, ones that hold nothing but crews)
         rows.append({'effect': 'faction skulls', 'tag': 'scnr', 'field': 'left alone',
                      'ok': True,
-                     'new': ', '.join('%d %s' % (n, k) for k, n in left.items() if n)})
+                     'new': ', '.join(
+                         ['%d %s' % (n, k) for k, n in left.items() if n]
+                         + (['%d seated squad(s) kept as they are in %d converted encounter(s)'
+                             % tuple(crews)] if crews[0] else []))})
     if sw.recycled or sw.appended or sw.slotted:
         rows.append({'effect': 'faction skulls', 'tag': 'scnr', 'field': 'Actor Palette',
                      'ok': True, 'old': '%d entries' % len(lv.pal_names),
