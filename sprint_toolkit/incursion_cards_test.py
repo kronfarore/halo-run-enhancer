@@ -7,6 +7,9 @@ enhancer_marker1/2 (the test rules; h3_incursion_test.god_and_cheat).
     python incursion_cards_test.py 010_jungle factions   # Halo 3: The Flood + Guardians of the Galaxy
     python incursion_cards_test.py sc120 odst            # ODST: Hunter / Elite / Sentinel / Flood combat / infection
     python incursion_cards_test.py m20 reach             # Reach: Engineer / Brute / Drone / Hunter / Skirmisher / Human
+    python incursion_cards_test.py 020_base factions     # Halo 3 skulls: The Flood + Guardians of the Galaxy
+    python incursion_cards_test.py sc100 skulls_odst     # ODST skulls: The Flood + Insurrection
+    python incursion_cards_test.py m35 skulls_reach      # Reach skulls: The Great Journey + Insurrection
     sprint_toolkit\incursion_cards_test.cmd deploy halo3 010_jungle | restore halo3 010_jungle
 
 The map is written beside the live one as <level>_cards_test.map; the .cmd keeps the live map as
@@ -36,6 +39,10 @@ REPORT = os.path.join(HERE, 'reports', 'incursion_cards_test.jsonl')
 VARIANTS = {
     'cards': ([('brute', 0.15), ('drone', 0.15), ('flood pure', 0.15), ('sentinel', 0.15), ('human', 0.15)], []),
     'factions': ([], ['flood', 'sentinel']),
+    # the faction skulls (2026-12-31): every enemy AND allied squad becomes a skull's faction; two
+    # skulls split the squads and fight each other; allies stay on the player's side
+    'skulls_odst': ([], ['flood', 'human']),
+    'skulls_reach': ([], ['covenant', 'human']),
     # ODST: the species no ODST level fields
     'odst': ([('hunter', 0.08), ('elite', 0.08), ('sentinel', 0.08), ('flood combat', 0.08),
               ('flood infection', 0.08)], []),

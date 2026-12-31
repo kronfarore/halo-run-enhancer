@@ -1488,3 +1488,17 @@ Package restored (md5 17f780a6 = baseline), test map deleted; no test copy is li
 these games (`incursion_cards_test.py <level> factions`); still open: the Betrayal / Schism
 "turns somebody" view (review N5) reads faction skulls for Halo 1 only; allied Elite-bodied units not
 following (Halo 3 tests A / B); Halo 4 and Halo 2 (rebuilds first).
+
+**FACTION SKULL TESTS DEPLOYED (user, 2026-12-31: "Stage the skull test"), one level per game, none of
+them a level an earlier wiring test used** (`incursion_cards_test.py <level> <variant>`):
+- Halo 3, Crow's Nest (020_base, md5 fd7c1455): The Flood + Guardians of the Galaxy -- enemies 37
+  groups Flood (team 4) / 44 Sentinel (team 5), allies 21 Flood / 16 Sentinel (team 2, still allied);
+  40 groups left alone (vehicles, seats, bosses, story characters); Sentinel bit 15 + range.
+- ODST, Tayari Plaza (sc100, md5 4ff06569): The Flood + Insurrection -- enemies 18 groups Flood / 13
+  hostile Marines (team 6); 1 allied group Flood (team 2); the Marines already are Insurrection's.
+- Reach, Tip of the Spear (m35, md5 3c2f2b9c): The Great Journey + Insurrection -- the Great Journey's
+  enemy half is Covenant already (nothing to do), Insurrection makes 34 groups hostile Troopers (team 6,
+  fights the Covenant and the player); 2 allied groups Covenant (team 2); 62 groups left alone.
+God shield, run x2, cheat at the markers in each (SMG / Magnum / sniper rifle). Live maps kept as
+<level>.map.pre_cards (020 and m35 = their baselines; sc100 an enhancer-patched map) --
+`incursion_cards_test.cmd restore halo3 020_base`, `... halo3odst sc100`, `... haloreach m35`.
