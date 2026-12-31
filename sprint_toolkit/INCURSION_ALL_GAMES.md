@@ -1386,3 +1386,31 @@ Headcounts: "have Pure forms always count 1.5 and the infection form count as be
 -- Flood pure forms 1.5 both ways (not only arriving); infection 0.2 and carrier 0.5 as Halo 1;
 Drone / Crawler 0.75 arriving, Knight 1.25 as proposed. Order: "Start as proposed with Halo 3,
 ODST and then Reach. Halo 4 and 2 can wait for a moment."
+
+**WIRING BUILT (2026-12-31, not booted):** `species_swap.py` (tool root) -- `apply(m, hp, game, cards)`
+and `apply_factions(m, hp, game, factions)` for Halo 3, ODST and Reach, hooked into
+`halo_patch.apply_run` beside Halo 1's (`elif` branches; same place in the patch order).
+- Unit = the SQUAD; Halo 3 squads that share an array element form one group; ODST / Reach squads
+  are single and a picked one gets private copies of every shared cell block / spawn block / cell
+  array first (`Level.privatize`, `_h3_reserve`; ODST's tools store identical cell blocks once --
+  sc120 had one group of 74 squads). A squad the map has no room for is reported and left.
+- Team: Halo 3 / ODST Covenant 7 (Prophet; Elites sit on the allied 3), Flood 4, Sentinel 5,
+  Insurrection's rebels 6; Reach Covenant 3, rebels 6. A faction team the level allies with the
+  player (Halo 3's Sentinels on The Covenant) falls back to a spare team.
+- Weapons kept and taught (`h3_enemy_weapons.teach`, `lost` pairs draw instead); melee only for
+  its own species; unarmed families: Hunter, infection, carrier, pure forms, Sentinel, Engineer.
+- Sentinels brought in (Halo 3 / ODST): Movement Flags bit 15 + sentinel_gun range 20 / 6-14.
+- Cards: Grunt / Jackal / Elite / Hunter / Human (Friend) Incursion + Halo 3 + Reach; Sentinel /
+  Flood Infection / Flood Combat + Halo 3 (ODST inherits Halo 3's cards); NEW Brute and Drone
+  (Halo 3, Reach), Flood Pure (Halo 3), Skirmisher (Reach). Skulls: The Flood and Guardians of the
+  Galaxy + Halo 3; The Great Journey and Insurrection + Halo 3 + Reach. Score category 'ranks'.
+- Enhancer: `swapped_in_enemies` / `swapped_in_friends` / `vanished_enemies` answer for the
+  wired games (`SWAP_GAMES`, `faction_types(game)` = species_swap.FACTION_TYPES), a card counting
+  only in the games it is offered in.
+- Checks: all cards and every skull dry-run on all 28 levels without a crash; patched copies of
+  010 / 100 / sc120 saved and read back -- no overlapping blocks (map_overlap_check), every unit's
+  character in the palette. Validator: only the known Halo 2 Flamethrower line.
+- NOT YET: the Reach Engineer card (its squads need airborne firing positions written at patch
+  time, test B's half-lift); Betrayal / Schism's "turns somebody" view (review N5) still reads the
+  faction skulls for Halo 1 only; the allied Elite-bodied units that do not follow (Halo 3 test A/B);
+  a test boot.

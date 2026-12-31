@@ -6526,19 +6526,36 @@ class ModifierDatabase:
         'faction_human': ('Human',),
     }
 
+    #: the games whose Incursion cards and faction skulls are wired (Halo 1: h1_species_swap;
+    #: Halo 3, ODST, Reach: species_swap, 2026-12-31)
+    SWAP_GAMES = ('Halo 1', 'Halo 3', 'Halo 3: ODST', 'Halo Reach')
+
+    def faction_types(self, game=None):
+        """{faction skull kind: the enemy types it fields} for `game` (None / '': Halo 1's)."""
+        g = (game or '').strip()
+        if g in ('', 'Halo 1'):
+            return self.FACTION_TYPES
+        import species_swap
+        return species_swap.FACTION_TYPES.get(g, {})
+
     def swapped_in_enemies(self, run_state, game=None):
-        """Enemy types a Halo 1 Incursion card (halo.json 'swap_enemy') brought into the
-        run: from the pick on they fight on every level, so their own cards are offered
-        there too (user, 2026-10-06)."""
-        if (game or '') not in ('', 'Halo 1'):
+        """Enemy types an Incursion card (halo.json 'swap_enemy') brought into the run: from
+        the pick on they fight on every level, so their own cards are offered there too
+        (user, 2026-10-06). Halo 1, and since 2026-12-31 Halo 3, ODST and Reach. A card
+        picked in another game counts only where it is offered (its 'game' list): a Halo 1
+        Elite Incursion brings no Elite into Halo 3."""
+        if (game or '') not in ('',) + self.SWAP_GAMES:
             return set()
         out = set()
         for mod in active_run_mods(run_state):
+            if game and mod and mod.get('games') and not self._game_ok(mod, game):
+                continue
             for e in (mod or {}).get('swap_enemy') or ():
                 out.add(e)
         # ...and the faction skulls: their types fight on every level
+        types = self.faction_types(game)
         for n in active_skull_names(run_state):
-            out.update(self.FACTION_TYPES.get(self.skull_kind(n), ()))
+            out.update(types.get(self.skull_kind(n), ()))
         return out
 
     #: an ally Incursion card's species (its halo.json row: "species_swap" with "side":
@@ -6551,10 +6568,12 @@ class ModifierDatabase:
         Marines. So Betrayal has somebody to turn on a level that fields no human by
         itself (the card's own text promises it; review N5). The card names no
         'swap_enemy' -- its Marines are no enemy type -- so it is told by its row."""
-        if (game or '') not in ('', 'Halo 1'):
+        if (game or '') not in ('',) + self.SWAP_GAMES:
             return set()
         out = set()
         for mod in active_run_mods(run_state):
+            if game and mod and mod.get('games') and not self._game_ok(mod, game):
+                continue
             for t in (mod or {}).get('targets') or ():
                 if isinstance(t, dict) and t.get('side') == 'ally' \
                         and t.get('species_swap') in self.SWAP_ALLY:
@@ -6806,11 +6825,12 @@ class ModifierDatabase:
                 any(fams.get(x, (None,))[0] == fac and fams[x][1] == tier + 1 for x in down)
             if not refill:
                 gone.add(e)
-        # Halo 1 faction skulls: every other faction's types are gone from the run
-        facs = {self.skull_kind(n) for n in names} & set(self.FACTION_TYPES)
+        # faction skulls: every other faction's types are gone from the run (per game)
+        types = self.faction_types(game)
+        facs = {self.skull_kind(n) for n in names} & set(types)
         if facs:
-            keep = {t for f in facs for t in self.FACTION_TYPES[f]}
-            gone |= {t for ts in self.FACTION_TYPES.values() for t in ts} - keep
+            keep = {t for f in facs for t in types[f]}
+            gone |= {t for ts in types.values() for t in ts} - keep
         return gone
 
     def get_exhaust_modifier_filtered(self, active_names, blacklist, game=None):

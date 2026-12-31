@@ -1,0 +1,1005 @@
+r"""Incursion cards and faction skulls from Halo 3 on -- the patch-time pass (2026-12-31).
+
+Halo 1's pass is h1_species_swap.py (confirmed in game; unchanged). This is the same system for
+the games whose levels carry every species in every zone set since the Incursion kit passes
+(sprint_toolkit/INCURSION_ALL_GAMES.md): Halo 3 (h3_incursion_kit, nine rebuilt 2026-12-19),
+ODST (odst_dz_enhancer, nine rebuilt 2026-12-17) and Reach (reach_incursion_kit, ten rebuilt
+2026-12-31). Halo 2 and Halo 4 follow once their levels are rebuilt (the user, 2026-12-31: "Halo 4
+and 2 can wait for a moment").
+
+THE UNIT IS THE SQUAD. From Halo 2 on the team lives on the squad (+0x24), so a squad converts as a
+whole -- every fire-team and starting location (Halo 3), every cell and spawn point (ODST, Reach)
+-- and takes the faction's team. Squads that share an array element (the tools store identical
+cell blocks and arrays once) convert TOGETHER, as one group, so a write never reaches a squad the
+draw did not take. Every target character is already in each level's character palette (the kit
+passes), so patch time only re-indexes: no palette growth.
+
+THE SHARE (Halo 1's rule): each pick turns 10 % of the level's enemies into the card's species,
+counted on Legendary (fire-team / cell counts whose difficulty mask includes Legendary, spawn
+points 1 each). Groups are drawn in an order seeded by scenario name + card name, so co-op
+machines agree, and taken while that brings the total closer to the share.
+
+LEFT ALONE: a group with any squad that is not a plain enemy of a convertible species (allies,
+bosses, story characters, chieftains, pilots, Firefight's `sq_sur_*`), a squad that spawns in a
+vehicle or that the scripts load into one (halo_patch._ts_units' protection), and squads already
+of the card's species.
+
+RANK. Each unit is ranked 1-4 by its own character -- by where its own species' ladder lists it,
+else by its rank words -- and becomes that rank of the card's species (the ladders the user signed
+off on 2026-12-31). A rank whose characters the level lacks falls back to the nearest rank that
+has one, lower first.
+
+WEAPONS (user, 2026-12-15). The unit KEEPS its weapon and the new species is TAUGHT it, the Armed
+way (h3_enemy_weapons.teach). A unit with no weapon, a melee weapon its new species does not carry
+natively, or a weapon the teaching could not give, draws one: first from the new species' own
+loadout on this map, then from its default list. Species with no hand weapon (Hunter, Flood
+infection / carrier / pure forms, Sentinels, Engineers) get none.
+
+HEADCOUNT (the user, 2026-10-18 / 2026-10-25 / 2026-12-31). When a fire-team's or cell's own
+character changes, its count scales by headcount(old) / headcount(new): Flood infection 0.2,
+carrier 0.5, combat 2/3, pure forms 1.5; arriving Hunters 1.5, arriving Drones 0.75. An explicit
+count entry (infection x5 / x10, carriers x1 / x2) carries its own multiplier instead.
+
+FLYERS. A pass that brings in Sentinels (Halo 3, ODST) sets Movement Flags bit 15 "Only Use Aerial
+Firing Positions" on the Sentinel characters and raises ai\generic's sentinel_gun range (Halo 3
+test B, ODST tests v4 / v6): the kit passes put an airborne copy beside every ground firing
+position. Drones fly on the copies without it.
+
+FACTION SKULLS (apply_factions): every enemy AND allied squad becomes the skull's faction, a
+species taking the same POSITION in the faction's ladder (Covenant Grunt 1, Jackal / Skirmisher /
+Drone / Engineer 2, Elite / Brute 3, Hunter 4; Flood infection 1, carrier 2, combat 3, pure 4)
+and keeping its rank there. Several skulls split the squads (each group to the faction with the
+fewest actors so far, seeded) and fight each other; allies stay on the player's side.
+
+ORDER in halo_patch.apply_run (as Halo 1): faction skulls -> Thunderstorm / Downpour -> Incursion
+cards -> Betrayal / Schism -> Assassins -> Armed cards.
+"""
+import hashlib
+import os
+import random
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOOLKIT = os.path.join(HERE, 'sprint_toolkit')
+if TOOLKIT not in sys.path:
+    sys.path.insert(0, TOOLKIT)
+
+BS = chr(92)
+GAMES = ('Halo 3', 'Halo 3: ODST', 'Halo Reach')
+PLUGINS = r'E:\Assembly-1-2023-11-29-1702446457\Plugins'
+CHAR_PLUGIN = {'Halo 3': 'Halo3MCC', 'Halo 3: ODST': 'ODSTMCC', 'Halo Reach': 'Reach'}
+AERIAL_ONLY_BIT = 15
+
+
+def C(folder, leaf=None):
+    return BS.join(('objects', 'characters', folder, 'ai', leaf or folder))
+
+
+def W(*leaves):
+    """Default weapons, by tag basename (matched against the level's weapon palette)."""
+    return tuple(leaves)
+
+
+# ---------------------------------------------------------------------------------- the ladders
+# card key -> {rank: [entry]}; entry = character path | ('count', character path, multiplier).
+# The ladders the user signed off on 2026-12-31 (INCURSION_ALL_GAMES.md §4 + the census fixes).
+_INF, _CAR = C('flood_infection'), C('floodcarrier', 'flood_carrier')
+_INFECTION = {1: [('count', _INF, 5)], 2: [('count', _INF, 10)],
+              3: [('count', _CAR, 1)], 4: [('count', _CAR, 2)]}
+_H3_LADDERS = {
+    'grunt': {1: [C('grunt')], 2: [C('grunt', 'grunt_major')], 3: [C('grunt', 'grunt_heavy')],
+              4: [C('grunt', 'grunt_ultra')]},
+    'jackal': {1: [C('jackal')], 2: [C('jackal', 'jackal_major')], 3: [C('jackal', 'jackal_sniper')],
+               4: [C('jackal', 'jackal_sniper')]},
+    'brute': {1: [C('brute')], 2: [C('brute', 'brute_major'), C('brute', 'brute_jumppack')],
+              3: [C('brute', 'brute_captain'), C('brute', 'brute_stalker')],
+              4: [C('brute', 'brute_chieftain_weapon'), C('brute', 'brute_captain_ultra')]},
+    'drone': {1: [C('bugger')], 2: [C('bugger')], 3: [C('bugger', 'bugger_major')],
+              4: [C('bugger', 'bugger_major')]},
+    'hunter': {r: [C('hunter')] for r in (1, 2, 3, 4)},
+    'elite': {1: [C('elite')], 2: [C('elite', 'elite_major')], 3: [C('elite', 'elite_specops')],
+              4: [C('elite', 'elite_specops_commander')]},
+    'flood infection': _INFECTION,
+    'flood combat': {1: [C('floodcombat_human', 'flood_combat_human')],
+                     2: [C('floodcombat_elite'), C('floodcombat_brute')],
+                     3: [C('floodcombat_human', 'flood_combat_human')],
+                     4: [C('floodcombat_elite', 'floodcombat_elite_shielded'), C('floodcombat_brute')]},
+    'flood pure': {1: [C('flood_stalker', 'flood_pureform_stalker')],
+                   2: [C('flood_ranged', 'flood_pureform_ranged')],
+                   3: [C('flood_tank', 'flood_pureform_tank')], 4: [C('flood_tank', 'flood_pureform_tank')]},
+    'sentinel': {1: [C('sentinel_aggressor')], 2: [C('sentinel_aggressor', 'sentinel_aggressor_major')],
+                 3: [C('sentinel_aggressor', 'sentinel_aggressor_captain')],
+                 4: [C('sentinel_aggressor', 'sentinel_aggressor_captain')]},
+    'human': {1: [C('marine'), C('marine', 'marine_female')], 2: [C('marine', 'marine_sgt')],
+              3: [C('marine', 'marine_odst')], 4: [C('marine', 'marine_odst_sgt')]},
+}
+_ODST_LADDERS = dict(_H3_LADDERS)
+_ODST_LADDERS.update({
+    'grunt': {1: [C('grunt')], 2: [C('grunt', 'grunt_major')],
+              3: [C('grunt', 'grunt_heavy'), C('grunt', 'grunt_specops')], 4: [C('grunt', 'grunt_ultra')]},
+    'drone': {1: [C('bugger')], 2: [C('bugger', 'bugger_major')], 3: [C('bugger', 'bugger_captain')],
+              4: [C('bugger', 'bugger_ultra')]},
+    'hunter': {1: [C('hunter')], 2: [C('hunter')], 3: [C('hunter', 'hunter_shielded')],
+               4: [C('hunter', 'hunter_shielded')]},
+    'flood combat': {1: [C('floodcombat_human', 'flood_combat_human'), C('floodcombat_human', 'flood_combat_odst')],
+                     2: [C('floodcombat_elite'), C('floodcombat_brute')],
+                     3: [C('floodcombat_human', 'flood_combat_human'), C('floodcombat_human', 'flood_combat_odst')],
+                     4: [C('floodcombat_elite', 'floodcombat_elite_shielded'),
+                         C('floodcombat_brute', 'floodcombat_brute_heavy')]},
+    'human': {1: [C('marine'), C('marine', 'marine_female')], 2: [C('marine', 'marine_sgt')],
+              3: [C('marine', 'marine_odst')], 4: [C('marine', 'marine_odst')]},
+})
+_REACH_LADDERS = {
+    'grunt': {1: [C('grunt')], 2: [C('grunt', 'grunt_major')],
+              3: [C('grunt', 'grunt_heavy'), C('grunt', 'grunt_specops')], 4: [C('grunt', 'grunt_ultra')]},
+    'jackal': {1: [C('jackal')], 2: [C('jackal', 'jackal_major')], 3: [C('jackal', 'jackal_sniper')],
+               4: [C('jackal', 'jackal_sniper')]},
+    'skirmisher': {1: [C('jackal', 'skirmisher')], 2: [C('jackal', 'skirmisher_major')],
+                   3: [C('jackal', 'skirmisher_commando')], 4: [C('jackal', 'skirmisher_champion')]},
+    'elite': {1: [C('elite')], 2: [C('elite', 'elite_officer'), C('elite', 'elite_jetpack')],
+              3: [C('elite', 'elite_specops'), C('elite', 'elite_ultra')], 4: [C('elite', 'elite_general')]},
+    'brute': {1: [C('brute')], 2: [C('brute', 'brute_captain')], 3: [C('brute', 'brute_captain')],
+              4: [C('brute', 'brute_chieftain_weapon')]},
+    'drone': {1: [C('bugger')], 2: [C('bugger', 'bugger_major')], 3: [C('bugger', 'bugger_captain')],
+              4: [C('bugger', 'bugger_ultra')]},
+    'hunter': {r: [C('hunter')] for r in (1, 2, 3, 4)},
+    'engineer': {r: [C('engineer')] for r in (1, 2, 3, 4)},
+    'human': {1: [C('marine', 'trooper')], 2: [C('marine', 'trooper_sgt')], 3: [C('marine', 'trooper_odst')],
+              4: [C('marine', 'trooper_odst_jetpack')]},
+}
+LADDERS = {'Halo 3': _H3_LADDERS, 'Halo 3: ODST': _ODST_LADDERS, 'Halo Reach': _REACH_LADDERS}
+
+#: card key -> the species families it counts as (a squad already of them is not converted)
+CARD_FAMILIES = {'flood infection': ('infection', 'carrier')}
+#: cards drawn in this order when several are active (fixed, so co-op machines agree)
+ORDER = ('hunter', 'elite', 'brute', 'skirmisher', 'jackal', 'drone', 'engineer', 'grunt', 'sentinel',
+         'flood pure', 'flood combat', 'flood infection', 'human')
+#: a species whose ladder names one character on every rank takes this rank as a SOURCE
+FLAT_RANK = {'hunter': 3, 'engineer': 2, 'drone': 2}
+#: species without a hand weapon: their units get none
+UNARMED = ('hunter', 'infection', 'carrier', 'flood pure', 'sentinel', 'engineer')
+#: the melee weapons only their own species carries (Armed's NOT_TAUGHT rule)
+MELEE = {'energy_sword': ('elite',), 'energy_blade': ('elite',), 'gravity_hammer': ('brute',)}
+#: a unit's weapon when it has none it can keep: the new species' loadout on the map first, then these
+DEFAULT_WEAPONS = {
+    'grunt': W('plasma_pistol', 'needler'),
+    'jackal': W('plasma_pistol', 'covenant_carbine', 'needle_rifle'),
+    'skirmisher': W('needle_rifle', 'plasma_pistol', 'needler'),
+    'elite': W('plasma_rifle', 'needler', 'covenant_carbine', 'plasma_repeater'),
+    'brute': W('spike_rifle', 'spiker', 'mauler', 'plasma_rifle', 'plasma_repeater'),
+    'drone': W('plasma_pistol', 'needler'),
+    'flood combat': W('assault_rifle', 'plasma_pistol', 'magnum', 'shotgun'),
+    'human': W('assault_rifle', 'magnum', 'battle_rifle', 'dmr'),
+}
+#: headcount of one actor, against an ordinary enemy (module text)
+HEADCOUNT = {'infection': 0.2, 'carrier': 0.5, 'flood combat': 2.0 / 3.0, 'flood pure': 1.5}
+ARRIVING_HEADCOUNT = {'hunter': 1.5, 'drone': 0.75}
+#: characters never converted (source) -- story / cinematic / scripted characters and bosses
+NEVER_WORDS = ('chieftain', 'pilot', 'phantom', 'freeform', 'pupa', '_story', '_bob', 'bob_', '_cin',
+               'wounded', 'sitting', 'no_trade', 'johnson', 'dervish', 'spartan', 'monitor', 'truth',
+               'tracker', 'survival', 'murmillone', 'no_bomb', 'scarab')
+
+# ---------------------------------------------------------------------------------- factions
+FACTION_SKULLS = {'faction_covenant': 'covenant', 'faction_flood': 'flood',
+                  'faction_sentinel': 'sentinel', 'faction_human': 'human'}
+FACTION_NAMES = {'covenant': 'The Great Journey', 'flood': 'The Flood',
+                 'sentinel': 'Guardians of the Galaxy', 'human': 'Insurrection'}
+FAMILY_FACTION = {'grunt': 'covenant', 'jackal': 'covenant', 'skirmisher': 'covenant', 'elite': 'covenant',
+                  'brute': 'covenant', 'hunter': 'covenant', 'drone': 'covenant', 'engineer': 'covenant',
+                  'infection': 'flood', 'carrier': 'flood', 'flood combat': 'flood', 'flood pure': 'flood',
+                  'sentinel': 'sentinel', 'human': 'human'}
+POSITION = {'grunt': 1, 'jackal': 2, 'skirmisher': 2, 'drone': 2, 'engineer': 2, 'elite': 3, 'brute': 3,
+            'hunter': 4, 'infection': 1, 'carrier': 2, 'flood combat': 3, 'flood pure': 4}
+_FLOOD_POS = {1: {r: [('count', _INF, 5 if r == 1 else 10)] for r in (1, 2, 3, 4)},
+              2: {r: [('count', _CAR, 1)] for r in (1, 2, 3, 4)}, 3: 'flood combat', 4: 'flood pure'}
+FACTION_LADDER = {
+    'Halo 3': {'covenant': {1: 'grunt', 2: 'jackal', 3: 'brute', 4: 'hunter'}, 'flood': _FLOOD_POS,
+               'sentinel': {p: 'sentinel' for p in (1, 2, 3, 4)}, 'human': {p: 'human' for p in (1, 2, 3, 4)}},
+    'Halo Reach': {'covenant': {1: 'grunt', 2: 'jackal', 3: 'elite', 4: 'hunter'},
+                   'human': {p: 'human' for p in (1, 2, 3, 4)}},
+}
+FACTION_LADDER['Halo 3: ODST'] = FACTION_LADDER['Halo 3']
+#: per game: the team a hostile squad of each faction fights on, the allies' team, Insurrection's
+#: rebels, and the spare teams a skull takes where its own is the player's ally on the level.
+#: Halo 3 / ODST: the hostile Covenant are team 7 (Prophet; Elites sit on 3, allied on most Halo 3
+#: levels and on Data Hive); Reach: teams 5 / 6 / 7 fight the Covenant, 4 is allied with it (tests
+#: C / D, 2026-12-29), 6 fights the player too.
+TEAMS = {
+    'Halo 3': {'covenant': 7, 'flood': 4, 'sentinel': 5, 'human': 2, 'rebel': 6, 'spare': (6, 4, 5, 7)},
+    'Halo 3: ODST': {'covenant': 7, 'flood': 4, 'sentinel': 5, 'human': 2, 'rebel': 6, 'spare': (6, 4, 5, 7)},
+    'Halo Reach': {'covenant': 3, 'human': 2, 'rebel': 6, 'spare': (6, 5, 7)},
+}
+#: the enemy types (halo.json mission lists) each faction fields -- for the enhancer's offers
+FACTION_TYPES = {
+    'Halo 3': {'faction_covenant': ('Grunt', 'Jackal', 'Brute', 'Bugger', 'Hunter', 'Elite'),
+               'faction_flood': ('Flood Infection Form', 'Flood Carrier Form', 'Flood Combat Form',
+                                 'Flood Pure Form'),
+               'faction_sentinel': ('Sentinel',), 'faction_human': ('Human',)},
+    'Halo Reach': {'faction_covenant': ('Grunt', 'Jackal', 'Skirmisher', 'Elite', 'Brute', 'Bugger',
+                                        'Hunter', 'Engineer'),
+                   'faction_human': ('Human',)},
+}
+FACTION_TYPES['Halo 3: ODST'] = dict(FACTION_TYPES['Halo 3'])
+FACTION_TYPES['Halo 3: ODST']['faction_covenant'] += ('Engineer',)
+
+
+# ---------------------------------------------------------------------------------- reading
+def family(name):
+    """The species family of a character tag path, or None (not a convertible species)."""
+    n = (name or '').lower()
+    parts = n.split(BS)
+    if len(parts) < 3:
+        return None
+    folder, leaf = parts[2], parts[-1]
+    if 'skirmisher' in leaf:
+        return 'skirmisher'
+    if folder.startswith('flood_infection'):
+        return 'infection'
+    if 'carrier' in folder:
+        return 'carrier'
+    if folder.startswith('floodcombat'):
+        return 'flood combat'
+    if folder in ('flood_stalker', 'flood_ranged', 'flood_tank', 'flood_pureform', 'flood_pureforms'):
+        return 'flood pure'
+    if folder.startswith('sentinel'):
+        return 'sentinel'
+    if folder == 'bugger':
+        return 'drone'
+    if folder in ('grunt', 'jackal', 'elite', 'brute', 'hunter', 'engineer'):
+        return folder
+    if folder == 'marine':
+        return 'human'
+    return None
+
+
+def never(name):
+    n = (name or '').lower()
+    return any(w in n for w in NEVER_WORDS)
+
+
+def rank_of(game, name):
+    """Rank 1-4 of a character: where its own species' ladder lists it, else by its words."""
+    fam = family(name)
+    n = (name or '').lower()
+    leaf = n.rsplit(BS, 1)[-1]
+    if fam in FLAT_RANK and fam not in ('drone',):
+        return 4 if ('shielded' in leaf or 'major' in leaf) and fam == 'hunter' else FLAT_RANK[fam]
+    if fam == 'infection':
+        return 1
+    if fam == 'carrier':
+        return 2
+    if fam == 'flood combat':
+        return 4 if ('elite' in leaf or 'brute' in leaf) else 3
+    if fam == 'flood pure':
+        return 4 if 'tank' in leaf else 3
+    lad = LADDERS.get(game, {}).get(fam)
+    if lad:
+        hits = [r for r in (1, 2, 3, 4) if any(isinstance(e, str) and e.lower() == n for e in lad[r])]
+        if hits and len(hits) < 4:
+            return hits[0]
+    if any(w in leaf for w in ('ultra', 'general', 'zealot', 'commander', 'champion', 'jetpack')):
+        return 4 if 'jetpack' not in leaf or fam == 'human' else 2
+    if any(w in leaf for w in ('captain', 'heavy', 'spec', 'sniper', 'stalker', 'stealth', 'officer',
+                               'ranger', 'commando', 'bodyguard', 'odst')):
+        return 3
+    if any(w in leaf for w in ('major', 'sgt', 'jumppack')):
+        return 2
+    return 1
+
+
+def headcount(fam, arriving=False):
+    if arriving and fam in ARRIVING_HEADCOUNT:
+        return ARRIVING_HEADCOUNT[fam]
+    return HEADCOUNT.get(fam, 1.0)
+
+
+def _i16(m, o):
+    return struct.unpack_from('<h', m.data, o)[0]
+
+
+def _cstr(m, o):
+    return bytes(m.data[o:o + 0x20]).split(b'\0')[0].decode('latin-1').strip().lower()
+
+
+class Level:
+    """One map as the pass sees it, read before any write."""
+
+    def __init__(self, m, hp, game):
+        import enemy_count as ec
+        self.m, self.hp, self.game = m, hp, game
+        self.lay, self.ts = hp._BETRAYAL[game], hp._TS_LAYOUT[game]
+        self.base = hp._scnr_base(m)
+        self.names, _ok, self.side, self.char_team = hp._ts_palette(m, game, self.base, self.lay)
+        self.lower = [(n or '').lower() for n in self.names]
+        self.index = {}
+        for i, n in enumerate(self.lower):
+            if n:
+                self.index.setdefault(n, i)
+        poff, pel = self.lay['palette']
+        ids = [m.u32(el + self.lay['pal_id_at']) for el in m.follow_all(self.base, [poff], [pel], 'all')]
+        self.friends, _t = hp._player_friends(m, game, self.names, ids)
+        self.units = hp._ts_units(m, game, self.base, self.lay, self.ts)
+        self.placed = ec.squad_placement(m, game) or {}
+        soff, sel = self.lay['squads']
+        self.squads = m.follow_all(self.base, [soff], [sel], 'all')
+        self.sq_name = {sq: _cstr(m, sq) for sq in self.squads}
+        self.by_squad = {}
+        ft = None
+        for u in self.units:
+            self.by_squad.setdefault(u['squad'], []).append(u)
+            if u['kind'] == 'fireteam':
+                ft = u
+            elif u['kind'] == 'loc':
+                u['ft'] = ft                    # _ts_units lists a fire-team, then its locations
+        self.scen = next((t.get('name') for t in m.tags if t.get('class') == 'scnr'), '') or ''
+        if 'cells' in self.ts:
+            # ODST / Reach: the tools store identical cell blocks and arrays ONCE (sc120: one
+            # group of 74 squads), so every squad is its own group and a picked one gets private
+            # copies first (privatize)
+            self.groups = [[sq] for sq in self.squads]
+        else:
+            self._groups()
+
+    def refresh(self):
+        """Read the units again (after privatize moved arrays)."""
+        self.units = self.hp._ts_units(self.m, self.game, self.base, self.lay, self.ts)
+        self.by_squad = {}
+        for u in self.units:
+            self.by_squad.setdefault(u['squad'], []).append(u)
+
+    def privatize(self, sq):
+        """ODST / Reach: give squad `sq` its own copies of every cell block, spawn-point block and
+        cell array (Character Type, the two weapon lists) another squad or cell shares, so the
+        writes reach this squad only. False -- the squad must not be converted -- when the map has
+        no room left for a copy (halo_patch._h3_reserve)."""
+        import enemy_count as ec
+        m, hp = self.m, self.hp
+        L = ec.CELL_LAYOUT[self.game]
+        d_off, t_off = L['cells']
+        (so, se), _spec = self.ts['spawns']
+        _cells, (co, ce, _cx), weaps, _veh = self.ts['cells']
+        lists = ((d_off, L['cell_sz']), (t_off, L['cell_sz']), (so, se))
+
+        def users_of_lists():
+            u = {}
+            for s in self.squads:
+                for off, _es in lists:
+                    if m.i32(s + off) > 0 and m.u32(s + off + 4):
+                        u.setdefault(m.u32(s + off + 4), set()).add(s)
+            return u
+
+        def copy_block(field, n, es):
+            got = hp._h3_reserve(m, [n * es])
+            if got is None:
+                return None
+            src = hp._block_base(m, field)
+            m.data[got[0]:got[0] + n * es] = m.data[src:src + n * es]
+            return m.off2data(got[0])
+
+        users = users_of_lists()
+        done = {}
+        for off, es in lists:
+            n, p = m.i32(sq + off), m.u32(sq + off + 4)
+            if n <= 0 or not p or len(users.get(p, ())) <= 1:
+                continue
+            if p not in done:
+                new = copy_block(sq + off, n, es)
+                if new is None:
+                    return False
+                done[p] = new
+            struct.pack_into('<I', m.data, sq + off + 4, done[p])
+        # the arrays of this squad's cells, wherever another cell (any squad) points at them too
+        refs = {}
+        for s in self.squads:
+            for off in (d_off, t_off):
+                for cell in set(m.follow_all(s, [off], [L['cell_sz']], 'all')):
+                    for fo, _fe in [(co, ce)] + [(wo, we) for wo, we, _wx in weaps]:
+                        p = m.u32(cell + fo + 4)
+                        if p and m.i32(cell + fo) > 0:
+                            refs.setdefault(p, set()).add(cell)
+        mine = set()
+        for off in (d_off, t_off):
+            mine |= set(m.follow_all(sq, [off], [L['cell_sz']], 'all'))
+        for cell in sorted(mine):
+            for fo, fe in [(co, ce)] + [(wo, we) for wo, we, _wx in weaps]:
+                n, p = m.i32(cell + fo), m.u32(cell + fo + 4)
+                if n <= 0 or not p or len(refs.get(p, ())) <= 1:
+                    continue
+                new = copy_block(cell + fo, n, fe)
+                if new is None:
+                    return False
+                struct.pack_into('<I', m.data, cell + fo + 4, new)
+                refs[p].discard(cell)
+        return True
+
+    # -- groups: squads that share any array element convert together
+    def _groups(self):
+        parent = {sq: sq for sq in self.squads}
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        owner = {}
+        for u in self.units:
+            keys = [u['char_at']]
+            if u['kind'] == 'cell':
+                keys.append(('cell', u['cell']))
+            for k in keys:
+                if k is None:
+                    continue
+                if k in owner:
+                    a, b = find(owner[k]), find(u['squad'])
+                    if a != b:
+                        parent[a] = b
+                else:
+                    owner[k] = u['squad']
+        groups = {}
+        for sq in self.squads:
+            groups.setdefault(find(sq), []).append(sq)
+        self.groups = list(groups.values())
+
+    # -- the Legendary count of a squad
+    def weight(self, sq):
+        import enemy_count as ec
+        m = self.m
+        if not self.placed.get(sq, False):
+            return 0
+        n = 0
+        if self.game == 'Halo 3':
+            for ft in m.follow_all(sq, [0x30], [0x60], 'all'):
+                on = struct.unpack_from('<H', m.data, ft + ec.H3_FT_PLACE_ON)[0]
+                if on == 0 or on & 8:
+                    n += max(0, _i16(m, ft + ec.H3_FT_COUNT))
+            return n
+        L = ec.CELL_LAYOUT[self.game]
+        d_off, t_off = L['cells']
+        use = t_off if m.u32(sq + t_off) else d_off
+        for cell in m.follow_all(sq, [use], [L['cell_sz']], 'all'):
+            on = struct.unpack_from('<H', m.data, cell + L['diff'])[0]
+            if on == 0 or on & 8:
+                n += max(0, _i16(m, cell + L['count']))
+        (so, se), _spec = self.ts['spawns']
+        n += len(m.follow_all(sq, [so], [se], 'all'))
+        return n
+
+    def chars_of(self, sq):
+        return [u['char'] for u in self.by_squad.get(sq, ()) if u['char'] is not None]
+
+    def squad_team(self, sq):
+        return _i16(self.m, sq + self.lay['team'])
+
+    def side_of(self, sq):
+        """'enemy', 'ally' or None (no characters / both sides)."""
+        chars = [c for c in self.chars_of(sq) if 0 <= c < len(self.names) and self.names[c]]
+        if not chars:
+            return None
+        t = self.squad_team(sq)
+        if t:
+            return 'ally' if t in self.friends else 'enemy'
+        sides = {bool(self.side[c]) for c in chars}
+        if len(sides) != 1:
+            return None
+        return 'ally' if sides.pop() else 'enemy'
+
+    def convertible(self, sq):
+        """Every unit of the squad a character of a convertible species, none protected / never."""
+        us = self.by_squad.get(sq, ())
+        if not us or self.sq_name.get(sq, '').startswith('sq_sur'):
+            return False
+        for u in us:
+            if u['char_at'] is None:
+                continue                         # inherits its parent's character
+            # its OWN protection (a vehicle, a script seat), not one it shares an array with:
+            # privatize gives it its own arrays before anything is written
+            if (u.get('own') if u['kind'] == 'cell' else u['protected']):
+                return False
+            c = u['char']
+            if c is None or not (0 <= c < len(self.names)) or not self.names[c]:
+                return False
+            n = self.names[c]
+            if family(n) is None or never(n):
+                return False
+        return True
+
+
+# ---------------------------------------------------------------------------------- converting
+class Writer:
+    """Plans unit conversions, then writes them -- characters, weapons, counts, teams, teaching."""
+
+    def __init__(self, lv):
+        self.lv = lv
+        self.m = lv.m
+        self.plan = []            # (unit, target palette index, count multiplier or None)
+        self.teams = {}           # squad -> team
+        self.notes = []
+        self.missing = set()
+        self.flyers = False
+        self.moved = {}
+
+    def target(self, entries, rank, ladder, rng):
+        """(palette index, multiplier) for `rank` of `ladder` (a {rank: [entry]}), nearest rank
+        that resolves, lower first; or None."""
+        order = [rank] + [r for d in (1, 2, 3) for r in (rank - d, rank + d) if 1 <= r <= 4]
+        for r in order:
+            pool = list(ladder.get(r) or ())
+            while pool:
+                e = pool.pop(rng.randrange(len(pool)))
+                path, mult = (e[1], e[2]) if isinstance(e, tuple) else (e, None)
+                idx = self.lv.index.get(path.lower())
+                if idx is not None:
+                    return idx, mult
+                self.missing.add(path)
+        return None
+
+    def convert_squad(self, sq, choose, rng):
+        """Plan every unit of `sq`; `choose(name)` -> a {rank: [entry]} ladder, or None to keep
+        that unit. Returns the number of units planned."""
+        n = 0
+        for u in self.lv.by_squad.get(sq, ()):
+            if u['char_at'] is None:
+                continue                         # inherits its fire-team's character
+            src = self.lv.names[u['char']]
+            lad = choose(src)
+            if lad is None:
+                continue
+            got = self.target(None, rank_of(self.lv.game, src), lad, rng)
+            if got is None:
+                self.notes.append('%s: no character of the ladder in the palette -- kept' % self.lv.sq_name[sq])
+                continue
+            if got[0] == u['char']:
+                continue
+            self.plan.append((u, got[0], got[1]))
+            n += 1
+        return n
+
+    # -- weapons
+    def _wpal(self):
+        if not hasattr(self, '_wnames'):
+            import h3_enemy_weapons as ew
+            ew.bind(self.lv.game, self.m, self.lv.hp)
+            self.ew = ew
+            self._wnames = [(self.lv.hp._tag_name_by_id(self.m, self.m.u32(e + ew.WPAL_ID)) or '').lower()
+                            for e in self.m.follow_all(self.lv.base, [ew.WPAL], [ew.WPAL_ES], 'all')]
+        return self._wnames
+
+    def _leaf(self, w):
+        names = self._wpal()
+        return names[w].rsplit(BS, 1)[-1] if 0 <= w < len(names) else ''
+
+    def _fallback(self, fam, key):
+        """A weapon palette index for a unit of family `fam` that keeps none: the family's own
+        loadout on this map (seeded by `key`), then its default list; None for an unarmed family."""
+        if fam in UNARMED:
+            return None
+        names = self._wpal()
+        tally = self.loadout.get(fam) or {}
+        if tally:
+            items = sorted(tally.items())
+            h = int(hashlib.sha256(('%s|%s|%s' % (self.lv.scen, key, fam)).encode()).hexdigest()[:8], 16)
+            pick = h % sum(w for _x, w in items)
+            for weap, w in items:
+                if pick < w:
+                    return weap
+                pick -= w
+        for leaf in DEFAULT_WEAPONS.get(fam, ()):
+            for i, n in enumerate(names):
+                if n.rsplit(BS, 1)[-1] == leaf:
+                    return i
+        return None
+
+    def _read_loadouts(self):
+        """family -> {weapon index: units} from the map's own placements, before any write."""
+        self.loadout = {}
+        for u in self.lv.units:
+            c = u['char']
+            if c is None or not (0 <= c < len(self.lv.names)):
+                continue
+            fam = family(self.lv.names[c])
+            if not fam:
+                continue
+            ats = u['weap_at'] if u['kind'] == 'cell' else u['weap_at'][:1]
+            for a in ats:
+                w = _i16(self.m, a)
+                if w >= 0 and not self._melee_refused(fam, w):
+                    t = self.loadout.setdefault(fam, {})
+                    t[w] = t.get(w, 0) + 1
+
+    def _melee_refused(self, fam, w):
+        leaf = self._leaf(w)
+        return leaf in MELEE and fam not in MELEE[leaf]
+
+    def write(self, team_of):
+        """Write the plan. `team_of(squad)` -> the team to write, or None to keep it."""
+        m, lv = self.m, self.lv
+        hp = lv.hp
+        rows = []
+        if not self.plan:
+            return rows
+        self._wpal()
+        self._read_loadouts()
+        ew = self.ew
+        # Squads sharing a character element are one group (Level._groups) and convert together,
+        # so no cell needs private arrays. A WEAPON element can be shared far wider (the tools
+        # store one 'plasma pistol' array for many cells): it is rewritten only when every unit
+        # that uses it -- planned or not -- becomes the same character (below).
+        # who keeps which weapon, and what has to be taught
+        graphs = ew.Graphs(m, hp)
+        wnames = self._wnames
+        want, per_unit = {}, []
+        for u, t, k in self.plan:
+            fam = family(lv.names[t])
+            enemy = ew.enemy_of(lv.names[t])
+            if fam in UNARMED:
+                per_unit.append((u, t, k, 'none', None))
+                continue
+            ats = u['weap_at'] if u['kind'] == 'cell' else u['weap_at'][:1]
+            held = [w for w in (_i16(m, a) for a in ats) if w >= 0]
+            if not held and u['kind'] == 'loc' and u.get('ft') is not None:
+                # -1 on a starting location: it carries its fire-team's weapon
+                held = [w for w in (_i16(m, u['ft']['weap_at'][0]),) if w >= 0]
+            if not held or any(self._melee_refused(fam, w) for w in held):
+                per_unit.append((u, t, k, 'draw', None))
+                continue
+            for w in held:
+                wi = ew.weapon_info(m, wnames[w]) if 0 <= w < len(wnames) else None
+                if enemy and wi and not graphs.allows(enemy, wi['class'], wi['name']):
+                    want.setdefault(enemy, set()).add(wnames[w])
+            per_unit.append((u, t, k, 'keep', held))
+        lost = {}
+        if want:
+            taught, trows = ew.teach(m, hp, graphs, {e: sorted(w) for e, w in want.items()}, lost)
+            for r in trows:
+                r.setdefault('effect', 'Incursion weapons')
+            rows.extend(trows)
+            if lv.game in ew.MARKER_SPECIES:
+                for e, ws in taught.items():
+                    if e in ew.MARKER_SPECIES[lv.game]:
+                        for w in ws:
+                            rows.extend(ew.species_markers(m, hp, e, w) or [])
+        lost_pairs = {(e, w) for (e, w) in lost}
+        done = set()
+        moved = {}
+        scaled = set()
+        weap_users = {}
+        target = {id(u): t for u, t, _k, _mode, _h in per_unit}
+        for u in lv.units:
+            if u['kind'] == 'cell':
+                for a in list(u['weap_at']) + list(u.get('weap2_at') or ()):
+                    weap_users.setdefault(a, set()).add(target.get(id(u), ('kept', u['char'])))
+
+        def put(o, v):
+            if o not in done:
+                done.add(o)
+                struct.pack_into('<h', m.data, o, v)
+
+        for u, t, k, mode, held in per_unit:
+            src = u['char']
+            if u['char_at'] in done:
+                continue
+            put(u['char_at'], t)
+            fam_new, fam_old = family(lv.names[t]), family(lv.names[src])
+            label = '%s->%s' % (lv.names[src].rsplit(BS, 1)[-1], lv.names[t].rsplit(BS, 1)[-1])
+            moved[label] = moved.get(label, 0) + 1
+            if fam_new == 'sentinel':
+                self.flyers = True
+            enemy = ew.enemy_of(lv.names[t])
+            if mode == 'keep' and any((enemy, wnames[w]) in lost_pairs for w in held):
+                mode = 'draw'
+            if mode in ('none', 'draw'):
+                w = -1 if mode == 'none' else self._fallback(fam_new, u['char_at'])
+                if w is None:
+                    w = -1
+                if u['kind'] == 'cell':
+                    for a in u['weap_at']:
+                        if weap_users.get(a) == {t}:
+                            put(a, w)
+                    for a in u.get('weap2_at') or ():
+                        if weap_users.get(a) == {t}:
+                            put(a, -1)
+                else:
+                    put(u['weap_at'][0], w)
+                    put(u['weap_at'][1], -1)
+            # the starting location's / spawn point's variant names the OLD species' variant
+            var = {'loc': 0x38 if lv.game == 'Halo 3' else None, 'spawn': 0x44}.get(u['kind'])
+            if var is not None:
+                base = u['char_at'] - (lv.ts['ft_locs'][1]['char'] if u['kind'] == 'loc'
+                                       else lv.ts['spawns'][1]['char'])
+                struct.pack_into('<I', m.data, base + var, 0)
+            # counts: a fire-team's or cell's own character changed
+            cnt = None
+            if u['kind'] == 'fireteam':
+                cnt = u['char_at'] - lv.ts['fireteams'][1]['char'] + 0x4
+            elif u['kind'] == 'cell':
+                import enemy_count as ec
+                cnt = u['cell'] + ec.CELL_LAYOUT[lv.game]['count']
+            if cnt is not None and cnt not in scaled:
+                scaled.add(cnt)
+                f = headcount(fam_old) * (k if k is not None else 1.0 / headcount(fam_new, arriving=True))
+                n = _i16(m, cnt)
+                if n > 0 and abs(f - 1.0) > 1e-6:
+                    struct.pack_into('<h', m.data, cnt, max(1, min(0x7FFF, int(round(n * f)))))
+        for sq, team in self.teams.items():
+            if team is not None:
+                struct.pack_into('<h', m.data, sq + lv.lay['team'], team)
+        if self.flyers and lv.game in ('Halo 3', 'Halo 3: ODST'):
+            rows.extend(sentinel_flyers(m, hp, lv.game, ew))
+        self.moved = moved
+        return rows
+
+
+def sentinel_flyers(m, hp, game, ew):
+    """Movement Flags bit 15 on every Sentinel aggressor character, ai\\generic's sentinel_gun
+    range 20 / combat 6-14 (the Halo 3 / ODST flyer design, INCURSION_ALL_GAMES.md)."""
+    import halo_map as hm
+    rows = []
+    try:
+        plug = hm.Plugin(os.path.join(PLUGINS, CHAR_PLUGIN[game], 'char.xml'))
+    except Exception as e:
+        return [{'effect': 'Incursion flyers', 'tag': 'char', 'field': 'Movement Flags', 'ok': False,
+                 'reason': 'char plugin unreadable (%s)' % e}]
+    f = next((x for x in plug.fields if x['name'] == 'Movement Flags'), None)
+    for path, t in m.find_tags('char', 'objects' + BS + 'characters' + BS + 'sentinel_aggressor' + BS + '*'):
+        if f is None or m.i32(t + f['block_offsets'][0]) <= 0:
+            continue
+        b = hp._block_base(m, t + f['block_offsets'][0]) + f['offset']
+        old = m.u32(b)
+        if not old >> AERIAL_ONLY_BIT & 1:
+            struct.pack_into('<I', m.data, b, old | (1 << AERIAL_ONLY_BIT))
+            rows.append({'effect': 'Incursion flyers', 'tag': 'char ' + path, 'field': 'Movement Flags',
+                         'ok': True, 'old': '%#x' % old, 'new': '%#x (only aerial firing positions)' % m.u32(b)})
+    ranges = {'Maximum Firing Range': 20.0, 'Minimum Firing Range': 1.0,
+              'Normal Combat Range': 6.0, 'Normal Combat Range Max': 14.0,
+              'Timid Combat Range': 8.0, 'Timid Combat Range Max': 16.0,
+              'Aggressive Combat Range': 4.0, 'Aggressive Combat Range Max': 12.0}
+    fields = {x['name']: x for x in plug.fields if x['block_chain'] == ['Weapons Properties']}
+    g = dict(m.find_tags('char', 'ai' + BS + 'generic')).get('ai' + BS + 'generic')
+    off, es, at = ew.FIRING_BLOCKS[0]
+    gun = 'sentinel_gun'
+    for e in m.follow_all(g, [off], [es], 'all') if g is not None else []:
+        if (hp._tag_name_by_id(m, m.u32(e + at)) or '').lower().rsplit(BS, 1)[-1] != gun:
+            continue
+        done = []
+        for name, v in ranges.items():
+            fl = fields.get(name)
+            if fl is None:
+                continue
+            old = struct.unpack_from('<f', m.data, e + fl['offset'])[0]
+            if abs(old - v) > 1e-6:
+                struct.pack_into('<f', m.data, e + fl['offset'], v)
+                done.append('%s %g -> %g' % (name, old, v))
+        if done:
+            rows.append({'effect': 'Incursion flyers', 'tag': 'char ai' + BS + 'generic',
+                         'field': 'sentinel_gun ranges', 'ok': True, 'new': '; '.join(done)})
+        break
+    return rows
+
+
+def _hostile_team(game, faction, factions, friends):
+    """The team an enemy squad of `faction` fights on: the faction's own, Insurrection's rebels
+    for 'human'; where that one is the player's ally here or another active faction's, the first
+    spare team that is neither."""
+    T = TEAMS[game]
+    t = T['rebel'] if faction == 'human' else T[faction]
+    used = {T['rebel'] if f == 'human' else T[f] for f in factions if f != faction}
+    if t not in friends and t not in used:
+        return t
+    return next((x for x in T['spare'] if x not in friends and x not in used), t)
+
+
+def _rows_summary(effect, wr, extra=''):
+    if not wr.moved:
+        return []
+    return [{'effect': effect, 'tag': 'scnr', 'field': 'Squad characters', 'ok': True,
+             'new': ', '.join('%s x%d' % kv for kv in sorted(wr.moved.items())) + extra}]
+
+
+def _privatized(lv, groups):
+    """(groups whose squads now hold private copies of every shared cell array, groups the map had
+    no room for). Halo 3 has no cells: every group as it is."""
+    if 'cells' not in lv.ts or not groups:
+        return list(groups), []
+    ok, bad = [], []
+    for g in groups:
+        (ok if all(lv.privatize(sq) for sq in g) else bad).append(g)
+    lv.refresh()
+    return ok, bad
+
+
+# ---------------------------------------------------------------------------------- the cards
+def apply(m, hp, game, cards):
+    """`cards` = [{'name': card name, 'species': LADDERS key, 'share': 0.1 per pick}].
+    Returns patch-log rows."""
+    game = str(game).strip()
+    if game not in LADDERS:
+        return [{'effect': c['name'], 'tag': 'scnr', 'field': 'Incursion', 'ok': False,
+                 'reason': 'not wired in %s yet' % game} for c in cards]
+    lv = Level(m, hp, game)
+    wr = Writer(lv)
+    rows, taken = [], set()
+    cards = sorted(cards, key=lambda c: (ORDER.index(c['species']) if c['species'] in ORDER
+                                         else len(ORDER), c['name']))
+    total = sum(lv.weight(sq) for g in lv.groups for sq in g
+                if lv.side_of(sq) == 'enemy' and all(not never(lv.names[c]) for c in lv.chars_of(sq)
+                                                       if 0 <= c < len(lv.names)))
+    for card in cards:
+        key, share = card['species'], max(0.0, float(card.get('share') or 0))
+        base = {'effect': card['name'], 'tag': 'scnr', 'field': 'Incursion'}
+        ladder = LADDERS[game].get(key)
+        if ladder is None:
+            rows.append({**base, 'ok': True, 'skip': True,
+                         'reason': 'no %s in %s' % (key, game)})
+            continue
+        fams = CARD_FAMILIES.get(key, (key,))
+        faction = FAMILY_FACTION[fams[0]]
+        eligible = []
+        for g in lv.groups:
+            if any(id(g) == t for t in taken):
+                continue
+            if not all(lv.convertible(sq) for sq in g) or any(lv.side_of(sq) != 'enemy' for sq in g):
+                continue
+            w = sum(lv.weight(sq) for sq in g
+                    if not all(family(lv.names[c]) in fams for c in lv.chars_of(sq)))
+            if w > 0:
+                eligible.append((g, w))
+        want = share * total
+        rng = random.Random('%s|%s' % (lv.scen, card['name']))
+        order = list(eligible)
+        rng.shuffle(order)
+        picked, got = [], 0
+        for g, w in order:
+            if abs(got + w - want) < abs(got - want):
+                picked.append(g)
+                got += w
+        old = '%d enemies on Legendary (%d eligible groups)' % (total, len(eligible))
+        picked, noroom = _privatized(lv, picked)
+        if noroom:
+            rows.append({**base, 'ok': False, 'old': old,
+                         'reason': '%d picked squad(s) left as they are: no room in the map for their '
+                                   'own copies of the shared cell arrays (%s)' % (
+                                       len(noroom), ', '.join(lv.sq_name[g[0]] for g in noroom[:6]))})
+        if not picked:
+            rows.append({**base, 'ok': True, 'skip': True, 'old': old,
+                         'reason': 'nothing to convert'})
+            continue
+        team = TEAMS[game]['human'] if faction == 'human' else \
+            _hostile_team(game, faction, [faction], lv.friends)
+        names = []
+        for g in picked:
+            n = 0
+            for sq in g:
+                n += wr.convert_squad(sq, lambda src: None if family(src) in fams else ladder, rng)
+            if n:
+                taken.add(id(g))
+                for sq in g:
+                    wr.teams[sq] = team
+                names.append(lv.sq_name[g[0]] + ('' if len(g) == 1 else ' (+%d)' % (len(g) - 1)))
+        if not names:
+            rows.append({**base, 'ok': False, 'old': old,
+                         'reason': 'no squad converted: no character of the ladder in the palette'})
+            continue
+        rows.append({**base, 'ok': True, 'old': old,
+                     'new': '%d -> %s in %d group(s), team %d: %s' % (got, key, len(names), team,
+                                                                      ', '.join(names))})
+    rows.extend(wr.write(None))
+    rows.extend(_rows_summary('Incursion', wr))
+    for n in wr.notes[:20]:
+        rows.append({'effect': 'Incursion', 'tag': 'scnr', 'field': 'squad', 'ok': True, 'new': n})
+    return rows
+
+
+# ---------------------------------------------------------------------------------- faction skulls
+def _faction_ladder(game, faction, src):
+    """The {rank: [entry]} ladder a character of another faction takes under `faction`, or None."""
+    fam = family(src)
+    have = FAMILY_FACTION.get(fam)
+    if have is None or have == faction:
+        return None
+    pos = POSITION.get(fam) or max(1, min(4, rank_of(game, src)))
+    lad = FACTION_LADDER[game][faction].get(pos)
+    if isinstance(lad, str):
+        return LADDERS[game].get(lad)
+    return lad
+
+
+def apply_factions(m, hp, game, factions):
+    """`factions` = faction keys of the active faction skulls. Patch-log rows."""
+    game = str(game).strip()
+    if game not in FACTION_LADDER:
+        return []
+    factions = sorted(set(f for f in factions if f in FACTION_LADDER[game]))
+    if not factions:
+        return []
+    lv = Level(m, hp, game)
+    wr = Writer(lv)
+    rng = random.Random('%s|%s' % (lv.scen, '+'.join(factions)))
+    sides = {'enemy': [], 'ally': []}
+    left = 0
+    for g in lv.groups:
+        live = [sq for sq in g if lv.weight(sq) > 0]
+        if not live:
+            continue
+        ss = {lv.side_of(sq) for sq in g if lv.chars_of(sq)}
+        if len(ss) != 1 or None in ss or not all(lv.convertible(sq) for sq in g):
+            left += 1
+            continue
+        sides[ss.pop()].append((g, sum(lv.weight(sq) for sq in g)))
+    rows = []
+    for side in ('enemy', 'ally'):
+        kept, noroom = _privatized(lv, [g for g, _w in sides[side]])
+        if noroom:
+            rows.append({'effect': 'faction skulls', 'tag': 'scnr', 'field': 'Faction', 'ok': False,
+                         'reason': '%d %s squad(s) left as they are: no room in the map for their own '
+                                   'copies of the shared cell arrays (%s)' % (
+                                       len(noroom), side, ', '.join(lv.sq_name[g[0]] for g in noroom[:6]))})
+        keep = {id(g) for g in kept}
+        sides[side] = [(g, w) for g, w in sides[side] if id(g) in keep]
+        order = list(sides[side])
+        rng.shuffle(order)
+        load = {f: 0 for f in factions}
+        got = {f: [] for f in factions}
+        for g, w in order:
+            f = min(factions, key=lambda x: (load[x], factions.index(x)))
+            load[f] += w
+            got[f].append(g)
+        for f in factions:
+            if not got[f]:
+                continue
+            team = _hostile_team(game, f, factions, lv.friends) if side == 'enemy' else TEAMS[game]['human']
+            changed = flipped = 0
+            for g in got[f]:
+                n = 0
+                for sq in g:
+                    n += wr.convert_squad(sq, lambda src, f=f: _faction_ladder(game, f, src), rng)
+                if n:
+                    for sq in g:
+                        wr.teams[sq] = team
+                    flipped += 1
+                changed += n
+            old = '%d %s group(s), %d on Legendary' % (len(got[f]), side, load[f])
+            if not changed:
+                rows.append({'effect': FACTION_NAMES[f], 'tag': 'scnr', 'field': 'Faction', 'ok': True,
+                             'skip': True, 'old': old,
+                             'reason': 'nothing to convert: the %s are already of the faction'
+                                       % ('enemies' if side == 'enemy' else 'allies')})
+                continue
+            rows.append({'effect': FACTION_NAMES[f], 'tag': 'scnr', 'field': 'Faction', 'ok': True,
+                         'old': old, 'new': '-> %s, team %d in %d of %d group(s) (%d units)%s' % (
+                             f, team, flipped, len(got[f]), changed,
+                             '' if side == 'enemy' else ', still allied')})
+    if left:
+        rows.append({'effect': 'faction skulls', 'tag': 'scnr', 'field': 'left alone', 'ok': True,
+                     'new': '%d group(s): mixed sides, bosses, story characters, vehicles or seats' % left})
+    rows.extend(wr.write(None))
+    rows.extend(_rows_summary('faction skulls', wr))
+    return rows
+
+
+# ---------------------------------------------------------------------------------- dry run
+def dry(path, game, cards=(), factions=()):
+    """Read-only on a copy in memory: the rows a patch would log."""
+    import halo_patch as hp
+    m = hp.open_map(path, game)
+    out = []
+    if factions:
+        out += apply_factions(m, hp, game, factions)
+    if cards:
+        out += apply(m, hp, game, cards)
+    return out
+
+
+if __name__ == '__main__':
+    import argparse
+    import json
+    ap = argparse.ArgumentParser(description='Dry run of the Incursion pass on one map (nothing written).')
+    ap.add_argument('game')
+    ap.add_argument('map')
+    ap.add_argument('--card', action='append', default=[], help='species key, e.g. "flood combat"')
+    ap.add_argument('--faction', action='append', default=[], help='covenant / flood / sentinel / human')
+    a = ap.parse_args()
+    rows = dry(a.map, a.game, [{'name': '%s Incursion' % c, 'species': c, 'share': 0.1} for c in a.card],
+               a.faction)
+    for r in rows:
+        print(json.dumps(r))

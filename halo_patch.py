@@ -12629,6 +12629,15 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         results.extend(_sw.apply_factions(
             m, _sys.modules[__name__], [_sw.FACTION_SKULLS[f] for f in factions
                                         if f in _sw.FACTION_SKULLS], h1_levels))
+    elif factions:
+        # Halo 3, ODST, Reach (species_swap.py, INCURSION_ALL_GAMES.md "ENHANCER WIRING"):
+        # every enemy and allied SQUAD becomes the skull's faction, the same place in the order
+        import sys as _sys
+        import species_swap as _ss
+        if str(game).strip() in _ss.GAMES:
+            results.extend(_ss.apply_factions(
+                m, _sys.modules[__name__], str(game).strip(),
+                [_ss.FACTION_SKULLS[f] for f in factions if f in _ss.FACTION_SKULLS]))
     if ladder_up or ladder_down:
         results.extend(_apply_ladder(m, str(game).strip(), registry, ladder_up, ladder_down))
     swap_cards = _incursion_cards(plan, results)
@@ -12639,6 +12648,13 @@ def apply_run(map_path, plan, registry, target_difficulty, backup=True, game=Non
         import sys as _sys
         import h1_species_swap as _sw
         results.extend(_sw.apply(m, _sys.modules[__name__], swap_cards, h1_levels))
+    elif swap_cards:
+        # Halo 3, ODST, Reach (species_swap.py): whole squads turn into the card's species and
+        # take its faction's team; the replaced units keep their weapons, the species is taught
+        import sys as _sys
+        import species_swap as _ss
+        if str(game).strip() in _ss.GAMES:
+            results.extend(_ss.apply(m, _sys.modules[__name__], str(game).strip(), swap_cards))
     for s in sides:
         if s == 'betrayal':
             results.extend(_apply_betrayal(m, str(game).strip(), registry))
