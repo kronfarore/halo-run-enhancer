@@ -1468,3 +1468,16 @@ Engineer 14 (zones_courtyard 313 / 653 and zones_valley 128 / 273 positions lift
 squads turned allied Troopers, team 2); Brutes taught needler / plasma pistol / plasma rifle (held as
 the assault rifle); god shield, run x2, the Magnum x1000 at the markers. Live kept as
 m20.map.pre_cards (= the E: baseline) -- `incursion_cards_test.cmd restore haloreach m20`.
+
+**REACH TEST ON SWORD BASE (user, 2026-12-31):** "Hunter, Brute, Engineer and Human pass. I haven't seen
+Skirmisher or Drones yet. I passed a section twice and got one shot by an unknown source. We also need
+to stage it on a different Reach map." Read on the test map: no squad carried the cheat Magnum (the
+x1000 weapon) -- not the one-shot; the Drones (sq_intro_cov_2) started beside the Engineers that were
+seen, the Skirmishers inside Sword Base (zone 4). m20 restored (= baseline), test map deleted.
+
+**REACH TEST ON THE PACKAGE DEPLOYED (2026-12-31, m60, md5 of the build below):** the level fields no
+Brute, Drone or Hunter of its own and 4 Skirmishers. 0.08 each: Hunter 25, Brute 25, Skirmisher 23,
+Drone 22, Engineer 23 (six zones half-lifted, zn_ice_cave 838 / 1723), Human 19; taught needler /
+plasma pistol / plasma rifle (held as the AR), flak cannon (as the DMR), needle rifle (as the plasma
+rifle); god shield, run x2, the DMR x1000 at the markers. Live kept as m60.map.pre_cards (= baseline
+17f780a6) -- `incursion_cards_test.cmd restore haloreach m60`.

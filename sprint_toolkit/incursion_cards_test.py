@@ -40,8 +40,8 @@ VARIANTS = {
     'odst': ([('hunter', 0.08), ('elite', 0.08), ('sentinel', 0.08), ('flood combat', 0.08),
               ('flood infection', 0.08)], []),
     # Reach: the species Sword Base lacks or barely fields, Engineers with their airborne positions
-    'reach': ([('engineer', 0.06), ('brute', 0.06), ('drone', 0.06), ('hunter', 0.06), ('skirmisher', 0.06),
-               ('human', 0.06)], []),
+    'reach': ([('engineer', 0.08), ('brute', 0.08), ('drone', 0.08), ('hunter', 0.08), ('skirmisher', 0.08),
+               ('human', 0.08)], []),
 }
 
 
