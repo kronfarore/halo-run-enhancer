@@ -1414,3 +1414,12 @@ and `apply_factions(m, hp, game, factions)` for Halo 3, ODST and Reach, hooked i
   time, test B's half-lift); Betrayal / Schism's "turns somebody" view (review N5) still reads the
   faction skulls for Halo 1 only; the allied Elite-bodied units that do not follow (Halo 3 test A/B);
   a test boot.
+
+**HALO 3 WIRING TEST DEPLOYED (2026-12-31, Sierra 117, md5 ae802e4b):** `incursion_cards_test.py
+010_jungle cards` -- the real species_swap pass on the E: baseline with five cards at 0.15 each: Brute
+45, Drone 43, Sentinel 43, Flood Pure 43 (team 4; counts x2/3 for the 1.5 headcount), Human 13 (5
+squads turned into allied Marines, team 2); kept weapons taught (Brute Shot to Jackals and Marines);
+Sentinel bit 15 + sentinel_gun range; god shield, run x2, SMG cheat at the markers. Live kept as
+010_jungle.map.pre_cards (`incursion_cards_test.cmd restore halo3 010_jungle`). Questions: do the
+converted squads spawn armed and fight; do Brutes / Drones / pure forms / Sentinels / Marines appear
+where the level's Covenant stood; do the allied Marines stay on your side; does anything crash.
