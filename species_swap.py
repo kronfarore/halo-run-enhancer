@@ -336,6 +336,22 @@ class Level:
             elif u['kind'] == 'loc':
                 u['ft'] = ft                    # _ts_units lists a fire-team, then its locations
         self.scen = next((t.get('name') for t in m.tags if t.get('class') == 'scnr'), '') or ''
+        # each squad's name and its squad groups' names (scripts name either)
+        L = ec.CELL_LAYOUT.get(game)
+        grp = [(_cstr(m, x), _i16(m, x + 0x20))
+               for x in m.follow_all(self.base, [L['groups'] if L else ec.H3_GROUPS], [ec.H3_GROUP_SZ], 'all')]
+        self.sq_names = {}
+        for sq in self.squads:
+            names, gi, hops = {self.sq_name[sq]}, _i16(m, sq + ec.H3_SQ_GROUP), 0
+            while 0 <= gi < len(grp) and hops < 12:
+                names.add(grp[gi][0])
+                gi, hops = grp[gi][1], hops + 1
+            self.sq_names[sq] = names
+        try:
+            self.seated = seated_names(m, hp, game)
+        except Exception:
+            self.seated = set()
+        self._res, self._res_memo = None, {}
         if 'cells' in self.ts:
             # ODST / Reach: the tools store identical cell blocks and arrays ONCE (sc120: one
             # group of 74 squads), so every squad is its own group and a picked one gets private
@@ -343,6 +359,26 @@ class Level:
             self.groups = [[sq] for sq in self.squads]
         else:
             self._groups()
+
+    def resident(self, path):
+        """Is character `path` loaded in EVERY zone set of the level? A squad of a character some
+        zone set lacks spawns an AI without a body there, and the game crashes (ODST, user
+        2026-12-31: Tayari Plaza's palette names marine_odst, no zone set loads it). Unreadable
+        zone sets: True (as before)."""
+        key = path.lower()
+        if key not in self._res_memo:
+            ok = True
+            try:
+                if self._res is None:
+                    import species_census as sc
+                    self._res = sc.Residency(self.m, self.game)
+                got = self._res.sets_of('char', key)
+                if got is not None:
+                    ok = len(got) == len(self._res.sets_live)
+            except Exception:
+                ok = True
+            self._res_memo[key] = ok
+        return self._res_memo[key]
 
     def refresh(self):
         """Read the units again (after privatize moved arrays)."""
@@ -492,6 +528,8 @@ class Level:
         us = self.by_squad.get(sq, ())
         if not us or self.sq_name.get(sq, '').startswith('sq_sur'):
             return False
+        if self.sq_names.get(sq, set()) & self.seated:
+            return False                         # the scripts seat or animate it (seated_names)
         for u in us:
             if u['char_at'] is None:
                 continue                         # inherits its parent's character
@@ -521,6 +559,8 @@ class Writer:
         self.missing = set()
         self.flyers = False
         self.moved = {}
+        self.given = set()
+        self.template = None
 
     def target(self, entries, rank, ladder, rng):
         """(palette index, multiplier) for `rank` of `ladder` (a {rank: [entry]}), nearest rank
@@ -532,7 +572,7 @@ class Writer:
                 e = pool.pop(rng.randrange(len(pool)))
                 path, mult = (e[1], e[2]) if isinstance(e, tuple) else (e, None)
                 idx = self.lv.index.get(path.lower())
-                if idx is not None:
+                if idx is not None and self.lv.resident(path):
                     return idx, mult
                 self.missing.add(path)
         return None
@@ -609,6 +649,33 @@ class Writer:
                 if w >= 0 and not self._melee_refused(fam, w):
                     t = self.loadout.setdefault(fam, {})
                     t[w] = t.get(w, 0) + 1
+
+    def _give_cell_weapon(self, cell, w):
+        """A cell whose weapon list is EMPTY (Hunters', Engineers' cells) turned into an armed species:
+        a one-element list holding weapon `w`, copied from an element of the map's own (Reach test
+        on Tip of the Spear, user 2026-12-31: an Engineer squad that became Troopers came unarmed)."""
+        m, lv, hp = self.m, self.lv, self.lv.hp
+        if cell in self.given:
+            return []
+        self.given.add(cell)
+        _cells, _chars, ((wo, we, wx), _w2), _veh = lv.ts['cells']
+        if self.template is None:
+            for u in lv.units:
+                if u['kind'] == 'cell' and u['weap_at']:
+                    self.template = u['weap_at'][0] - wx
+                    break
+        if self.template is None:
+            return [{'effect': 'Incursion weapons', 'tag': 'scnr', 'field': 'cell weapons', 'ok': False,
+                     'reason': 'no weapon list in the map to copy -- the cell stays unarmed'}]
+        got = hp._h3_reserve(m, [we])
+        if got is None:
+            return [{'effect': 'Incursion weapons', 'tag': 'scnr', 'field': 'cell weapons', 'ok': False,
+                     'reason': 'no room in the map for a weapon list -- the cell stays unarmed'}]
+        m.data[got[0]:got[0] + we] = m.data[self.template:self.template + we]
+        struct.pack_into('<h', m.data, got[0] + wx, w)
+        struct.pack_into('<i', m.data, cell + wo, 1)
+        struct.pack_into('<I', m.data, cell + wo + 4, m.off2data(got[0]))
+        return []
 
     def _melee_refused(self, fam, w):
         leaf = self._leaf(w)
@@ -712,6 +779,8 @@ class Writer:
                 if w is None:
                     w = -1
                 if u['kind'] == 'cell':
+                    if not u['weap_at'] and w >= 0:
+                        rows.extend(self._give_cell_weapon(u['cell'], w))
                     for a in u['weap_at']:
                         if free(a, fam_new):
                             put(a, w)
@@ -755,6 +824,90 @@ class Writer:
                 rows.extend(reach_engineer_air(m, hp, lv, eng))
         self.moved = moved
         return rows
+
+
+#: a call whose NAME holds one of these seats a unit in a vehicle or plays it a scripted animation:
+#: a squad it names, or a command script holding one runs on, is left as it is (Halo 3 test on
+#: Crow's Nest, user 2026-12-31: the Hangar's Marines, turned into infection forms and Sentinels,
+#: could never board the Pelican -- `hangar_a_pelican_load` on `players_marines` -- and the level
+#: waited for them for good)
+SEAT_WORDS = ('vehicle', 'animation')
+_RUNS = ('cs_run_command_script', 'cs_queue_command_script', 'cs_stack_command_script')
+
+
+def seated_names(m, hp, game):
+    """The squad and squad-group names the compiled scripts SEAT in a vehicle or ANIMATE: named in a
+    call of SEAT_WORDS, or the ai a command script holding such a call runs on, and -- to a fixed
+    point -- every name `ai_migrate` moves into one of them (the Hangar's Marines join
+    players_marines only at run time)."""
+    import enemy_count as ec
+    t = ec._tree(m, game)
+    lay = ec.CELL_LAYOUT.get(game)
+    soff, ssz, sroot, _spar, kind = (lay['scripts'] if lay else
+                                     (ec.H3_SCRIPTS, ec.H3_SCRIPT_SZ, ec.H3_SCRIPT_ROOT, ec.H3_SCRIPT_PARAMS, 'ascii'))
+    roots = {}
+    for el in m.follow_all(hp._scnr_base(m), [soff], [ssz], 'all'):
+        nm = (m.resolve_stringid(m.u32(el)) or '' if kind == 'sid' else
+              bytes(m.data[el:el + 0x20]).split(b'\0')[0].decode('latin-1'))
+        roots[nm.lower()] = m.u32(el + sroot) & 0xFFFF
+
+    def calls(root):
+        seen, stack, out = set(), [root], []
+        while stack:
+            i = stack.pop()
+            if i in seen or i >= t.n:
+                continue
+            seen.add(i)
+            r = t.at(i)
+            if not r:
+                continue
+            if r['vtype'] == 2:
+                out.append((r['string'] or '').lower())
+            if r['next'] != 0xFFFFFFFF:
+                stack.append(r['next'] & 0xFFFF)
+            if ec._is_call(t, r):
+                stack.append(r['value'] & 0xFFFF)
+        return out
+
+    def seats(fn):
+        return any(w in fn for w in SEAT_WORDS)
+    staged = {nm for nm, root in roots.items() if any(seats(fn) for fn in calls(root))}
+
+    def ai_names(nodes):
+        out = set()
+        for x in nodes:
+            if ec._is_call(t, x):
+                g = t.at(x['value'] & 0xFFFF)
+                if g and (g['string'] or '').lower() in ('ai_actors', 'ai_get_unit', 'ai_get_object'):
+                    for y in ec._args(t, g, 1):
+                        n = ec._h3_name(y)
+                        if n:
+                            out.add(n)
+            else:
+                n = ec._h3_name(x)
+                if n:
+                    out.add(n)
+        return out
+    seated, migrate = set(), []
+    for i in range(t.n):
+        r = t.at(i)
+        if not r or r['vtype'] != 2 or r['next'] == 0xFFFFFFFF:
+            continue
+        fn = (r['string'] or '').lower()
+        a = ec._args(t, r)
+        if fn in _RUNS and len(a) >= 2:
+            if (a[1].get('string') or '').lower() in staged:
+                seated |= ai_names(a[:1])
+        elif fn == 'ai_migrate' and len(a) >= 2:
+            migrate.append((ec._h3_name(a[0]), ec._h3_name(a[1])))
+        elif seats(fn):
+            seated |= ai_names(a)
+    while True:
+        add = {src for src, dst in migrate if src and dst in seated and src not in seated}
+        if not add:
+            break
+        seated |= add
+    return seated
 
 
 def sentinel_flyers(m, hp, game, ew):
@@ -818,7 +971,21 @@ def reach_engineer_air(m, hp, lv, squads):
     ground, but get back up again"). The other half stays for the zone's ground squads (ODST boot 5:
     half-airborne areas are fine for them). No block grows."""
     zones = m.follow_all(lv.base, [R_ZONES], [R_ZONE_ES], 'all')
-    want = sorted({_i16(m, sq + R_SQ_ZONE) for sq in squads})
+
+    def nearest(sq):
+        """A squad without an Initial Zone (Tip of the Spear has one): the zone whose firing
+        positions lie nearest its spawn points / formations."""
+        pos = [struct.unpack_from('<fff', m.data, e + 0x14) for e in m.follow_all(sq, [0x3C], [0x7C], 'all')]
+        pos += [struct.unpack_from('<fff', m.data, e + 0x10) for e in m.follow_all(sq, [0x30], [0x54], 'all')]
+        best, at = None, -1
+        for zi, z in enumerate(zones):
+            for f in m.follow_all(z, [R_FP], [R_FP_ES], 'all'):
+                q = struct.unpack_from('<fff', m.data, f)
+                d = min((sum((x - y) ** 2 for x, y in zip(p, q)) for p in pos), default=None)
+                if d is not None and (best is None or d < best):
+                    best, at = d, zi
+        return at
+    want = sorted({_i16(m, sq + R_SQ_ZONE) if _i16(m, sq + R_SQ_ZONE) >= 0 else nearest(sq) for sq in squads})
     rows = []
     for zi in want:
         if not 0 <= zi < len(zones):

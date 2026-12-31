@@ -1502,3 +1502,31 @@ them a level an earlier wiring test used** (`incursion_cards_test.py <level> <va
 God shield, run x2, cheat at the markers in each (SMG / Magnum / sniper rifle). Live maps kept as
 <level>.map.pre_cards (020 and m35 = their baselines; sc100 an enhancer-patched map) --
 `incursion_cards_test.cmd restore halo3 020_base`, `... halo3odst sc100`, `... haloreach m35`.
+
+**FACTION SKULL TEST RESULTS (user, 2026-12-31):**
+- Halo 3, Crow's Nest: "In the Hangar were only 2 Carrier forms, no allies. The event wouldn't progress,
+  so this is currently a softlock." Infection forms and Sentinels as allies, Sentinels as enemies; no
+  combat forms met. CAUSE (020_base_mission.hsc): the Hangar ends with `hangar_a_pelican_load` (a command
+  script: cs_go_to_vehicle / vehicle_test_seat) on `players_marines`, and waits until every living one
+  sits in the Pelican; hangar_a_hum_init01/02 join that group by `ai_migrate` at run time -- turned into
+  infection forms and Sentinels they can never board. FIX: `seated_names` -- the compiled scripts' squad
+  / group names in a call naming a vehicle or an animation, the ai of every command script holding one,
+  and (fixed point) every name ai_migrate moves into one of those -- are left alone, both sides (020: 137
+  names; the Hangar's Marines kept).
+- ODST, Tayari Plaza: Flood forms and Marines work; "Killing new marines gives no points, neither
+  negative nor positive. The allied Marine still cost points." "Approaching the zone, where the first door
+  is locked, crashes the game (tried 3 times)." CRASH: two dumps (13:02, 13:10) at halo3odst.dll+39acd5,
+  a read of address -1 in the AI's walk over a unit's weapon slots (unit +0x276 / +0x27c) -- an actor
+  without a body. CAUSE: Insurrection's rank 3-4 target `marine_odst` is in sc100's character palette and
+  loaded by NO zone set (h100, sc100-sc150 alike; l200 / l300 load it). FIX: `Level.resident` -- a target
+  must be loaded in EVERY zone set (species_census.Residency), else the next entry / rank. Every other
+  ladder character is loaded everywhere in all 28 levels. POINTS: scoredb.xml scores a kill by the dead
+  unit's metagame type; the Marine type carries the betrayal penalty (-50 / -100) and a hostile Marine
+  scores nothing -- not a map fault, the same for Betrayal's hostile humans today: a question for the user.
+- Reach, Tip of the Spear: "Seems to work the best." At the very end of the spire a single Marine had
+  no weapon. CAUSE: `sq_spire_engineer`'s cell has an EMPTY weapon list (Engineers and Hunters carry
+  none), so the Troopers it turned into had nothing to keep or draw into. FIX: `_give_cell_weapon` -- a
+  one-element list (an element of the map's own copied, the drawn weapon in it). Also: an Engineer squad
+  with no Initial Zone (-1, m35) takes the zone of the firing positions nearest its spawn points.
+- Desk: all 28 levels swept again (cards + every skull), no crash; the three test maps rebuilt with the
+  fixes and REDEPLOYED (020 md5 74c8162b, sc100 cd93fb4a, m35 fe8e70e3; the saved live maps unchanged).
