@@ -1,0 +1,15 @@
+marker_placement_audit 2026-12-31 05:32 (in memory, nothing written)
+====================================================================================================
+Halo Reach -- 22 weapons, 6 equipment, 2 grenade types per player
+  m10            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m20            markers P1:1 P2:2              weapons 22/22   equipment 6/6   grenades 2/2   [1s]
+  m30            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m35            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m45            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m50            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m52            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m60            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m70            markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  m70_bonus      markers P1:1 P2:2              weapons 21/22   equipment 6/6   grenades 2/2   [1s]
+  MISSES:
+    weapons   SAW                        not in this level weapon palette                             on m10, m30, m35, m45, m50, m52, m60, m70, m70_bonus

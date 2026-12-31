@@ -1349,3 +1349,30 @@ read back, all ten hold 34 of 34. NOT REBUILT (the weekend). Before the build:
 `reach_dz_zone_sets.py` (report) once more; after it, `reach_incursion_kit.py --check-built`
 ALL OK and map_overlap_check before any build becomes a baseline. enhancer_marker1/2 on the
 new levels are the user's and not yet checked by me (the marker audit reads built maps).
+
+#### REACH: ALL TEN REBUILT AND SHIPPED (2026-12-31)
+On the user's word ("You can build and check them now."). Before: reach_dz_zone_sets.py read
+dz_enhancer required in every zone set and forbidden in none, all ten; the old baselines
+(= live = F:, md5-checked) backed up to E:\HaloBackups\reach_pre_incursion_build_20261231_033607.
+`reach_ek_build.py --all`: 10 built and installed, 0 failed, 113 min; residency "nothing to fix"
+on all ten; baselines published to E:\HaloBaselines, copied to F:\HaloBaselines; live = E = F.
+
+| level | md5 | bytes |
+|---|---|---|
+| m10 | 78ec38d6 | 913829888 |
+| m20 | 9531f3aa | 870674432 |
+| m30 | 05cfc310 | 804679680 |
+| m35 | c0745581 | 911826944 |
+| m45 | 5e25e515 | 978329600 |
+| m50 | 419586d8 | 867876864 |
+| m52 | 2cba2499 | 774483968 |
+| m60 | 17f780a6 | 1029844992 |
+| m70 | f2d14bbf | 919900160 |
+| m70_bonus | 8fd91316 | 576356352 |
+
+Checks: `reach_incursion_kit.py --check-built` ALL OK (all 34 resident in every zone set of all
+ten); map_overlap_check "AS A BASELINE: nothing speaks against it" on all ten;
+marker_placement_audit --game reach: markers P1:1 P2:2 on all ten, weapons 21/22, equipment 6/6,
+grenades 2/2 -- the one miss is the SAW, in m20's palette only (as before the build).
+Not booted. Still owed at patch time: teach kept weapons, Engineer airborne positions,
+faction teams 5 / 6 / 7.
