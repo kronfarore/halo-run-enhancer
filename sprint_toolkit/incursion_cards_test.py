@@ -5,6 +5,7 @@ enhancer_marker1/2 (the test rules; h3_incursion_test.god_and_cheat).
 
     python incursion_cards_test.py 010_jungle cards      # Halo 3: Brute / Drone / Flood pure / Sentinel / Human
     python incursion_cards_test.py 010_jungle factions   # Halo 3: The Flood + Guardians of the Galaxy
+    python incursion_cards_test.py sc120 odst            # ODST: Hunter / Elite / Sentinel / Flood combat / infection
     sprint_toolkit\incursion_cards_test.cmd deploy halo3 010_jungle | restore halo3 010_jungle
 
 The map is written beside the live one as <level>_cards_test.map; the .cmd keeps the live map as
@@ -14,6 +15,7 @@ reports/incursion_cards_test.jsonl.
 import argparse
 import json
 import os
+import struct
 import sys
 import time
 
@@ -21,8 +23,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
-GAMES = {'halo3': 'Halo 3'}
-LEVEL_GAME = {'0': 'halo3', '1': 'halo3'}
+GAMES = {'halo3': 'Halo 3', 'halo3odst': 'Halo 3: ODST'}
+
+
+def level_folder(level):
+    return 'halo3' if level[:1] in '01' else 'halo3odst'
 BASELINES = r'E:\HaloBaselines'
 LIVE = os.path.join(os.path.dirname(ROOT), '%s', 'maps')
 REPORT = os.path.join(HERE, 'reports', 'incursion_cards_test.jsonl')
@@ -30,7 +35,44 @@ REPORT = os.path.join(HERE, 'reports', 'incursion_cards_test.jsonl')
 VARIANTS = {
     'cards': ([('brute', 0.15), ('drone', 0.15), ('flood pure', 0.15), ('sentinel', 0.15), ('human', 0.15)], []),
     'factions': ([], ['flood', 'sentinel']),
+    # ODST: the species no ODST level fields
+    'odst': ([('hunter', 0.08), ('elite', 0.08), ('sentinel', 0.08), ('flood combat', 0.08),
+              ('flood infection', 0.08)], []),
 }
+#: ODST: the Magnum (no squad carries it) x1000, placed at the markers (odst_incursion_test v2)
+ODST_CHEAT = 'objects\\weapons\\pistol\\magnum\\magnum'
+ODST_CHEAT_DAMAGE = 'objects\\weapons\\pistol\\magnum\\damage_effects\\magnum_bullet'
+
+
+def odst_god_and_cheat(m, hp, report):
+    """odst_armed_test's god shield and run x2; the cheat PLACED at the enhancer markers (the user's
+    rule, 2026-12-18), never in a starting profile."""
+    import odst_armed_test as O
+    import ai_firing_profile as AF
+    game = 'Halo 3: ODST'
+    for leaf in O.PLAYER_MODELS:
+        for _n, t in m.find_tags('hlmt', O.C + leaf):
+            for e in m.follow_all(t, [O.HLMT_DAMAGE], [O.HLMT_DAMAGE_ES], 'all')[:1]:
+                for off, v in O.GOD:
+                    struct.pack_into('<f', m.data, e + off, v)
+                report.append('god shield: %s' % leaf)
+    jpt = AF._plugins()(game).get('jpt!')
+    f = {k: jpt.find(k, None, 0) for k in O.CHEAT_DAMAGE_FIELDS}
+    for _n, t in m.find_tags('jpt!', ODST_CHEAT_DAMAGE):
+        for k in O.CHEAT_DAMAGE_FIELDS:
+            o = t + f[k]['offset']
+            struct.pack_into('<f', m.data, o, struct.unpack_from('<f', m.data, o)[0] * 1000.0)
+        hi = struct.unpack_from('<f', m.data, t + f['Damage Upper Bound']['offset'])[0]
+        struct.pack_into('<f', m.data, t + f['Damage Lower Bound']['offset'], hi)
+        report.append('cheat: magnum_bullet x1000, lower = upper = %.4g' % hi)
+    for r in hp._apply_spawn_weapons(m, game, {'groups': [[ODST_CHEAT], [ODST_CHEAT]]}, AF._plugins()(game)):
+        report.append('cheat placed: %s %s' % ('ok' if r.get('ok') else 'FAIL', r.get('new') or r.get('reason') or ''))
+    for _n, t in m.find_tags('matg', 'globals\\globals'):
+        for e in m.follow_all(t, [O.MATG_PLAYER], [O.MATG_PLAYER_ES], 'all'):
+            for off in O.SPEED_FIELDS:
+                v = struct.unpack_from('<f', m.data, e + off)[0]
+                struct.pack_into('<f', m.data, e + off, v * 2.0)
+            report.append('player run / sneak x2')
 
 
 def build(level, variant):
@@ -38,7 +80,7 @@ def build(level, variant):
     import species_swap as S
     import h3_armed_test as A
     import h3_incursion_test as T
-    folder = LEVEL_GAME[level[0]]
+    folder = level_folder(level)
     game = GAMES[folder]
     src = os.path.join(BASELINES, folder, 'maps', level + '.map')
     out = os.path.join(LIVE % folder, level + '_cards_test.map')
@@ -51,7 +93,10 @@ def build(level, variant):
         rows += S.apply(m, hp, game, [{'name': '%s Incursion' % c.title(), 'species': c, 'share': s}
                                       for c, s in cards])
     report = []
-    T.god_and_cheat(m, hp, A, report, marker=True)
+    if game == 'Halo 3':
+        T.god_and_cheat(m, hp, A, report, marker=True)
+    else:
+        odst_god_and_cheat(m, hp, report)
     m.save(out)
     for r in rows:
         print('%-5s %-28s %-22s %s' % ('ok' if r.get('ok') else 'FAIL', r.get('effect', ''), r.get('field', ''),

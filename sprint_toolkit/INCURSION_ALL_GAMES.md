@@ -1423,3 +1423,14 @@ Sentinel bit 15 + sentinel_gun range; god shield, run x2, SMG cheat at the marke
 010_jungle.map.pre_cards (`incursion_cards_test.cmd restore halo3 010_jungle`). Questions: do the
 converted squads spawn armed and fight; do Brutes / Drones / pure forms / Sentinels / Marines appear
 where the level's Covenant stood; do the allied Marines stay on your side; does anything crash.
+
+**HALO 3 WIRING TEST RESULT (user, 2026-12-31): "Starts and plays, found all the species."** Sierra
+117 restored (md5 86f91101 = baseline), the test map deleted.
+
+**ODST WIRING TEST DEPLOYED (2026-12-31, Kizingo Boulevard sc120, md5 5a8c7395):**
+`incursion_cards_test.py sc120 odst` -- the species no ODST level fields, 0.08 each: Hunter 32, Elite
+30, Sentinel 31, Flood Combat 33, Flood Infection 19 (sc120 has 27 eligible groups; 0.15 each used
+them up by the third card); every picked squad privatized first; nothing needed teaching; Sentinel
+bit 15 + range; god shield, run x2, the Magnum x1000 PLACED at the markers (no profile write). Live
+kept as sc120.map.pre_cards (it was not the E: baseline: an enhancer-patched map) --
+`incursion_cards_test.cmd restore halo3odst sc120`.
