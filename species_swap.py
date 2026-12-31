@@ -749,6 +749,10 @@ class Writer:
                 struct.pack_into('<h', m.data, sq + lv.lay['team'], team)
         if self.flyers and lv.game in ('Halo 3', 'Halo 3: ODST'):
             rows.extend(sentinel_flyers(m, hp, lv.game, ew))
+        if lv.game == 'Halo Reach':
+            eng = {u['squad'] for u, t, _k, _mode, _h in per_unit if family(lv.names[t]) == 'engineer'}
+            if eng:
+                rows.extend(reach_engineer_air(m, hp, lv, eng))
         self.moved = moved
         return rows
 
@@ -797,6 +801,49 @@ def sentinel_flyers(m, hp, game, ew):
             rows.append({'effect': 'Incursion flyers', 'tag': 'char ai' + BS + 'generic',
                          'field': 'sentinel_gun ranges', 'ok': True, 'new': '; '.join(done)})
         break
+    return rows
+
+
+#: Reach scnr zones (measured on m20, 2026-12-29; the plugin says 0x3B8): firing positions +0x24 (0x28):
+#: position +0, flags +0x10 (0x40 ground point), area +0x14, surface +0x18 (-1 = airborne)
+R_ZONES, R_ZONE_ES, R_FP, R_FP_ES, R_FP_FLAGS, R_FP_AREA, R_FP_SURFACE = 0x3A4, 0x40, 0x24, 0x28, 0x10, 0x14, 0x18
+R_GROUND, R_SQ_ZONE, R_LIFT = 0x40, 0x28, 3.0
+
+
+def reach_engineer_air(m, hp, lv, squads):
+    """Reach Engineers fly on AIRBORNE firing positions only (Movement Flags bits 9 + 17) and a Reach
+    level holds next to none (m20's courtyard: 1 of 654): every second GROUND position of each area
+    in the converted squads' Initial Zone becomes airborne -- z + 3.0, flags 0 (bit 8 kept), surface
+    -1 -- as Reach test B did (the user, 2026-12-29: "Engineers float around, sometimes fall to the
+    ground, but get back up again"). The other half stays for the zone's ground squads (ODST boot 5:
+    half-airborne areas are fine for them). No block grows."""
+    zones = m.follow_all(lv.base, [R_ZONES], [R_ZONE_ES], 'all')
+    want = sorted({_i16(m, sq + R_SQ_ZONE) for sq in squads})
+    rows = []
+    for zi in want:
+        if not 0 <= zi < len(zones):
+            rows.append({'effect': 'Incursion flyers', 'tag': 'scnr', 'field': 'Engineer zone', 'ok': False,
+                         'reason': 'an Engineer squad names no initial zone (%d) -- no airborne positions' % zi})
+            continue
+        z = zones[zi]
+        seen, made, had = {}, 0, 0
+        for f in m.follow_all(z, [R_FP], [R_FP_ES], 'all'):
+            fl = struct.unpack_from('<H', m.data, f + R_FP_FLAGS)[0]
+            if m.i32(f + R_FP_SURFACE) == -1 and not fl & R_GROUND:
+                had += 1
+                continue
+            a = _i16(m, f + R_FP_AREA)
+            seen[a] = seen.get(a, 0) + 1
+            if seen[a] % 2:
+                continue
+            struct.pack_into('<f', m.data, f + 8, struct.unpack_from('<f', m.data, f + 8)[0] + R_LIFT)
+            struct.pack_into('<H', m.data, f + R_FP_FLAGS, fl & 0x100)
+            struct.pack_into('<i', m.data, f + R_FP_SURFACE, -1)
+            made += 1
+        rows.append({'effect': 'Incursion flyers', 'tag': 'scnr', 'field': 'Engineer firing positions',
+                     'ok': True, 'old': '%d airborne' % had,
+                     'new': 'zone %s: %d of %d ground positions airborne (+%.1f wu, %d areas)' % (
+                         _cstr(m, z), made, sum(seen.values()), R_LIFT, len(seen))})
     return rows
 
 

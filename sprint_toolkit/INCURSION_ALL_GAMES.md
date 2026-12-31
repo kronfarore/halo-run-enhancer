@@ -1453,3 +1453,18 @@ carrier / pure forms, Engineer. Also fixed in Halo 3: starting locations that in
 fire-team's character but name their own weapon kept it (6 Hunter, 5 pure-form locations on 010) --
 they are cleared to inherit now. Read back: 010 Hunter / pure forms unarmed everywhere, Sentinels and
 Brutes armed; sc120 Sentinel cells armed, Hunter cells unarmed. ODST test map rebuilt and redeployed.
+
+**ODST WIRING TEST PASSED (user, 2026-12-31: "Yes, both right" -- Sentinels armed with the inherited
+weapons, Hunters unarmed).** Kizingo Boulevard restored (md5 f4f0cc6e, the patched live map it was).
+
+**REACH ENGINEER CARD (2026-12-31):** `species_swap.reach_engineer_air` -- for every squad converted to
+Engineers, every second GROUND firing position of each area in the squad's Initial Zone (squad +0x28)
+becomes airborne (z + 3, flags 0 with bit 8 kept, surface -1), test B's half-lift; no block grows.
+'Engineer Incursion' (Reach only, score category 'ranks').
+
+**REACH WIRING TEST DEPLOYED (2026-12-31, ONI Sword Base m20, md5 2e9e19bf):** `incursion_cards_test.py
+m20 reach` -- 0.06 each (m20 has 19 eligible groups): Hunter 13, Brute 13, Skirmisher 12, Drone 12,
+Engineer 14 (zones_courtyard 313 / 653 and zones_valley 128 / 273 positions lifted), Human 13 (4
+squads turned allied Troopers, team 2); Brutes taught needler / plasma pistol / plasma rifle (held as
+the assault rifle); god shield, run x2, the Magnum x1000 at the markers. Live kept as
+m20.map.pre_cards (= the E: baseline) -- `incursion_cards_test.cmd restore haloreach m20`.

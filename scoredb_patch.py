@@ -284,7 +284,8 @@ CATEGORIES = {
         'Normal Upgrade Chance', 'Sentinel Incursion', 'Shard Spawning', 'Spawn Count',
         'Transformation Time',
         # the Incursion cards of Halo 3 / ODST / Reach (species_swap, 2026-12-31), as their siblings
-        'Brute Incursion', 'Drone Incursion', 'Flood Pure Incursion', 'Skirmisher Incursion',
+        'Brute Incursion', 'Drone Incursion', 'Engineer Incursion', 'Flood Pure Incursion',
+        'Skirmisher Incursion',
     ],
     'equipment': [
         'Deployable Shield Use', 'Equipment Use Chance',

@@ -6,6 +6,7 @@ enhancer_marker1/2 (the test rules; h3_incursion_test.god_and_cheat).
     python incursion_cards_test.py 010_jungle cards      # Halo 3: Brute / Drone / Flood pure / Sentinel / Human
     python incursion_cards_test.py 010_jungle factions   # Halo 3: The Flood + Guardians of the Galaxy
     python incursion_cards_test.py sc120 odst            # ODST: Hunter / Elite / Sentinel / Flood combat / infection
+    python incursion_cards_test.py m20 reach             # Reach: Engineer / Brute / Drone / Hunter / Skirmisher / Human
     sprint_toolkit\incursion_cards_test.cmd deploy halo3 010_jungle | restore halo3 010_jungle
 
 The map is written beside the live one as <level>_cards_test.map; the .cmd keeps the live map as
@@ -23,11 +24,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
-GAMES = {'halo3': 'Halo 3', 'halo3odst': 'Halo 3: ODST'}
+GAMES = {'halo3': 'Halo 3', 'halo3odst': 'Halo 3: ODST', 'haloreach': 'Halo Reach'}
 
 
 def level_folder(level):
-    return 'halo3' if level[:1] in '01' else 'halo3odst'
+    return 'halo3' if level[:1] in '01' else 'haloreach' if level[:1] == 'm' else 'halo3odst'
 BASELINES = r'E:\HaloBaselines'
 LIVE = os.path.join(os.path.dirname(ROOT), '%s', 'maps')
 REPORT = os.path.join(HERE, 'reports', 'incursion_cards_test.jsonl')
@@ -38,7 +39,25 @@ VARIANTS = {
     # ODST: the species no ODST level fields
     'odst': ([('hunter', 0.08), ('elite', 0.08), ('sentinel', 0.08), ('flood combat', 0.08),
               ('flood infection', 0.08)], []),
+    # Reach: the species Sword Base lacks or barely fields, Engineers with their airborne positions
+    'reach': ([('engineer', 0.06), ('brute', 0.06), ('drone', 0.06), ('hunter', 0.06), ('skirmisher', 0.06),
+               ('human', 0.06)], []),
 }
+
+
+def reach_god_and_cheat(m, hp, report):
+    """reach_incursion_test's god shield, run x2 and a cheat weapon no squad holds, PLACED at the
+    enhancer markers."""
+    import species_swap as S
+    import h3_enemy_weapons as ew
+    import reach_incursion_test as R
+    ew.bind('Halo Reach', m, hp)
+    wnames = [(hp._tag_name_by_id(m, m.u32(e + ew.WPAL_ID)) or '').lower()
+              for e in m.follow_all(hp._scnr_base(m), [ew.WPAL], [ew.WPAL_ES], 'all')]
+    lv = S.Level(m, hp, 'Halo Reach')
+    held = {struct.unpack_from('<h', m.data, a)[0] for u in lv.units
+            for a in list(u['weap_at']) + list(u.get('weap2_at') or ())}
+    R.god_and_cheat(m, hp, held, wnames, report)
 #: ODST: the Magnum (no squad carries it) x1000, placed at the markers (odst_incursion_test v2)
 ODST_CHEAT = 'objects\\weapons\\pistol\\magnum\\magnum'
 ODST_CHEAT_DAMAGE = 'objects\\weapons\\pistol\\magnum\\damage_effects\\magnum_bullet'
@@ -95,6 +114,8 @@ def build(level, variant):
     report = []
     if game == 'Halo 3':
         T.god_and_cheat(m, hp, A, report, marker=True)
+    elif game == 'Halo Reach':
+        reach_god_and_cheat(m, hp, report)
     else:
         odst_god_and_cheat(m, hp, report)
     m.save(out)

@@ -18696,6 +18696,18 @@
 					{ "step": "+0.1", "field": "Incursion", "species_swap": "skirmisher", "min": 0, "harder_when": "increased" }
 				]
 			},
+			"Engineer Incursion": {
+				"color": "aggressive",
+				"desc": "A tenth of the enemies become Engineers.",
+				"debug_desc": "Halo Reach only (species_swap.py, 2026-12-31). Each pick turns 10% of the level's enemies into Engineers, on every level for the rest of the run. Whole SQUADS convert and take the Covenant team (3); counted on Legendary; drawn in an order seeded by scenario and card name; left alone: allies, bosses and story characters, vehicle crews and squads the scripts seat. Engineers carry no weapon. They fly on AIRBORNE firing positions only and a Reach level holds next to none, so every second ground position of each area in a converted squad's initial zone is made airborne (+3 wu), as Reach test B did (the user, 2026-12-29: 'Engineers float around, sometimes fall to the ground, but get back up again'); the zone's ground squads keep the other half. Runs after Thunderstorm / Downpour and before Betrayal / Schism.",
+				"harder_when": "increased",
+				"game": ["Halo Reach"],
+				"swap_enemy": ["Engineer"],
+				"tag": {"Halo Reach": "char objects\\characters\\*"},
+				"targets": [
+					{ "step": "+0.1", "field": "Incursion", "species_swap": "engineer", "min": 0, "harder_when": "increased" }
+				]
+			},
 			"Hardened: Shields vs Bullets": {
 				"color": "defensive",
 				"desc": "Enemy shields take less damage from bullets.",
