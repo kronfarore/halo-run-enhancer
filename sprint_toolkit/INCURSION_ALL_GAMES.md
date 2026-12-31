@@ -1376,3 +1376,13 @@ marker_placement_audit --game reach: markers P1:1 P2:2 on all ten, weapons 21/22
 grenades 2/2 -- the one miss is the SAW, in m20's palette only (as before the build).
 Not booted. Still owed at patch time: teach kept weapons, Engineer airborne positions,
 faction teams 5 / 6 / 7.
+
+## ENHANCER WIRING (user, 2026-12-31)
+**Decisions:** "Ladder looks good" -- the §4 drafts with the census corrections are signed off
+(Halo 2 Drone = bugger on every rank; Halo 3 Drone minor | minor | major | major; ODST Drone
+minor | major | captain | ultra, Hunter | Hunter | shielded | shielded; Reach Drone minor | major |
+captain | ultra, Engineer and Hunter on every rank; Halo 4 Crawler pawn | prime | sniper | prime).
+Headcounts: "have Pure forms always count 1.5 and the infection form count as before (not 1:1)"
+-- Flood pure forms 1.5 both ways (not only arriving); infection 0.2 and carrier 0.5 as Halo 1;
+Drone / Crawler 0.75 arriving, Knight 1.25 as proposed. Order: "Start as proposed with Halo 3,
+ODST and then Reach. Halo 4 and 2 can wait for a moment."
