@@ -1434,3 +1434,14 @@ them up by the third card); every picked squad privatized first; nothing needed 
 bit 15 + range; god shield, run x2, the Magnum x1000 PLACED at the markers (no profile write). Live
 kept as sc120.map.pre_cards (it was not the E: baseline: an enhancer-patched map) --
 `incursion_cards_test.cmd restore halo3odst sc120`.
+
+**ODST WIRING TEST RESULT (user, 2026-12-31):** "All enemies spawn and work otherwise" -- but the
+Sentinels fired the replaced units' weapons (Halo 3's fired their beams) and the Hunters carried them.
+CAUSE: a cell's weapon list is one array for all its Character Type entries, and the writer cleared it
+only when every entry became the SAME character -- a Hunter squad mixes Hunter / shielded Hunter, a
+Sentinel squad aggressor / major / captain; and units planned by an earlier card were looked up by
+object identity after `refresh` (another dict), so they counted with their old species. FIX: the list
+is judged by the FAMILIES its users end up as (all unarmed -> -1; an armed draw -> all of that family),
+units matched by address. Read back on sc120: Hunter 8 / Sentinel 8 cells unarmed, Elite / Flood combat
+armed; Reach m20 Hunter 9 unarmed, Brute / Drone / Skirmisher / Human armed. Halo 3 writes each
+fire-team / location field on its own and was not touched by it. TEST MAP REDEPLOYED, md5 48c44e11.

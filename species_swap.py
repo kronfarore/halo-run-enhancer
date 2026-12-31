@@ -663,12 +663,28 @@ class Writer:
         done = set()
         moved = {}
         scaled = set()
+        # A cell's weapon list is ONE array for all its Character Type entries, and the entries of
+        # one converted cell can become different characters of the same species (Hunter and
+        # shielded Hunter, Sentinel aggressor / major / captain): the list is judged by the
+        # FAMILIES its users end up as -- the new one where the unit converts, else its own
+        # (user, 2026-12-31: ODST's Sentinels and Hunters kept the replaced units' weapons, when
+        # the list was rewritten only for users that all became the same character).
         weap_users = {}
-        target = {id(u): t for u, t, _k, _mode, _h in per_unit}
+        # by ADDRESS: every card re-reads the units after privatize, so a unit planned by an
+        # earlier card is another dict than the one lv.units holds now
+        target = {u['char_at']: t for u, t, _k, _mode, _h in per_unit}
         for u in lv.units:
             if u['kind'] == 'cell':
+                c = target.get(u['char_at'], u['char'])
+                fam = family(lv.names[c]) if c is not None and 0 <= c < len(lv.names) else None
                 for a in list(u['weap_at']) + list(u.get('weap2_at') or ()):
-                    weap_users.setdefault(a, set()).add(target.get(id(u), ('kept', u['char'])))
+                    weap_users.setdefault(a, set()).add(fam)
+
+        def free(a, fam):
+            users = weap_users.get(a) or set()
+            if fam in UNARMED:
+                return bool(users) and users <= set(UNARMED)
+            return users == {fam}
 
         def put(o, v):
             if o not in done:
@@ -694,10 +710,10 @@ class Writer:
                     w = -1
                 if u['kind'] == 'cell':
                     for a in u['weap_at']:
-                        if weap_users.get(a) == {t}:
+                        if free(a, fam_new):
                             put(a, w)
                     for a in u.get('weap2_at') or ():
-                        if weap_users.get(a) == {t}:
+                        if free(a, fam_new):
                             put(a, -1)
                 else:
                     put(u['weap_at'][0], w)
