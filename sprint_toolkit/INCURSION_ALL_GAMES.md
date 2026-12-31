@@ -1481,3 +1481,10 @@ Drone 22, Engineer 23 (six zones half-lifted, zn_ice_cave 838 / 1723), Human 19;
 plasma pistol / plasma rifle (held as the AR), flak cannon (as the DMR), needle rifle (as the plasma
 rifle); god shield, run x2, the DMR x1000 at the markers. Live kept as m60.map.pre_cards (= baseline
 17f780a6) -- `incursion_cards_test.cmd restore haloreach m60`.
+
+**REACH WIRING TEST PASSED (user, 2026-12-31: "All species found and working as intended.").** The
+Package restored (md5 17f780a6 = baseline), test map deleted; no test copy is live in any game.
+**The Incursion cards are CONFIRMED in Halo 3, ODST and Reach.** Not yet booted: the faction skulls of
+these games (`incursion_cards_test.py <level> factions`); still open: the Betrayal / Schism
+"turns somebody" view (review N5) reads faction skulls for Halo 1 only; allied Elite-bodied units not
+following (Halo 3 tests A / B); Halo 4 and Halo 2 (rebuilds first).
