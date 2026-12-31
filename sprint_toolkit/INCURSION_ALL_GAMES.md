@@ -1445,3 +1445,11 @@ is judged by the FAMILIES its users end up as (all unarmed -> -1; an armed draw 
 units matched by address. Read back on sc120: Hunter 8 / Sentinel 8 cells unarmed, Elite / Flood combat
 armed; Reach m20 Hunter 9 unarmed, Brute / Drone / Skirmisher / Human armed. Halo 3 writes each
 fire-team / location field on its own and was not touched by it. TEST MAP REDEPLOYED, md5 48c44e11.
+
+**CORRECTION (user, 2026-12-31): "Sentinel should use the weapons inherited, that was the correct
+behavior. H3 was the wrong one."** Sentinels are no longer an unarmed family: they keep the replaced
+unit's weapon (one with nothing to keep gets -1, its own beam). Unarmed: Hunter, Flood infection /
+carrier / pure forms, Engineer. Also fixed in Halo 3: starting locations that inherit a converted
+fire-team's character but name their own weapon kept it (6 Hunter, 5 pure-form locations on 010) --
+they are cleared to inherit now. Read back: 010 Hunter / pure forms unarmed everywhere, Sentinels and
+Brutes armed; sc120 Sentinel cells armed, Hunter cells unarmed. ODST test map rebuilt and redeployed.

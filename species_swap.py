@@ -33,7 +33,10 @@ WEAPONS (user, 2026-12-15). The unit KEEPS its weapon and the new species is TAU
 way (h3_enemy_weapons.teach). A unit with no weapon, a melee weapon its new species does not carry
 natively, or a weapon the teaching could not give, draws one: first from the new species' own
 loadout on this map, then from its default list. Species with no hand weapon (Hunter, Flood
-infection / carrier / pure forms, Sentinels, Engineers) get none.
+infection / carrier / pure forms, Engineers) get none. SENTINELS KEEP the replaced unit's weapon
+(user, 2026-12-31: "Sentinel should use the weapons inherited, that was the correct behavior"; ODST's
+did, Halo 3's fired their beams because the pass took the weapon away); one with nothing it can keep
+gets -1, its own beam.
 
 HEADCOUNT (the user, 2026-10-18 / 2026-10-25 / 2026-12-31). When a fire-team's or cell's own
 character changes, its count scales by headcount(old) / headcount(new): Flood infection 0.2,
@@ -158,7 +161,7 @@ ORDER = ('hunter', 'elite', 'brute', 'skirmisher', 'jackal', 'drone', 'engineer'
 #: a species whose ladder names one character on every rank takes this rank as a SOURCE
 FLAT_RANK = {'hunter': 3, 'engineer': 2, 'drone': 2}
 #: species without a hand weapon: their units get none
-UNARMED = ('hunter', 'infection', 'carrier', 'flood pure', 'sentinel', 'engineer')
+UNARMED = ('hunter', 'infection', 'carrier', 'flood pure', 'engineer')
 #: the melee weapons only their own species carries (Armed's NOT_TAUGHT rule)
 MELEE = {'energy_sword': ('elite',), 'energy_blade': ('elite',), 'gravity_hammer': ('brute',)}
 #: a unit's weapon when it has none it can keep: the new species' loadout on the map first, then these
@@ -667,8 +670,8 @@ class Writer:
         # one converted cell can become different characters of the same species (Hunter and
         # shielded Hunter, Sentinel aggressor / major / captain): the list is judged by the
         # FAMILIES its users end up as -- the new one where the unit converts, else its own
-        # (user, 2026-12-31: ODST's Sentinels and Hunters kept the replaced units' weapons, when
-        # the list was rewritten only for users that all became the same character).
+        # (user, 2026-12-31: ODST's Hunters kept the replaced units' weapons, when the list was
+        # rewritten only for users that all became the same character; Sentinels SHOULD keep them).
         weap_users = {}
         # by ADDRESS: every card re-reads the units after privatize, so a unit planned by an
         # earlier card is another dict than the one lv.units holds now
@@ -718,6 +721,10 @@ class Writer:
                 else:
                     put(u['weap_at'][0], w)
                     put(u['weap_at'][1], -1)
+                    # Halo 3: starting locations that inherit this fire-team's character but
+                    # name a weapon of their own -- they inherit its weapon from now on
+                    for a in u.get('inherit_weap_at', ()):
+                        put(a, -1)
             # the starting location's / spawn point's variant names the OLD species' variant
             var = {'loc': 0x38 if lv.game == 'Halo 3' else None, 'spawn': 0x44}.get(u['kind'])
             if var is not None:
