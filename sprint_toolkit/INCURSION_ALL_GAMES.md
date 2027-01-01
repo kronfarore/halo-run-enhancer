@@ -1571,3 +1571,11 @@ gets a 120 s time limit ((c i) -> (c i 3600 ticks); (c) -> (c 1 3600)). 020: 37 
 the Hangar's Phantom wave (hangar_a_cov_assaulting), the three hangar_a_cov waits and the Pelican
 boarding (players_marines); the Hangar's Marines are replaced again (players_marines -> Flood combat).
 020 test map redeployed (md5 c533a3bb); no overlapping blocks.
+- ODST replay on the 14:25 map (user: "Crash should be in."): 18:54, the same halo3odst.dll+39acd5 --
+  so the start's Marines were not it. The dump: r10 = 0x3f425153bf3f8f52 (two floats) -- the object
+  looked up for the actor's unit was NONE, read past the table. Training03 (where the crash happens)
+  holds hostile Marines (Insurrection, from Jackal / Grunt squads) and Carriers (The Flood, from
+  Jackals); Carriers and infection forms ran without a crash in the ODST card test, hostile humans were
+  never fielded in ODST, and sc100 switches the Marines' player dialogue on. DECIDING TEST DEPLOYED:
+  `incursion_cards_test.py sc100 skulls_odst_human` -- Insurrection ALONE (31 groups hostile Marines,
+  17 waits timed), md5 c36a367e. Crash -> hostile Marines; none -> the Flood side.

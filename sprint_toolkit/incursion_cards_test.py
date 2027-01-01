@@ -42,6 +42,8 @@ VARIANTS = {
     # the faction skulls (2026-12-31): every enemy AND allied squad becomes a skull's faction; two
     # skulls split the squads and fight each other; allies stay on the player's side
     'skulls_odst': ([], ['flood', 'human']),
+    # ODST crash hunt (2027-01-01): Insurrection alone -- do hostile Marines crash ODST?
+    'skulls_odst_human': ([], ['human']),
     'skulls_reach': ([], ['covenant', 'human']),
     # ODST: the species no ODST level fields
     'odst': ([('hunter', 0.08), ('elite', 0.08), ('sentinel', 0.08), ('flood combat', 0.08),
