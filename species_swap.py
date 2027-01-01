@@ -596,6 +596,15 @@ class Writer:
                 continue
             self.plan.append((u, got[0], got[1]))
             n += 1
+        if n and 'spawns' in self.lv.ts:
+            # ODST / Reach spawn points that take their character from the cell (-1): no character
+            # to write, but their OWN weapon field follows the squad's new species (Reach, Tip of
+            # the Spear, user 2027-01-01: sq_spire_engineer's spawn point kept the Engineer's -1 --
+            # its Trooper came unarmed)
+            t0 = self.plan[-1][1]
+            for u in self.lv.by_squad.get(sq, ()):
+                if u['kind'] == 'spawn' and u['char_at'] is None:
+                    self.plan.append((u, t0, None))
         return n
 
     # -- weapons
@@ -763,19 +772,23 @@ class Writer:
 
         for u, t, k, mode, held in per_unit:
             src = u['char']
-            if u['char_at'] in done:
-                continue
-            put(u['char_at'], t)
-            fam_new, fam_old = family(lv.names[t]), family(lv.names[src])
-            label = '%s->%s' % (lv.names[src].rsplit(BS, 1)[-1], lv.names[t].rsplit(BS, 1)[-1])
-            moved[label] = moved.get(label, 0) + 1
+            inherited = u['char_at'] is None            # a spawn point taking its cell's character
+            if not inherited:
+                if u['char_at'] in done:
+                    continue
+                put(u['char_at'], t)
+            fam_new = family(lv.names[t])
+            fam_old = family(lv.names[src]) if src is not None and 0 <= src < len(lv.names) else fam_new
+            if not inherited:
+                label = '%s->%s' % (lv.names[src].rsplit(BS, 1)[-1], lv.names[t].rsplit(BS, 1)[-1])
+                moved[label] = moved.get(label, 0) + 1
             if fam_new == 'sentinel':
                 self.flyers = True
             enemy = ew.enemy_of(lv.names[t])
             if mode == 'keep' and any((enemy, wnames[w]) in lost_pairs for w in held):
                 mode = 'draw'
             if mode in ('none', 'draw'):
-                w = -1 if mode == 'none' else self._fallback(fam_new, u['char_at'])
+                w = -1 if mode == 'none' else self._fallback(fam_new, u['char_at'] or u['weap_at'][0])
                 if w is None:
                     w = -1
                 if u['kind'] == 'cell':
@@ -796,7 +809,7 @@ class Writer:
                         put(a, -1)
             # the starting location's / spawn point's variant names the OLD species' variant
             var = {'loc': 0x38 if lv.game == 'Halo 3' else None, 'spawn': 0x44}.get(u['kind'])
-            if var is not None:
+            if var is not None and not inherited:
                 base = u['char_at'] - (lv.ts['ft_locs'][1]['char'] if u['kind'] == 'loc'
                                        else lv.ts['spawns'][1]['char'])
                 struct.pack_into('<I', m.data, base + var, 0)
@@ -812,7 +825,16 @@ class Writer:
                 f = headcount(fam_old) * (k if k is not None else 1.0 / headcount(fam_new, arriving=True))
                 n = _i16(m, cnt)
                 if n > 0 and abs(f - 1.0) > 1e-6:
-                    struct.pack_into('<h', m.data, cnt, max(1, min(0x7FFF, int(round(n * f)))))
+                    new = max(1, min(0x7FFF, int(round(n * f))))
+                    if u['kind'] == 'fireteam' and fam_new == 'infection':
+                        # Halo 3: an infection form (a creature) spawns at a starting location, never
+                        # past them -- the Hangar's Grunt squads asked for 10 from 4 locations and the
+                        # level waited for the ones that never came (user, 2027-01-01, Crow's Nest)
+                        nloc = len(m.follow_all(cnt - 0x4, [lv.ts['ft_locs'][0][0]],
+                                                [lv.ts['ft_locs'][0][1]], 'all'))
+                        if nloc:
+                            new = min(new, max(nloc, n))
+                    struct.pack_into('<h', m.data, cnt, new)
         for sq, team in self.teams.items():
             if team is not None:
                 struct.pack_into('<h', m.data, sq + lv.lay['team'], team)
@@ -832,6 +854,12 @@ class Writer:
 #: could never board the Pelican -- `hangar_a_pelican_load` on `players_marines` -- and the level
 #: waited for them for good)
 SEAT_WORDS = ('vehicle', 'animation')
+#: calls that cast a unit in a scripted dialogue or handle it AS A UNIT (its vitality, equipment,
+#: ...): a squad they name keeps its species -- ODST, Tayari Plaza, user 2027-01-01: `vs_cast
+#: Training01_Marines01/actor` and `units_set_current_vitality (ai_actors Training01_Marines01)` on
+#: the Marines the Flood skull had turned into infection forms crashed the game (a read of unit
+#: fields of an actor without one, halo3odst.dll+39acd5, three dumps)
+UNIT_CALLS = ('vs_', 'unit_', 'units_')
 _RUNS = ('cs_run_command_script', 'cs_queue_command_script', 'cs_stack_command_script')
 
 
@@ -870,7 +898,7 @@ def seated_names(m, hp, game):
         return out
 
     def seats(fn):
-        return any(w in fn for w in SEAT_WORDS)
+        return any(w in fn for w in SEAT_WORDS) or fn.startswith(UNIT_CALLS)
     staged = {nm for nm, root in roots.items() if any(seats(fn) for fn in calls(root))}
 
     def ai_names(nodes):
@@ -1128,13 +1156,19 @@ def apply(m, hp, game, cards):
 
 
 # ---------------------------------------------------------------------------------- faction skulls
-def _faction_ladder(game, faction, src):
-    """The {rank: [entry]} ladder a character of another faction takes under `faction`, or None."""
+def _faction_ladder(game, faction, src, side='enemy'):
+    """The {rank: [entry]} ladder a character of another faction takes under `faction`, or None.
+    ALLIES never become infection forms or carriers: those are creatures and bursting bodies, no
+    units -- a script that gives an ally a line, a seat or its health needs a unit (ODST, Tayari
+    Plaza, user 2027-01-01: the allied Marines the Flood skull made infection forms crashed the game
+    where the level's dialogue casts them). They take the Flood combat forms."""
     fam = family(src)
     have = FAMILY_FACTION.get(fam)
     if have is None or have == faction:
         return None
     pos = POSITION.get(fam) or max(1, min(4, rank_of(game, src)))
+    if side == 'ally' and faction == 'flood' and pos in (1, 2):
+        return LADDERS[game].get('flood combat')
     lad = FACTION_LADDER[game][faction].get(pos)
     if isinstance(lad, str):
         return LADDERS[game].get(lad)
@@ -1189,7 +1223,7 @@ def apply_factions(m, hp, game, factions):
             for g in got[f]:
                 n = 0
                 for sq in g:
-                    n += wr.convert_squad(sq, lambda src, f=f: _faction_ladder(game, f, src), rng)
+                    n += wr.convert_squad(sq, lambda src, f=f, s=side: _faction_ladder(game, f, src, s), rng)
                 if n:
                     for sq in g:
                         wr.teams[sq] = team

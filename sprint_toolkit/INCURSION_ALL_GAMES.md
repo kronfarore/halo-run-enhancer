@@ -1530,3 +1530,29 @@ God shield, run x2, cheat at the markers in each (SMG / Magnum / sniper rifle). 
   with no Initial Zone (-1, m35) takes the zone of the firing positions nearest its spawn points.
 - Desk: all 28 levels swept again (cards + every skull), no crash; the three test maps rebuilt with the
   fixes and REDEPLOYED (020 md5 74c8162b, sc100 cd93fb4a, m35 fe8e70e3; the saved live maps unchanged).
+
+**FACTION SKULL RETEST (user, 2027-01-01):**
+- Halo 3, Crow's Nest: "The Softlock persists. The Marine's not evacing was not the problem, the softlock
+  happens before that. When I enter the hangar, there are only two Flood Carrier present. Killing them
+  does not proceed the script, where Phantom should show up." The Phantom wave waits on
+  `(ai_living_count hangar_a_cov_assaulting) < 1`; that group = top01 (Jackals -> 2 carriers, seen) +
+  init_left / init_right (Grunts -> infection forms, fire-team count 2 -> 10 from 4 starting locations,
+  none seen). Reading: the infection forms past the locations never came and kept the group alive.
+  FIX: a Halo 3 fire-team turned into infection forms is capped at its starting locations (here 4).
+- ODST, Tayari Plaza: "Crashed again at the same spot" -- a fourth dump, same halo3odst.dll+39acd5. Every
+  character and body the test uses is loaded in all 5 zone sets, and only 61 actors more are placed, so
+  neither residency nor numbers. The squad at the start, Training01_Marines01 (the allies The Flood made
+  infection forms), is cast by the level's dialogue (`vs_cast Training01_Marines01/actor ... "SC100_0060"`)
+  and handled as units (`units_set_current_vitality (ai_actors Training01_Marines01)`); an infection form
+  is a creature, no unit. FIXES: squads named by vs_* / unit_* / units_* calls keep their species
+  (UNIT_CALLS, added to seated_names); allies under The Flood take combat forms, never infection forms or
+  carriers. sc100: the start's Marines now stay Marines.
+- Reach, Tip of the Spear: the same unarmed Trooper, beside a Grunt (user: "That's a grunt in the
+  screenshot"). It is `sq_spire_engineer`'s SPAWN POINT: character -1 (from the cell) and weapon -1 --
+  the Engineer's "none"; the pass skipped spawn points that inherit their character. FIX: such a spawn
+  point in a converted squad follows the squad's new species for its own weapon (drawn where it had
+  none, none for an unarmed species, no melee weapon the species does not own): the spire's engineer,
+  grunt_04_left and elite_01 (was an Energy Sword) spawn points now hold an Assault Rifle.
+- Side effect: seated_names on 020 grew from 137 to 606 names (unit_* calls); the skulls still turn 39 +
+  39 enemy groups (44 Flood / 40 Sentinel units), allies 6 + 3.
+- The three test maps rebuilt and REDEPLOYED (020 md5 18a338ea, sc100 16a0c763, m35 c446c92c).
