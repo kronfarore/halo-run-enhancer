@@ -358,6 +358,10 @@ class Level:
             self.seated, self.unit_scripted = seated_names(m, hp, game)
         except Exception:
             self.seated, self.unit_scripted = set(), set()
+        try:
+            self.counted = counted_names(m, hp, game)
+        except Exception:
+            self.counted = set()
         self._res, self._res_memo = None, {}
         if 'cells' in self.ts:
             # ODST / Reach: the tools store identical cell blocks and arrays ONCE (sc120: one
@@ -595,10 +599,9 @@ class Writer:
             lad = choose(src)
             if lad is None:
                 continue
-            if self.lv.sq_names.get(sq, set()) & self.lv.unit_scripted:
-                # handled as a unit by the scripts: no infection forms (creatures) -- UNIT_CALLS
-                lad = {r: [e for e in es if family(e[1] if isinstance(e, tuple) else e) != 'infection']
-                       for r, es in lad.items()}
+            if self.lv.sq_names.get(sq, set()) & (self.lv.unit_scripted | self.lv.counted):
+                # handled as a unit, or COUNTED by a wait, in the scripts: no infection forms
+                lad = no_infection(lad)
             got = self.target(None, rank_of(self.lv.game, src), lad, rng)
             if got is None:
                 self.notes.append('%s: no character of the ladder in the palette -- kept' % self.lv.sq_name[sq])
@@ -607,6 +610,20 @@ class Writer:
                 continue
             self.plan.append((u, got[0], got[1]))
             n += 1
+        # an infection form is a SWARM character (char Creature, no Unit): never in one squad with
+        # units -- ODST crashed where the Flood skull made a Brute Captain squad combat forms AND
+        # infection forms (an AI reading the weapons of an actor with no unit, halo3odst.dll+39acd5)
+        mine = [x for x in self.plan[len(self.plan) - n:]] if n else []
+        fams = {family(self.lv.names[t]) for _u, t, _k in mine}
+        if 'infection' in fams and len(fams) > 1:
+            fix = []
+            for u, t, k in mine:
+                if family(self.lv.names[t]) == 'infection':
+                    got = self.target(None, 2, {2: [('count', _CAR, 1)]}, rng)
+                    if got is not None:
+                        t, k = got
+                fix.append((u, t, k))
+            self.plan[len(self.plan) - n:] = fix
         if n and 'spawns' in self.lv.ts:
             # ODST / Reach spawn points that take their character from the cell (-1): no character
             # to write, but their OWN weapon field follows the squad's new species (Reach, Tip of
@@ -906,6 +923,47 @@ def _ai_names(t, nodes):
     return out
 
 
+def no_infection(lad):
+    """The ladder with its infection-form entries swapped for one carrier each (a carrier is a unit:
+    killable, countable -- and it bursts into infection forms)."""
+    return {r: [('count', _CAR, 1) if family(e[1] if isinstance(e, tuple) else e) == 'infection' else e
+                for e in es] for r, es in lad.items()}
+
+
+def counted_names(m, hp, game):
+    """The squad / group names a `sleep_until` condition COUNTS (COUNT_CALLS): the level waits on them,
+    so they must stay killable -- infection forms placed as a squad were never all killed (Crow's Nest:
+    the Hangar's Phantom wave waits for hangar_a_cov_assaulting, whose Grunts became 10 infection forms
+    each, none ever seen)."""
+    import hud_titles as ht
+    import reach_scripts as RS
+    T = ht.TERMINATOR
+    t = ht.Tree(m, game, hp._block_base, hp._scnr_base(m))
+    if not t.ok():
+        return set()
+    parent, _pred = RS._index(t)
+    out = set()
+    for _g, args in RS._calls(t, 'sleep_until', parent):
+        if not args:
+            continue
+        stack, seen, strs = [args[0]['i']], set(), set()
+        while stack and len(seen) < 4000:
+            x = stack.pop()
+            if x in seen or not (0 <= x < t.n):
+                continue
+            seen.add(x)
+            r = t.at(x)
+            if r['string']:
+                strs.add(r['string'].lower().split('/')[0])
+            if r['next'] != T and x != args[0]['i']:
+                stack.append(r['next'] & 0xFFFF)
+            if r['vtype'] != ht.T_FUNCNAME and not t.primitive(x) and r['value'] != T:
+                stack.append(r['value'] & 0xFFFF)
+        if strs & COUNT_CALLS:
+            out |= strs - COUNT_CALLS
+    return out
+
+
 def seated_names(m, hp, game):
     """(seated, unit_scripted): the squad / group names a call of SEAT_WORDS names directly, and the
     names a call of UNIT_CALLS names."""
@@ -922,7 +980,11 @@ def seated_names(m, hp, game):
 #: a wait's time limit where it counts converted squads (user, 2027-01-01: "a timeout that would
 #: start the next event in sequence", as Coastal Highway's final defence got, odst_scripts)
 WAIT_TIMEOUT_S = 120
-WAIT_TIMEOUTS = True        # tests switch it off to tell the script edit from the conversions
+#: OFF (2027-01-01): the engine takes no new script nodes -- both versions (holes / slot 0, then the
+#: unused tail with the table's salt) broke Crow's Nest's Phantom script (no Phantom, no Pelican) and
+#: ODST crashed in the script engine's type conversion; the baseline and a build with no script edit
+#: were fine. Counted squads keep away from infection forms instead (counted_names).
+WAIT_TIMEOUTS = False
 COUNT_CALLS = {'ai_living_count', 'ai_strength', 'ai_task_count', 'ai_nonswarm_count', 'ai_swarm_count',
                'ai_in_vehicle_count', 'ai_living_fraction', 'ai_body_count'}
 

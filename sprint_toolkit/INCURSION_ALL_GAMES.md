@@ -1616,3 +1616,21 @@ Pelican (no teaching on 020; Pelican / Phantom resident as before the rebuild).
 TESTS DEPLOYED: 020 The Flood + Guardians with the corrected timeouts (md5 281d26f5); sc100 Insurrection
 ALONE with NO script edit (`--no-timeouts`, md5 f2442e16) -- does a hostile-Marine build without
 timeouts crash (then 39acd5 is the hostile Marines) or not (then the 39acd5 came from the Flood side)?
+
+**FIFTH RETEST (user, 2027-01-01):** Halo 3 (tail timeouts): "No Pelican or Phantom present. Timeout
+doesn't work." ODST (Insurrection alone, NO script edit): "No crash at the first talking marine and I
+was able to open the door, where it crashed before. I was able to finish the level." READ:
+- Hostile Marines are fine in ODST; the null-call crash was the script edit; the 39acd5 crash came from
+  the Flood side. An infection form is a SWARM character (char Creature ref +0x24 -- the plugin: "for
+  swarm characters ONLY" -- no Unit): its actor has no unit, and the Flood skull put them into squads
+  with units (a Brute Captain squad -> combat forms + infection forms): an AI reading the weapons of a
+  squad member with no unit = 39acd5.
+- The engine takes no new script nodes (both the hole / slot 0 and the tail version broke Crow's Nest's
+  Phantom script): WAIT_TIMEOUTS off. The ODST option softlock_l300 (odst_scripts.hunter_gate_timeouts)
+  inserts nodes the same way -- suspect, unchanged here.
+CHANGES: (1) a squad never mixes infection forms with other units -- its infection units become one
+carrier each; (2) `counted_names`: a squad / group a sleep_until condition counts (COUNT_CALLS) never
+becomes infection forms -- `no_infection` swaps each infection entry for one carrier (020: the Hangar's
+hangar_a_cov_assaulting squads -> carriers, 2 each). No squad mixes infection forms on 020 or sc100.
+TESTS DEPLOYED: 020 The Flood + Guardians, no script edit (md5 e2b86778); sc100 The Flood + Insurrection,
+no script edit (md5 7f77d469) -- the combination that crashed.
