@@ -175,6 +175,13 @@ DEFAULT_WEAPONS = {
     'flood combat': W('assault_rifle', 'plasma_pistol', 'magnum', 'shotgun'),
     'human': W('assault_rifle', 'magnum', 'battle_rifle', 'dmr'),
 }
+#: games whose converted HUMANS draw human weapons instead of keeping the replaced unit's (ODST,
+#: user 2027-01-01: with Insurrection alone Tayari Plaza crashed right after the first Marine's
+#: dialogue -- hostile Marines holding Covenant weapons; Halo 3's and Reach's hostile humans with kept
+#: weapons played fine). Under test.
+HUMAN_DRAW_GAMES = ('Halo 3: ODST',)
+#: ...and draw from these only (the level's own Marines carry Covenant weapons too)
+HUMAN_WEAPONS = ('assault_rifle', 'smg_silenced', 'smg', 'automag', 'magnum', 'battle_rifle', 'shotgun')
 #: headcount of one actor, against an ordinary enemy (module text)
 HEADCOUNT = {'infection': 0.2, 'carrier': 0.5, 'flood combat': 2.0 / 3.0, 'flood pure': 1.5}
 ARRIVING_HEADCOUNT = {'hunter': 1.5, 'drone': 0.75}
@@ -632,6 +639,8 @@ class Writer:
             return None
         names = self._wpal()
         tally = self.loadout.get(fam) or {}
+        if fam == 'human' and self.lv.game in HUMAN_DRAW_GAMES:
+            tally = {w: n for w, n in tally.items() if self._leaf(w) in HUMAN_WEAPONS}
         if tally:
             items = sorted(tally.items())
             h = int(hashlib.sha256(('%s|%s|%s' % (self.lv.scen, key, fam)).encode()).hexdigest()[:8], 16)
@@ -640,7 +649,8 @@ class Writer:
                 if pick < w:
                     return weap
                 pick -= w
-        for leaf in DEFAULT_WEAPONS.get(fam, ()):
+        for leaf in (HUMAN_WEAPONS if fam == 'human' and self.lv.game in HUMAN_DRAW_GAMES
+                     else DEFAULT_WEAPONS.get(fam, ())):
             for i, n in enumerate(names):
                 if n.rsplit(BS, 1)[-1] == leaf:
                     return i
@@ -723,6 +733,9 @@ class Writer:
             if not held and u['kind'] == 'loc' and u.get('ft') is not None:
                 # -1 on a starting location: it carries its fire-team's weapon
                 held = [w for w in (_i16(m, u['ft']['weap_at'][0]),) if w >= 0]
+            if fam == 'human' and lv.game in HUMAN_DRAW_GAMES:
+                per_unit.append((u, t, k, 'draw', None))       # human weapons only (HUMAN_DRAW_GAMES)
+                continue
             if not held or any(self._melee_refused(fam, w) for w in held):
                 per_unit.append((u, t, k, 'draw', None))
                 continue

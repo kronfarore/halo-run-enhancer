@@ -1579,3 +1579,24 @@ boarding (players_marines); the Hangar's Marines are replaced again (players_mar
   never fielded in ODST, and sc100 switches the Marines' player dialogue on. DECIDING TEST DEPLOYED:
   `incursion_cards_test.py sc100 skulls_odst_human` -- Insurrection ALONE (31 groups hostile Marines,
   17 waits timed), md5 c36a367e. Crash -> hostile Marines; none -> the Flood side.
+
+**THIRD RETEST (user, 2027-01-01):** Halo 3: "Timeout did not work. How is it activated anyways? And I
+have a new lead: The Pelican, that are supposed to leave at the end of the hangar defend, are not
+there." ODST (Insurrection alone): "Crashes earlier now, after the first crossing where I pass the
+vanilla human talking." Read:
+- ODST dump 19:07: a call to address 0, stack through halo3odst.dll 0x11b000-0x125000 -- the HaloScript
+  runtime (its strings: "hs runtime globals", "det hs thread", ...); the 39acd5 crash's stack runs
+  through it too (a script call into the AI code). Insurrection alone crashes earlier (more hostile
+  Marines sooner: Training02_Squad02 / 03 are placed right after the first Marine's dialogue) -> the
+  hostile Marines are the cause in ODST. Only the Brute Shot needed teaching there. Halo 3's and Reach's
+  hostile humans kept Covenant weapons without harm, ODST's Betrayal Marines (human weapons) too.
+  TEST: HUMAN_DRAW_GAMES = ODST -- converted humans draw human weapons only (HUMAN_WEAPONS; sc100: 85
+  Assault Rifle, 39 silenced SMG, 19 Automag), deployed (md5 d880cf69).
+- Halo 3: every vehicle squad of the Hangar (hangar_a_pelican, the Phantom pilots, the drops) is
+  untouched, and the Pelican / Phantom are resident in the same zone sets as before the kit rebuild.
+  The Pelican and Phantoms are placed by `020_04_Covenant_Phantom_Attack`, woken right after the Hangar
+  squads -- seeing neither points at that script not running. The rebuilt 020 (2026-12-19, scripts
+  compiled from the H3EK sources) was never played to the Hangar. TEST: the live 020 is back on its
+  BASELINE (md5 510df546) -- do the Pelicans and Phantoms come without any Incursion? The timeout: a third
+  argument of the wait itself, (sleep_until condition interval timeout); only waits counting converted
+  squads got one -- not `(sleep_until Phantom_Ready)`, which the Phantom's own flight sets.
