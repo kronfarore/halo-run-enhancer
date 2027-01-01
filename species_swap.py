@@ -348,9 +348,9 @@ class Level:
                 gi, hops = grp[gi][1], hops + 1
             self.sq_names[sq] = names
         try:
-            self.seated = seated_names(m, hp, game)
+            self.seated, self.unit_scripted = seated_names(m, hp, game)
         except Exception:
-            self.seated = set()
+            self.seated, self.unit_scripted = set(), set()
         self._res, self._res_memo = None, {}
         if 'cells' in self.ts:
             # ODST / Reach: the tools store identical cell blocks and arrays ONCE (sc120: one
@@ -588,6 +588,10 @@ class Writer:
             lad = choose(src)
             if lad is None:
                 continue
+            if self.lv.sq_names.get(sq, set()) & self.lv.unit_scripted:
+                # handled as a unit by the scripts: no infection forms (creatures) -- UNIT_CALLS
+                lad = {r: [e for e in es if family(e[1] if isinstance(e, tuple) else e) != 'infection']
+                       for r, es in lad.items()}
             got = self.target(None, rank_of(self.lv.game, src), lad, rng)
             if got is None:
                 self.notes.append('%s: no character of the ladder in the palette -- kept' % self.lv.sq_name[sq])
@@ -826,14 +830,6 @@ class Writer:
                 n = _i16(m, cnt)
                 if n > 0 and abs(f - 1.0) > 1e-6:
                     new = max(1, min(0x7FFF, int(round(n * f))))
-                    if u['kind'] == 'fireteam' and fam_new == 'infection':
-                        # Halo 3: an infection form (a creature) spawns at a starting location, never
-                        # past them -- the Hangar's Grunt squads asked for 10 from 4 locations and the
-                        # level waited for the ones that never came (user, 2027-01-01, Crow's Nest)
-                        nloc = len(m.follow_all(cnt - 0x4, [lv.ts['ft_locs'][0][0]],
-                                                [lv.ts['ft_locs'][0][1]], 'all'))
-                        if nloc:
-                            new = min(new, max(nloc, n))
                     struct.pack_into('<h', m.data, cnt, new)
         for sq, team in self.teams.items():
             if team is not None:
@@ -845,97 +841,164 @@ class Writer:
             if eng:
                 rows.extend(reach_engineer_air(m, hp, lv, eng))
         self.moved = moved
+        names = set()
+        for sq in {u['squad'] for u, _t, _k, _mode, _h in per_unit}:
+            names |= lv.sq_names.get(sq, set())
+        if names and moved:
+            rows.extend(wait_timeouts(m, hp, lv.game, names))
         return rows
 
 
-#: a call whose NAME holds one of these seats a unit in a vehicle or plays it a scripted animation:
-#: a squad it names, or a command script holding one runs on, is left as it is (Halo 3 test on
-#: Crow's Nest, user 2026-12-31: the Hangar's Marines, turned into infection forms and Sentinels,
-#: could never board the Pelican -- `hangar_a_pelican_load` on `players_marines` -- and the level
-#: waited for them for good)
+#: a call whose NAME holds one of these, naming a squad directly, seats it in a vehicle or plays it a
+#: scripted animation: that squad keeps its species (its crew seat / its animation needs it).
+#: NOT followed through command scripts or ai_migrate any more (user, 2027-01-01, Crow's Nest:
+#: "I prefer the humans being replaced. The softlock can be fixed in a different way" -- a wait
+#: that converted squads cannot satisfy gets a time limit instead, wait_timeouts).
 SEAT_WORDS = ('vehicle', 'animation')
-#: calls that cast a unit in a scripted dialogue or handle it AS A UNIT (its vitality, equipment,
-#: ...): a squad they name keeps its species -- ODST, Tayari Plaza, user 2027-01-01: `vs_cast
-#: Training01_Marines01/actor` and `units_set_current_vitality (ai_actors Training01_Marines01)` on
-#: the Marines the Flood skull had turned into infection forms crashed the game (a read of unit
-#: fields of an actor without one, halo3odst.dll+39acd5, three dumps)
+#: calls that cast a unit in a scripted dialogue or handle it AS A UNIT (vitality, equipment, ...): a
+#: squad they name never becomes INFECTION FORMS -- those are creatures, no units (ODST, Tayari Plaza,
+#: user 2027-01-01: `vs_cast` / `units_set_current_vitality` on Training01_Marines01, the allied
+#: Marines the Flood skull had made infection forms, crashed the game: halo3odst.dll+39acd5)
 UNIT_CALLS = ('vs_', 'unit_', 'units_')
-_RUNS = ('cs_run_command_script', 'cs_queue_command_script', 'cs_stack_command_script')
 
 
-def seated_names(m, hp, game):
-    """The squad and squad-group names the compiled scripts SEAT in a vehicle or ANIMATE: named in a
-    call of SEAT_WORDS, or the ai a command script holding such a call runs on, and -- to a fixed
-    point -- every name `ai_migrate` moves into one of them (the Hangar's Marines join
-    players_marines only at run time)."""
+def _script_calls(m, hp, game):
+    """[(call name, [argument nodes], tree)] of every call in the compiled scripts."""
     import enemy_count as ec
     t = ec._tree(m, game)
-    lay = ec.CELL_LAYOUT.get(game)
-    soff, ssz, sroot, _spar, kind = (lay['scripts'] if lay else
-                                     (ec.H3_SCRIPTS, ec.H3_SCRIPT_SZ, ec.H3_SCRIPT_ROOT, ec.H3_SCRIPT_PARAMS, 'ascii'))
-    roots = {}
-    for el in m.follow_all(hp._scnr_base(m), [soff], [ssz], 'all'):
-        nm = (m.resolve_stringid(m.u32(el)) or '' if kind == 'sid' else
-              bytes(m.data[el:el + 0x20]).split(b'\0')[0].decode('latin-1'))
-        roots[nm.lower()] = m.u32(el + sroot) & 0xFFFF
-
-    def calls(root):
-        seen, stack, out = set(), [root], []
-        while stack:
-            i = stack.pop()
-            if i in seen or i >= t.n:
-                continue
-            seen.add(i)
-            r = t.at(i)
-            if not r:
-                continue
-            if r['vtype'] == 2:
-                out.append((r['string'] or '').lower())
-            if r['next'] != 0xFFFFFFFF:
-                stack.append(r['next'] & 0xFFFF)
-            if ec._is_call(t, r):
-                stack.append(r['value'] & 0xFFFF)
-        return out
-
-    def seats(fn):
-        return any(w in fn for w in SEAT_WORDS) or fn.startswith(UNIT_CALLS)
-    staged = {nm for nm, root in roots.items() if any(seats(fn) for fn in calls(root))}
-
-    def ai_names(nodes):
-        out = set()
-        for x in nodes:
-            if ec._is_call(t, x):
-                g = t.at(x['value'] & 0xFFFF)
-                if g and (g['string'] or '').lower() in ('ai_actors', 'ai_get_unit', 'ai_get_object'):
-                    for y in ec._args(t, g, 1):
-                        n = ec._h3_name(y)
-                        if n:
-                            out.add(n)
-            else:
-                n = ec._h3_name(x)
-                if n:
-                    out.add(n)
-        return out
-    seated, migrate = set(), []
+    out = []
     for i in range(t.n):
         r = t.at(i)
         if not r or r['vtype'] != 2 or r['next'] == 0xFFFFFFFF:
             continue
-        fn = (r['string'] or '').lower()
-        a = ec._args(t, r)
-        if fn in _RUNS and len(a) >= 2:
-            if (a[1].get('string') or '').lower() in staged:
-                seated |= ai_names(a[:1])
-        elif fn == 'ai_migrate' and len(a) >= 2:
-            migrate.append((ec._h3_name(a[0]), ec._h3_name(a[1])))
-        elif seats(fn):
-            seated |= ai_names(a)
-    while True:
-        add = {src for src, dst in migrate if src and dst in seated and src not in seated}
-        if not add:
-            break
-        seated |= add
-    return seated
+        out.append(((r['string'] or '').lower(), ec._args(t, r)))
+    return t, out
+
+
+def _ai_names(t, nodes):
+    import enemy_count as ec
+    out = set()
+    for x in nodes:
+        if ec._is_call(t, x):
+            g = t.at(x['value'] & 0xFFFF)
+            if g and (g['string'] or '').lower() in ('ai_actors', 'ai_get_unit', 'ai_get_object'):
+                for y in ec._args(t, g, 1):
+                    n = ec._h3_name(y)
+                    if n:
+                        out.add(n)
+        else:
+            n = ec._h3_name(x)
+            if n:
+                out.add(n)
+    return out
+
+
+def seated_names(m, hp, game):
+    """(seated, unit_scripted): the squad / group names a call of SEAT_WORDS names directly, and the
+    names a call of UNIT_CALLS names."""
+    t, calls = _script_calls(m, hp, game)
+    seated, units = set(), set()
+    for fn, a in calls:
+        if any(w in fn for w in SEAT_WORDS):
+            seated |= _ai_names(t, a)
+        elif fn.startswith(UNIT_CALLS):
+            units |= _ai_names(t, a)
+    return seated, units
+
+
+#: a wait's time limit where it counts converted squads (user, 2027-01-01: "a timeout that would
+#: start the next event in sequence", as Coastal Highway's final defence got, odst_scripts)
+WAIT_TIMEOUT_S = 120
+COUNT_CALLS = {'ai_living_count', 'ai_strength', 'ai_task_count', 'ai_nonswarm_count', 'ai_swarm_count',
+               'ai_in_vehicle_count', 'ai_living_fraction', 'ai_body_count'}
+
+
+def wait_timeouts(m, hp, game, names, seconds=WAIT_TIMEOUT_S):
+    """Every `sleep_until` whose condition COUNTS a squad or group in `names` (the converted squads and
+    their groups) gets a time limit: (sleep_until c i) -> (sleep_until c i timeout); (sleep_until c)
+    -> (sleep_until c 1 timeout). The new literals go into free expression slots, copied from the
+    level's own (odst_scripts.hunter_gate_timeouts' surgery). A wait already timed is left. Crow's
+    Nest: the Hangar's Phantom wave waits on `ai_living_count hangar_a_cov_assaulting`, and the
+    converted squads of that group were never all killable."""
+    import hud_titles as ht
+    import reach_scripts as RS
+    T = ht.TERMINATOR
+    try:
+        t = ht.Tree(m, game, hp._block_base, hp._scnr_base(m))
+    except Exception as e:
+        return [{'effect': 'Incursion waits', 'tag': 'scnr', 'field': 'level script', 'ok': False,
+                 'reason': 'compiled scripts unreadable (%s)' % e}]
+    if not t.ok():
+        return []
+    parent, _pred = RS._index(t)
+    calls = RS._calls(t, 'sleep_until', parent)
+
+    def subtree(i, limit=4000):
+        out, stack, seen = [], [i], set()
+        while stack and len(seen) < limit:
+            x = stack.pop()
+            if x in seen or not (0 <= x < t.n):
+                continue
+            seen.add(x)
+            r = t.at(x)
+            out.append(r)
+            if r['next'] != T and x != i:
+                stack.append(r['next'] & 0xFFFF)
+            if r['vtype'] != ht.T_FUNCNAME and not t.primitive(x) and r['value'] != T:
+                stack.append(r['value'] & 0xFFFF)
+        return out
+    gates = []
+    for _g, args in calls:
+        if not args or len(args) >= 3:
+            continue
+        strs = {(r['string'] or '').lower() for r in subtree(args[0]['i']) if r['string']}
+        strs |= {x.split('/')[0] for x in strs}
+        if strs & COUNT_CALLS and strs & names:
+            gates.append(args)
+    if not gates:
+        return []
+    long_t = next((a[2] for _g, a in calls if len(a) >= 3 and a[2]['vtype'] == ht.T_LONG
+                   and t.primitive(a[2]['i'])), None)
+    short_t = next((a[1] for _g, a in calls if len(a) >= 2 and a[1]['vtype'] == ht.T_SHORT
+                    and t.primitive(a[1]['i'])), None)
+    if long_t is None or (short_t is None and any(len(a) == 1 for a in gates)):
+        return [{'effect': 'Incursion waits', 'tag': 'scnr', 'field': 'level script', 'ok': False,
+                 'reason': '%d wait(s) on converted squads left untimed: no timed wait to copy from'
+                           % len(gates)}]
+    used = next((r for r in (t.at(i) for i in range(t.n)) if r and r['salt']), None)
+    salt0 = (used['salt'] - used['i']) & 0xFFFF
+    free = [i for i in range(t.n - 1, -1, -1) if t.at(i)['salt'] == 0]
+    size = t.size
+    ticks = int(seconds * 30)
+
+    def literal(template, value, nxt):
+        k = free.pop()
+        e = t.base + k * size
+        src = t.base + template['i'] * size
+        m.data[e:e + size] = m.data[src:src + size]
+        salt = (salt0 + k) & 0xFFFF
+        m.data[e:e + 2] = salt.to_bytes(2, 'little')
+        t.set_next(k, nxt)
+        t.set_value(k, value)
+        return (salt << 16) | k
+    done = skipped = 0
+    for args in gates:
+        need = 1 if len(args) == 2 else 2
+        if len(free) < need:
+            skipped += 1
+            continue
+        timeout = literal(long_t, ticks, T)
+        if len(args) == 2:
+            t.set_next(args[1]['i'], timeout)
+        else:
+            t.set_next(args[0]['i'], literal(short_t, 1, timeout))
+        done += 1
+    rows = [{'effect': 'Incursion waits', 'tag': 'scnr', 'field': 'level script', 'ok': True,
+             'new': '%d wait(s) on converted squads end after %d s at the latest' % (done, seconds)}]
+    if skipped:
+        rows.append({'effect': 'Incursion waits', 'tag': 'scnr', 'field': 'level script', 'ok': False,
+                     'reason': '%d wait(s) left untimed: no free expression slot' % skipped})
+    return rows
 
 
 def sentinel_flyers(m, hp, game, ew):

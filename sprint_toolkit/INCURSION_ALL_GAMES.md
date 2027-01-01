@@ -1556,3 +1556,18 @@ God shield, run x2, cheat at the markers in each (SMG / Magnum / sniper rifle). 
 - Side effect: seated_names on 020 grew from 137 to 606 names (unit_* calls); the skulls still turn 39 +
   39 enemy groups (44 Flood / 40 Sentinel units), allies 6 + 3.
 - The three test maps rebuilt and REDEPLOYED (020 md5 18a338ea, sc100 16a0c763, m35 c446c92c).
+
+**SECOND RETEST (user, 2027-01-01):** "Reach is fixed." Halo 3: "Not fixed. The last fix is not
+necessary to this extent. In the hangar, 2 additional enemy Sentinel plus the allied humans spawned.
+I'd say this is still not the right way though - I prefer the humans being replaced. The softlock can be
+fixed in a different way. We had a similar situation in ODST before and simply added a timeout that
+would start the next event in sequence." ODST: "Still crashes at the same spot" -- but the last recorded
+MCC crash is 14:08 and the current sc100 test map went live at 14:25; the user is replaying it.
+CHANGES: `seated_names` narrowed back to calls naming a squad directly (vehicle / animation) -- no
+command scripts, no ai_migrate; UNIT_CALLS (vs_ / unit_ / units_) now only keep a squad from becoming
+INFECTION FORMS; the Halo 3 infection cap is gone; NEW `wait_timeouts` (odst_scripts.hunter_gate_timeouts'
+surgery, generalised): every sleep_until whose condition counts a converted squad or one of its groups
+gets a 120 s time limit ((c i) -> (c i 3600 ticks); (c) -> (c 1 3600)). 020: 37 waits timed, among them
+the Hangar's Phantom wave (hangar_a_cov_assaulting), the three hangar_a_cov waits and the Pelican
+boarding (players_marines); the Hangar's Marines are replaced again (players_marines -> Flood combat).
+020 test map redeployed (md5 c533a3bb); no overlapping blocks.
