@@ -144,7 +144,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('level')
     ap.add_argument('variant', choices=sorted(VARIANTS))
+    ap.add_argument('--no-timeouts', action='store_true', help='leave the level script as it is')
     a = ap.parse_args()
+    if a.no_timeouts:
+        import species_swap
+        species_swap.WAIT_TIMEOUTS = False
     build(a.level, a.variant)
 
 

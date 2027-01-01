@@ -179,7 +179,7 @@ DEFAULT_WEAPONS = {
 #: user 2027-01-01: with Insurrection alone Tayari Plaza crashed right after the first Marine's
 #: dialogue -- hostile Marines holding Covenant weapons; Halo 3's and Reach's hostile humans with kept
 #: weapons played fine). Under test.
-HUMAN_DRAW_GAMES = ('Halo 3: ODST',)
+HUMAN_DRAW_GAMES = ()      # ODST tried 2027-01-01: the crash came with human weapons too -- not the cause
 #: ...and draw from these only (the level's own Marines carry Covenant weapons too)
 HUMAN_WEAPONS = ('assault_rifle', 'smg_silenced', 'smg', 'automag', 'magnum', 'battle_rifle', 'shotgun')
 #: headcount of one actor, against an ordinary enemy (module text)
@@ -857,7 +857,7 @@ class Writer:
         names = set()
         for sq in {u['squad'] for u, _t, _k, _mode, _h in per_unit}:
             names |= lv.sq_names.get(sq, set())
-        if names and moved:
+        if names and moved and WAIT_TIMEOUTS:
             rows.extend(wait_timeouts(m, hp, lv.game, names))
         return rows
 
@@ -922,6 +922,7 @@ def seated_names(m, hp, game):
 #: a wait's time limit where it counts converted squads (user, 2027-01-01: "a timeout that would
 #: start the next event in sequence", as Coastal Highway's final defence got, odst_scripts)
 WAIT_TIMEOUT_S = 120
+WAIT_TIMEOUTS = True        # tests switch it off to tell the script edit from the conversions
 COUNT_CALLS = {'ai_living_count', 'ai_strength', 'ai_task_count', 'ai_nonswarm_count', 'ai_swarm_count',
                'ai_in_vehicle_count', 'ai_living_fraction', 'ai_body_count'}
 
@@ -978,9 +979,14 @@ def wait_timeouts(m, hp, game, names, seconds=WAIT_TIMEOUT_S):
         return [{'effect': 'Incursion waits', 'tag': 'scnr', 'field': 'level script', 'ok': False,
                  'reason': '%d wait(s) on converted squads left untimed: no timed wait to copy from'
                            % len(gates)}]
-    used = next((r for r in (t.at(i) for i in range(t.n)) if r and r['salt']), None)
-    salt0 = (used['salt'] - used['i']) & 0xFFFF
-    free = [i for i in range(t.n - 1, -1, -1) if t.at(i)['salt'] == 0]
+    # New nodes go into the UNUSED TAIL of the table (past the last used node), highest index first,
+    # with the salt the table would give them: the last used node's salt pattern, high bit set. NOT
+    # into holes inside the used range or slot 0 -- the first version did (as hunter_gate_timeouts
+    # does), and that build broke Crow's Nest's Phantom script and crashed ODST in the script
+    # engine's type conversion (halo3odst.dll+1248f6 calling a null converter, 2027-01-01).
+    last = max(i for i in range(t.n) if t.at(i)['salt'])
+    salt0 = (t.at(last)['salt'] - last) & 0xFFFF
+    free = [i for i in range(last + 1, t.n)]        # pop() -> highest first
     size = t.size
     ticks = int(seconds * 30)
 
@@ -989,7 +995,7 @@ def wait_timeouts(m, hp, game, names, seconds=WAIT_TIMEOUT_S):
         e = t.base + k * size
         src = t.base + template['i'] * size
         m.data[e:e + size] = m.data[src:src + size]
-        salt = (salt0 + k) & 0xFFFF
+        salt = ((salt0 + k) & 0xFFFF) | 0x8000
         m.data[e:e + 2] = salt.to_bytes(2, 'little')
         t.set_next(k, nxt)
         t.set_value(k, value)

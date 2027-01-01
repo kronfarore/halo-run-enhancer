@@ -1600,3 +1600,19 @@ vanilla human talking." Read:
   BASELINE (md5 510df546) -- do the Pelicans and Phantoms come without any Incursion? The timeout: a third
   argument of the wait itself, (sleep_until condition interval timeout); only waits counting converted
   squads got one -- not `(sleep_until Phantom_Ready)`, which the Phantom's own flight sets.
+
+**FOURTH RETEST (user, 2027-01-01):** "Halo 3: Pelican and Phantoms are back in the hangar" (the BASELINE)
+-- so the pass broke the Hangar. "ODST: Crashes at the same place as the last boot" (human weapons).
+READ: the ODST dumps split in two by build -- the 39acd5 crashes (12-31 13:02 / 13:10, 01-01 14:08 / 18:54)
+all came from builds WITHOUT wait_timeouts; the 19:07 / 19:24 crashes (call to address 0) from builds
+WITH them, at halo3odst.dll+1248f6 = the script engine's TYPE-CONVERSION table (index from*0x55+to,
+an empty entry called). The missing Pelican also came with the timeouts. The inserted nodes took the
+LOWEST free slots (slot 0 and holes inside the used range) and a salt computed from the FIRST used node
+-- native salts form several groups with 0x8000 set (deltas 25460 / 58227 / 58229). FIX: new nodes go
+into the unused TAIL (past the last used node, highest first) with the last used node's salt pattern,
+high bit set (020: 54 tail nodes 50275-50328, slot 0 empty). ODST's human-weapons rule withdrawn
+(HUMAN_DRAW_GAMES empty: it crashed with human weapons too). Teaching and residency ruled out for the
+Pelican (no teaching on 020; Pelican / Phantom resident as before the rebuild).
+TESTS DEPLOYED: 020 The Flood + Guardians with the corrected timeouts (md5 281d26f5); sc100 Insurrection
+ALONE with NO script edit (`--no-timeouts`, md5 f2442e16) -- does a hostile-Marine build without
+timeouts crash (then 39acd5 is the hostile Marines) or not (then the 39acd5 came from the Flood side)?
