@@ -160,6 +160,8 @@ ORDER = ('hunter', 'elite', 'brute', 'skirmisher', 'jackal', 'drone', 'engineer'
          'flood pure', 'flood combat', 'flood infection', 'human')
 #: a species whose ladder names one character on every rank takes this rank as a SOURCE
 FLAT_RANK = {'hunter': 3, 'engineer': 2, 'drone': 2}
+#: species that fly: a flyer's squad only becomes another flyer
+FLYERS = ('drone', 'sentinel', 'engineer')
 #: species without a hand weapon: their units get none
 UNARMED = ('hunter', 'infection', 'carrier', 'flood pure', 'engineer')
 #: the melee weapons only their own species carries (Armed's NOT_TAUGHT rule)
@@ -603,6 +605,11 @@ class Writer:
                 # handled as a unit, or COUNTED by a wait, in the scripts: no infection forms
                 lad = no_infection(lad)
             got = self.target(None, rank_of(self.lv.game, src), lad, rng)
+            if got is not None and family(src) in FLYERS and family(self.lv.names[got[0]]) not in FLYERS:
+                # a flyer's starting locations are in the air: a ground species placed there never
+                # comes down and the level waits on it (Crow's Nest, user 2027-01-01: the Drones
+                # before a closed door, turned into carriers) -- the unit stays what it is
+                continue
             if got is None:
                 self.notes.append('%s: no character of the ladder in the palette -- kept' % self.lv.sq_name[sq])
                 continue
@@ -964,17 +971,27 @@ def counted_names(m, hp, game):
     return out
 
 
+#: the ONLY script calls a squad that becomes infection forms may be named in: placing, counting,
+#: objectives, removal. Any other call may walk its actors as units -- ODST, Tayari Plaza, user
+#: 2027-01-01: `ai_magically_see Training04_Marines01 Training04_Group` crashed the game right after
+#: the first door, Training04_Squad12 having become infection forms (swarm actors, no unit)
+SWARM_SAFE_CALLS = {'ai_place', 'ai_living_count', 'ai_strength', 'ai_task_count', 'ai_nonswarm_count',
+                    'ai_swarm_count', 'ai_living_fraction', 'ai_body_count', 'ai_set_objective', 'ai_erase',
+                    'ai_kill', 'ai_kill_silent', 'ai_disposable', 'ai_migrate', 'ai_reset_objective'}
+
+
 def seated_names(m, hp, game):
-    """(seated, unit_scripted): the squad / group names a call of SEAT_WORDS names directly, and the
-    names a call of UNIT_CALLS names."""
+    """(seated, swarm_unsafe): the squad / group names a call of SEAT_WORDS names directly, and the
+    names any call outside SWARM_SAFE_CALLS names (they never become infection forms)."""
     t, calls = _script_calls(m, hp, game)
-    seated, units = set(), set()
+    seated, unsafe = set(), set()
     for fn, a in calls:
+        names = _ai_names(t, a)
         if any(w in fn for w in SEAT_WORDS):
-            seated |= _ai_names(t, a)
-        elif fn.startswith(UNIT_CALLS):
-            units |= _ai_names(t, a)
-    return seated, units
+            seated |= names
+        if fn not in SWARM_SAFE_CALLS:
+            unsafe |= names
+    return seated, unsafe
 
 
 #: a wait's time limit where it counts converted squads (user, 2027-01-01: "a timeout that would
@@ -1249,6 +1266,9 @@ def apply(m, hp, game, cards):
                 continue
             if not all(lv.convertible(sq) for sq in g) or any(lv.side_of(sq) != 'enemy' for sq in g):
                 continue
+            if fams[0] not in FLYERS and all(family(lv.names[c]) in FLYERS
+                                            for sq in g for c in lv.chars_of(sq)):
+                continue                  # a flyer squad only becomes another flyer (FLYERS)
             w = sum(lv.weight(sq) for sq in g
                     if not all(family(lv.names[c]) in fams for c in lv.chars_of(sq)))
             if w > 0:

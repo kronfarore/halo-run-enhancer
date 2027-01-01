@@ -1634,3 +1634,16 @@ becomes infection forms -- `no_infection` swaps each infection entry for one car
 hangar_a_cov_assaulting squads -> carriers, 2 each). No squad mixes infection forms on 020 or sc100.
 TESTS DEPLOYED: 020 The Flood + Guardians, no script edit (md5 e2b86778); sc100 The Flood + Insurrection,
 no script edit (md5 7f77d469) -- the combination that crashed.
+
+**SIXTH RETEST (user, 2027-01-01):** Halo 3: "Hangar event plays out now, the Flood Combat forms replacing
+the humans did not evacuate, but the script moved on, so I was no longer locked. The next softlock was
+then immediately after at a closed door, where I would need to fight off a swarm of drones." ODST:
+"Crashes right after the first door." READ: the Drone squads (evac_hangar_cov_buggers 16, the sewer
+swarms, bugger_squad01-05) had become carriers (The Flood) or Sentinels -- ground units on the Drones'
+airborne starting locations. ODST 20:13, 39acd5 again: the first door starts Training 4, whose script
+runs `ai_magically_see Training04_Marines01 Training04_Group` (both ways) -- Training04_Squad12 in that
+group had become infection forms (swarm actors, no unit). FIXES: SWARM_SAFE_CALLS -- a squad named in any
+script call but placing, counting, objectives and removal never becomes infection forms (carriers
+instead); FLYERS (Drone, Sentinel, Engineer) -- a flyer's unit only becomes another flyer, else it stays;
+ground cards skip flyer squads. 020: Drone squads stay Drones in The Flood's share, Sentinels in the
+Guardians'; sc100: no infection squad left (Training04_Squad12 -> carriers). Both redeployed.
