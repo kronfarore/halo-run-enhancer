@@ -1667,3 +1667,14 @@ were four pure carrier squads in Training 3, named by safe calls only. TEST: NO_
 ODST squad becomes infection forms or carriers (Flood combat forms instead); sc100 The Flood +
 Insurrection redeployed with no swarm at all (md5 e059eae0). Plays through -> ODST's Flood is combat /
 pure forms only and the Flood Infection card leaves ODST; still crashes -> another Flood-side cause.
+
+**NINTH RETEST (user, 2027-01-02): "Plays from start to finish now."** -- Tayari Plaza with The Flood +
+Insurrection and NO swarm squad (NO_SWARM_GAMES = ODST) plays through. The user asked whether the
+script calls could be skipped instead. READ: the crash stack runs main loop -> AI update (0x5e61b4 /
+0x5e7974) -> the script engine's `begin` (0x120ed0, found by its function table: 'begin',
+'<expression(s)>') -> an AI function -> the unit read: an ACTOR running a COMMAND SCRIPT by itself, not
+a level-script call on a named squad. sc100's command scripts: cs_grunt_shooting (cs_shoot_point at the
+pod -- shooting needs a unit with a weapon) is named by no level script; no cell (+0x6C), patrol point
+(+0x34), spawn point, formation or objective task links it (the only linked command scripts are
+Firefight's objective roles). Not pinned down further. Halo 3 fields swarm fine under the rules
+(SWARM_SAFE_CALLS, mixed squads, counted squads, flyers, vignette casts).
