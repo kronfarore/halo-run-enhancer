@@ -45,6 +45,7 @@ VARIANTS = {
     # ODST crash hunt (2027-01-01): Insurrection alone -- do hostile Marines crash ODST?
     'skulls_odst_human': ([], ['human']),
     'hunt': ([], []),                       # HUNT: only the listed squads become infection forms
+    'hunt3': ([], []),                      # HUNT: only Training 3's four squads become carriers
     'skulls_reach': ([], ['covenant', 'human']),
     # ODST: the species no ODST level fields
     'odst': ([('hunter', 0.08), ('elite', 0.08), ('sentinel', 0.08), ('flood combat', 0.08),
@@ -58,23 +59,28 @@ VARIANTS = {
 #: ODST crash hunt (2027-01-02): ONLY these squads become Flood infection forms, everything else stays
 #: native, every rule switched off -- the Grunts whose spawn points run cs_grunt_shooting (placement
 #: script: cs_shoot_point at the pod) on Tayari Plaza
-HUNT = {'sc100': ('training05_squad01', 'training05_squad02', 'training05_squad03')}
+HUNT = {('sc100', 'hunt'): (('training05_squad01', 'training05_squad02', 'training05_squad03'), 'infection'),
+        # 2nd suspect: the carriers of the build that crashed at the first door (08:34)
+        ('sc100', 'hunt3'): (('training03_squad03', 'training03_squad06', 'training03_squad09',
+                              'training03_squad10'), 'carrier')}
 
 
-def hunt(m, hp, game, level):
+def hunt(m, hp, game, level, variant='hunt'):
     import random
     import species_swap as S
     S.NO_SWARM_GAMES = ()
     lv = S.Level(m, hp, game)
     lv.unit_scripted, lv.counted = set(), set()
-    picked = [sq for sq in lv.squads if lv.sq_name[sq] in HUNT[level]]
+    names, kind = HUNT[(level, variant)]
+    picked = [sq for sq in lv.squads if lv.sq_name[sq] in names]
     for sq in picked:
         if 'cells' in lv.ts and not lv.privatize(sq):
             raise SystemExit('no room to privatize ' + lv.sq_name[sq])
     lv.refresh()
     wr = S.Writer(lv)
     rng = random.Random('hunt')
-    lad = S.LADDERS[game]['flood infection']
+    lad = (S.LADDERS[game]['flood infection'] if kind == 'infection'
+           else {r: [('count', S._CAR, 1)] for r in (1, 2, 3, 4)})
     for sq in picked:
         wr.convert_squad(sq, lambda src: lad, rng)
         wr.teams[sq] = S.TEAMS[game]['flood']
@@ -146,8 +152,8 @@ def build(level, variant):
     m = hp.open_map(src, game)
     cards, facs = VARIANTS[variant]
     rows = []
-    if variant == 'hunt':
-        rows += hunt(m, hp, game, level)
+    if variant.startswith('hunt'):
+        rows += hunt(m, hp, game, level, variant)
     if facs:
         rows += S.apply_factions(m, hp, game, facs)
     if cards:

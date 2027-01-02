@@ -1692,3 +1692,11 @@ Task conditions (sc100_fragments) evaluated by the AI also run through `begin`: 
 asks (ai_combat_status Training02_Group) -- outside SWARM_SAFE_CALLS, so already protected.
 TEST DEPLOYED: `incursion_cards_test.py sc100 hunt` -- ONLY training05_squad01-03 become infection forms
 (x5 a cell, team Flood, placement script kept), everything else native, no script edit.
+- HUNT RESULT (user, 2027-01-02): "Game did not crash." -- the pod Grunts as infection forms running
+  cs_grunt_shooting are NOT the cause. "I found two hunter after the second big door. They looked like
+  they opened the door before I got there": vanilla -- enc_training04_reinforcements02 places
+  Training04_Squad13 / 14 (the Hunters) and opens hub_door_080_02 itself once Training04_Group is down to
+  5 (7 on Heroic+) or the player enters enc_training04_vol04; every earlier test had converted them.
+- HUNT 3 DEPLOYED (md5 9685315b): `incursion_cards_test.py sc100 hunt3` -- ONLY training03_squad03 / 06 /
+  09 / 10 become carriers (team Flood), exactly the build that crashed at the first door (08:34),
+  everything else native, no script edit.
