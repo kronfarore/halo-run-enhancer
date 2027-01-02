@@ -146,8 +146,11 @@ def skip_tutorial(m, mission, block_base, scnr_base):
 # cell_13_hunter_b) are dead before Phantom 3, the Wraiths and highway door 25 come. The
 # Hunters are placed behind the closed highway doors and seated in a Phantom; one that
 # misses its seat stays alive out of reach, and the level stops there. Each of the two
-# waits gets a time limit (the sleep_until's third argument), written into an unused slot
-# of the expression table -- free slots carry salt 0 -- so no block grows.
+# waits gets a time limit (the sleep_until's third argument). THE ENGINE TAKES NO NEW NODES
+# (Crow's Nest, user 2027-01-01: nodes written into free slots of the expression table broke
+# the level's scripts, in two versions), so the limit is a number the table already has: the
+# long literal of scarab_fight_test, a static script nothing calls. Its value is set and both
+# waits' interval arguments lead to it -- a value write and two Next links, no node added.
 #
 # l300 gates, from the EK source (l300_mission.hsc):
 #   B (sleep_until (<= (ai_living_count cell13_gr) 4) 5)
@@ -171,6 +174,28 @@ def _subtree(t, i, limit=4000):
         if r['vtype'] != ht.T_FUNCNAME and not t.primitive(x) and r['value'] != T:
             stack.append(r['value'] & 0xFFFF)
     return out
+
+
+#: a static test script of l300 that no other script names: its long literal is free to use
+SPARE_SCRIPT = 'scarab_fight_test'
+
+
+def _spare_long(t):
+    """The index of the long literal in SPARE_SCRIPT that ends its argument list, or None when
+    the script is missing or some other script names it (then it may run: leave it alone)."""
+    scripts = _scripts(t)
+    el = scripts.get(SPARE_SCRIPT)
+    ro = ht.SCRIPTS[G][2]
+    if el is None or t.m.u32(el + ro) == T:
+        return None
+    for name, e in scripts.items():
+        root = t.m.u32(e + ro)
+        if name != SPARE_SCRIPT and root != T and any(
+                r['string'] == SPARE_SCRIPT for r in _subtree(t, root & 0xFFFF, 200000)):
+            return None
+    return next((r['i'] for r in _subtree(t, t.m.u32(el + ro) & 0xFFFF, 200000)
+                 if r['salt'] and r['vtype'] == ht.T_LONG and t.primitive(r['i'])
+                 and r['next'] == T), None)
 
 
 def hunter_gate_timeouts(m, mission, block_base, scnr_base, seconds=HUNTER_GATE_TIMEOUT_S):
@@ -201,28 +226,13 @@ def hunter_gate_timeouts(m, mission, block_base, scnr_base, seconds=HUNTER_GATE_
             gates.append(('B', args))
     if not gates:
         return {'skip': True, 'reason': 'the final-defence waits were not found (or are timed)'}
-    # a long literal to copy: the third argument of a timed sleep_until on this level
-    tmpl = next((a[2] for _g, a in calls if len(a) >= 3 and a[2]['vtype'] == ht.T_LONG
-                 and t.primitive(a[2]['i'])), None)
-    if tmpl is None:
-        return {'skip': True, 'reason': 'no timed sleep_until to copy a timeout from'}
-    used = next((r for r in (t.at(i) for i in range(t.n)) if r and r['salt']), None)
-    salt0 = (used['salt'] - used['i']) & 0xFFFF
-    free = [i for i in range(t.n - 1, -1, -1) if t.at(i)['salt'] == 0]
-    if len(free) < len(gates):
-        return {'skip': True, 'reason': 'no free expression slot'}
-    size = t.size
-    src = t.base + tmpl['i'] * size
-    ticks = int(seconds * 30)
+    k = _spare_long(t)
+    if k is None:
+        return {'skip': True, 'reason': 'no unused number in the level script to hold the limit'}
+    t.set_value(k, int(seconds * 30))
     done = []
-    for (name, args), k in zip(sorted(gates), free):
-        e = t.base + k * size
-        m.data[e:e + size] = m.data[src:src + size]
-        salt = (salt0 + k) & 0xFFFF
-        m.data[e:e + 2] = salt.to_bytes(2, 'little')
-        t.set_next(k, T)
-        t.set_value(k, ticks)
-        t.set_next(args[1]['i'], (salt << 16) | k)      # interval -> timeout
+    for name, args in sorted(gates, key=lambda x: x[0]):
+        t.set_next(args[1]['i'], _dat(t, k))            # interval -> timeout (shared)
         done.append(name)
     return {'ok': True, 'reason': 'waits %s end after %d s at the latest'
             % (' and '.join(sorted(done)), seconds)}
