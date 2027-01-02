@@ -601,8 +601,13 @@ class Writer:
             lad = choose(src)
             if lad is None:
                 continue
-            if self.lv.sq_names.get(sq, set()) & (self.lv.unit_scripted | self.lv.counted):
-                # handled as a unit, or COUNTED by a wait, in the scripts: no infection forms
+            names = self.lv.sq_names.get(sq, set())
+            if names & self.lv.unit_scripted:
+                # used by the scripts beyond placing / counting / directing: no swarm at all (a
+                # carrier bursts into infection forms that join its squad) -- combat forms
+                lad = no_swarm(lad, self.lv.game)
+            elif names & self.lv.counted:
+                # COUNTED by a wait: no infection forms placed as a squad -- carriers instead
                 lad = no_infection(lad)
             got = self.target(None, rank_of(self.lv.game, src), lad, rng)
             if got is not None and family(src) in FLYERS and family(self.lv.names[got[0]]) not in FLYERS:
@@ -622,13 +627,16 @@ class Writer:
         # infection forms (an AI reading the weapons of an actor with no unit, halo3odst.dll+39acd5)
         mine = [x for x in self.plan[len(self.plan) - n:]] if n else []
         fams = {family(self.lv.names[t]) for _u, t, _k in mine}
-        if 'infection' in fams and len(fams) > 1:
+        if fams & SWARM and fams - SWARM:
+            # never swarm next to units: its infection forms / carriers become combat forms (ODST,
+            # 2027-01-02: carriers in such squads burst into infection forms and crashed it again)
+            combat = no_swarm({3: [('count', _INF, 1)]}, self.lv.game)
             fix = []
             for u, t, k in mine:
-                if family(self.lv.names[t]) == 'infection':
-                    got = self.target(None, 2, {2: [('count', _CAR, 1)]}, rng)
+                if family(self.lv.names[t]) in SWARM:
+                    got = self.target(None, 3, combat, rng)
                     if got is not None:
-                        t, k = got
+                        t, k = got[0], None
                 fix.append((u, t, k))
             self.plan[len(self.plan) - n:] = fix
         if n and 'spawns' in self.lv.ts:
@@ -930,6 +938,17 @@ def _ai_names(t, nodes):
     return out
 
 
+#: families that are (or burst into) swarm actors: no unit of their own in a squad's member list
+SWARM = {'infection', 'carrier'}
+
+
+def no_swarm(lad, game):
+    """The ladder with infection-form and carrier entries swapped for Flood combat forms (rank 3)."""
+    combat = LADDERS[game].get('flood combat', {}).get(3) or []
+    return {r: [x for e in es for x in (combat if family(e[1] if isinstance(e, tuple) else e) in SWARM
+                                        else [e])] for r, es in lad.items()}
+
+
 def no_infection(lad):
     """The ladder with its infection-form entries swapped for one carrier each (a carrier is a unit:
     killable, countable -- and it bursts into infection forms)."""
@@ -991,7 +1010,44 @@ def seated_names(m, hp, game):
             seated |= names
         if fn not in SWARM_SAFE_CALLS:
             unsafe |= names
+    seated |= vignette_casts(m, hp, game, t)
     return seated, unsafe
+
+
+def vignette_casts(m, hp, game, t):
+    """The squads a script CASTS (vs_cast) when it also plays a custom animation: a vignette plays its
+    animations on the cast ROLES, not on the squad by name (Crow's Nest, user 2027-01-02:
+    020VB_BUGGER_V_MARINE casts a Marine of bugger_intro_hum01 and a Drone of bugger_squad00 for the
+    'bugger picks up a marine' scene; the Marine converted, the Drones never properly came)."""
+    import enemy_count as ec
+    lay = ec.CELL_LAYOUT.get(game)
+    soff, ssz, sroot, _spar, kind = (lay['scripts'] if lay else
+                                     (ec.H3_SCRIPTS, ec.H3_SCRIPT_SZ, ec.H3_SCRIPT_ROOT, ec.H3_SCRIPT_PARAMS, 'ascii'))
+    out = set()
+    for el in m.follow_all(hp._scnr_base(m), [soff], [ssz], 'all'):
+        root = m.u32(el + sroot) & 0xFFFF
+        seen, stack, casts, anim = set(), [root], set(), False
+        while stack:
+            i = stack.pop()
+            if i in seen or i >= t.n:
+                continue
+            seen.add(i)
+            r = t.at(i)
+            if not r:
+                continue
+            if r['vtype'] == 2 and r['next'] != 0xFFFFFFFF:
+                fn = (r['string'] or '').lower()
+                if 'animation' in fn:
+                    anim = True
+                elif fn == 'vs_cast':
+                    casts |= _ai_names(t, ec._args(t, r)[:1])
+            if r['next'] != 0xFFFFFFFF:
+                stack.append(r['next'] & 0xFFFF)
+            if ec._is_call(t, r):
+                stack.append(r['value'] & 0xFFFF)
+        if anim:
+            out |= casts
+    return out
 
 
 #: a wait's time limit where it counts converted squads (user, 2027-01-01: "a timeout that would

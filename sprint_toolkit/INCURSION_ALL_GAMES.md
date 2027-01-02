@@ -1647,3 +1647,15 @@ script call but placing, counting, objectives and removal never becomes infectio
 instead); FLYERS (Drone, Sentinel, Engineer) -- a flyer's unit only becomes another flyer, else it stays;
 ground cards skip flyer squads. 020: Drone squads stay Drones in The Flood's share, Sentinels in the
 Guardians'; sc100: no infection squad left (Training04_Squad12 -> carriers). Both redeployed.
+
+**SEVENTH RETEST (user, 2027-01-02):** Halo 3: "I heard the Drones for a moment, but they didn't properly
+spawn in. Possibly, the one human a Drone kills scripted is necessary." ODST: "Crash before the door."
+READ: 020VB_BUGGER_V_MARINE casts a Marine of bugger_intro_hum01 and a Drone of bugger_squad00
+(`vs_cast`) and animates the ROLES (vs_custom_animation ... 0x0vc_bugger_pickup_marine) -- the Marine
+squad had been converted. ODST 07:58, 39acd5 (reading 0x276 of a NULL unit): no infection squad left
+on sc100, but carriers -- a carrier bursts into infection forms that join its squad. FIXES:
+`vignette_casts` -- the squads a script casts while it also plays a custom animation keep their species;
+SWARM = infection + carrier: a squad the scripts use beyond SWARM_SAFE_CALLS, and a squad mixing swarm
+with units, takes Flood combat forms instead (`no_swarm`); counted squads still take carriers. 020:
+bugger_intro_hum01 and bugger_squad00 unchanged; neither map has a swarm squad that is mixed or
+script-used (sc100: four pure carrier squads in Training 3). Both redeployed.
