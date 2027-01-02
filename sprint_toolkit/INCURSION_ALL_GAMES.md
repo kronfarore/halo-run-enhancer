@@ -1659,3 +1659,11 @@ SWARM = infection + carrier: a squad the scripts use beyond SWARM_SAFE_CALLS, an
 with units, takes Flood combat forms instead (`no_swarm`); counted squads still take carriers. 020:
 bugger_intro_hum01 and bugger_squad00 unchanged; neither map has a swarm squad that is mixed or
 script-used (sc100: four pure carrier squads in Training 3). Both redeployed.
+
+**EIGHTH RETEST (user, 2027-01-02):** "Halo 3: The drone softlock is fixed. And no other softlocks after
+that." -- CROW'S NEST PASSES with The Flood + Guardians of the Galaxy (020 restored = baseline 510df546,
+test map deleted). "ODST: Crash as I was opening the first door." (08:34, 39acd5) -- the only swarm left
+were four pure carrier squads in Training 3, named by safe calls only. TEST: NO_SWARM_GAMES = ODST -- no
+ODST squad becomes infection forms or carriers (Flood combat forms instead); sc100 The Flood +
+Insurrection redeployed with no swarm at all (md5 e059eae0). Plays through -> ODST's Flood is combat /
+pure forms only and the Flood Infection card leaves ODST; still crashes -> another Flood-side cause.

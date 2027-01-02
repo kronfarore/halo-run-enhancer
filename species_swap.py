@@ -602,7 +602,7 @@ class Writer:
             if lad is None:
                 continue
             names = self.lv.sq_names.get(sq, set())
-            if names & self.lv.unit_scripted:
+            if self.lv.game in NO_SWARM_GAMES or names & self.lv.unit_scripted:
                 # used by the scripts beyond placing / counting / directing: no swarm at all (a
                 # carrier bursts into infection forms that join its squad) -- combat forms
                 lad = no_swarm(lad, self.lv.game)
@@ -940,6 +940,9 @@ def _ai_names(t, nodes):
 
 #: families that are (or burst into) swarm actors: no unit of their own in a squad's member list
 SWARM = {'infection', 'carrier'}
+#: games where no squad becomes swarm at all -- ODST (under test 2027-01-02: Tayari Plaza kept crashing
+#: at 39acd5 with four pure carrier squads the scripts only place and count)
+NO_SWARM_GAMES = ('Halo 3: ODST',)
 
 
 def no_swarm(lad, game):
