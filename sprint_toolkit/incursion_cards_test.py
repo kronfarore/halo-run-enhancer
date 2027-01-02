@@ -44,6 +44,7 @@ VARIANTS = {
     'skulls_odst': ([], ['flood', 'human']),
     # ODST crash hunt (2027-01-01): Insurrection alone -- do hostile Marines crash ODST?
     'skulls_odst_human': ([], ['human']),
+    'hunt': ([], []),                       # HUNT: only the listed squads become infection forms
     'skulls_reach': ([], ['covenant', 'human']),
     # ODST: the species no ODST level fields
     'odst': ([('hunter', 0.08), ('elite', 0.08), ('sentinel', 0.08), ('flood combat', 0.08),
@@ -52,6 +53,36 @@ VARIANTS = {
     'reach': ([('engineer', 0.08), ('brute', 0.08), ('drone', 0.08), ('hunter', 0.08), ('skirmisher', 0.08),
                ('human', 0.08)], []),
 }
+
+
+#: ODST crash hunt (2027-01-02): ONLY these squads become Flood infection forms, everything else stays
+#: native, every rule switched off -- the Grunts whose spawn points run cs_grunt_shooting (placement
+#: script: cs_shoot_point at the pod) on Tayari Plaza
+HUNT = {'sc100': ('training05_squad01', 'training05_squad02', 'training05_squad03')}
+
+
+def hunt(m, hp, game, level):
+    import random
+    import species_swap as S
+    S.NO_SWARM_GAMES = ()
+    lv = S.Level(m, hp, game)
+    lv.unit_scripted, lv.counted = set(), set()
+    picked = [sq for sq in lv.squads if lv.sq_name[sq] in HUNT[level]]
+    for sq in picked:
+        if 'cells' in lv.ts and not lv.privatize(sq):
+            raise SystemExit('no room to privatize ' + lv.sq_name[sq])
+    lv.refresh()
+    wr = S.Writer(lv)
+    rng = random.Random('hunt')
+    lad = S.LADDERS[game]['flood infection']
+    for sq in picked:
+        wr.convert_squad(sq, lambda src: lad, rng)
+        wr.teams[sq] = S.TEAMS[game]['flood']
+    rows = wr.write(None)
+    rows.append({'effect': 'hunt', 'ok': True, 'field': 'squads',
+                 'new': ', '.join(lv.sq_name[sq] for sq in picked) + ' -> ' +
+                        ', '.join('%s x%d' % kv for kv in sorted(wr.moved.items()))})
+    return rows
 
 
 def reach_god_and_cheat(m, hp, report):
@@ -115,6 +146,8 @@ def build(level, variant):
     m = hp.open_map(src, game)
     cards, facs = VARIANTS[variant]
     rows = []
+    if variant == 'hunt':
+        rows += hunt(m, hp, game, level)
     if facs:
         rows += S.apply_factions(m, hp, game, facs)
     if cards:

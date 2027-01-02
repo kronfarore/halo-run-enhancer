@@ -1678,3 +1678,17 @@ pod -- shooting needs a unit with a weapon) is named by no level script; no cell
 (+0x34), spawn point, formation or objective task links it (the only linked command scripts are
 Firefight's objective roles). Not pinned down further. Halo 3 fields swarm fine under the rules
 (SWARM_SAFE_CALLS, mixed squads, counted squads, flyers, vignette casts).
+
+**ODST HUNT (user, 2027-01-02): "Let's hunt for the likely suspect, the Grunts shooting at the pod for
+now and any other if it comes up. Can we convert only these?"** FOUND: cs_grunt_shooting is the
+PLACEMENT SCRIPT of the spawn points of training05_squad01-03 (Single Locations +0x58 name / +0x78
+index; the element also holds "Swarm Count" +0x40) -- an actor runs it by itself, so no level script
+names it. Every placement script on sc100: training05_squad01-03 cs_grunt_shooting, training05_squad04
+cs_phantom01, training05_squad05 cs_banshee01 / 02, training02_phantom cs_tranining02_phantom01,
+female_marine01 cs_040_init, Firefight's cs_sur_*. Training 5 is placed at the END of the level (enc_
+training05), so it cannot be the earlier crashes; those came with carriers in Training 3, whose names
+only reach safe calls -- a second suspect (the engine's own handling of the swarm, e.g. the objective).
+Task conditions (sc100_fragments) evaluated by the AI also run through `begin`: enc_training02_alert
+asks (ai_combat_status Training02_Group) -- outside SWARM_SAFE_CALLS, so already protected.
+TEST DEPLOYED: `incursion_cards_test.py sc100 hunt` -- ONLY training05_squad01-03 become infection forms
+(x5 a cell, team Flood, placement script kept), everything else native, no script edit.
